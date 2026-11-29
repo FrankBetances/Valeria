@@ -710,6 +710,10 @@ export const VoiceQualityCard: React.FC = () => {
   // en_US) y català (Matxa-TTS · projecte AINA) van empaquetadas.
   const showInstall = !packaged && (!good || noSpanish) && Platform.OS === 'android';
   const voiceStats = getVoiceWeekStats(locale);
+  // R41: con poco ancho las tarjetas de variedad pasan a 2 columnas.
+  const [rowW, setRowW] = useState(0);
+  // En px y no en %: 2 × 48,5 % + el hueco de 8 no cabe en ~255 px y la segunda tarjeta saltaba de fila.
+  const langBtnW: number | `${number}%` = rowW > 0 && rowW < 330 ? Math.floor((rowW - 8) / 2) : '31.5%';
 
   return (
     <View style={s.vqCard}>
@@ -727,7 +731,7 @@ export const VoiceQualityCard: React.FC = () => {
       {/* Selector de variedad de la voz (se guarda en el dispositivo). Tocar una
           opción la elige y reproduce la muestra para oírla al instante. */}
       <Text style={s.vqLangLabel}>{t.voice.varietyLabel}</Text>
-      <View style={s.vqLangRow}>
+      <View style={s.vqLangRow} onLayout={(e) => setRowW(e.nativeEvent.layout.width)}>
         {LOCALES.map((it) => {
           const on = locale === it.id;
           const label = it.label(t);
@@ -735,12 +739,12 @@ export const VoiceQualityCard: React.FC = () => {
             <Pressable
               key={it.id}
               onPress={() => pickLocale(it.id)}
-              style={[s.vqLangBtn, on && s.vqLangBtnOn]}
+              style={[s.vqLangBtn, { width: langBtnW }, on && s.vqLangBtnOn]}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
               accessibilityLabel={t.voice.varietyA11y(label, !!it.beta)}
             >
-              <Text style={[s.vqLangTxt, on && s.vqLangTxtOn]}>{label}</Text>
+              <Text numberOfLines={2} style={[s.vqLangTxt, on && s.vqLangTxtOn]}>{label}</Text>
               {it.beta && <Text style={[s.vqBeta, on && { color: '#fff', borderColor: 'rgba(255,255,255,.6)' }]}>beta</Text>}
             </Pressable>
           );
@@ -839,11 +843,11 @@ const s = StyleSheet.create({
   // Sin `flexGrow`: con 5 variedades, dejar crecer hacía que la fila de 3 y
   // la de 2 tuvieran anchos distintos y el bloque se viera desalineado.
   // Ancho fijo por columna = rejilla pareja de 2×3.
-  vqLangBtn: { width: '31.5%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: V.color.pageBg, borderWidth: 1.5, borderColor: V.color.border, borderRadius: 14, paddingVertical: 11, paddingHorizontal: 6 },
+  vqLangBtn: { width: '31.5%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 52, backgroundColor: V.color.pageBg, borderWidth: 1.5, borderColor: V.color.border, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 6 },
   vqLangBtnOn: { backgroundColor: V.color.primary, borderColor: V.color.primary },
-  vqLangTxt: { fontFamily: FONT.bodyBlack, fontSize: 14, color: V.color.textSecondary, textAlign: 'center' },
+  vqLangTxt: { fontFamily: FONT.bodyBlack, fontSize: 14, color: V.color.textSecondary, textAlign: 'center', flexShrink: 1, lineHeight: 17 },
   vqLangTxtOn: { color: V.color.dark }, // tinta sobre turquesa: 8,6:1 (el blanco daba 2,2:1)
-  vqBeta: { fontFamily: FONT.bodyBlack,fontSize: 9, color: V.color.textMuted, borderWidth: 1, borderColor: V.color.border, borderRadius: 6, paddingHorizontal: 4, paddingVertical: 1, letterSpacing: 0.4, textTransform: 'uppercase' },
+  vqBeta: { marginTop: 3, fontFamily: FONT.bodyBlack,fontSize: 9, color: V.color.textMuted, borderWidth: 1, borderColor: V.color.border, borderRadius: 6, paddingHorizontal: 4, paddingVertical: 1, letterSpacing: 0.4, textTransform: 'uppercase' },
   vqDetail: { fontFamily: FONT.body, fontSize: 14, color: V.color.textSecondary, marginTop: 8, lineHeight: 19 },
   vqBtnRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 11 },
   vqBtn: { backgroundColor: V.color.primaryLight, borderWidth: 1, borderColor: V.color.borderActive, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 11, minHeight: 44, justifyContent: 'center' },

@@ -89,6 +89,15 @@ const checks = [
     const lua = m.slice(m.indexOf('El peluche Lúa</h2>'));
     return /cinco versiones/.test(lua) && !/prototipo (sobre una mesa|en desarrollo)|no hay peluche|VIA\+/.test(lua);
   }],
+  // Tarjetas de variedad de la voz: el texto traducido se encoge y parte en dos líneas;
+  // la insignia «beta» va debajo, no al lado (R41).
+  ['R41 Voz: las tarjetas de variedad no desbordan (flexShrink, 2 líneas, beta debajo)', () => {
+    const v = read('src/ValeriaVoiceUI.tsx');
+    const txt = (v.match(/vqLangTxt:\s*\{[^}]*\}/) || [''])[0];
+    const btn = (v.match(/vqLangBtn:\s*\{[^}]*\}/) || [''])[0];
+    return /flexShrink:\s*1/.test(txt) && /numberOfLines=\{2\}[^>]*vqLangTxt/.test(v)
+      && /flexDirection:\s*'column'/.test(btn);
+  }],
 ];
 let bad = 0;
 for (const [name, fn] of checks) {
