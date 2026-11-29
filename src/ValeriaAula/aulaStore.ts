@@ -13,7 +13,7 @@ import {
   bytesToHex, bytesToB64Url, b64UrlToBytes,
 } from '../valeriaCrypto';
 import { withLock } from '../valeriaFollowUp';
-import { pidHashForLink, readSessionHistory } from '../valeriaPatients';
+import { pidHashForLink, readAulaSessionHistory } from '../valeriaPatients';
 import type { Alumno, Registro, Rutina } from './aulaTypes';
 
 export { withLock };
@@ -88,10 +88,10 @@ export async function eliminarAlumno(pid: string): Promise<boolean> {
     await writeEncryptedJSON(STORAGE_KEYS.aulaRutinas, rutinas);
   });
   try { await AsyncStorage.removeItem(`${STORAGE_KEYS.aulaJuego}_${pidHashForLink(pid)}`); } catch (e) { /* noop */ }
-  await withLock(STORAGE_KEYS.historial, async () => {
-    const hist = await readSessionHistory<{ pid?: string }>();
+  await withLock(STORAGE_KEYS.aulaHistorial, async () => {
+    const hist = await readAulaSessionHistory<{ pid?: string }>();
     const resto = hist.filter((h) => !(h && h.pid === pid));
-    if (resto.length !== hist.length) await writeEncryptedJSON(STORAGE_KEYS.historial, resto);
+    if (resto.length !== hist.length) await writeEncryptedJSON(STORAGE_KEYS.aulaHistorial, resto);
   });
   return ok;
 }

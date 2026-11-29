@@ -123,6 +123,7 @@ export const STORAGE_KEYS = {
   aulaRegistros: '@valeria_aula_registros',    // Aula: registro rápido por alumno y actividad (máx. 2 000), cifrado
   aulaPin: '@valeria_aula_pin',                // Aula: PIN de docente (PBKDF2 + sal) y bloqueo, cifrado
   aulaPerfilPrevio: '@valeria_aula_perfil_previo', // Aula: perfil familiar activo antes de un turno de alumno, cifrado
+  aulaHistorial: '@valeria_aula_historial',    // Aula: historial de sesiones de alumnos (con pid), separado del de familias, cifrado
   aulaJuego: '@valeria_aula_juego',            // Aula: prefijo; XP e insignias por alumno en `<prefijo>_<pidHashForLink(pid)>`, cifrado
 };
 

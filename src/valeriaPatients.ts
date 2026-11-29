@@ -249,15 +249,30 @@ export async function readSessionHistory<T = any>(): Promise<T[]> {
   return Array.isArray(data) ? data : [];
 }
 
+/** Historial del aula (sesiones de alumnos), separado del de las familias. */
+export async function readAulaSessionHistory<T = any>(): Promise<T[]> {
+  const data = await readEncryptedJSON<T[]>(STORAGE_KEYS.aulaHistorial);
+  return Array.isArray(data) ? data : [];
+}
+
 export async function appendSessionHistory<T = any>(entry: T): Promise<boolean> {
-  const hist = await readSessionHistory<T>();
-  // Cada entrada lleva el `pid` del perfil activo (familia o alumno del aula).
-  // Con un solo perfil Resultados sigue mostrándolas todas; las entradas
-  // antiguas sin `pid` se leen igual.
+  // Cada entrada lleva el `pid` del perfil activo; las antiguas sin `pid` se
+  // leen igual. Las sesiones de un alumno del aula van a SU historial
+  // (`aulaHistorial`): si fueran al de la familia, en un aparato compartido
+  // saldrían en Resultados de la familia. `readActivePatient` ya ha devuelto el
+  // perfil previo si el turno quedó huérfano, así que un `kind: 'alumno'` aquí
+  // es un turno vivo.
   const active = await readActivePatient();
   const pid = active && typeof active.pid === 'string' ? active.pid : undefined;
   const isObj = entry !== null && typeof entry === 'object' && !Array.isArray(entry);
-  hist.push(pid && isObj && !('pid' in (entry as object)) ? ({ ...entry, pid } as T) : entry);
+  const tagged = pid && isObj && !('pid' in (entry as object)) ? ({ ...entry, pid } as T) : entry;
+  if (active && active.kind === 'alumno') {
+    const aulaHist = await readAulaSessionHistory<T>();
+    aulaHist.push(tagged);
+    return writeEncryptedJSON(STORAGE_KEYS.aulaHistorial, aulaHist.slice(-2000));
+  }
+  const hist = await readSessionHistory<T>();
+  hist.push(tagged);
   return writeEncryptedJSON(STORAGE_KEYS.historial, hist);
 }
 

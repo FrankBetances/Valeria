@@ -261,10 +261,12 @@ async function main() {
     assert.notStrictEqual(gA.xp, gB.xp);
     assert.strictEqual(gA.sessions, 1); assert.strictEqual(gB.sessions, 1);
     assert.strictEqual(JSON.parse(mem.get(K.juego)).xp, famXp, 'el XP de la familia no debe moverse');
-    for (const k of [...aulaJuegoKeys(), K.aulaAlumnos, K.aulaPerfilPrevio, K.historial, K.registro]) {
+    for (const k of [...aulaJuegoKeys(), K.aulaAlumnos, K.aulaPerfilPrevio, K.aulaHistorial, K.registro]) {
       assert(String(mem.get(k)).startsWith('v2:'), `${k} no está cifrado en v2`);
     }
-    const hist = await patients.readSessionHistory();
+    // Las sesiones de alumnos NO entran en el historial de la familia (Resultados).
+    assert.strictEqual((await patients.readSessionHistory()).length, 0, 'sesiones de alumnos en el historial de la familia');
+    const hist = await patients.readAulaSessionHistory();
     assert.strictEqual(hist.filter((h) => h.pid === A.pid).length, 1);
     assert.strictEqual(hist.filter((h) => h.pid === B.pid).length, 1);
     assert(hist.some((h) => h.pid === 'no-lo-pisa'), 'una entrada con pid propio conserva el suyo');
@@ -280,7 +282,7 @@ async function main() {
     assert.strictEqual((await store.readRegistros()).filter((r) => r.pid === B.pid).length, 1);
     assert.strictEqual((await store.readAlumnos()).length, 1);
     assert.strictEqual(aulaJuegoKeys().length, 1);
-    assert.strictEqual((await patients.readSessionHistory()).filter((h) => h.pid === A.pid).length, 0);
+    assert.strictEqual((await patients.readAulaSessionHistory()).filter((h) => h.pid === A.pid).length, 0);
   });
 
   await check('c · tras endAulaSession() vuelve el perfil familiar previo', async () => {
