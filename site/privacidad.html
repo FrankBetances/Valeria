@@ -136,6 +136,17 @@
     <p><strong>Modelos con la voz del cuidador (pendiente de revisión legal):</strong> previa autorización explícita y revocable del adulto, la App puede grabar su propia voz para sustituir el modelo hablado de una palabra en «Voz de casa». Estas grabaciones <strong>se guardan cifradas únicamente en el dispositivo</strong> con clave en el almacén seguro del sistema, se descifran a un fichero temporal que <strong>se borra al terminar la reproducción</strong>, nunca se envían a ningún servidor y se eliminan por completo si se retira el permiso.</p>
   </div>
 
+  <h3>3.3 Modo aula (docentes)</h3>
+  <div class="warn">
+    <p><strong>El modo aula no cambia lo que hace la App con las familias.</strong> Es un acceso aparte, «Soy docente · Modo aula», protegido con un PIN de docente, pensado para maestras y maestros de educación especial que trabajan con varios alumnos en un mismo aparato.</p>
+    <ul>
+      <li><strong>Qué se guarda:</strong> solo un <strong>alias</strong> (no el nombre real), un <strong>avatar</strong> (un icono y un color), la lengua de trabajo, <strong>apoyos pedagógicos opcionales</strong> (por ejemplo, esperas más largas o pantalla simple), los planes de sesión del docente, el <strong>registro rápido</strong> de cada actividad (logrado, con ayuda o no logrado, y qué tipo de ayuda se usó) y el progreso de juego de cada alumno. <strong>No se pide ni se guarda</strong> nombre real, fecha de nacimiento, sexo, contacto, patología, número de historia clínica ni foto, y la propia App avisa de no escribir nombres reales ni datos de salud en las notas.</li>
+      <li><strong>Dónde se guarda:</strong> <strong>cifrado</strong> (XChaCha20-Poly1305) y <strong>solo en el dispositivo</strong>. No hay servidor ni cuentas, y no se envía nada. El informe de seguimiento (texto y QR) solo contiene alias y recuentos, y solo sale del aparato si el docente lo comparte él mismo.</li>
+      <li><strong>Quién es el responsable:</strong> el <strong>centro educativo</strong> es el responsable del tratamiento de estos datos de sus alumnos. Valeria+ no recibe ni accede a ellos.</li>
+      <li><strong>Cuándo se borran:</strong> al <strong>eliminar al alumno</strong> (se borran sus registros, su progreso y su historial) o al <strong>borrar los datos de la App</strong> o desinstalarla.</li>
+    </ul>
+  </div>
+
   <h2>4. Finalidades y bases jurídicas</h2>
   <div class="table-scroll">
     <table>

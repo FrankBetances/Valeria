@@ -136,6 +136,17 @@
     <p><strong>Caregiver voice models (pendiente de revisión legal / pending legal review):</strong> only after explicit, revocable adult consent, the App can record the caregiver's own voice for “Home voice” word models. These recordings are <strong>stored encrypted solely on the device</strong> using system secure-storage keys, decrypted only to a temporary cache file that is <strong>deleted immediately after playback</strong>, never sent to any server, and permanently deleted if consent is withdrawn.</p>
   </div>
 
+  <h3>3.3 Classroom mode (teachers)</h3>
+  <div class="warn">
+    <p><strong>Classroom mode does not change what the App does with families.</strong> It is a separate entry, “Soy docente · Modo aula” (“I am a teacher”), protected by a teacher PIN, designed for special-education teachers who work with several students on one device.</p>
+    <ul>
+      <li><strong>What is stored:</strong> only an <strong>alias</strong> (not the real name), an <strong>avatar</strong> (an icon and a colour), the working language, <strong>optional pedagogical supports</strong> (for example longer waits or a simple screen), the teacher's session plans, the <strong>quick record</strong> of each activity (achieved, with help or not achieved, and which kind of help was used) and each student's game progress. The App <strong>does not ask for or store</strong> a real name, date of birth, sex, contact details, condition, medical record number or photo, and it warns the teacher not to write real names or health data in notes.</li>
+      <li><strong>Where it is stored:</strong> <strong>encrypted</strong> (XChaCha20-Poly1305) and <strong>only on the device</strong>. There is no server and no accounts, and nothing is sent. The progress report (text and QR) contains only aliases and counts, and leaves the device only if the teacher shares it.</li>
+      <li><strong>Who is responsible:</strong> the <strong>school</strong> is the controller of its students' data. Valeria+ neither receives nor has access to it.</li>
+      <li><strong>When it is deleted:</strong> when the <strong>student is deleted</strong> (their records, progress and history are erased) or when the <strong>App's data is cleared</strong> or the App is uninstalled.</li>
+    </ul>
+  </div>
+
   <h2>4. Purposes and legal bases</h2>
   <div class="table-scroll">
     <table>
