@@ -54,6 +54,8 @@ import { AulaHubScreen } from './ValeriaAula/AulaHubScreen';
 import { AulaAlumnoScreen } from './ValeriaAula/AulaAlumnoScreen';
 import { AulaPlanScreen } from './ValeriaAula/AulaPlanScreen';
 import { AulaSesionScreen } from './ValeriaAula/AulaSesionScreen';
+import { AulaSeguimientoScreen } from './ValeriaAula/AulaSeguimientoScreen';
+import { AulaInformeScreen } from './ValeriaAula/AulaInformeScreen';
 import type { Sesion as AulaSesionData } from './ValeriaAula/aulaTypes';
 import ValeriaPatientSelectScreen from './ValeriaPatientSelectScreen';
 import ValeriaFichaRegistroScreen from './ValeriaFichaRegistroScreen';
@@ -101,6 +103,8 @@ export type ValeriaStackParamList = {
   AulaAlumno: { pid?: string } | undefined;
   AulaPlan: { rutinaId?: string; ver?: 'rutinas' } | undefined;
   AulaSesion: { rutinaId?: string; sesion?: AulaSesionData } | undefined;
+  AulaSeguimiento: { pid?: string; tab?: 'alumno' | 'grupo' } | undefined;
+  AulaInforme: { pid?: string } | undefined;
   LuaInfo: undefined;
   PatientSelect: undefined;
   FichaRegistro: undefined;
@@ -119,7 +123,8 @@ export type ValeriaStackParamList = {
   MinimalPairs: undefined;
   SemanticExpansion: undefined;
   ArLauncher: { luaSolo?: LuaSoloId } | undefined;
-  Academy: undefined;
+  // `dominio: 'aula'` abre directo el dominio «En el aula» (Modo aula, P8).
+  Academy: { dominio?: 'aula' } | undefined;
   SensoryBlockList: undefined;
   SensoryExercise: { exerciseId?: string } | undefined;
   Writing: undefined;
@@ -153,6 +158,8 @@ export const ValeriaNavigator: React.FC = () => (
     <Stack.Screen name="AulaAlumno" component={AulaAlumnoScreen as any} />
     <Stack.Screen name="AulaPlan" component={AulaPlanScreen as any} />
     <Stack.Screen name="AulaSesion" component={AulaSesionScreen as any} />
+    <Stack.Screen name="AulaSeguimiento" component={AulaSeguimientoScreen as any} />
+    <Stack.Screen name="AulaInforme" component={AulaInformeScreen as any} />
     <Stack.Screen name="LuaInfo" component={ValeriaLuaScreen} />
     <Stack.Screen name="PatientSelect" component={ValeriaPatientSelectScreen} />
     <Stack.Screen name="FichaRegistro" component={ValeriaFichaRegistroScreen} />

@@ -334,6 +334,25 @@ export const DOMAIN_META_GL: Record<AcademyDomain, AcademyDomainMeta> = {
 // Selector por TABLA (ver la nota de valeriaExerciseMeta): con cuatro idiomas
 // de interfaz, un ternario `lang === 'en' ? EN : ES` devuelve castellano para
 // el catalán o el galego sin que el typecheck se entere.
+// ── Dominio «En el aula» (Modo aula, P8) ────────────────────────────────────
+// VIRTUAL: no es un `AcademyDomain` ni tiene silo propio de XP. Solo reúne,
+// ordenadas para quien enseña, las cápsulas que ya existen de TEA, dislexia,
+// hipoacusia (sus guías de dispositivos, que abren la hoja de Hipoacusia) y
+// signos. Sin contenido clínico nuevo: cada cápsula suma su XP en su dominio de
+// siempre. Se abre desde el Hub del aula (`Academy { dominio: 'aula' }`); el
+// hub de Academy de las familias no cambia.
+export const AULA_DOMAINS: AcademyDomain[] = ['tea', 'dislexia', 'hipoacusia', 'signos'];
+
+export interface AulaDomainMeta { label: string; blurb: string; icon: BlockIconName; accentBg: string; accentFg: string }
+const AULA_ACCENT = { icon: 'tabAcademy' as BlockIconName, accentBg: '#fff1e6', accentFg: '#b4400a' };
+export const AULA_DOMAIN_META: Record<UiLang, AulaDomainMeta> = {
+  es: { ...AULA_ACCENT, label: 'En el aula', blurb: 'TEA, dislexia, hipoacusia y signos para quien enseña.' },
+  gl: { ...AULA_ACCENT, label: 'Na aula', blurb: 'TEA, dislexia, hipoacusia e signos para quen ensina.' },
+  en: { ...AULA_ACCENT, label: 'In the classroom', blurb: 'Autism, dyslexia, hearing loss and signs for teachers.' },
+  ca: { ...AULA_ACCENT, label: 'A l\'aula', blurb: 'Autisme, dislèxia, hipoacúsia i signes per a qui ensenya.' },
+};
+export const aulaDomainMetaFor = (lang: UiLang = 'es'): AulaDomainMeta => AULA_DOMAIN_META[lang];
+
 const byLang = <T,>(t: Record<UiLang, T>, lang: UiLang): T => t[lang];
 
 export const domainMetaFor = (domain: AcademyDomain, lang: UiLang = 'es'): AcademyDomainMeta =>

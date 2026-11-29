@@ -15,7 +15,7 @@ import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { V } from '../valeriaTheme';
 import { useT } from '../i18n';
 import { ACADEMY_CAPSULES, ACADEMY_PASS_THRESHOLD, trackAccentFor, capsulesForUiLang } from './academyContent';
-import { ACADEMY_DOMAINS, domainMetaFor, domainLevelName } from './academyDomains';
+import { ACADEMY_DOMAINS, AULA_DOMAINS, aulaDomainMetaFor, domainMetaFor, domainLevelName } from './academyDomains';
 import {
   completeCapsule,
   getResults,
@@ -52,10 +52,12 @@ const accentFor = (c: AcademyCapsule): Accent => {
   return { bg: dm.accentBg, fg: dm.accentFg, label };
 };
 
-export const ValeriaAcademyScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+export const ValeriaAcademyScreen: React.FC<{ navigation: any; route?: { params?: { dominio?: 'aula' } } }> = ({ navigation, route }) => {
   const t = useT();
   const summary = useAcademySummary();
-  const [view, setView] = useState<View4>('hub');
+  // Modo aula (P8): `dominio: 'aula'` abre directo el dominio virtual «En el aula».
+  const aulaMode = route?.params?.dominio === 'aula';
+  const [view, setView] = useState<View4>(aulaMode ? 'list' : 'hub');
   const [activeDomain, setActiveDomain] = useState<AcademyDomain>('lenguaje');
   const [capsule, setCapsule] = useState<AcademyCapsule | null>(null);
   const [hipoOpen, setHipoOpen] = useState(false);
@@ -77,6 +79,8 @@ export const ValeriaAcademyScreen: React.FC<{ navigation: any }> = ({ navigation
 
   const openCapsule = (c: AcademyCapsule) => { setCapsule(c); setView('read'); };
   const backToHub = () => { setView('hub'); setCapsule(null); bump(); };
+  // En «En el aula» la lista es la raíz: su flecha vuelve al Hub del aula.
+  const leaveList = aulaMode ? () => navigation.goBack() : backToHub;
   const backToList = () => { setView('list'); setCapsule(null); bump(); };
 
   const onPickDomain = (domain: AcademyDomain) => {
@@ -131,11 +135,16 @@ export const ValeriaAcademyScreen: React.FC<{ navigation: any }> = ({ navigation
   // ------------------------------------------------------------------ LISTA
   if (view === 'list' || !capsule) {
     const lang = getUiLang();
-    const meta = domainMetaFor(activeDomain, lang);
-    const capsules = capsulesForUiLang(lang).filter((c) => c.domain === activeDomain);
+    const meta = aulaMode ? aulaDomainMetaFor(lang) : domainMetaFor(activeDomain, lang);
+    const todas = capsulesForUiLang(lang);
+    // «En el aula»: TEA, dislexia, hipoacusia (sus guías, en su hoja) y signos, en ese orden.
+    const filas: (AcademyCapsule | 'hip')[] = aulaMode
+      ? AULA_DOMAINS.flatMap((d): (AcademyCapsule | 'hip')[] => (d === 'hipoacusia' ? ['hip'] : todas.filter((c) => c.domain === d)))
+      : todas.filter((c) => c.domain === activeDomain);
+    const hip = domainMetaFor('hipoacusia', lang);
     return (
       <View style={s.flex}>
-        <ScreenHeader onBack={backToHub} backLabel={t.academy.back.replace(/^‹\s*/, '')} color={meta.accentFg} icon={meta.icon}
+        <ScreenHeader onBack={leaveList} backLabel={t.academy.back.replace(/^‹\s*/, '')} color={meta.accentFg} icon={meta.icon}
           kicker={`ACADEMY · ${meta.label}`} title={meta.label} subtitle={meta.blurb} />
 
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
@@ -149,12 +158,20 @@ export const ValeriaAcademyScreen: React.FC<{ navigation: any }> = ({ navigation
             </View>
           )}
           <Text style={s.listLabel}>{t.academy.capsulesKicker}</Text>
-          {capsules.length === 0 && (
+          {filas.length === 0 && (
             <View style={s.emptyCard}>
               <Text style={s.emptyTxt}>{t.academy.comingSoon}</Text>
             </View>
           )}
-          {capsules.map((c, i) => {
+          {filas.map((c, i) => {
+            if (c === 'hip') {
+              return (
+                <ListRow
+                  key="hip" index={i} icon={hip.icon} accent={hip.accentFg} tint={hip.accentBg}
+                  title={hip.label} subtitle={hip.blurb} onPress={() => setHipoOpen(true)} accessibilityLabel={hip.label}
+                />
+              );
+            }
             const done = !!results[c.id];
             const accent = accentFor(c);
             return (
@@ -174,6 +191,7 @@ export const ValeriaAcademyScreen: React.FC<{ navigation: any }> = ({ navigation
           })}
           <View style={{ height: 12 }} />
         </ScrollView>
+        {aulaMode && <HipoacusiaBottomSheet visible={hipoOpen} onClose={() => { setHipoOpen(false); bump(); }} onCompleted={bump} />}
       </View>
     );
   }

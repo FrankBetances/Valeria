@@ -11,7 +11,7 @@
 import { AcademyDomain } from './academyTypes';
 import { ACADEMY_CAPSULES } from './academyContent';
 import { HIPOACUSIA_UNITS } from './academyHardware';
-import { ACADEMY_DOMAINS } from './academyDomains';
+import { ACADEMY_DOMAINS, AULA_DOMAINS } from './academyDomains';
 
 export interface AcademyCompletable {
   id: string;
@@ -38,3 +38,10 @@ ALL.forEach((c) => { DOMAIN_TOTALS[c.domain] += 1; });
 
 // Total global (suma de todos los dominios) para la vista agregada del hub.
 export const ACADEMY_GRAND_TOTAL = ALL.length;
+
+// Dominio virtual «En el aula» (P8): ids de las cápsulas de TEA, dislexia y
+// signos en el orden de AULA_DOMAINS (hipoacusia no tiene cápsulas con quiz,
+// solo guías: se abren en su hoja). Sin silo propio: la XP va a su dominio.
+export const AULA_CAPSULE_IDS: string[] = AULA_DOMAINS.flatMap((d) =>
+  ACADEMY_CAPSULES.filter((c) => c.domain === d).map((c) => c.id));
+export const AULA_GUIDE_COUNT = HIPOACUSIA_UNITS.length;

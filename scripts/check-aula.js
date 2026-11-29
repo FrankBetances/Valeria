@@ -387,6 +387,54 @@ async function main() {
     assert(/modo === 'pizarra' \? await readAulaGrupo/.test(read('src/ValeriaAula/AulaSesionScreen.tsx')), 'AulaSesionScreen no usa el perfil de grupo en pizarra');
   });
 
+  await check('g · seguimiento: curva de 8 semanas, tendencia prudente y QR del informe ≤ MAX_QR_CHARS y legible por la librería', async () => {
+    const seg = load('src/ValeriaAula/aulaSeguimiento.ts');
+    const fu = load('src/valeriaFollowUp.ts');
+    const ES = load('src/i18n/strings.es.ts').ES.aula;
+    const ahora = new Date('2026-11-29T12:00:00').getTime();
+    const lunes = seg.inicioSemana(ahora);
+    assert.strictEqual(new Date(lunes).getDay(), 1, 'la semana empieza en lunes');
+    const reg = (sem, res, ayuda) => ({ pid: 'p', actividadId: 'pares', resultado: res, ...(ayuda ? { ayuda } : {}),
+      fecha: new Date(seg.masSemanas(lunes, -sem) + 3600e3).toISOString() });
+    const regs = [];
+    for (let i = 0; i < 4; i++) { regs.push(reg(7 - i, 'con_ayuda', 'verbal'), reg(7 - i, 'con_ayuda', 'verbal'), reg(7 - i, 'logrado')); } // antes: 2/3 con ayuda
+    for (let i = 0; i < 4; i++) { regs.push(reg(3 - i, 'con_ayuda', 'verbal'), reg(3 - i, 'logrado'), reg(3 - i, 'logrado')); } // ahora: 1/3
+    const curva = seg.curvaAyudas(regs, 'p', ahora);
+    assert.strictEqual(curva.length, 8);
+    assert.strictEqual(curva.reduce((n, w) => n + w.total, 0), regs.length);
+    assert.strictEqual(seg.tendenciaAyuda(regs, 'p', ahora).tendencia, 'menos');
+    assert.strictEqual(seg.tendenciaAyuda(regs.slice(-2), 'p', ahora).tendencia, 'pocos', 'con pocos registros no se compara');
+    assert.strictEqual(seg.ayudaPrincipal(regs, 'p', seg.desdeCurva(ahora), ahora + 1).ayuda, 'verbal');
+    // Frases prudentes: nada de «mejora» ni «evaluación» como resultado.
+    for (const k of ['trendLess', 'trendMore', 'trendSame', 'trendFew']) assert(!/mejor|mejora/i.test(ES[k]), `${k} no puede hablar de mejora`);
+    // QR del informe: nunca pasa de MAX_QR_CHARS aunque haya muchos alumnos, y la librería lo codifica.
+    const alumnos = Array.from({ length: 80 }, (_, i) => ({ alias: `Alumno-${i}`, ayuda: null, actividades: [],
+      resumen: { sesiones: 5, actividades: 12, logrado: 7, conAyuda: 4, noLogrado: 1 } }));
+    const datos = { aula: 'A'.repeat(40), desde: lunes, hasta: ahora, alumnos };
+    const qr = seg.textoQr(ES, datos);
+    assert(qr.length <= fu.MAX_QR_CHARS, `QR de ${qr.length} caracteres`);
+    assert(/y \d+ más/.test(qr), 'al recortar debe decir cuántos faltan');
+    const QR = require('qrcode');
+    assert(QR.create(qr, { errorCorrectionLevel: 'M' }).modules.size > 0);
+    const txt = seg.textoInforme(ES, { ...datos, alumnos: alumnos.slice(0, 2) });
+    assert(/Solo describe lo observado/.test(txt) && !/diagn/i.test(txt));
+    assert(/ValeriaQRCode/.test(read('src/ValeriaAula/AulaInformeScreen.tsx')) && /Share\.share/.test(read('src/ValeriaAula/AulaInformeScreen.tsx')));
+  });
+
+  await check('h · textos del aula sin «diagnóstico» y Hub enlazado a Seguimiento y a «En el aula»', () => {
+    for (const l of ['es', 'gl', 'en', 'ca']) {
+      const src = read(`src/i18n/strings.${l}.ts`);
+      const i = src.indexOf('\n  aula: {');
+      const bloque = src.slice(i, src.indexOf('\n  },', i));
+      assert(!/diagn[oó]s/i.test(bloque), `strings.${l}: el espacio aula usa la palabra «diagnóstico»`);
+    }
+    const hub = read('src/ValeriaAula/AulaHubScreen.tsx');
+    assert(/navigate\('AulaSeguimiento'\)/.test(hub), 'el Hub no enlaza a Seguimiento');
+    assert(/navigate\('Academy', \{ dominio: 'aula' \}\)/.test(hub), 'el Hub no abre el dominio «En el aula»');
+    const nav = read('src/AppNavigator.tsx');
+    assert(/name="AulaSeguimiento"/.test(nav) && /name="AulaInforme"/.test(nav));
+  });
+
   await check('d · el catálogo usa ids y rutas que existen hoy', () => {
     const cat = load('src/ValeriaAula/aulaCatalog.ts');
     const meta = load('src/valeriaExerciseMeta.ts');

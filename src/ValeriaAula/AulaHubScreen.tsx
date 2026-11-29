@@ -69,11 +69,6 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     return () => { off(); f(); b(); };
   }, [navigation]);
 
-  const tieneRuta = (n: string): boolean => {
-    try { return !!navigation.getState?.()?.routeNames?.includes(n); } catch (e) { return false; }
-  };
-  const haySeguimiento = tieneRuta('AulaSeguimiento');
-
   const rutinaHoy = rutinas.find((r) => r.dia === hoy());
   const vacio = cargado && alumnos.length === 0 && rutinas.length === 0;
 
@@ -216,13 +211,13 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         />
         <ListRow
           index={2} iconNode={ChartLine} accent="#6d4ae0" tint="#f0ebff"
-          title={a.seguimientoTitle} subtitle={haySeguimiento ? a.seguimientoSub : a.soon}
-          onPress={haySeguimiento ? () => navigation.navigate('AulaSeguimiento') : undefined}
+          title={a.seguimientoTitle} subtitle={a.seguimientoSub}
+          onPress={() => navigation.navigate('AulaSeguimiento')}
         />
         <ListRow
           index={3} iconNode={GraduationCap} accent="#b4400a" tint="#fff1e6"
           title={a.formacionTitle} subtitle={a.formacionSub}
-          onPress={() => navigation.navigate('Academy')}
+          onPress={() => navigation.navigate('Academy', { dominio: 'aula' })}
         />
 
         {/* 4 · Salida: pide el PIN */}
