@@ -7,7 +7,7 @@
 // el modo aula y lleva a «Añadir el primer alumno».
 // ============================================================================
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { PressableScale } from 'pressto';
 import * as Haptics from 'expo-haptics';
@@ -54,10 +54,24 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     return navigation.addListener('focus', () => { void cargar(); });
   }, [navigation, cargar]);
 
+  // El botón físico atrás (Android) no sale a la Bienvenida sin PIN: pide el PIN, igual que «Salir del modo aula».
+  // Solo mientras el Hub tiene el foco: encima (alumno, plan, PIN) cada pantalla decide su atrás.
+  useEffect(() => {
+    let sub: { remove: () => void } | null = null;
+    const on = () => {
+      sub?.remove();
+      sub = BackHandler.addEventListener('hardwareBackPress', () => { navigation.navigate('AulaPin', { para: 'salir' }); return true; });
+    };
+    const off = () => { sub?.remove(); sub = null; };
+    on();
+    const f = navigation.addListener('focus', on);
+    const b = navigation.addListener('blur', off);
+    return () => { off(); f(); b(); };
+  }, [navigation]);
+
   const tieneRuta = (n: string): boolean => {
     try { return !!navigation.getState?.()?.routeNames?.includes(n); } catch (e) { return false; }
   };
-  const hayPlay = tieneRuta('AulaSesion');
   const haySeguimiento = tieneRuta('AulaSeguimiento');
 
   const rutinaHoy = rutinas.find((r) => r.dia === hoy());
@@ -67,8 +81,7 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (alumnos.length === 0) { navigation.navigate('AulaAlumno'); return; }
     if (rutinaHoy) {
-      if (hayPlay) navigation.navigate('AulaSesion', { rutinaId: rutinaHoy.id });
-      else navigation.navigate('AulaPlan', { rutinaId: rutinaHoy.id });
+      navigation.navigate('AulaSesion', { rutinaId: rutinaHoy.id });
     } else {
       navigation.navigate('AulaPlan');
     }
@@ -142,7 +155,7 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                 </Text>
                 <View style={s.todayGo}>
                   <Play size={20} color={INK} fill={INK} strokeWidth={2} />
-                  <Text style={s.todayGoTxt} numberOfLines={1}>{rutinaHoy && hayPlay ? a.todayStart : a.todayPrepare}</Text>
+                  <Text style={s.todayGoTxt} numberOfLines={1}>{rutinaHoy ? a.todayStart : a.todayPrepare}</Text>
                 </View>
               </View>
             </PressableScale>

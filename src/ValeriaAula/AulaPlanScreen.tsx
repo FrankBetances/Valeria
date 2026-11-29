@@ -11,10 +11,10 @@
 // (una sola lista que desplaza, sin listas anidadas).
 // ============================================================================
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { ArrowDown, ArrowUp, CalendarDays, Check, Plus, Search, Trash2, X } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, CalendarDays, Check, Play, Plus, Search, Trash2, X } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
@@ -45,6 +45,9 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
   const t = useT();
   const a = t.aula;
   const params = route?.params;
+  const { width } = useWindowDimensions();
+  // Por debajo de 360 px no caben título y tres toques de 44 px en una fila: los controles bajan (§1c).
+  const estrecho = width < 360;
 
   const [alumnos, setAlumnos] = useState<Alumno[]>([]);
   const [rutinas, setRutinas] = useState<Rutina[]>([]);
@@ -155,6 +158,16 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
     setGuardada(true);
     await cargar();
     timer.current = setTimeout(() => navigation.goBack(), 800);
+  };
+
+  /** Abre la sesión tal como está en el editor, sin guardarla como rutina. */
+  const empezarAhora = () => {
+    setIntento(true);
+    if (errores.length) return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    navigation.navigate('AulaSesion', {
+      sesion: { id: rutinaId ?? newPid(), titulo: titulo.trim() || a.nameDefault, pasos, alumnos: sel, modo },
+    });
   };
 
   const eliminar = async () => {
@@ -321,22 +334,28 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
             {pasos.length === 0 && <Text style={s.emptyLeft}>{a.stepsEmpty}</Text>}
             {pasos.map((p, i) => {
               const ruido = !!porId.get(p.id)?.ruido && sinRuido.length > 0;
+              const ctrls = (
+                <View style={s.ctrls}>
+                  <IconBtn label={a.stepUp(titulos(p))} off={i === 0} onPress={() => mover(i, -1)}><ArrowUp size={22} color="#1f2937" strokeWidth={2.4} /></IconBtn>
+                  <IconBtn label={a.stepDown(titulos(p))} off={i === pasos.length - 1} onPress={() => mover(i, 1)}><ArrowDown size={22} color="#1f2937" strokeWidth={2.4} /></IconBtn>
+                  <IconBtn label={a.stepRemove(titulos(p))} onPress={() => quitar(i)}><X size={22} color="#b91c1c" strokeWidth={2.6} /></IconBtn>
+                </View>
+              );
               return (
                 <Animated.View key={p.id} entering={enterAt(i)} style={s.paso}>
                   <View style={s.pasoRow}>
-                    <View style={s.num}><Text style={s.numTxt}>{i + 1}</Text></View>
-                    <View style={s.actIcon}><ActIcon tipo={p.tipo} ref_={p.ref} icono={p.icono} color="#00756f" /></View>
+                    <View style={s.actIcon}>
+                      <ActIcon tipo={p.tipo} ref_={p.ref} icono={p.icono} color="#00756f" />
+                      <View style={s.num}><Text style={s.numTxt}>{i + 1}</Text></View>
+                    </View>
                     <View style={s.actTxt}>
                       <Text style={s.actTitle} numberOfLines={2}>{titulos(p)}</Text>
                       <Text style={s.actArea} numberOfLines={1}>{areaDe(p)}</Text>
                     </View>
+                    {!estrecho && ctrls}
                   </View>
                   {ruido && <Text style={s.noise}>{a.stepNoise(nombresSinRuido)}</Text>}
-                  <View style={s.ctrls}>
-                    <IconBtn label={a.stepUp(titulos(p))} off={i === 0} onPress={() => mover(i, -1)}><ArrowUp size={22} color="#1f2937" strokeWidth={2.4} /></IconBtn>
-                    <IconBtn label={a.stepDown(titulos(p))} off={i === pasos.length - 1} onPress={() => mover(i, 1)}><ArrowDown size={22} color="#1f2937" strokeWidth={2.4} /></IconBtn>
-                    <IconBtn label={a.stepRemove(titulos(p))} onPress={() => quitar(i)}><X size={22} color="#b91c1c" strokeWidth={2.6} /></IconBtn>
-                  </View>
+                  {estrecho && <View style={s.ctrlsBelow}>{ctrls}</View>}
                 </Animated.View>
               );
             })}
@@ -397,11 +416,13 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
                 {errores.map((e) => <Text key={e} style={s.errTxt}>{e}</Text>)}
               </View>
             )}
-            <Button onPress={() => void guardar()} accessibilityLabel={a.saveRutina} className="h-14 rounded-2xl bg-[#00c4bd]">
-              {guardada
-                ? <Check size={22} color="#0b1220" strokeWidth={3.2} />
-                : null}
-              <UiText className="text-lg text-[#0b1220]" style={{ fontFamily: FONT.display }}>{guardada ? a.savedRutina : a.saveRutina}</UiText>
+            <Button onPress={empezarAhora} accessibilityLabel={a.startNowA11y} className="h-14 rounded-2xl bg-[#00c4bd]">
+              <Play size={20} color="#0b1220" fill="#0b1220" strokeWidth={2} />
+              <UiText className="text-lg text-[#0b1220]" style={{ fontFamily: FONT.display }}>{a.startNow}</UiText>
+            </Button>
+            <Button variant="outline" onPress={() => void guardar()} accessibilityLabel={a.saveRutina} className="mt-2 h-12 rounded-2xl border-[#00756f] bg-white">
+              {guardada ? <Check size={20} color="#005f5b" strokeWidth={3.2} /> : null}
+              <UiText className="text-base text-[#005f5b]" style={{ fontFamily: FONT.bodyBlack }}>{guardada ? a.savedRutina : a.saveRutina}</UiText>
             </Button>
           </View>
         </>
@@ -459,16 +480,17 @@ const s = StyleSheet.create({
   emptyLeft: { fontFamily: FONT.bodyBold, fontSize: 15, lineHeight: 21, color: V.color.textSecondary, marginBottom: 6, marginLeft: 4 },
 
   paso: { backgroundColor: '#ffffff', borderRadius: 20, borderWidth: 1, borderColor: '#ece5d8', borderLeftWidth: 6, borderLeftColor: '#00756f', padding: 12, marginBottom: 10 },
-  pasoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  num: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#0b1220', alignItems: 'center', justifyContent: 'center' },
-  numTxt: { fontFamily: FONT.display, fontSize: 15, color: '#ffffff' },
+  pasoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  num: { position: 'absolute', top: -6, left: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: '#0b1220', alignItems: 'center', justifyContent: 'center' },
+  numTxt: { fontFamily: FONT.display, fontSize: 13, color: '#ffffff' },
   actIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: '#e6f9f8', alignItems: 'center', justifyContent: 'center' },
   actTxt: { flexShrink: 1, flexGrow: 1, minWidth: 0 },
   actTitle: { fontFamily: FONT.display, fontSize: 16, lineHeight: 20, color: V.color.textPrimary },
   actArea: { fontFamily: FONT.bodyBold, fontSize: 13, color: V.color.textSecondary, marginTop: 1 },
   noise: { fontFamily: FONT.bodyBlack, fontSize: 13.5, lineHeight: 18, color: '#8a4b00', backgroundColor: '#fff3e0', borderRadius: 10, padding: 8, marginTop: 8 },
-  ctrls: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 6 },
-  iconBtn: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f5f1e8' },
+  ctrls: { flexDirection: 'row', justifyContent: 'flex-end', gap: 2 },
+  ctrlsBelow: { marginTop: 6, alignItems: 'flex-end' },
+  iconBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f5f1e8' },
   iconBtnOff: { opacity: 0.35 },
 
   modos: { gap: 10 },
