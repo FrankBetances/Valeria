@@ -185,3 +185,24 @@ export function verifyAulaPin(pin: string): Promise<PinCheck> {
     return { ok: false, bloqueadoHasta, fallosRestantes: Math.max(0, AULA_PIN_MAX_FALLOS - fallos) };
   });
 }
+
+/** Segundos de bloqueo que quedan (0 si no hay). Sirve para pintar la espera sin gastar un intento. */
+export async function aulaPinBloqueo(): Promise<number> {
+  const rec = await readPin();
+  return rec && rec.bloqueadoHasta > Date.now() ? rec.bloqueadoHasta : 0;
+}
+
+// ── Nombre del aula ─────────────────────────────────────────────────────────
+export const MAX_NOMBRE_AULA = 40;
+
+export async function readAulaNombre(): Promise<string> {
+  try {
+    const v = await readEncryptedJSON<{ nombre?: string }>(STORAGE_KEYS.aulaNombre);
+    return v && typeof v.nombre === 'string' ? v.nombre : '';
+  } catch (e) { return ''; }
+}
+
+export function writeAulaNombre(nombre: string): Promise<boolean> {
+  return withLock(STORAGE_KEYS.aulaNombre, () =>
+    writeEncryptedJSON(STORAGE_KEYS.aulaNombre, { nombre: nombre.trim().slice(0, MAX_NOMBRE_AULA) }));
+}

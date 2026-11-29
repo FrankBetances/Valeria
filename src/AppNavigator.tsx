@@ -49,6 +49,8 @@ import { LuaCheerOverlay } from './ui/LuaCheer';
 
 import ValeriaWelcomeScreen from './ValeriaWelcomeScreen';
 import ValeriaCreditsScreen from './ValeriaCreditsScreen';
+import { AulaPinScreen } from './ValeriaAula/AulaPinScreen';
+import { AulaHubScreen } from './ValeriaAula/AulaHubScreen';
 import ValeriaPatientSelectScreen from './ValeriaPatientSelectScreen';
 import ValeriaFichaRegistroScreen from './ValeriaFichaRegistroScreen';
 import MainTabNavigator, { ValeriaTabParamList } from './MainTabNavigator';
@@ -89,6 +91,9 @@ import {
 export type ValeriaStackParamList = {
   Welcome: undefined;
   Credits: undefined;
+  // Modo aula (P5–P6): para docentes de educación especial; no toca los flujos de las familias.
+  AulaPin: { para?: 'entrar' | 'salir' } | undefined;
+  AulaHub: undefined;
   LuaInfo: undefined;
   PatientSelect: undefined;
   FichaRegistro: undefined;
@@ -136,6 +141,8 @@ export const ValeriaNavigator: React.FC = () => (
   >
     <Stack.Screen name="Welcome" component={ValeriaWelcomeScreen} />
     <Stack.Screen name="Credits" component={ValeriaCreditsScreen} />
+    <Stack.Screen name="AulaPin" component={AulaPinScreen as any} />
+    <Stack.Screen name="AulaHub" component={AulaHubScreen as any} options={{ gestureEnabled: false }} />
     <Stack.Screen name="LuaInfo" component={ValeriaLuaScreen} />
     <Stack.Screen name="PatientSelect" component={ValeriaPatientSelectScreen} />
     <Stack.Screen name="FichaRegistro" component={ValeriaFichaRegistroScreen} />
