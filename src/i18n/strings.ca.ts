@@ -2485,7 +2485,7 @@ export const CA: UiStrings = {
     reportEmpty: 'No hi ha registres en aquest període.',
     reportHead: (aula: string, desde: string, hasta: string): string => `Valeria+ · Informe de l'aula «${aula}»\nPeríode: ${desde} - ${hasta}`,
     reportAlumnoLine: (alias: string, ses: number, act: number, l: number, c: number, n: number): string =>
-      `${alias}: ${ses} sessions, ${act} activitats (${l} assolides, ${c} amb ajuda, ${n} no assolides)`,
+      `${alias}: ${ses} sessi${ses === 1 ? 'ó' : 'ons'}, ${act} activitat${act === 1 ? '' : 's'} (${l} assolida${l === 1 ? '' : 'es'}, ${c} amb ajuda, ${n} no assolida${n === 1 ? '' : 'es'})`,
     reportNoRegs: (alias: string): string => `${alias}: sense registres en aquest període`,
     reportAyudaLine: (nombre: string, n: number): string => `   Ajuda més usada: ${nombre} (${n})`,
     reportActsLine: (lista: string): string => `   Activitats: ${lista}`,

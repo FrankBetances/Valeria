@@ -2570,7 +2570,7 @@ export const GL: UiStrings = {
     reportEmpty: 'Non hai rexistros neste período.',
     reportHead: (aula: string, desde: string, hasta: string): string => `Valeria+ · Informe da aula «${aula}»\nPeríodo: ${desde} - ${hasta}`,
     reportAlumnoLine: (alias: string, ses: number, act: number, l: number, c: number, n: number): string =>
-      `${alias}: ${ses} sesións, ${act} actividades (${l} logradas, ${c} con axuda, ${n} non logradas)`,
+      `${alias}: ${ses} sesi${ses === 1 ? 'ón' : 'óns'}, ${act} actividade${act === 1 ? '' : 's'} (${l} lograda${l === 1 ? '' : 's'}, ${c} con axuda, ${n} non lograda${n === 1 ? '' : 's'})`,
     reportNoRegs: (alias: string): string => `${alias}: sen rexistros neste período`,
     reportAyudaLine: (nombre: string, n: number): string => `   Axuda máis usada: ${nombre} (${n})`,
     reportActsLine: (lista: string): string => `   Actividades: ${lista}`,

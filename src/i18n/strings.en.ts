@@ -2527,7 +2527,7 @@ export const EN: UiStrings = {
     reportEmpty: 'There are no records in this period.',
     reportHead: (aula: string, desde: string, hasta: string): string => `Valeria+ · Classroom report “${aula}”\nPeriod: ${desde} - ${hasta}`,
     reportAlumnoLine: (alias: string, ses: number, act: number, l: number, c: number, n: number): string =>
-      `${alias}: ${ses} sessions, ${act} activities (${l} achieved, ${c} with help, ${n} not achieved)`,
+      `${alias}: ${ses} session${ses === 1 ? '' : 's'}, ${act} activit${act === 1 ? 'y' : 'ies'} (${l} achieved, ${c} with help, ${n} not achieved)`,
     reportNoRegs: (alias: string): string => `${alias}: no records in this period`,
     reportAyudaLine: (nombre: string, n: number): string => `   Help used most: ${nombre} (${n})`,
     reportActsLine: (lista: string): string => `   Activities: ${lista}`,

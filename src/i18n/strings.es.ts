@@ -2602,7 +2602,7 @@ export const ES = {
     reportEmpty: 'No hay registros en este periodo.',
     reportHead: (aula: string, desde: string, hasta: string): string => `Valeria+ · Informe del aula «${aula}»\nPeriodo: ${desde} - ${hasta}`,
     reportAlumnoLine: (alias: string, ses: number, act: number, l: number, c: number, n: number): string =>
-      `${alias}: ${ses} sesiones, ${act} actividades (${l} logradas, ${c} con ayuda, ${n} no logradas)`,
+      `${alias}: ${ses} sesi${ses === 1 ? 'ón' : 'ones'}, ${act} actividad${act === 1 ? '' : 'es'} (${l} lograda${l === 1 ? '' : 's'}, ${c} con ayuda, ${n} no lograda${n === 1 ? '' : 's'})`,
     reportNoRegs: (alias: string): string => `${alias}: sin registros en este periodo`,
     reportAyudaLine: (nombre: string, n: number): string => `   Ayuda más usada: ${nombre} (${n})`,
     reportActsLine: (lista: string): string => `   Actividades: ${lista}`,
