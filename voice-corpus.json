@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-11-27T13:03:54.212Z",
- "entries": 5689,
+ "generatedAt": "2026-11-29T21:46:11.330Z",
+ "entries": 5701,
  "byStyle": {
-  "child": 3436,
+  "child": 3448,
   "slow": 1158,
   "clinical": 54,
   "tutor": 1041
@@ -44,7 +44,8 @@
   "lua/juego/pista": 6,
   "ejercicios/veredicto": 3,
   "escritura/elogio": 18,
-  "escritura/letra": 58
+  "escritura/letra": 58,
+  "aula/lua": 12
  },
  "corpus": [
   {
@@ -39869,6 +39870,90 @@
    "style": "slow",
    "text": "g",
    "source": "escritura/letra"
+  },
+  {
+   "id": "child_52f08a4e_15",
+   "lang": "es",
+   "style": "child",
+   "text": "¡Ahora te toca!",
+   "source": "aula/lua"
+  },
+  {
+   "id": "child_f967c154_14",
+   "lang": "es",
+   "style": "child",
+   "text": "Cambio de plan",
+   "source": "aula/lua"
+  },
+  {
+   "id": "child_9b592561_18",
+   "lang": "es",
+   "style": "child",
+   "text": "¡Bien hecho, aula!",
+   "source": "aula/lua"
+  },
+  {
+   "id": "gl_child_545b3faf_19",
+   "lang": "gl",
+   "style": "child",
+   "text": "Agora tócache a ti!",
+   "source": "aula/lua"
+  },
+  {
+   "id": "gl_child_f967c154_14",
+   "lang": "gl",
+   "style": "child",
+   "text": "Cambio de plan",
+   "source": "aula/lua"
+  },
+  {
+   "id": "gl_child_41473d1f_14",
+   "lang": "gl",
+   "style": "child",
+   "text": "Moi ben, aula!",
+   "source": "aula/lua"
+  },
+  {
+   "id": "en_child_e50c62fb_19",
+   "lang": "en",
+   "style": "child",
+   "text": "Now it's your turn!",
+   "source": "aula/lua"
+  },
+  {
+   "id": "en_child_5e545375_14",
+   "lang": "en",
+   "style": "child",
+   "text": "Change of plan",
+   "source": "aula/lua"
+  },
+  {
+   "id": "en_child_8f9ac6ac_17",
+   "lang": "en",
+   "style": "child",
+   "text": "Well done, class!",
+   "source": "aula/lua"
+  },
+  {
+   "id": "ca_child_90ac674e_17",
+   "lang": "ca",
+   "style": "child",
+   "text": "Ara et toca a tu!",
+   "source": "aula/lua"
+  },
+  {
+   "id": "ca_child_a6050344_12",
+   "lang": "ca",
+   "style": "child",
+   "text": "Canvi de pla",
+   "source": "aula/lua"
+  },
+  {
+   "id": "ca_child_6ad2fc62_14",
+   "lang": "ca",
+   "style": "child",
+   "text": "Molt bé, aula!",
+   "source": "aula/lua"
   }
  ]
 }

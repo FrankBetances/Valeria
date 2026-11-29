@@ -2520,6 +2520,7 @@ export const ES = {
     planSkip: (t: string): string => `Saltar ${t}`,
     planSkipBtn: 'Saltar',
     planNoSteps: 'No quedan pasos por cambiar.',
+    sayTurn: '¡Ahora te toca!',
     sayChange: 'Cambio de plan',
     sayAula: '¡Bien hecho, aula!',
     sheetTitle: (alias: string): string => `¿Cómo le ha ido a ${alias}?`,

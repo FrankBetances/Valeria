@@ -2445,6 +2445,7 @@ export const EN: UiStrings = {
     planSkip: (t: string): string => `Skip ${t}`,
     planSkipBtn: 'Skip',
     planNoSteps: 'No steps left to change.',
+    sayTurn: 'Now it\'s your turn!',
     sayChange: 'Change of plan',
     sayAula: 'Well done, class!',
     sheetTitle: (alias: string): string => `How did ${alias} do?`,

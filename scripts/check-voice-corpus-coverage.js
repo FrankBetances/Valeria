@@ -37,6 +37,12 @@ const LANGS_WITH_ASSETS = ['es', 'gl', 'eu', 'en', 'ca', 'es-DO'];
 // primer asset de la variedad (D1 pendiente para es-DO), no bloquean el build;
 // en cuanto exista el primer `es-DO_*.m4a`, la cobertura pasa a exigirse al 100 %.
 const LANGS_PENDING_FIRST_BATCH = ['en', 'ca', 'es-DO'];
+// La misma ventana de alta, por FUENTE: un bloque de frases nuevo (p. ej. las de
+// Lúa en el Modo aula, 29/11/2026) entra en el corpus en un push y sus audios
+// llegan después, en el commit de «Generate Voice Assets». Mientras ninguna
+// frase de esa fuente tenga asset, no bloquea; en cuanto exista UNA, la fuente
+// entera se exige al 100 % como el resto.
+const SOURCES_PENDING_FIRST_BATCH = ['aula/lua'];
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'valeria-voice-corpus-check-'));
 try {
@@ -65,8 +71,16 @@ try {
 
   const missingByLang = {};
   let missingTotal = 0;
+  const sourceGenerated = (src) => corpus.some((e) => e.source === src && files.has(`${e.id}.m4a`));
+  const waitingSources = SOURCES_PENDING_FIRST_BATCH.filter((src) => !sourceGenerated(src));
+  for (const src of waitingSources) {
+    const n = corpus.filter((e) => e.source === src).length;
+    console.log(`Aviso: ${n} locuciones de '${src}' sin sintetizar todavía (alta en curso; `
+      + 'lanza «Generate Voice Assets» para hornearlas). No bloquea.');
+  }
   for (const e of corpus) {
     if (!required.includes(e.lang)) continue; // es-DO: voz del sistema, sin asset
+    if (waitingSources.includes(e.source)) continue;
     if (!files.has(`${e.id}.m4a`)) {
       missingByLang[e.lang] = (missingByLang[e.lang] ?? 0) + 1;
       missingTotal += 1;

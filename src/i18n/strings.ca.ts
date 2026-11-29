@@ -2403,6 +2403,7 @@ export const CA: UiStrings = {
     planSkip: (t: string): string => `Saltar ${t}`,
     planSkipBtn: 'Saltar',
     planNoSteps: 'No queden passos per canviar.',
+    sayTurn: 'Ara et toca a tu!',
     sayChange: 'Canvi de pla',
     sayAula: 'Molt bé, aula!',
     sheetTitle: (alias: string): string => `Com li ha anat a ${alias}?`,

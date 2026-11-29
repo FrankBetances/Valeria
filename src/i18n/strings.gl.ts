@@ -2488,6 +2488,7 @@ export const GL: UiStrings = {
     planSkip: (t: string): string => `Saltar ${t}`,
     planSkipBtn: 'Saltar',
     planNoSteps: 'Non quedan pasos por cambiar.',
+    sayTurn: 'Agora tócache a ti!',
     sayChange: 'Cambio de plan',
     sayAula: 'Moi ben, aula!',
     sheetTitle: (alias: string): string => `Como lle foi a ${alias}?`,

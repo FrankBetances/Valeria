@@ -6,9 +6,11 @@
 // TRABAJO DEL ALUMNO, no en la de la interfaz del docente: el texto sale del
 // catálogo de esa lengua y la voz es la de esa lengua.
 //
-// Los audios neuronales de estas frases NO están pregenerados (solo se generan
-// en GitHub, R34): `speakToChildIn` no encuentra el asset y cae a la voz del
-// sistema. Un nombre propio («Le toca a Sol») nunca estará pregenerado.
+// Las tres frases fijas («¡Ahora te toca!», «Cambio de plan», «¡Bien hecho,
+// aula!») están en el corpus de voz (fuente `aula/lua`) y su audio neuronal se
+// genera en GitHub con «Generate Voice Assets» (R34). El alias del alumno no se
+// locuta: un nombre elegido por el docente nunca tendría audio pregenerado y
+// mezclaría dos voces; se ve en el rótulo del turno.
 // ============================================================================
 import { CATALOGUES } from '../i18n/catalog';
 import type { UiStrings } from '../i18n';

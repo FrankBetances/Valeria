@@ -167,7 +167,7 @@ export const AulaSesionScreen: React.FC<{ navigation: any; route?: { params?: Pa
   useEffect(() => {
     if (!turnoKey || !voz) return;
     const al = alumnos[turnoIdx];
-    if (al) luaDice(al.lingua, (x) => x.turnTitle(al.alias));
+    if (al) luaDice(al.lingua, (x) => x.sayTurn);
     // Solo cuando cambia el turno: activar o silenciar la voz no repite la frase.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turnoKey]);
@@ -343,7 +343,7 @@ export const AulaSesionScreen: React.FC<{ navigation: any; route?: { params?: Pa
       {banner}
       {modo === 'turnos' && alTurno && (
         <Pressable
-          onPress={() => luaDice(alTurno.lingua, (x) => x.turnTitle(alTurno.alias))}
+          onPress={() => luaDice(alTurno.lingua, (x) => x.sayTurn)}
           accessibilityRole="button" accessibilityLabel={a.turnRepeat} style={s.repeat}
         >
           <Volume2 size={18} color="#005f5b" strokeWidth={2.6} />
