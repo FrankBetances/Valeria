@@ -53,6 +53,8 @@ import { AulaPinScreen } from './ValeriaAula/AulaPinScreen';
 import { AulaHubScreen } from './ValeriaAula/AulaHubScreen';
 import { AulaAlumnoScreen } from './ValeriaAula/AulaAlumnoScreen';
 import { AulaPlanScreen } from './ValeriaAula/AulaPlanScreen';
+import { AulaSesionScreen } from './ValeriaAula/AulaSesionScreen';
+import type { Sesion as AulaSesionData } from './ValeriaAula/aulaTypes';
 import ValeriaPatientSelectScreen from './ValeriaPatientSelectScreen';
 import ValeriaFichaRegistroScreen from './ValeriaFichaRegistroScreen';
 import MainTabNavigator, { ValeriaTabParamList } from './MainTabNavigator';
@@ -94,10 +96,11 @@ export type ValeriaStackParamList = {
   Welcome: undefined;
   Credits: undefined;
   // Modo aula (P5–P6): para docentes de educación especial; no toca los flujos de las familias.
-  AulaPin: { para?: 'entrar' | 'salir' } | undefined;
+  AulaPin: { para?: 'entrar' | 'salir' | 'desbloquear' } | undefined;
   AulaHub: undefined;
   AulaAlumno: { pid?: string } | undefined;
   AulaPlan: { rutinaId?: string; ver?: 'rutinas' } | undefined;
+  AulaSesion: { rutinaId?: string; sesion?: AulaSesionData } | undefined;
   LuaInfo: undefined;
   PatientSelect: undefined;
   FichaRegistro: undefined;
@@ -149,6 +152,7 @@ export const ValeriaNavigator: React.FC = () => (
     <Stack.Screen name="AulaHub" component={AulaHubScreen as any} options={{ gestureEnabled: false }} />
     <Stack.Screen name="AulaAlumno" component={AulaAlumnoScreen as any} />
     <Stack.Screen name="AulaPlan" component={AulaPlanScreen as any} />
+    <Stack.Screen name="AulaSesion" component={AulaSesionScreen as any} />
     <Stack.Screen name="LuaInfo" component={ValeriaLuaScreen} />
     <Stack.Screen name="PatientSelect" component={ValeriaPatientSelectScreen} />
     <Stack.Screen name="FichaRegistro" component={ValeriaFichaRegistroScreen} />

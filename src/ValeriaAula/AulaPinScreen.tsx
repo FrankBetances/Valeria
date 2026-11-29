@@ -22,9 +22,9 @@ import { useT } from '../i18n';
 import {
   aulaPinBloqueo, hasAulaPin, isValidAulaPin, setAulaPin, verifyAulaPin,
 } from './aulaStore';
-import { endAulaSession, recoverAulaSession } from './aulaSession';
+import { emitAulaUnlock, endAulaSession, recoverAulaSession } from './aulaSession';
 
-type Para = 'entrar' | 'salir';
+type Para = 'entrar' | 'salir' | 'desbloquear';
 type Fase = 'cargando' | 'crear' | 'confirmar' | 'pedir';
 
 const MAX = 6;
@@ -38,7 +38,8 @@ const mmss = (ms: number): string => {
 export const AulaPinScreen: React.FC<{ navigation: any; route?: { params?: { para?: Para } } }> = ({ navigation, route }) => {
   const t = useT();
   const a = t.aula;
-  const para: Para = route?.params?.para === 'salir' ? 'salir' : 'entrar';
+  const p0 = route?.params?.para;
+  const para: Para = p0 === 'salir' || p0 === 'desbloquear' ? p0 : 'entrar';
   const [fase, setFase] = useState<Fase>('cargando');
   const [pin, setPin] = useState('');
   const [primero, setPrimero] = useState('');
@@ -77,7 +78,11 @@ export const AulaPinScreen: React.FC<{ navigation: any; route?: { params?: { par
 
   const alEntrar = async () => {
     // Entrar: vuelve a la raíz del aula. Salir: restaura el perfil familiar y vuelve al inicio.
-    if (para === 'salir') {
+    // Desbloquear: el rincón autónomo se abre y la sesión (debajo en la pila) sigue donde estaba.
+    if (para === 'desbloquear') {
+      emitAulaUnlock();
+      navigation.goBack();
+    } else if (para === 'salir') {
       await endAulaSession();
       navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
     } else {
@@ -112,13 +117,13 @@ export const AulaPinScreen: React.FC<{ navigation: any; route?: { params?: { par
 
   const titulo = fase === 'confirmar' ? a.pinConfirmTitle
     : fase === 'crear' ? a.pinCreateTitle
-    : para === 'salir' ? a.pinExitTitle : a.pinEnterTitle;
+    : para === 'desbloquear' ? a.pinUnlockTitle : para === 'salir' ? a.pinExitTitle : a.pinEnterTitle;
   const subtitulo = fase === 'confirmar' ? a.pinConfirmSub
     : fase === 'crear' ? a.pinCreateSub
-    : para === 'salir' ? a.pinExitSub : a.pinEnterSub;
+    : para === 'desbloquear' ? a.pinUnlockSub : para === 'salir' ? a.pinExitSub : a.pinEnterSub;
   const boton = fase === 'crear' ? t.common.continue
     : fase === 'confirmar' ? a.pinSetBtn
-    : para === 'salir' ? a.pinExitBtn : a.pinEnterBtn;
+    : para === 'desbloquear' ? a.pinUnlockBtn : para === 'salir' ? a.pinExitBtn : a.pinEnterBtn;
   const aviso = bloqueado ? a.pinLocked(mmss(restante)) : msg;
   const listo = isValidAulaPin(pin) && !bloqueado && !ocupado && fase !== 'cargando';
 

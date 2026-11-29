@@ -69,3 +69,14 @@ export function endAulaSession(): Promise<boolean> {
 export async function recoverAulaSession(): Promise<boolean> {
   return restoreOrphanStudentProfile();
 }
+
+// ── Desbloqueo del rincón autónomo ──────────────────────────────────────────
+// `AulaPin` con `para: 'desbloquear'` avisa aquí cuando el PIN es correcto y
+// `AulaSesion` (que sigue debajo en la pila) se desbloquea. Sin parámetros de
+// ruta: volver con `goBack()` no reinicia la sesión.
+const unlockListeners = new Set<() => void>();
+export const emitAulaUnlock = (): void => { unlockListeners.forEach((fn) => fn()); };
+export const onAulaUnlock = (fn: () => void): (() => void) => {
+  unlockListeners.add(fn);
+  return () => { unlockListeners.delete(fn); };
+};
