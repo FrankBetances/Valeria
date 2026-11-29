@@ -2538,6 +2538,8 @@ export const ES = {
     sheetFinish: 'Ver el resumen',
     sheetOmit: 'Omitir este registro',
     sheetSaveFail: 'No se pudo guardar el registro. Inténtalo de nuevo.',
+    autoOneHint: 'El rincón autónomo es para un solo alumno.',
+    autoKept: (alias: string): string => `Rincón autónomo: solo ${alias || 'el primer alumno'}. Se han desmarcado los demás.`,
     sheetPick: 'Elige un resultado para continuar.',
     finalTitle: '¡Bien hecho, aula!',
     finalSub: 'Resumen de la sesión',

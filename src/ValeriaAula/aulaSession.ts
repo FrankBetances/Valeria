@@ -36,7 +36,7 @@ export function beginStudentTurn(alumno: Alumno): Promise<boolean> {
       const box: PreviousProfileBox = { prev };
       if (!(await writeEncryptedJSON(STORAGE_KEYS.aulaPerfilPrevio, box))) return false;
     }
-    const perfil: PatientRecord = { pid: alumno.pid, nombre: alumno.alias, kind: 'alumno', lingua: alumno.lingua };
+    const perfil: PatientRecord = { pid: alumno.pid, nombre: alumno.alias, kind: 'alumno', lingua: alumno.lingua, ...(alumno.grupo ? { grupo: true } : {}) };
     const { ok } = await saveActivePatient(perfil);
     if (ok) setStudentTurnLive(true);
     return ok;

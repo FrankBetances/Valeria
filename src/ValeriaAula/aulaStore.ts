@@ -96,6 +96,28 @@ export async function eliminarAlumno(pid: string): Promise<boolean> {
   return ok;
 }
 
+// ── Perfil de grupo (pizarra) ───────────────────────────────────────────────
+/**
+ * En la pizarra juega el grupo, no un alumno: el XP y el historial de esa
+ * actividad van a un único perfil de grupo por aula (`pid` aleatorio, alias =
+ * nombre del aula, `kind: 'alumno'` en el perfil activo y `grupo: true`). Vive
+ * aparte de `aulaAlumnos`, así que nunca sale en la rejilla ni en el plan.
+ */
+export async function readAulaGrupo(lingua: Alumno['lingua'] = 'es'): Promise<Alumno> {
+  const nombre = (await readAulaNombre()) || 'Aula';
+  const guardado = await withLock(STORAGE_KEYS.aulaGrupo, async () => {
+    const v = await readEncryptedJSON<{ pid?: string; creado?: string }>(STORAGE_KEYS.aulaGrupo);
+    if (v && typeof v.pid === 'string' && /^[0-9a-f]{32}$/.test(v.pid)) return { pid: v.pid, creado: v.creado || new Date().toISOString() };
+    const nuevo = { pid: newPid(), creado: new Date().toISOString() };
+    await writeEncryptedJSON(STORAGE_KEYS.aulaGrupo, nuevo);
+    return nuevo;
+  });
+  return {
+    pid: guardado.pid, alias: nombre, avatar: { icon: 'star', color: '#ffd23f' }, lingua, apoyos: [],
+    creado: guardado.creado, grupo: true,
+  };
+}
+
 // ── Rutinas y sesiones guardadas ────────────────────────────────────────────
 export const readRutinas = (): Promise<Rutina[]> => readList<Rutina>(STORAGE_KEYS.aulaRutinas);
 

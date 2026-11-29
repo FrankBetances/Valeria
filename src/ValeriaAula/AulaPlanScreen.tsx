@@ -59,6 +59,7 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
   const [pasos, setPasos] = useState<Actividad[]>([]);
   const [sel, setSel] = useState<string[]>([]);
   const [modo, setModo] = useState<ModoSesion>('turnos');
+  const [avisoAuto, setAvisoAuto] = useState('');
   const [dia, setDia] = useState<DiaSemana | undefined>(undefined);
   const [intento, setIntento] = useState(false);
   const [guardada, setGuardada] = useState(false);
@@ -74,8 +75,9 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
   const porId = useMemo(() => new Map(catalogo.map((x) => [x.id, x])), [catalogo]);
 
   const cargarRutina = useCallback((r: Rutina) => {
-    setRutinaId(r.id); setTitulo(r.titulo); setPasos(r.pasos); setSel(r.alumnos);
-    setModo(r.modo); setDia(r.dia); setIntento(false); setGuardada(false); setTab('nueva'); setVista('editor');
+    setRutinaId(r.id); setTitulo(r.titulo); setPasos(r.pasos);
+    setSel(r.modo === 'autonomo' ? r.alumnos.slice(0, 1) : r.alumnos);
+    setModo(r.modo); setDia(r.dia); setAvisoAuto(''); setIntento(false); setGuardada(false); setTab('nueva'); setVista('editor');
   }, []);
 
   const cargar = useCallback(async () => {
@@ -117,8 +119,20 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
   if (pasos.length < MIN_PASOS || pasos.length > MAX_PASOS) errores.push(a.errSteps(pasos.length));
   if (sel.length === 0) errores.push(a.errAlumnos);
 
+  // Rincón autónomo: un solo alumno. Al elegirlo con varios marcados se queda el primero y se avisa.
+  const elegirModo = (m: ModoSesion) => {
+    void Haptics.selectionAsync();
+    if (m === 'autonomo' && sel.length > 1) {
+      const primero = alumnos.find((al) => al.pid === sel[0]);
+      setSel(sel.slice(0, 1));
+      setAvisoAuto(a.autoKept(primero ? primero.alias : ''));
+    } else setAvisoAuto('');
+    setModo(m);
+  };
   const alternarAlumno = (pid: string) => {
     void Haptics.selectionAsync();
+    setAvisoAuto('');
+    if (modo === 'autonomo') { setSel((prev) => (prev.includes(pid) ? [] : [pid])); return; }
     setSel((prev) => (prev.includes(pid) ? prev.filter((x) => x !== pid) : [...prev, pid]));
   };
   const todos = alumnos.length > 0 && sel.length === alumnos.length;
@@ -308,7 +322,7 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
               </View>
             ) : (
               <View style={s.wrap}>
-                <Chip label={a.alumnosAll} on={todos} onPress={alternarTodos} />
+                {modo !== 'autonomo' && <Chip label={a.alumnosAll} on={todos} onPress={alternarTodos} />}
                 {alumnos.map((al) => (
                   <Chip
                     key={al.pid} label={al.alias} on={sel.includes(al.pid)} onPress={() => alternarAlumno(al.pid)}
@@ -316,6 +330,9 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
                   />
                 ))}
               </View>
+            )}
+            {modo === 'autonomo' && alumnos.length > 0 && (
+              <Text style={s.autoLine} role="status">{avisoAuto || a.autoOneHint}</Text>
             )}
             {alumnosSel.some((al) => al.apoyos.length > 0) && (
               <View style={[s.card, s.apoyosBox]}>
@@ -376,7 +393,7 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
                 const on = modo === m;
                 return (
                   <Pressable
-                    key={m} onPress={() => { void Haptics.selectionAsync(); setModo(m); }}
+                    key={m} onPress={() => elegirModo(m)}
                     accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }}
                     accessibilityLabel={`${a.modos[m].label}. ${a.modos[m].desc}`}
                     style={[s.modo, on && s.modoOn]}
@@ -474,6 +491,7 @@ const s = StyleSheet.create({
   gap: { marginTop: 12 },
   gapBig: { marginTop: 26 },
   apoyosBox: { marginTop: 12, backgroundColor: '#f6f9f8' },
+  autoLine: { fontFamily: FONT.bodyBold, fontSize: 14, lineHeight: 20, color: '#6b3a00', marginTop: 10, marginLeft: 4 },
   apoyoLine: { fontFamily: FONT.body, fontSize: 14, lineHeight: 20, color: V.color.textSecondary, marginTop: 2 },
   apoyoWho: { fontFamily: FONT.bodyBlack, color: V.color.textPrimary },
   empty: { fontFamily: FONT.bodyBold, fontSize: 15, lineHeight: 21, color: V.color.textSecondary, textAlign: 'center', paddingVertical: 28, paddingHorizontal: 12 },

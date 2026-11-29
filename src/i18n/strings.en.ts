@@ -2463,6 +2463,8 @@ export const EN: UiStrings = {
     sheetFinish: 'See the summary',
     sheetOmit: 'Skip this record',
     sheetSaveFail: 'The record could not be saved. Try again.',
+    autoOneHint: 'The independent corner is for one student only.',
+    autoKept: (alias: string): string => `Independent corner: only ${alias || 'the first student'} stays. The others were unticked.`,
     sheetPick: 'Pick a result to continue.',
     finalTitle: 'Well done, class!',
     finalSub: 'Session summary',

@@ -2421,6 +2421,8 @@ export const CA: UiStrings = {
     sheetFinish: 'Veure el resum',
     sheetOmit: 'Ometre aquest registre',
     sheetSaveFail: "No s'ha pogut desar el registre. Torna-ho a provar.",
+    autoOneHint: "El racó autònom és per a un sol alumne.",
+    autoKept: (alias: string): string => `Racó autònom: només es queda ${alias || 'el primer alumne'}. S'han desmarcat els altres.`,
     sheetPick: 'Tria un resultat per continuar.',
     finalTitle: 'Molt bé, aula!',
     finalSub: 'Resum de la sessió',

@@ -35,7 +35,7 @@ import { stopSpeaking } from '../valeriaVoice';
 import { cancelSessionReward } from '../valeriaLuaSession';
 import type { Actividad, Alumno, ModoSesion, Registro, Sesion } from './aulaTypes';
 import { actividadPorId, buildAulaCatalog, destinoDe } from './aulaCatalog';
-import { appendRegistro, readAlumnos, readRutinas } from './aulaStore';
+import { appendRegistro, readAlumnos, readAulaGrupo, readRutinas } from './aulaStore';
 import { beginStudentTurn, endAulaSession, onAulaUnlock } from './aulaSession';
 import { ActIcon, Avatar } from './aulaUi';
 import { luaDice } from './aulaVoz';
@@ -193,7 +193,9 @@ export const AulaSesionScreen: React.FC<{ navigation: any; route?: { params?: Pa
     setAviso('');
     try {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      if (!(await beginStudentTurn(alumnosTurno[0]))) { setAviso(a.launchFail); return; }
+      // Pizarra: juega el grupo. El perfil activo es el del aula, no el del primer alumno.
+      const quien = modo === 'pizarra' ? await readAulaGrupo(alumnosTurno[0].lingua) : alumnosTurno[0];
+      if (!(await beginStudentTurn(quien))) { setAviso(a.launchFail); return; }
       lanzada.current = { actividad: actual, quienes: alumnosTurno };
       navigation.navigate(dest.name, dest.params);
     } finally { ocupado.current = false; }

@@ -2506,6 +2506,8 @@ export const GL: UiStrings = {
     sheetFinish: 'Ver o resumo',
     sheetOmit: 'Omitir este rexistro',
     sheetSaveFail: 'Non se puido gardar o rexistro. Téntao de novo.',
+    autoOneHint: 'O recuncho autónomo é para un só alumno.',
+    autoKept: (alias: string): string => `Recuncho autónomo: só ${alias || 'o primeiro alumno'}. Desmarcáronse os demais.`,
     sheetPick: 'Escolle un resultado para continuar.',
     finalTitle: 'Moi ben, aula!',
     finalSub: 'Resumo da sesión',

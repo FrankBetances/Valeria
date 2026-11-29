@@ -28,6 +28,8 @@ export interface Alumno {
   apoyos: Apoyo[];
   /** ISO 8601 de creación. */
   creado: string;
+  /** Solo el perfil de grupo de la pizarra (`readAulaGrupo`): nunca sale en la rejilla de alumnos. */
+  grupo?: true;
 }
 
 export type ActividadTipo =

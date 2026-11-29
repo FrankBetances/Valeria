@@ -125,6 +125,7 @@ export const STORAGE_KEYS = {
   aulaPerfilPrevio: '@valeria_aula_perfil_previo', // Aula: perfil familiar activo antes de un turno de alumno, cifrado
   aulaHistorial: '@valeria_aula_historial',    // Aula: historial de sesiones de alumnos (con pid), separado del de familias, cifrado
   aulaNombre: '@valeria_aula_nombre',          // Aula: nombre que el docente da al aula (texto libre sin datos de alumnos), cifrado
+  aulaGrupo: '@valeria_aula_grupo',            // Aula: perfil de grupo único (pizarra): solo un pid aleatorio, cifrado
   aulaJuego: '@valeria_aula_juego',            // Aula: prefijo; XP e insignias por alumno en `<prefijo>_<pidHashForLink(pid)>`, cifrado
 };
 

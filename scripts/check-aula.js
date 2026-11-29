@@ -353,6 +353,40 @@ async function main() {
     assert.strictEqual(regs[0].actividadId, 'n3', 'se descartan los más antiguos');
   });
 
+  await check('f · en pizarra el XP y el historial van al perfil de grupo, no a un alumno ni a la familia', async () => {
+    reset();
+    await patients.saveActivePatient(familia);
+    await game.registerSession(3, 4);
+    const famXp = JSON.parse(mem.get(K.juego)).xp;
+    const A = await alta('Sol');
+    const B = await alta('Nube');
+    await store.writeAulaNombre('Aula 3');
+    const g = await store.readAulaGrupo('gl');
+    assert(/^[0-9a-f]{32}$/.test(g.pid), 'el pid del grupo debe ser randomHex(16)');
+    assert.strictEqual(g.grupo, true);
+    assert.strictEqual(g.alias, 'Aula 3', 'el alias del grupo es el nombre del aula');
+    assert.strictEqual((await store.readAulaGrupo()).pid, g.pid, 'el perfil de grupo es único por aula');
+    assert(![A.pid, B.pid].includes(g.pid));
+    assert.strictEqual((await store.readAlumnos()).length, 2, 'el grupo no sale en la lista de alumnos');
+    assert(String(mem.get(K.aulaGrupo)).startsWith('v2:'), 'el perfil de grupo no está cifrado');
+    assert.strictEqual(await aula.beginStudentTurn(g), true);
+    const act = await patients.readActivePatient();
+    assert.deepStrictEqual({ pid: act.pid, nombre: act.nombre, kind: act.kind, grupo: act.grupo }, { pid: g.pid, nombre: 'Aula 3', kind: 'alumno', grupo: true });
+    const r = await game.registerSession(3, 5);
+    await patients.appendSessionHistory({ bloque: 'tea' });
+    await aula.endAulaSession();
+    assert.strictEqual((await game.loadStudentGame(g.pid)).xp, r.xpGained, 'el XP debe ir al grupo');
+    assert.strictEqual((await game.loadStudentGame(A.pid)).xp, 0, 'el XP no debe ir al primer alumno');
+    assert.strictEqual((await game.loadStudentGame(B.pid)).xp, 0);
+    assert.strictEqual(JSON.parse(mem.get(K.juego)).xp, famXp, 'el XP de la familia no debe moverse');
+    const hist = await patients.readAulaSessionHistory();
+    assert.strictEqual(hist.length, 1);
+    assert.strictEqual(hist[0].pid, g.pid, 'el historial debe ir al grupo');
+    assert.strictEqual((await patients.readSessionHistory()).length, 0, 'el historial de la familia no debe moverse');
+    // La pantalla de sesión usa el perfil de grupo en pizarra.
+    assert(/modo === 'pizarra' \? await readAulaGrupo/.test(read('src/ValeriaAula/AulaSesionScreen.tsx')), 'AulaSesionScreen no usa el perfil de grupo en pizarra');
+  });
+
   await check('d · el catálogo usa ids y rutas que existen hoy', () => {
     const cat = load('src/ValeriaAula/aulaCatalog.ts');
     const meta = load('src/valeriaExerciseMeta.ts');
