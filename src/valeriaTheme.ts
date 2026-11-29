@@ -117,6 +117,13 @@ export const STORAGE_KEYS = {
   notasSeguimiento: '@valeria_notas_seguimiento', // Seguimiento: notas profesional↔familia (cifrado, sufijo por paciente)
   compartirConsentimiento: '@valeria_compartir_consentimiento', // Seguimiento: consentimiento para otros centros + registro (cifrado)          // Mundos STEAM: perfil de adaptación elegido a mano con PIN (ausente = ninguno)
   vozContador: '@valeria_voz_contador',        // Contador local de locuciones pregrabadas vs sistema (cifrado, sin texto)
+  // Modo aula (P3/P4): todo cifrado y local. Solo alias y apoyos pedagógicos.
+  aulaAlumnos: '@valeria_aula_alumnos',        // Aula: alumnos (alias, avatar, idioma, apoyos), cifrado
+  aulaRutinas: '@valeria_aula_rutinas',        // Aula: planes de sesión y rutinas por día, cifrado
+  aulaRegistros: '@valeria_aula_registros',    // Aula: registro rápido por alumno y actividad (máx. 2 000), cifrado
+  aulaPin: '@valeria_aula_pin',                // Aula: PIN de docente (PBKDF2 + sal) y bloqueo, cifrado
+  aulaPerfilPrevio: '@valeria_aula_perfil_previo', // Aula: perfil familiar activo antes de un turno de alumno, cifrado
+  aulaJuego: '@valeria_aula_juego',            // Aula: prefijo; XP e insignias por alumno en `<prefijo>_<pidHashForLink(pid)>`, cifrado
 };
 
 // Marca / mascota: la gata Lúa en píxel art. El componente reutilizable
