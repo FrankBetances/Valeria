@@ -109,8 +109,6 @@ export const EN: UiStrings = {
     fullNamePlaceholder: 'Child’s name',
     birthDate: 'Date of birth',
     birthDatePlaceholder: 'MM / DD / YYYY',
-    recordNumber: 'Record #',
-    recordNumberPlaceholder: 'MRN-…',
     gender: 'Gender',
 
     caregiverName: 'Full name',
@@ -140,7 +138,6 @@ export const EN: UiStrings = {
 
     required: 'This field is required.',
     invalidEmail: 'Enter a valid email address.',
-    recordNumberRequired: 'The record number is required.',
     saved: 'Record saved on this device. It does not leave it.',
     save: 'Save record',
     continueToAcademy: 'Start with the training →',

@@ -116,8 +116,6 @@ export const ES = {
     fullNamePlaceholder: 'Nombre del niño',
     birthDate: 'Fecha de nacimiento',
     birthDatePlaceholder: 'DD / MM / AAAA',
-    recordNumber: 'NHC',
-    recordNumberPlaceholder: 'HC-…',
     gender: 'Género',
 
     caregiverName: 'Nombre completo',
@@ -152,7 +150,6 @@ export const ES = {
 
     required: 'Este campo es obligatorio.',
     invalidEmail: 'Introduce un correo válido.',
-    recordNumberRequired: 'El NHC es obligatorio.',
     saved: 'Ficha guardada en este dispositivo. No sale de aquí.',
     save: 'Guardar ficha',
     continueToAcademy: 'Empezar por la formación →',

@@ -107,8 +107,6 @@ export const CA: UiStrings = {
     fullNamePlaceholder: 'Nom del nen',
     birthDate: 'Data de naixement',
     birthDatePlaceholder: 'DD / MM / AAAA',
-    recordNumber: 'NHC',
-    recordNumberPlaceholder: 'HC-…',
     gender: 'Gènere',
 
     caregiverName: 'Nom complet',
@@ -138,7 +136,6 @@ export const CA: UiStrings = {
 
     required: 'Aquest camp és obligatori.',
     invalidEmail: 'Introdueix un correu vàlid.',
-    recordNumberRequired: 'El NHC és obligatori.',
     saved: 'Fitxa desada en aquest dispositiu. No en surt.',
     save: 'Desar la fitxa',
     continueToAcademy: 'Comença per la formació →',

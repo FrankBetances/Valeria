@@ -126,8 +126,6 @@ export const GL: UiStrings = {
     fullNamePlaceholder: 'Nome do neno',
     birthDate: 'Data de nacemento',
     birthDatePlaceholder: 'DD / MM / AAAA',
-    recordNumber: 'NHC',
-    recordNumberPlaceholder: 'HC-…',
     gender: 'Xénero',
 
     caregiverName: 'Nome completo',
@@ -157,7 +155,6 @@ export const GL: UiStrings = {
 
     required: 'Este campo é obrigatorio.',
     invalidEmail: 'Introduce un correo válido.',
-    recordNumberRequired: 'O NHC é obrigatorio.',
     saved: 'Ficha gardada neste dispositivo. Non sae de aquí.',
     save: 'Gardar ficha',
     continueToAcademy: 'Empezar pola formación →',

@@ -35,7 +35,6 @@ export const ValeriaFichaRegistroScreen: React.FC<{ navigation?: any }> = ({ nav
   const t = useT();
   const [nombre, setNombre] = useState('');
   const [fecha, setFecha] = useState('');
-  const [nhc, setNhc] = useState('');
   const [genero, setGenero] = useState('');
   const [tutor, setTutor] = useState('');
   const [vinculo, setVinculo] = useState('');
@@ -48,7 +47,7 @@ export const ValeriaFichaRegistroScreen: React.FC<{ navigation?: any }> = ({ nav
   const [vinculoOpen, setVinculoOpen] = useState(false);
   const [patOpen, setPatOpen] = useState(false);
 
-  const [err, setErr] = useState({ nombre: false, nhc: false, tutor: false, email: false });
+  const [err, setErr] = useState({ nombre: false, tutor: false, email: false });
   // Se guarda CUÁL es el error, no su texto: si el texto se congelara aquí,
   // cambiar de idioma con el error en pantalla lo dejaría en el idioma anterior.
   const [emailBadFormat, setEmailBadFormat] = useState(false);
@@ -62,16 +61,15 @@ export const ValeriaFichaRegistroScreen: React.FC<{ navigation?: any }> = ({ nav
     const emailBad = !emailEmpty && !isEmail(email);
     const nextErr = {
       nombre: nombre.trim().length === 0,
-      nhc: nhc.trim().length === 0,
       tutor: tutor.trim().length === 0,
       email: emailEmpty || emailBad,
     };
     setEmailBadFormat(emailBad);
     setErr(nextErr);
-    if (nextErr.nombre || nextErr.nhc || nextErr.tutor || nextErr.email) { setSuccess(false); return; }
+    if (nextErr.nombre || nextErr.tutor || nextErr.email) { setSuccess(false); return; }
     try {
       await saveActivePatient({
-        nombre, fecha, nhc, genero, tutor, vinculo, email, tel, patologia, medico, logopeda,
+        nombre, fecha, genero, tutor, vinculo, email, tel, patologia, medico, logopeda,
       });
     } catch (e) { /* noop */ }
     setSuccess(true); setVinculoOpen(false); setPatOpen(false);
@@ -96,21 +94,10 @@ export const ValeriaFichaRegistroScreen: React.FC<{ navigation?: any }> = ({ nav
               placeholder={t.ficha.fullNamePlaceholder} placeholderTextColor="#aab4b3" style={fieldStyle(err.nombre)} />
           </Field>
 
-          <View style={{ flexDirection: 'row', gap: 11 }}>
-            <View style={{ flex: 1 }}>
-              <Field label={t.ficha.birthDate}>
-                <TextInput value={fecha} onChangeText={(v) => { setFecha(v); setSuccess(false); }}
-                  placeholder={t.ficha.birthDatePlaceholder} placeholderTextColor="#aab4b3" keyboardType="numeric" style={s.input} />
-              </Field>
-            </View>
-            <View style={{ width: 112 }}>
-              <Field label={t.ficha.recordNumber} required>
-                <TextInput value={nhc} onChangeText={(v) => { setNhc(v); setErr((e) => ({ ...e, nhc: false })); setSuccess(false); }}
-                  placeholder={t.ficha.recordNumberPlaceholder} placeholderTextColor="#aab4b3" style={fieldStyle(err.nhc)} />
-              </Field>
-            </View>
-          </View>
-          {err.nhc && <Text style={s.errText}>{t.ficha.recordNumberRequired}</Text>}
+          <Field label={t.ficha.birthDate}>
+            <TextInput value={fecha} onChangeText={(v) => { setFecha(v); setSuccess(false); }}
+              placeholder={t.ficha.birthDatePlaceholder} placeholderTextColor="#aab4b3" keyboardType="numeric" style={s.input} />
+          </Field>
 
           <Text style={s.label}>{t.ficha.gender}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
