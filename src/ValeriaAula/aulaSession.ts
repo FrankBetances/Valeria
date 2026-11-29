@@ -17,10 +17,11 @@ import { STORAGE_KEYS } from '../valeriaTheme';
 import { readEncryptedJSON, writeEncryptedJSON } from '../valeriaCrypto';
 import {
   type PatientRecord, type PreviousProfileBox,
-  saveActivePatient, setStudentTurnLive, restoreOrphanStudentProfile,
+  saveActivePatient, setStudentTurnLive, restoreOrphanStudentProfile, restoreAulaLocale,
 } from '../valeriaPatients';
 import { withLock } from '../valeriaFollowUp';
 import type { Alumno } from './aulaTypes';
+import { getLocale, setLocale, isLocale } from '../valeriaLocale';
 
 /**
  * Empieza el turno de `alumno`: guarda el perfil activo de la familia (solo la
@@ -33,12 +34,19 @@ export function beginStudentTurn(alumno: Alumno): Promise<boolean> {
       const actual = await readEncryptedJSON<PatientRecord>(STORAGE_KEYS.registro);
       // Un perfil de alumno huérfano nunca es «el previo» de la familia.
       const prev = actual && typeof actual === 'object' && actual.kind !== 'alumno' ? actual : null;
-      const box: PreviousProfileBox = { prev };
+      const box: PreviousProfileBox = { prev, prevLocale: getLocale() };
       if (!(await writeEncryptedJSON(STORAGE_KEYS.aulaPerfilPrevio, box))) return false;
     }
     const perfil: PatientRecord = { pid: alumno.pid, nombre: alumno.alias, kind: 'alumno', lingua: alumno.lingua, ...(alumno.grupo ? { grupo: true } : {}) };
     const { ok } = await saveActivePatient(perfil);
-    if (ok) setStudentTurnLive(true);
+    if (ok) {
+      setStudentTurnLive(true);
+      // El idioma de trabajo del alumno manda en sus ejercicios (como al elegir
+      // un perfil familiar en ValeriaPatientSelectScreen). Se devuelve al salir.
+      if (isLocale(alumno.lingua) && alumno.lingua !== getLocale()) {
+        try { await setLocale(alumno.lingua); } catch (e) { /* noop */ }
+      }
+    }
     return ok;
   });
 }
@@ -48,6 +56,7 @@ export function endAulaSession(): Promise<boolean> {
   return withLock(STORAGE_KEYS.aulaPerfilPrevio, async () => {
     setStudentTurnLive(false);
     const box = await readEncryptedJSON<PreviousProfileBox>(STORAGE_KEYS.aulaPerfilPrevio);
+    await restoreAulaLocale(box);
     if (box && box.prev && typeof box.prev === 'object') {
       if (!(await writeEncryptedJSON(STORAGE_KEYS.registro, box.prev))) return false;
     } else {

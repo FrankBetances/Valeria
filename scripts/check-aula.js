@@ -288,11 +288,15 @@ async function main() {
   await check('c · tras endAulaSession() vuelve el perfil familiar previo', async () => {
     reset();
     await patients.saveActivePatient(familia);
-    const A = await alta('Sol');
+    const loc = load('src/valeriaLocale.ts');
+    await loc.setLocale('es');
+    const A = await alta('Sol'); // idioma de trabajo: gl
     await aula.beginStudentTurn(A);
     await aula.beginStudentTurn(A);
     assert.strictEqual((await patients.readActivePatient()).kind, 'alumno');
+    assert.strictEqual(loc.getLocale(), 'gl', 'el turno no aplica el idioma de trabajo del alumno');
     assert.strictEqual(await aula.endAulaSession(), true);
+    assert.strictEqual(loc.getLocale(), 'es', 'al salir del aula no vuelve la variedad anterior');
     const act = await patients.readActivePatient();
     assert.strictEqual(act.nombre, 'Leo'); assert.strictEqual(act.pid, familia.pid);
     assert.strictEqual(mem.has(K.aulaPerfilPrevio), false, 'no queda copia del perfil previo');

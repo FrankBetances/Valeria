@@ -10,6 +10,7 @@
 //   datos de seguimiento y consentimiento de RA desde la semilla anterior.
 // ============================================================================
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getLocale, setLocale, isLocale, type Locale } from './valeriaLocale';
 import { STORAGE_KEYS } from './valeriaTheme';
 import {
   readEncryptedJSON,
@@ -127,7 +128,18 @@ export function setStudentTurnLive(live: boolean): void { studentTurnLive = live
 export function isStudentTurnLive(): boolean { return studentTurnLive; }
 
 /** Contenedor cifrado del perfil previo. `prev: null` = no había perfil activo. */
-export interface PreviousProfileBox { prev: PatientRecord | null }
+export interface PreviousProfileBox {
+  prev: PatientRecord | null;
+  /** Variedad de la app antes del primer turno: el turno pone la del alumno y al salir se devuelve. */
+  prevLocale?: Locale;
+}
+
+/** Devuelve la variedad que había antes del aula (si se guardó). */
+export async function restoreAulaLocale(box: PreviousProfileBox | null): Promise<void> {
+  if (box && isLocale(box.prevLocale) && box.prevLocale !== getLocale()) {
+    try { await setLocale(box.prevLocale); } catch (e) { /* noop */ }
+  }
+}
 
 /**
  * Si el perfil activo es de alumno y NO hay un turno vivo en este proceso, lo
@@ -139,6 +151,7 @@ export async function restoreOrphanStudentProfile(): Promise<boolean> {
   const active = await readEncryptedJSON<PatientRecord>(STORAGE_KEYS.registro);
   if (!active || typeof active !== 'object' || active.kind !== 'alumno') return false;
   const box = await readEncryptedJSON<PreviousProfileBox>(STORAGE_KEYS.aulaPerfilPrevio);
+  await restoreAulaLocale(box);
   if (box && box.prev && typeof box.prev === 'object') {
     await writeEncryptedJSON(STORAGE_KEYS.registro, box.prev);
   } else {

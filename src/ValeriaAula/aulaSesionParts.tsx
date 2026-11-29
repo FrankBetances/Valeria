@@ -276,7 +276,7 @@ export const HoldToExit: React.FC<{ a: AulaTextos; ms?: number; onComplete: () =
 };
 
 // ── Estrellas del aula ─────────────────────────────────────────────────────
-/** Estrella grande que aparece, crece un poco y se va. Cambia `disparo` para repetirla. */
+/** Estrella que aparece arriba, crece un poco y se va. Arriba y pequeña: no tapa la hoja ni el ejercicio (R18). Cambia `disparo` para repetirla. */
 export const StarBurst: React.FC<{ disparo: number }> = ({ disparo }) => {
   const sc = useSharedValue(0.2);
   const op = useSharedValue(0);
@@ -291,7 +291,7 @@ export const StarBurst: React.FC<{ disparo: number }> = ({ disparo }) => {
   return (
     <View style={sb.layer} pointerEvents="none">
       <Animated.View style={st}>
-        <Star size={120} color="#e0a800" fill="#ffd23f" strokeWidth={2} />
+        <Star size={64} color="#e0a800" fill="#ffd23f" strokeWidth={2} />
       </Animated.View>
     </View>
   );
@@ -392,7 +392,7 @@ const ho = StyleSheet.create({
 });
 
 const sb = StyleSheet.create({
-  layer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  layer: { position: 'absolute', top: 14, left: 0, right: 0, alignItems: 'center' },
 });
 
 const sp = StyleSheet.create({
