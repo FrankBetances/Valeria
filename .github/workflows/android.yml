@@ -435,6 +435,14 @@ jobs:
       - name: Comprobar PAUTA2, recordatorios de pauta, voz de casa e informe HTML (P6)
         run: node scripts/check-p6.js
 
+      # Modo aula (P3/P4): el alumno es solo un alias, las pantallas del aula
+      # llevan ScreenHeader, el historial va etiquetado por `pid`, la
+      # gamificación de las familias sigue en @valeria_juego, las claves aula.*
+      # existen en los cuatro idiomas y el turno de un alumno restaura el perfil
+      # familiar (también tras un cierre a mitad de turno).
+      - name: Comprobar el Modo aula (datos, historial por alumno, perfil previo)
+        run: node scripts/check-aula.js
+
       - name: Comprobar tipos
         run: npm run typecheck
 

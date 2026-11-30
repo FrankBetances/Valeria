@@ -122,7 +122,10 @@
   .flowmap .node.violet{ border-color:var(--violet); color:var(--violet-dark); }
   .flowmap .arrow{ color:var(--primary); font-weight:800; }
 
-  .footer-note{ margin-top:20px; padding-top:10px; border-top:1px solid var(--border); color:var(--muted); font-size:9pt; }
+  /* El anexo cabe en una página con su figura: sin esto, la figura o el pie caían solos a una hoja nueva (R40). */
+  .anexo{ font-size:9.5pt; line-height:1.4; }
+  .anexo .shots{ margin-top:6px; }
+  .footer-note{ margin-top:8px; padding-top:6px; page-break-before:avoid; break-before:avoid; border-top:1px solid var(--border); color:var(--muted); font-size:9pt; }
   .stars{ color:var(--star); letter-spacing:1px; }
 
   /* ---------- Capturas de pantalla ----------
@@ -143,6 +146,12 @@
     width:100%; display:block; border-radius:12px; border:1px solid var(--border);
     box-shadow:0 4px 14px rgba(11,18,32,.10);
   }
+  /* Capítulo «Modo aula»: las capturas altas se recortan a 68 mm (arriba por defecto,
+     abajo en el informe para que se vea el QR) y así ninguna galería deja media página en blanco. */
+  .aula .shot img{ height:68mm; object-fit:cover; object-position:top; }
+  .aula .shot.bottom img{ object-position:bottom; }
+  .aula .shot.free{ width:62mm; }
+  .aula .shot.free img{ height:auto; }
   .shot figcaption{ margin-top:5px; font-size:8.5pt; font-weight:700; color:var(--ink2); line-height:1.35; }
   .shot figcaption .fig{ color:var(--primary-dark); font-weight:800; }
 
@@ -208,6 +217,8 @@
     <li><span class="num">6</span><span class="txt">Idiomas y voces</span></li>
     <li><span class="num">7</span><span class="txt">Privacidad: qué se guarda y qué no</span></li>
     <li><span class="num">8</span><span class="txt">Si algo va mal</span></li>
+    <li class="section-label">Para el docente</li>
+    <li><span class="num">9</span><span class="txt">Modo aula</span></li>
     <li class="section-label">Anexo</li>
     <li><span class="num">A</span><span class="txt">El peluche Lúa</span></li>
   </ul>
@@ -1073,7 +1084,162 @@
 </section>
 
 <!-- ================= ANEXO ================= -->
-<section class="page-break">
+<!-- ================= Modo aula ================= -->
+<section class="page-break aula">
+  <div class="chapter-kicker">Capítulo 9</div>
+  <h2 class="chapter">Modo aula</h2>
+  <p style="margin-top:12px">Para maestras y maestros de educación especial (PT, AL, aula TEA o aula específica) que trabajan con
+  varios alumnos en el mismo aparato. Se entra con <strong>«Soy docente · Modo aula»</strong> en la Bienvenida y no cambia nada
+  de lo que ven las familias. De cada alumno solo se guarda un <strong>alias</strong>, un avatar y, si quieres, apoyos
+  pedagógicos; todo va cifrado en el aparato y sin servidor. El centro educativo es el responsable de esos datos.</p>
+  <div class="callout warn">
+    <div class="lbl">Sobre las capturas</div>
+    <p style="margin:4px 0 0">Son de la versión web de prueba, con alumnos y registros de ejemplo. Este módulo no se ha visto todavía en un aparato Android.</p>
+  </div>
+
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Entrar al aula y conocer el Hub</span><span class="who pro">Docente</span></div>
+    <div class="tb">
+      <ol class="steps">
+        <li>En la Bienvenida, pulsar <strong>«Soy docente · Modo aula»</strong>.</li>
+        <li>La primera vez, crear un <strong>PIN de docente</strong> de 4 a 6 cifras y repetirlo. Después se pide para entrar y para salir. Cinco fallos seguidos bloquean el PIN cinco minutos.</li>
+        <li>El <strong>Hub</strong> muestra arriba la <strong>«Sesión de hoy»</strong> (la rutina del día de la semana, o «Prepara la sesión»), debajo los alumnos —un punto naranja marca los que llevan más de 7 días sin registro— y los accesos a Rutinas, Seguimiento y Formación. El nombre del aula se cambia con «Cambiar nombre».</li>
+        <li>Para salir, <strong>«Salir del modo aula»</strong> y el PIN.</li>
+      </ol>
+      <div class="shots">
+        <figure class="shot"><img src="screenshots/aula-bienvenida-es-390.png" alt="Bienvenida con el botón de docente"><figcaption><span class="fig"></span> · El acceso, debajo de «Comenzar».</figcaption></figure>
+        <figure class="shot"><img src="screenshots/aula-pin-crear-es-390.png" alt="Crear el PIN de docente"><figcaption><span class="fig"></span> · La primera vez se crea el PIN.</figcaption></figure>
+        <figure class="shot"><img src="screenshots/aula-hub-es-390.png" alt="Hub del aula"><figcaption><span class="fig"></span> · Sesión de hoy, alumnos y accesos.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Dar de alta a los alumnos y elegir sus apoyos</span><span class="who pro">Docente</span></div>
+    <div class="tb">
+      <ol class="steps">
+        <li>En el Hub, tocar <strong>«+ Añadir»</strong>.</li>
+        <li>Escribir un <strong>alias</strong> (nunca el nombre real ni datos de salud: la pantalla lo recuerda), elegir un avatar (12 iconos y 6 colores) y la lengua de trabajo.</li>
+        <li>Marcar, si hacen falta, los <strong>apoyos</strong>: pictogramas, espera larga, sin ruido, respuesta señalando y pantalla simple. Cada uno explica qué hace.</li>
+        <li>Para borrar a un alumno, <strong>«Eliminar alumno»</strong>: se borran también sus registros, su progreso y su historial.</li>
+      </ol>
+      <p style="margin-top:8px">Los apoyos se aplican sin tocar los ejercicios: «sin ruido» oculta del catálogo las actividades con ruido de fondo, «pantalla simple» enseña un paso cada vez, «espera larga» duplica el temporizador de transición y los otros dos aparecen como recordatorio al empezar el turno.</p>
+      <div class="shots">
+        <figure class="shot"><img src="screenshots/aula-alumno-es-390.png" alt="Alta de un alumno"><figcaption><span class="fig"></span> · Alias, avatar, lengua y apoyos.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Preparar el plan de la sesión</span><span class="who pro">Docente</span></div>
+    <div class="tb">
+      <ol class="steps">
+        <li>En el Hub, <strong>«Rutinas»</strong> o la tarjeta de la sesión de hoy abren el <strong>Plan de sesión</strong>.</li>
+        <li>Poner un título y elegir de <strong>3 a 6 actividades</strong> del catálogo (con buscador por área). Con los botones de flecha se suben, bajan o quitan.</li>
+        <li>Marcar los alumnos: uno, varios o todos.</li>
+        <li>Elegir el modo: <strong>Por turnos</strong>, <strong>Pizarra</strong> o <strong>Rincón autónomo</strong>. En el rincón autónomo solo se elige <strong>un alumno</strong>: si había varios marcados, se queda el primero y una línea lo avisa.</li>
+        <li><strong>«Empezar ahora»</strong> o <strong>«Guardar como rutina»</strong>, con día de la semana opcional para que salga como «Sesión de hoy».</li>
+      </ol>
+      <div class="shots">
+        <figure class="shot"><img src="screenshots/aula-plan-es-390.png" alt="Plan de sesión"><figcaption><span class="fig"></span> · Alumnos, pasos y modo.</figcaption></figure>
+        <figure class="shot"><img src="screenshots/aula-plan-autonomo-es-390.png" alt="Plan en modo rincón autónomo"><figcaption><span class="fig"></span> · En rincón autónomo, un solo alumno.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Sesión por turnos y registro de ayudas</span><span class="who pro">Docente</span></div>
+    <div class="tb">
+      <ol class="steps">
+        <li>Arriba va la <strong>agenda «primero → después»</strong>: la actividad actual resaltada y las hechas tachadas.</li>
+        <li>Antes de cada paso hay un <strong>temporizador visual</strong> de 10 segundos (20 con «espera larga») que se puede saltar.</li>
+        <li>Lúa anuncia <strong>«Le toca a …»</strong>. Al tocar <strong>«Empezar»</strong>, el aparato trabaja con el perfil de ese alumno y abre la actividad.</li>
+        <li>Al volver, aparece la <strong>hoja de registro</strong> de un toque: <strong>Logrado</strong>, <strong>Con ayuda</strong> o <strong>No logrado</strong>. Con ayuda, se indica cuál: física, modelado, gestual, verbal o visual. La nota es opcional y sin datos personales.</li>
+        <li>Con <strong>«Siguiente alumno»</strong> o <strong>«Siguiente paso»</strong> sigue la sesión. Al final, un resumen y <strong>«Guardar y volver al aula»</strong>.</li>
+      </ol>
+      <p style="margin-top:8px">Si el plan cambia sobre la marcha, el botón <strong>Docente</strong> permite saltar o reordenar los pasos que quedan y Lúa avisa al grupo con «Cambio de plan».</p>
+      <div class="shots">
+        <figure class="shot"><img src="screenshots/aula-sesion-transicion-es-390.png" alt="Transición con temporizador"><figcaption><span class="fig"></span> · Temporizador antes de cada paso.</figcaption></figure>
+        <figure class="shot"><img src="screenshots/aula-sesion-turnos-es-390.png" alt="Turno de un alumno"><figcaption><span class="fig"></span> · Lúa anuncia a quién le toca.</figcaption></figure>
+        <figure class="shot"><img src="screenshots/aula-sesion-registro-es-390.png" alt="Hoja de registro con ayuda"><figcaption><span class="fig"></span> · Registro de un toque y tipo de ayuda.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Pizarra: actividad de grupo proyectada</span><span class="who pro">Docente</span></div>
+    <div class="tb">
+      <ol class="steps">
+        <li>Elegir el modo <strong>Pizarra</strong> en el plan. La letra se agranda (×1,4) y los controles del docente quedan plegados en el botón <strong>«Docente»</strong>, arriba a la derecha.</li>
+        <li>Lo que hace el grupo se guarda en un <strong>perfil de grupo</strong> del aula, no en el de ningún alumno ni en el de la familia.</li>
+        <li>Los «Logrado» se siguen registrando por alumno en la hoja y cada uno suma una <strong>estrella del aula</strong> para todos.</li>
+      </ol>
+      <div class="shots">
+        <figure class="shot"><img src="screenshots/aula-sesion-pizarra-turno-es-390.png" alt="Pizarra"><figcaption><span class="fig"></span> · Letra grande y estrellas del aula.</figcaption></figure>
+        <figure class="shot"><img src="screenshots/aula-sesion-pizarra-estrellas-es-390.png" alt="Estrella del aula"><figcaption><span class="fig"></span> · Cada «Logrado» suma una estrella.</figcaption></figure>
+        <figure class="shot"><img src="screenshots/aula-sesion-docente-es-390.png" alt="Controles del docente"><figcaption><span class="fig"></span> · Los controles, plegados en «Docente».</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Rincón autónomo: un alumno trabaja solo</span><span class="who pro">Docente</span></div>
+    <div class="tb">
+      <ol class="steps">
+        <li>Elegir <strong>Rincón autónomo</strong> y un solo alumno. Se oculta la navegación hacia atrás.</li>
+        <li>Para salir hay que <strong>mantener pulsado 2 segundos</strong> y poner el PIN del docente.</li>
+        <li>Al terminar, el alumno ve que ha acabado y <strong>el docente revisa el resultado</strong> con su PIN y completa el registro.</li>
+      </ol>
+      <div class="shots">
+        <figure class="shot"><img src="screenshots/aula-sesion-autonomo-es-390.png" alt="Rincón autónomo"><figcaption><span class="fig"></span> · Sin salida: hace falta el PIN.</figcaption></figure>
+        <figure class="shot"><img src="screenshots/aula-sesion-autonomo-pulsando-es-390.png" alt="Pulsación larga para salir"><figcaption><span class="fig"></span> · Mantener pulsado 2 segundos.</figcaption></figure>
+        <figure class="shot"><img src="screenshots/aula-sesion-autonomo-fin-es-390.png" alt="Final del rincón autónomo"><figcaption><span class="fig"></span> · Al terminar, revisa el docente.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Seguimiento: por alumno y por grupo</span><span class="who pro">Docente</span></div>
+    <div class="tb">
+      <ol class="steps">
+        <li>En el Hub, <strong>«Seguimiento del grupo»</strong>.</li>
+        <li><strong>Por alumno:</strong> sesiones, actividades y logrados de las últimas 8 semanas, y la <strong>curva de ayudas</strong>: barras apiladas por semana con Logrado, Con ayuda y No logrado (con leyenda y cifras).</li>
+        <li>Debajo, la <strong>ayuda que más se usa</strong> y una frase prudente que compara las 4 últimas semanas con las 4 anteriores: «Menos ayuda que el mes anterior», «Más ayuda…», «Una ayuda parecida…» o, con pocos registros, que aún no se puede comparar. Es un cálculo con tus registros, no una evaluación.</li>
+        <li><strong>Por grupo:</strong> las actividades con más «Logrado» y los alumnos sin registro en 7 días.</li>
+        <li>Si aún no hay registros, la pantalla explica de dónde salen y lleva a preparar una sesión.</li>
+      </ol>
+      <div class="shots">
+        <figure class="shot"><img src="screenshots/aula-seguimiento-alumno-es-390.png" alt="Seguimiento por alumno"><figcaption><span class="fig"></span> · Curva de ayudas y tendencia.</figcaption></figure>
+        <figure class="shot"><img src="screenshots/aula-seguimiento-grupo-es-390.png" alt="Seguimiento de grupo"><figcaption><span class="fig"></span> · Actividades y alumnos sin registro.</figcaption></figure>
+        <figure class="shot"><img src="screenshots/aula-seguimiento-vacio-es-390.png" alt="Seguimiento sin registros"><figcaption><span class="fig"></span> · Sin registros: cómo se crean.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Informe del periodo y nota para la familia</span><span class="who pro">Docente</span></div>
+    <div class="tb">
+      <ol class="steps">
+        <li>En Seguimiento, <strong>«Informe del periodo»</strong>. Elegir de quién (un alumno o todo el grupo) y el periodo (4 u 8 semanas).</li>
+        <li>La pantalla muestra el texto —alias, actividades y resumen de ayudas, sin datos clínicos— y <strong>«Compartir el informe»</strong> abre la hoja de compartir del sistema.</li>
+        <li>Debajo hay un <strong>QR corto</strong> con el resumen (solo alias y recuentos) para pasarlo a otro aparato con la cámara.</li>
+        <li>Para la familia, en el panel de un alumno, <strong>«Nota para la familia»</strong> prepara un texto con lo trabajado esta semana, que se envía por el canal que use el centro.</li>
+      </ol>
+      <p style="margin-top:8px">La nota para la familia es solo texto: no es una pauta firmada de Valeria+ y no cambia nada en los módulos de las familias.</p>
+      <div class="shots">
+        <figure class="shot bottom"><img src="screenshots/aula-informe-es-390.png" alt="Informe con QR"><figcaption><span class="fig"></span> · Texto del informe y QR.</figcaption></figure>
+        <figure class="shot free"><img src="screenshots/aula-nota-casa-es-390.png" alt="Nota para la familia"><figcaption><span class="fig"></span> · Nota para la familia.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Formación: «En el aula»</span><span class="who pro">Docente</span></div>
+    <div class="tb">
+      <ol class="steps">
+        <li>En el Hub, <strong>«Formación»</strong> lleva directo al dominio <strong>«En el aula»</strong> de Academy.</li>
+        <li>Reúne las cápsulas que ya existen de TEA, dislexia, hipoacusia (sus guías de dispositivos, que se abren en su hoja) y signos, ordenadas para quien enseña. Cada una suma su XP en su dominio de siempre.</li>
+      </ol>
+      <div class="shots">
+        <figure class="shot"><img src="screenshots/aula-formacion-es-390.png" alt="Dominio En el aula"><figcaption><span class="fig"></span> · Cápsulas de TEA, dislexia, hipoacusia y signos.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-break anexo">
   <div class="chapter-kicker">Anexo</div>
   <h2 class="chapter">El peluche Lúa</h2>
 
@@ -1107,7 +1273,7 @@
   aparato aparece con la flor y la pajarita. Si la acaricia, ronronea en los dos sitios. Una comprobación automática
   impide compilar si los dos lados se desvían.</p>
   <div class="shots">
-    <figure class="shot sm"><img src="screenshots/lua-panel-240.png" alt="Caras del panel del aparato"><figcaption><span class="fig"></span> · Tres caras del panel del aparato, salidas de la misma rejilla de píxeles que dibuja a Lúa en la app.</figcaption></figure>
+    <figure class="shot sm" style="width:70mm"><img src="screenshots/lua-panel-240.png" alt="Caras del panel del aparato"><figcaption><span class="fig"></span> · Tres caras del panel del aparato, salidas de la misma rejilla de píxeles que dibuja a Lúa en la app.</figcaption></figure>
   </div>
 
 </section>

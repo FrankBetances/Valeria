@@ -20,6 +20,8 @@ import { BlockIcon } from './ValeriaBlockIcons';
 import { useT } from './i18n';
 import { KidButton } from './ui/KidButton';
 import { FONT } from './ui/fonts';
+import { Button } from './components/ui/button';
+import { Text as UiText } from './components/ui/text';
 // import logoWhite from '../../assets/valeria-logo-white.png';
 
 export const ValeriaWelcomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
@@ -118,6 +120,13 @@ export const ValeriaWelcomeScreen: React.FC<{ navigation: any }> = ({ navigation
 
       <Animated.View style={[s.actions, contentStyle]}>
         <KidButton label={t.welcome.start} onPress={() => navigation.navigate('Credits')} />
+        {/* Modo aula: botón secundario, debajo del de empezar. El texto va en tinta oscura (15:1) sobre el fondo claro del botón. */}
+        <Button
+          variant="secondary" onPress={() => navigation.navigate('AulaPin', { para: 'entrar' })}
+          accessibilityLabel={t.aula.welcomeBtnA11y} className="mt-4 h-12 rounded-2xl bg-white/90"
+        >
+          <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.bodyBlack }} numberOfLines={1}>{t.aula.welcomeBtn}</UiText>
+        </Button>
         <View style={s.trust}>
           <BlockIcon name="lock" color="#0b1220" size={13} />
           <Text style={s.trustTxt}>{t.welcome.trust}</Text>

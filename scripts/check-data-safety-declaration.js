@@ -43,7 +43,7 @@ const ok = (msg) => console.log('  ✓ ' + msg);
 // Campos de la ficha del paciente. Los enumera §3.2 del documento y la fila
 // «Ficha del paciente» de las dos políticas.
 const CAMPOS_FICHA = [
-  'pid', 'nombre', 'fecha', 'nhc', 'genero', 'tutor', 'vinculo',
+  'pid', 'nombre', 'fecha', 'genero', 'tutor', 'vinculo',
   'email', 'tel', 'patologia', 'medico', 'logopeda',
   'lingua', 'seseo',
 ];

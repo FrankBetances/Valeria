@@ -15,6 +15,10 @@
 // poder compilarlo y ejecutarlo sin react-native ni expo.
 // ============================================================================
 import { MINIMAL_PAIRS } from './valeriaMinimalPairs';
+import { ES as UI_ES } from './i18n/strings.es';
+import { GL as UI_GL } from './i18n/strings.gl';
+import { EN as UI_EN } from './i18n/strings.en';
+import { CA as UI_CA } from './i18n/strings.ca';
 import { enumerateLuaAdventureSpeech } from './AventurasLua/Catalog/luaVoiceLines';
 import { MINIMAL_PAIRS_GL } from './valeriaMinimalPairsGl';
 import { MINIMAL_PAIRS_EU } from './valeriaMinimalPairsEu';
@@ -541,6 +545,17 @@ export function buildVoiceCorpus(): VoiceCorpusEntry[] {
     addEn('slow', cue, 'escritura/letra');
     addCa('slow', cue, 'escritura/letra');
     addDo('slow', cue, 'escritura/letra');
+  }
+
+  // Modo aula: las tres frases fijas de Lúa en la sesión (src/ValeriaAula/aulaVoz.ts),
+  // en la lengua de trabajo del alumno. El alias del alumno NO se locuta: ningún
+  // nombre elegido por el docente puede tener audio pregenerado.
+  const AULA_UI: Array<[VoiceLang, typeof UI_ES]> = [['es', UI_ES], ['gl', UI_GL], ['en', UI_EN], ['ca', UI_CA]];
+  for (const [lang, ui] of AULA_UI) {
+    const addL = mkAdd(lang);
+    addL('child', ui.aula.sayTurn, 'aula/lua');
+    addL('child', ui.aula.sayChange, 'aula/lua');
+    addL('child', ui.aula.sayAula, 'aula/lua');
   }
 
   return Array.from(entries.values());

@@ -24,6 +24,8 @@
 // ============================================================================
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from './valeriaTheme';
+import { activeStudentPid, pidHashForLink } from './valeriaPatients';
+import { readEncryptedJSON, writeEncryptedJSON } from './valeriaCrypto';
 // Solo tipos: no arrastra React ni react-native-svg a este módulo.
 import type { AwardGlyph, AwardTier } from './ValeriaPixelAwards';
 
@@ -109,13 +111,38 @@ const EMPTY: GameState = { xp: 0, streak: 0, bestStreak: 0, lastDay: '', session
 const dayKey = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export const loadGame = async (): Promise<GameState> => {
+// Modo aula (P4.2): si el perfil activo es un alumno, su XP e insignias viven
+// en su propia clave cifrada. Para las familias NO cambia nada: `@valeria_juego`.
+const studentGameKey = (pid: string): string => `${STORAGE_KEYS.aulaJuego}_${pidHashForLink(pid)}`;
+
+const activeStudentGameKey = async (): Promise<string | null> => {
+  try {
+    const pid = await activeStudentPid();
+    return pid ? studentGameKey(pid) : null;
+  } catch (e) { return null; }
+};
+
+/** Estado de juego de un alumno concreto (panel de seguimiento del aula). */
+export const loadStudentGame = async (pid: string): Promise<GameState> => {
+  const g = await readEncryptedJSON<Partial<GameState>>(studentGameKey(pid));
+  return { ...EMPTY, ...(g && typeof g === 'object' ? g : {}) };
+};
+
+export const studentGameStorageKey = studentGameKey;
+
+const loadGameFor = async (studentKey: string | null): Promise<GameState> => {
+  if (studentKey) {
+    const g = await readEncryptedJSON<Partial<GameState>>(studentKey);
+    return { ...EMPTY, ...(g && typeof g === 'object' ? g : {}) };
+  }
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEYS.juego);
     if (raw) return { ...EMPTY, ...JSON.parse(raw) };
   } catch (e) { /* almacenamiento no disponible */ }
   return { ...EMPTY };
 };
+
+export const loadGame = async (): Promise<GameState> => loadGameFor(await activeStudentGameKey());
 
 // Racha "viva": si el último día registrado no es ni hoy ni ayer, la racha visible es 0.
 export const liveStreak = (g: GameState): number => {
@@ -135,7 +162,8 @@ const daysBetween = (from: string, to: string): number => {
 };
 
 export const registerSession = async (avg: number, exercises: number): Promise<SessionReward> => {
-  const g = await loadGame();
+  const studentKey = await activeStudentGameKey();
+  const g = await loadGameFor(studentKey);
   const now = new Date();
   const today = dayKey(now);
   const yesterday = dayKey(new Date(Date.now() - 86400000));
@@ -202,9 +230,13 @@ export const registerSession = async (avg: number, exercises: number): Promise<S
   tryUnlock('regreso', gapDays >= 7);
   tryUnlock('nivel10', level >= 10);
 
-  try {
-    await AsyncStorage.setItem(STORAGE_KEYS.juego, JSON.stringify(g));
-  } catch (e) { /* almacenamiento no disponible */ }
+  if (studentKey) {
+    await writeEncryptedJSON(studentKey, g);
+  } else {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEYS.juego, JSON.stringify(g));
+    } catch (e) { /* almacenamiento no disponible */ }
+  }
 
   return {
     xpGained,

@@ -10,6 +10,7 @@
 //   datos de seguimiento y consentimiento de RA desde la semilla anterior.
 // ============================================================================
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getLocale, setLocale, isLocale, type Locale } from './valeriaLocale';
 import { STORAGE_KEYS } from './valeriaTheme';
 import {
   readEncryptedJSON,
@@ -37,6 +38,8 @@ export interface PatientRecord {
   logopeda?: string;
   lingua?: string;
   seseo?: boolean;
+  /** Modo aula: perfil temporal de un alumno durante su turno (P4.3). Las familias nunca lo llevan. */
+  kind?: 'alumno';
   [k: string]: any;
 }
 
@@ -112,13 +115,79 @@ async function ensurePidOnPatient(ficha: PatientRecord): Promise<{ record: Patie
   return { record: { ...ficha, pid }, changed: true };
 }
 
+// ── Modo aula: turno de un alumno (P4.3) ────────────────────────────────────
+// Durante el turno el perfil activo es `{ kind: 'alumno' }` y el de la familia
+// (si lo había) espera en `STORAGE_KEYS.aulaPerfilPrevio`. El indicador vive
+// SOLO en memoria: si la app se cierra a mitad de turno, al volver a arrancar
+// vale `false` y el perfil de alumno que siga activo es huérfano; se sustituye
+// por el previo. Lo llaman `readActivePatient`, `activeStudentPid` y el
+// arranque del aula (`recoverAulaSession`).
+let studentTurnLive = false;
+
+export function setStudentTurnLive(live: boolean): void { studentTurnLive = live; }
+export function isStudentTurnLive(): boolean { return studentTurnLive; }
+
+/** Contenedor cifrado del perfil previo. `prev: null` = no había perfil activo. */
+export interface PreviousProfileBox {
+  prev: PatientRecord | null;
+  /** Variedad de la app antes del primer turno: el turno pone la del alumno y al salir se devuelve. */
+  prevLocale?: Locale;
+}
+
+/** Devuelve la variedad que había antes del aula (si se guardó). */
+export async function restoreAulaLocale(box: PreviousProfileBox | null): Promise<void> {
+  if (box && isLocale(box.prevLocale) && box.prevLocale !== getLocale()) {
+    try { await setLocale(box.prevLocale); } catch (e) { /* noop */ }
+  }
+}
+
+/**
+ * Si el perfil activo es de alumno y NO hay un turno vivo en este proceso, lo
+ * sustituye por el previo guardado (o lo retira si no había previo). Devuelve
+ * `true` si restauró algo. Para una familia (sin `kind`) no lee nada más.
+ */
+export async function restoreOrphanStudentProfile(): Promise<boolean> {
+  if (studentTurnLive) return false;
+  const active = await readEncryptedJSON<PatientRecord>(STORAGE_KEYS.registro);
+  if (!active || typeof active !== 'object' || active.kind !== 'alumno') return false;
+  const box = await readEncryptedJSON<PreviousProfileBox>(STORAGE_KEYS.aulaPerfilPrevio);
+  await restoreAulaLocale(box);
+  if (box && box.prev && typeof box.prev === 'object') {
+    await writeEncryptedJSON(STORAGE_KEYS.registro, box.prev);
+  } else {
+    try { await AsyncStorage.removeItem(STORAGE_KEYS.registro); } catch (e) { /* noop */ }
+  }
+  try { await AsyncStorage.removeItem(STORAGE_KEYS.aulaPerfilPrevio); } catch (e) { /* noop */ }
+  return true;
+}
+
+/**
+ * `pid` del alumno cuyo turno está en curso, o `null` si el perfil activo es de
+ * una familia (o no hay ninguno). Es lo que decide qué clave de juego se usa.
+ */
+export async function activeStudentPid(): Promise<string | null> {
+  const active = await readEncryptedJSON<PatientRecord>(STORAGE_KEYS.registro);
+  if (!active || typeof active !== 'object' || active.kind !== 'alumno') return null;
+  if (!studentTurnLive) {
+    await restoreOrphanStudentProfile();
+    return null;
+  }
+  return typeof active.pid === 'string' && active.pid.length >= 16 ? active.pid : null;
+}
+
 /**
  * Lee el paciente activo (`STORAGE_KEYS.registro`). Migra JSON antiguo o `v1:`
  * a `v2:` y asigna `pid` si faltaba. Devuelve `null` si no hay paciente activo.
  */
 export async function readActivePatient(): Promise<PatientRecord | null> {
-  const rawObj = await readEncryptedJSON<PatientRecord>(STORAGE_KEYS.registro);
+  let rawObj = await readEncryptedJSON<PatientRecord>(STORAGE_KEYS.registro);
   if (!rawObj || typeof rawObj !== 'object') return null;
+  if (rawObj.kind === 'alumno' && !studentTurnLive) {
+    // Turno de aula interrumpido (la app se cerró): vuelve el perfil previo.
+    await restoreOrphanStudentProfile();
+    rawObj = await readEncryptedJSON<PatientRecord>(STORAGE_KEYS.registro);
+    if (!rawObj || typeof rawObj !== 'object') return null;
+  }
   const { record, changed } = await ensurePidOnPatient(rawObj);
   if (changed) {
     await writeEncryptedJSON(STORAGE_KEYS.registro, record);
@@ -159,7 +228,8 @@ export async function readPatientsList(): Promise<PatientRecord[]> {
   let changed = false;
   if (list.length === 0) {
     const single = await readActivePatient();
-    if (single && (single.nombre || single.nhc)) {
+    // El alumno del aula es un perfil temporal: nunca entra en la lista de familias.
+    if (single && single.kind !== 'alumno' && (single.nombre || single.nhc)) {
       list = [single];
       changed = true;
     }
@@ -192,9 +262,30 @@ export async function readSessionHistory<T = any>(): Promise<T[]> {
   return Array.isArray(data) ? data : [];
 }
 
+/** Historial del aula (sesiones de alumnos), separado del de las familias. */
+export async function readAulaSessionHistory<T = any>(): Promise<T[]> {
+  const data = await readEncryptedJSON<T[]>(STORAGE_KEYS.aulaHistorial);
+  return Array.isArray(data) ? data : [];
+}
+
 export async function appendSessionHistory<T = any>(entry: T): Promise<boolean> {
+  // Cada entrada lleva el `pid` del perfil activo; las antiguas sin `pid` se
+  // leen igual. Las sesiones de un alumno del aula van a SU historial
+  // (`aulaHistorial`): si fueran al de la familia, en un aparato compartido
+  // saldrían en Resultados de la familia. `readActivePatient` ya ha devuelto el
+  // perfil previo si el turno quedó huérfano, así que un `kind: 'alumno'` aquí
+  // es un turno vivo.
+  const active = await readActivePatient();
+  const pid = active && typeof active.pid === 'string' ? active.pid : undefined;
+  const isObj = entry !== null && typeof entry === 'object' && !Array.isArray(entry);
+  const tagged = pid && isObj && !('pid' in (entry as object)) ? ({ ...entry, pid } as T) : entry;
+  if (active && active.kind === 'alumno') {
+    const aulaHist = await readAulaSessionHistory<T>();
+    aulaHist.push(tagged);
+    return writeEncryptedJSON(STORAGE_KEYS.aulaHistorial, aulaHist.slice(-2000));
+  }
   const hist = await readSessionHistory<T>();
-  hist.push(entry);
+  hist.push(tagged);
   return writeEncryptedJSON(STORAGE_KEYS.historial, hist);
 }
 

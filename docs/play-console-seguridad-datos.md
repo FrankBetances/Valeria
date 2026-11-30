@@ -114,7 +114,7 @@ contradigan aunque una lo mencione y la otra no.
 
 ### 3.2 Información personal (nombre, correo, teléfono, ID de usuario) — **no recopilada**
 
-Nombre del menor, fecha de nacimiento, NHC, sexo, tutor y vínculo, correo y teléfono
+Nombre del menor, fecha de nacimiento, sexo, tutor y vínculo, correo y teléfono
 de contacto, patología, médico y logopeda: los introduce el adulto y se quedan en
 AsyncStorage. Ni se transmiten ni existe backend al que subirlos (apartado 2). No hay
 identificador de usuario porque no hay usuarios: no hay registro ni acceso.

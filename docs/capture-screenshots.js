@@ -107,7 +107,6 @@ const pause = (page, ms) => page.waitForTimeout(ms);
   await pause(page, 400);
   await page.getByPlaceholder('Nombre del niño').fill('Lucía Martínez');
   await page.getByPlaceholder('DD / MM / AAAA').fill('12/04/2019');
-  await page.getByPlaceholder('HC-…').fill('HC-2093');
   await page.getByText('Niña', { exact: true }).click();
   await shot(page, '03-ficha-registro');
   console.log('03 ficha ✓');
