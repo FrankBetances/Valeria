@@ -1,0 +1,379 @@
+// ============================================================================
+// Valeria+ · Cartera del profesional (1/12/2026)
+//
+// Un aparato, pacientes sin límite. De cada paciente la cartera guarda SOLO
+// alias y edad (decisión de Frank): ni fecha de nacimiento, ni NHC, ni
+// contacto, ni diagnóstico. Lo demás es del vínculo (clave compartida y clave
+// pública de la familia), de la pauta que el profesional fija y de los
+// informes que la familia le devuelve.
+//
+//   · Alta: el profesional ESCANEA el QR de vínculo de la familia (sin ficha
+//     ni paciente activo en este aparato), o añade sin vínculo y vincula luego
+//     enseñando su propio QR.
+//   · Pase de consulta (`VALERIA-PASE1:`): un solo código con módulos, veces a
+//     la semana, fecha de revisión y nota para la familia.
+//   · Informe de la familia (`VALERIA-INFORME1:`): se busca el paciente por el
+//     `pidHash` del código; no hay que elegirlo antes.
+//
+// La `linkKey` de cada paciente va en el almacén seguro (`LINK_SK_PREFIX`),
+// igual que en el seguimiento de la familia. Todo cifrado en reposo.
+// ============================================================================
+import { STORAGE_KEYS } from './valeriaTheme';
+import {
+  randomBytes, randomHex, bytesToB64Url, b64UrlToBytes, getSecureItem, setSecureItem, deleteSecureItem,
+} from './valeriaCrypto';
+import {
+  FOLLOW_AREAS, FollowArea, LINK_SK_PREFIX, MAX_QR_CHARS, NOTE_URL_PREFIX, currentPro, ensureProSigningKeys,
+  finishLinkCode, parseLinkCode, readEnc, withLock, writeEnc,
+} from './valeriaFollowUp';
+import {
+  InformeWeek, PASE_NOTE_MAX, buildPase, openInforme, parseEnvelope, verifyEnvelope, weekPercent,
+} from './valeriaCarteraCodec';
+
+export const CARTERA_KEY = STORAGE_KEYS.cartera;
+export const ALIAS_MAX = 40;
+export const EDAD_MAX = 12;
+const MAX_INFORMES = 26;
+const MAX_PASES = 50;
+
+export interface CarteraPauta {
+  /** Veces por semana de cada módulo (0-14). */
+  c: Partial<Record<FollowArea, number>>;
+  /** Próxima revisión AAAA-MM-DD, o ''. */
+  r: string;
+  /** Nota para la familia. */
+  n: string;
+  /** Cuándo se guardó (ISO). */
+  t: string;
+}
+
+export interface InformeRecord {
+  i: string;
+  /** Cuándo lo firmó la familia (ISO). */
+  t: string;
+  since: string;
+  weeks: InformeWeek[];
+  /** Nota de la familia. */
+  n: string;
+  /** Ids de notas del profesional que la familia tiene. */
+  l: string[];
+}
+
+/** Lo único que la cartera guarda de cada paciente. El gate `check-cartera.js (d)` impide añadir identidad. */
+export interface CarteraEntry {
+  id: string;
+  alias: string;
+  edad: string;
+  /** '' mientras no hay vínculo. */
+  pidHash: string;
+  /** Clave pública de la familia; '' hasta que escanea nuestro QR y manda su primer informe. */
+  familyPubKey: string;
+  /** Cuándo se vinculó (ISO), o ''. */
+  vinculado: string;
+  pauta?: CarteraPauta;
+  pases: Array<{ i: string; t: string }>;
+  informes: InformeRecord[];
+  creado: string;
+}
+
+export const CARTERA_ENTRY_FIELDS: readonly string[] = [
+  'id', 'alias', 'edad', 'pidHash', 'familyPubKey', 'vinculado', 'pauta', 'pases', 'informes', 'creado',
+];
+
+const cleanAlias = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, ALIAS_MAX) : '');
+const cleanEdad = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, EDAD_MAX) : '');
+
+// ---- Almacén ----------------------------------------------------------------
+
+export async function listCartera(): Promise<CarteraEntry[]> {
+  const list = await readEnc<CarteraEntry[]>(CARTERA_KEY, []);
+  return Array.isArray(list) ? list : [];
+}
+
+export async function getCarteraEntry(id: string): Promise<CarteraEntry | null> {
+  return (await listCartera()).find((e) => e.id === id) ?? null;
+}
+
+async function mutate<R>(fn: (list: CarteraEntry[]) => { save: boolean; result: R }): Promise<{ saved: boolean; result: R }> {
+  return withLock(CARTERA_KEY, async () => {
+    const list = await listCartera();
+    const out = fn(list);
+    if (!out.save) return { saved: true, result: out.result };
+    return { saved: await writeEnc(CARTERA_KEY, list), result: out.result };
+  });
+}
+
+const newEntry = (alias: string, edad: string): CarteraEntry => ({
+  id: randomHex(6),
+  alias: cleanAlias(alias),
+  edad: cleanEdad(edad),
+  pidHash: '',
+  familyPubKey: '',
+  vinculado: '',
+  pases: [],
+  informes: [],
+  creado: new Date().toISOString(),
+});
+
+// ---- Alta -------------------------------------------------------------------
+
+/** Añade un paciente sin vínculo (se vincula después enseñando el QR del profesional). */
+export async function addPatientUnlinked(d: { alias: string; edad: string }): Promise<{ ok: boolean; entry?: CarteraEntry }> {
+  const entry = newEntry(d.alias, d.edad);
+  const { saved } = await mutate((list) => { list.push(entry); return { save: true, result: null }; });
+  return saved ? { ok: true, entry } : { ok: false };
+}
+
+/**
+ * Alta por escaneo del QR de la familia (`VALERIA-VINCULO1:`). No hace falta
+ * paciente activo ni ficha en este aparato. Si ese `pidHash` ya está en la
+ * cartera no se duplica: se actualizan la clave y la clave pública.
+ */
+export async function addPatientFromLinkCode(raw: string, d: { alias: string; edad: string }): Promise<
+  | { ok: true; entry: CarteraEntry; duplicate: boolean }
+  | { ok: false; reason: 'bad_format' | 'not_family' | 'save_error' }
+> {
+  const link = parseLinkCode(raw);
+  if (!link) return { ok: false, reason: 'bad_format' };
+  // La cartera verifica los informes con la clave de la familia: un vínculo
+  // firmado por otro profesional no sirve para esto.
+  if (link.role !== 'family') return { ok: false, reason: 'not_family' };
+  if (!(await setSecureItem(`${LINK_SK_PREFIX}${link.pidHash}`, link.linkKey))) return { ok: false, reason: 'save_error' };
+
+  const { saved, result } = await mutate((list) => {
+    const found = list.find((e) => e.pidHash === link.pidHash);
+    if (found) {
+      found.familyPubKey = link.pubKey;
+      if (!found.vinculado) found.vinculado = new Date().toISOString();
+      return { save: true, result: { entry: found, duplicate: true } };
+    }
+    const entry = newEntry(d.alias, d.edad);
+    entry.pidHash = link.pidHash;
+    entry.familyPubKey = link.pubKey;
+    entry.vinculado = new Date().toISOString();
+    list.push(entry);
+    return { save: true, result: { entry, duplicate: false } };
+  });
+  return saved ? { ok: true, ...result } : { ok: false, reason: 'save_error' };
+}
+
+/**
+ * QR de vínculo del profesional para un paciente que aún no está vinculado:
+ * crea el `pidHash` y la clave compartida y devuelve un `VALERIA-VINCULO1:`
+ * firmado con la identidad del profesional. La familia lo escanea desde su
+ * Seguimiento. Si el paciente ya tenía vínculo, devuelve el mismo.
+ */
+export async function createProLinkCode(id: string): Promise<{
+  ok: boolean; code?: string; qrOk?: boolean; reason?: 'no_pro' | 'not_found' | 'save_error';
+}> {
+  const pro = currentPro();
+  if (!pro) return { ok: false, reason: 'no_pro' };
+  const keys = await ensureProSigningKeys(pro);
+  const pubKey = keys.pro.pubKey!;
+
+  const { saved, result } = await mutate((list) => {
+    const e = list.find((x) => x.id === id);
+    if (!e) return { save: false, result: null as string | null };
+    if (!e.pidHash) {
+      e.pidHash = bytesToB64Url(randomBytes(16));
+      e.vinculado = new Date().toISOString();
+    }
+    return { save: true, result: e.pidHash };
+  });
+  if (!result) return { ok: false, reason: 'not_found' };
+  if (!saved) return { ok: false, reason: 'save_error' };
+
+  let rawKey = await getSecureItem(`${LINK_SK_PREFIX}${result}`);
+  if (!rawKey || b64UrlToBytes(rawKey).length !== 32) {
+    rawKey = bytesToB64Url(randomBytes(32));
+    if (!(await setSecureItem(`${LINK_SK_PREFIX}${result}`, rawKey))) return { ok: false, reason: 'save_error' };
+  }
+  const out = finishLinkCode({
+    pidHash: result, linkKey: b64UrlToBytes(rawKey), pubKey, name: keys.pro.name, role: keys.pro.role, centre: keys.pro.centre,
+  });
+  return { ok: true, code: out.code, qrOk: out.qrOk };
+}
+
+// ---- Edición ----------------------------------------------------------------
+
+export async function updatePatientIdentity(id: string, d: { alias: string; edad: string }): Promise<boolean> {
+  const { saved, result } = await mutate((list) => {
+    const e = list.find((x) => x.id === id);
+    if (!e) return { save: false, result: false };
+    e.alias = cleanAlias(d.alias);
+    e.edad = cleanEdad(d.edad);
+    return { save: true, result: true };
+  });
+  return saved && result;
+}
+
+export async function removeFromCartera(id: string): Promise<boolean> {
+  const { saved, result } = await mutate((list) => {
+    const idx = list.findIndex((x) => x.id === id);
+    if (idx < 0) return { save: false, result: null as string | null };
+    const [gone] = list.splice(idx, 1);
+    return { save: true, result: gone.pidHash };
+  });
+  if (!saved) return false;
+  if (result) await deleteSecureItem(`${LINK_SK_PREFIX}${result}`);
+  return true;
+}
+
+const cleanCounts = (c: Partial<Record<FollowArea, number>>): Partial<Record<FollowArea, number>> => {
+  const out: Partial<Record<FollowArea, number>> = {};
+  for (const a of FOLLOW_AREAS) {
+    const v = Math.max(0, Math.min(14, Math.round(Number(c[a] ?? 0))));
+    if (v > 0) out[a] = v;
+  }
+  return out;
+};
+
+export async function savePauta(id: string, d: { c: Partial<Record<FollowArea, number>>; r: string; n: string }): Promise<boolean> {
+  const pauta: CarteraPauta = {
+    c: cleanCounts(d.c),
+    r: /^\d{4}-\d{2}-\d{2}$/.test(d.r) ? d.r : '',
+    n: d.n.trim().slice(0, PASE_NOTE_MAX),
+    t: new Date().toISOString(),
+  };
+  const { saved, result } = await mutate((list) => {
+    const e = list.find((x) => x.id === id);
+    if (!e) return { save: false, result: false };
+    e.pauta = pauta;
+    return { save: true, result: true };
+  });
+  return saved && result;
+}
+
+// ---- Pase de consulta -------------------------------------------------------
+
+/** Guarda la pauta y genera el pase (`VALERIA-PASE1:`) firmado por el profesional con su sesión abierta. */
+export async function generatePase(id: string, d: { c: Partial<Record<FollowArea, number>>; r: string; n: string }): Promise<{
+  ok: boolean; code?: string; url?: string; qrOk?: boolean;
+  reason?: 'no_pro' | 'not_found' | 'no_link' | 'empty_plan' | 'save_error';
+}> {
+  const pro = currentPro();
+  if (!pro) return { ok: false, reason: 'no_pro' };
+  const entry = await getCarteraEntry(id);
+  if (!entry) return { ok: false, reason: 'not_found' };
+  if (!entry.pidHash) return { ok: false, reason: 'no_link' };
+  const counts = cleanCounts(d.c);
+  if (!Object.keys(counts).length) return { ok: false, reason: 'empty_plan' };
+  if (!(await savePauta(id, d))) return { ok: false, reason: 'save_error' };
+
+  const rawKey = await getSecureItem(`${LINK_SK_PREFIX}${entry.pidHash}`);
+  if (!rawKey || b64UrlToBytes(rawKey).length !== 32) return { ok: false, reason: 'no_link' };
+  const keys = await ensureProSigningKeys(pro);
+
+  const { code, id: paseId } = buildPase({
+    pidHash: entry.pidHash,
+    linkKey: b64UrlToBytes(rawKey),
+    skB64: keys.skB64,
+    pubKey: keys.pro.pubKey!,
+    counts,
+    review: d.r,
+    note: d.n,
+    name: keys.pro.name,
+    role: keys.pro.role,
+    centre: keys.pro.centre,
+  });
+  const at = new Date().toISOString();
+  const { saved } = await mutate((list) => {
+    const e = list.find((x) => x.id === id);
+    if (!e) return { save: false, result: null };
+    e.pases = [...e.pases, { i: paseId, t: at }].slice(-MAX_PASES);
+    return { save: true, result: null };
+  });
+  if (!saved) return { ok: false, reason: 'save_error' };
+  return { ok: true, code, url: `${NOTE_URL_PREFIX}${encodeURIComponent(code)}`, qrOk: code.length <= MAX_QR_CHARS };
+}
+
+// ---- Informe de la familia --------------------------------------------------
+
+/**
+ * Importa un `VALERIA-INFORME1:`. Busca la entrada por el `pidHash` del propio
+ * código (no hace falta elegir paciente antes), descifra con su `linkKey`,
+ * verifica la firma con la clave de la familia guardada al vincular y añade el
+ * informe sin duplicarlo. Si la familia aún no tenía clave guardada (el
+ * vínculo lo empezó el profesional), la primera firma válida se adopta.
+ */
+export async function importInformeCode(raw: string): Promise<
+  | { ok: true; entry: CarteraEntry; duplicate: boolean }
+  | { ok: false; reason: 'bad_format' | 'wrong_patient' | 'unverified' | 'save_error' }
+> {
+  const env = parseEnvelope('INFORME1', raw);
+  if (!env) return { ok: false, reason: 'bad_format' };
+  const entry0 = (await listCartera()).find((e) => e.pidHash === env.pidHash);
+  if (!entry0) return { ok: false, reason: 'wrong_patient' };
+  const rawKey = await getSecureItem(`${LINK_SK_PREFIX}${env.pidHash}`);
+  if (!rawKey) return { ok: false, reason: 'wrong_patient' };
+
+  const inner = openInforme(env, b64UrlToBytes(rawKey));
+  if (!inner || !verifyEnvelope('INFORME1', env, inner.pubKey)) return { ok: false, reason: 'unverified' };
+  if (entry0.familyPubKey && inner.pubKey !== entry0.familyPubKey) return { ok: false, reason: 'unverified' };
+
+  const { saved, result } = await mutate((list) => {
+    const e = list.find((x) => x.pidHash === env.pidHash);
+    if (!e) return { save: false, result: null as { entry: CarteraEntry; duplicate: boolean } | null };
+    if (e.informes.some((x) => x.i === inner.id)) return { save: false, result: { entry: e, duplicate: true } };
+    if (!e.familyPubKey) e.familyPubKey = inner.pubKey;
+    e.informes = [...e.informes, {
+      i: inner.id, t: inner.at, since: inner.since, weeks: inner.weeks, n: inner.note, l: inner.read,
+    }].sort((a, b) => a.t.localeCompare(b.t)).slice(-MAX_INFORMES);
+    return { save: true, result: { entry: e, duplicate: false } };
+  });
+  if (!result) return { ok: false, reason: 'wrong_patient' };
+  return saved ? { ok: true, ...result } : { ok: false, reason: 'save_error' };
+}
+
+// ---- Lectura: semanas, porcentajes y orden ----------------------------------
+
+const ymdLocal = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export const mondayYmd = (now: Date): string => {
+  const r = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  r.setDate(r.getDate() - ((r.getDay() + 6) % 7));
+  return ymdLocal(r);
+};
+
+/** Semanas de todos los informes, una por lunes (el informe más reciente manda), de más antigua a más nueva. */
+export function mergedWeeks(entry: CarteraEntry): InformeWeek[] {
+  const map = new Map<string, InformeWeek>();
+  for (const inf of [...entry.informes].sort((a, b) => a.t.localeCompare(b.t))) {
+    for (const w of inf.weeks) map.set(w.monday, w);
+  }
+  return [...map.values()].sort((a, b) => a.monday.localeCompare(b.monday));
+}
+
+/** Última semana ya terminada con pauta: su lunes y el porcentaje hecho. `null` sin datos. */
+export function lastCompleteWeek(entry: CarteraEntry, now: Date = new Date()): { monday: string; pct: number } | null {
+  const cur = mondayYmd(now);
+  const weeks = mergedWeeks(entry).filter((w) => w.monday < cur);
+  for (let i = weeks.length - 1; i >= 0; i--) {
+    const pct = weekPercent(weeks[i].areas);
+    if (pct !== null) return { monday: weeks[i].monday, pct };
+  }
+  return null;
+}
+
+/** Días desde el último informe, o `null` si no hay ninguno. */
+export function daysSinceLastReport(entry: CarteraEntry, now: Date = new Date()): number | null {
+  const last = entry.informes[entry.informes.length - 1];
+  if (!last) return null;
+  const ms = now.getTime() - Date.parse(last.t);
+  return Number.isFinite(ms) ? Math.max(0, Math.floor(ms / 86_400_000)) : null;
+}
+
+export type PctTone = 'good' | 'mid' | 'low' | 'none';
+export const pctTone = (pct: number | null): PctTone =>
+  pct === null ? 'none' : pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'low';
+
+/** Orden de la lista: primero quien necesita atención (sin informe, o con el porcentaje más bajo). */
+export function sortCartera(list: CarteraEntry[], now: Date = new Date()): CarteraEntry[] {
+  const rank = (e: CarteraEntry) => {
+    if (e.informes.length === 0) return -1;
+    const w = lastCompleteWeek(e, now);
+    return w ? w.pct : 100;
+  };
+  return [...list].sort((a, b) => rank(a) - rank(b) || a.alias.localeCompare(b.alias));
+}

@@ -11,7 +11,7 @@ import { BlockIcon } from './ValeriaBlockIcons';
 import { useT } from './i18n';
 import { FONT } from './ui/fonts';
 import { BottomSheet } from 'heroui-native';
-import { verifyPin, listPros, addPro, getPinLockStatus, ProRole } from './valeriaFollowUp';
+import { verifyPin, listPros, addPro, getPinLockStatus, ProRole, PRO_ROLES } from './valeriaFollowUp';
 
 // ----------------------------------------------------------------------------
 // Seguridad: SHA-256 en JS puro (compatible con Hermes, sin crypto.subtle).
@@ -83,7 +83,7 @@ export const ProUnlockPill: React.FC<{ unlocked: boolean; onPress: () => void }>
   );
 };
 
-const ROLES: ProRole[] = ['logopeda', 'orl', 'atencion', 'otro'];
+const ROLES: readonly ProRole[] = PRO_ROLES;
 
 // ----------------------------------------------------------------------------
 // Modal de PIN de 4 dígitos (PBKDF2-SHA256 + bloqueo progresivo persistido).

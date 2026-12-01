@@ -443,6 +443,13 @@ jobs:
       - name: Comprobar el Modo aula (datos, historial por alumno, perfil previo)
         run: node scripts/check-aula.js
 
+      # Cartera del profesional: pase e informe cifrados y firmados, alta por
+      # escaneo sin paciente activo, rechazos (firma, pidHash, linkKey), que el
+      # pase de 12 áreas con nota de 300 caracteres cabe en un QR y que la
+      # cartera no guarda más identidad que alias y edad.
+      - name: Comprobar la cartera del profesional (PASE1, INFORME1, identidad mínima)
+        run: node scripts/check-cartera.js
+
       - name: Comprobar tipos
         run: npm run typecheck
 
