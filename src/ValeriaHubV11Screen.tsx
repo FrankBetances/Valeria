@@ -45,6 +45,8 @@ import { useT, UiStrings } from './i18n';
 import { LUA_ACTIVITY_COUNT } from './AventurasLua';
 import { STEAM_WORLDS } from './steam/worlds';
 import { FONT } from './ui/fonts';
+import { loadThisWeek, ThisWeek } from './valeriaFollowUp';
+import { EstaSemanaCard } from './ValeriaCartera/EstaSemanaCard';
 
 // La tarjeta del hub cuenta actividades JUGABLES. Anunciar «6 actividades» con
 // cuatro en «Próximamente» es prometer de más en la única pantalla desde la que
@@ -81,6 +83,8 @@ export const ValeriaHubV11Screen: React.FC<{ navigation: any }> = ({ navigation 
   const [awardsOpen, setAwardsOpen] = useState(false);
   const [teaConsentOk, setTeaConsentOk] = useState(false);
   const [teaConsentOpen, setTeaConsentOpen] = useState(false);
+  // «Esta semana te toca»: solo hay tarjeta si el profesional ha mandado una pauta.
+  const [thisWeek, setThisWeek] = useState<ThisWeek | null>(null);
 
   // Los badges muestran lo prescrito. Se releen AL RECIBIR EL FOCO, no solo al
   // montar: el adulto vuelve aquí después de cambiar la prescripción en
@@ -99,6 +103,7 @@ export const ValeriaHubV11Screen: React.FC<{ navigation: any }> = ({ navigation 
       setCounts(next);
       setTeaConsentOk((await AsyncStorage.getItem(STORAGE_KEYS.teaConsent)) === 'ok');
     } catch (e) { /* noop */ }
+    try { setThisWeek(await loadThisWeek()); } catch (e) { setThisWeek(null); }
     try {
       const g = await loadGame();
       setGame(g);
@@ -279,6 +284,11 @@ export const ValeriaHubV11Screen: React.FC<{ navigation: any }> = ({ navigation 
               onOpenAwards={() => setAwardsOpen(true)}
               size={64}
             />
+            {!!thisWeek && (
+              <View style={s.weekGap}>
+                <EstaSemanaCard data={thisWeek} onPress={() => navigation.navigate('FollowUp')} />
+              </View>
+            )}
           </View>
         )}
         renderSectionHeader={({ section }) => (
@@ -381,6 +391,7 @@ const s = StyleSheet.create({
   grid: { paddingHorizontal: V.space.lg, paddingTop: V.space.lg, paddingBottom: 88 },
 
   stripWrap: { marginTop: V.space.lg, marginBottom: V.space.lg },
+  weekGap: { marginTop: V.space.lg },
 
   academy: {
     flexDirection: 'row', alignItems: 'center', gap: V.space.md, backgroundColor: V.color.card,

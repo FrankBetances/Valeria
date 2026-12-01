@@ -17,7 +17,9 @@ export const ValeriaQrScanModal: React.FC<{
   open: boolean;
   onClose: () => void;
   onScanned: (data: string) => void;
-}> = ({ open, onClose, onScanned }) => {
+  /** Texto bajo el título; por defecto el del seguimiento de la familia. */
+  subtitle?: string;
+}> = ({ open, onClose, onScanned, subtitle }) => {
   const t = useT();
   const f = t.followUp;
   const [permission, requestPermission] = useCameraPermissions();
@@ -45,7 +47,7 @@ export const ValeriaQrScanModal: React.FC<{
                 <BlockIcon name="cross" color="#6b7280" size={15} />
               </Pressable>
             </View>
-            <Text style={s.sub}>{f.scanQrSub}</Text>
+            <Text style={s.sub}>{subtitle ?? f.scanQrSub}</Text>
 
             {Platform.OS === 'web' ? (
               <View style={s.box}>

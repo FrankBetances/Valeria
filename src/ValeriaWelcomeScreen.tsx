@@ -123,9 +123,16 @@ export const ValeriaWelcomeScreen: React.FC<{ navigation: any }> = ({ navigation
         {/* Modo aula: botón secundario, debajo del de empezar. El texto va en tinta oscura (15:1) sobre el fondo claro del botón. */}
         <Button
           variant="secondary" onPress={() => navigation.navigate('AulaPin', { para: 'entrar' })}
-          accessibilityLabel={t.aula.welcomeBtnA11y} className="mt-4 h-12 rounded-2xl bg-white/90"
+          accessibilityLabel={t.aula.welcomeBtnA11y} className="mt-3 h-12 rounded-2xl bg-white/90"
         >
           <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.bodyBlack }} numberOfLines={1}>{t.aula.welcomeBtn}</UiText>
+        </Button>
+        {/* Cartera del profesional: mismo estilo que «Soy docente», justo debajo. */}
+        <Button
+          variant="secondary" onPress={() => navigation.navigate('Cartera')}
+          accessibilityLabel={t.cartera.welcomeBtnA11y} className="mt-3 h-12 rounded-2xl bg-white/90"
+        >
+          <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.bodyBlack }} numberOfLines={1}>{t.cartera.welcomeBtn}</UiText>
         </Button>
         <View style={s.trust}>
           <BlockIcon name="lock" color="#0b1220" size={13} />
@@ -160,7 +167,7 @@ const s = StyleSheet.create({
   },
   // primaryDark sobre blanco daba 3,1:1 (WCAG AA pide 4,5:1); dark da 18,7:1.
   primaryBtnTxt: { fontFamily: FONT.display,color: V.color.dark, fontSize: 17 },
-  trust: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14 },
+  trust: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12 },
   trustTxt: { color: '#0b1220', fontSize: 12, fontFamily: FONT.bodyBold },
 });
 
