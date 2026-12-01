@@ -1322,17 +1322,23 @@ export async function importNoteCodeDetailed(raw: string, opts?: { acceptNewSign
       review: inner.review,
       areas: areaCount,
     };
-    // Mismo pase otra vez, o uno anterior al que ya está aplicado: no pisa la pauta de ahora.
-    if (prev && (prev.i === inner.id || Date.parse(prev.t) > Date.parse(inner.at))) {
+    const planKey = k(STORAGE_KEYS.pautaFrecuencia, prefix);
+    const current = await readEnc<FrequencyPlan>(planKey, {});
+    // Mismo pase otra vez, o uno de este profesional anterior al suyo ya aplicado: no pisa nada.
+    const lastByThisPro = Math.max(0, ...FOLLOW_AREAS.map((a) => (current[a]?.by === inner.name ? Date.parse(current[a]!.at) || 0 : 0)));
+    if ((prev && prev.i === inner.id) || lastByThisPro > Date.parse(inner.at)) {
       return { ...result, duplicate: true };
     }
 
+    // Varios profesionales con el mismo niño (logopeda y docente): cada pase sustituye
+    // solo los módulos de quien lo firma; los de los demás se conservan.
     const nextPlan: FrequencyPlan = {};
     for (const a of FOLLOW_AREAS) {
+      const old = current[a];
+      if (old && old.by !== inner.name) nextPlan[a] = old;
       const v = inner.counts[a];
       if (v) nextPlan[a] = { perWeek: v, by: inner.name, role, at: inner.at };
     }
-    const planKey = k(STORAGE_KEYS.pautaFrecuencia, prefix);
     const savedPlan = await withLock(planKey, () => writeEnc(planKey, nextPlan));
     if (!savedPlan) return { ok: false, reason: 'save_error' };
 

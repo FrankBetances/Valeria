@@ -65,16 +65,17 @@ export const Initial: React.FC<{ alias: string; size?: number }> = ({ alias, siz
 /** Barra de porcentaje con su cifra; gris y vacía sin datos. */
 export const PctBar: React.FC<{ pct: number | null; tone: PctTone; label: string }> = ({ pct, tone, label }) => (
   <View style={s.pctRow} accessible accessibilityLabel={label}>
+    <Text style={[s.pctTxt, { color: TONE_COLOR[tone] }]}>{label}</Text>
     <View style={s.track}>
       <View style={[s.fill, { width: `${Math.max(0, Math.min(100, pct ?? 0))}%`, backgroundColor: TONE_COLOR[tone] }]} />
     </View>
-    <Text style={[s.pctTxt, { color: TONE_COLOR[tone] }]} numberOfLines={2}>{label}</Text>
   </View>
 );
 
 const s = StyleSheet.create({
-  pctRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
-  track: { width: 72, height: 8, borderRadius: 4, backgroundColor: '#e8eeed', overflow: 'hidden' },
+  // Texto encima y barra a todo el ancho debajo: «100 % la última semana» no se parte a 320 px.
+  pctRow: { marginTop: 6, gap: 4 },
+  track: { alignSelf: 'stretch', height: 8, borderRadius: 4, backgroundColor: '#e8eeed', overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4 },
-  pctTxt: { flexShrink: 1, fontFamily: FONT.bodyBlack, fontSize: 13, color: V.color.textSecondary },
+  pctTxt: { fontFamily: FONT.bodyBlack, fontSize: 13, color: V.color.textSecondary },
 });
