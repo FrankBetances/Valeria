@@ -14,6 +14,15 @@
 //
 // Esa es la trampa que este gate rompe: un despliegue correcto no demuestra que
 // el sitio esté vivo. Lo único que lo demuestra es pedir las URLs.
+// Detrás de un proxy HTTPS (entornos de nube), el fetch de Node solo lo usa con
+// NODE_USE_ENV_PROXY=1 (Node >= 22.21). Sin eso, «fetch failed» y el gate se
+// pone rojo por la red, no por la web. En CI no hay proxy y no cambia nada.
+if ((process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_USE_ENV_PROXY) {
+  const r = require('child_process').spawnSync(process.execPath, [__filename, ...process.argv.slice(2)], {
+    stdio: 'inherit', env: { ...process.env, NODE_USE_ENV_PROXY: '1', NODE_NO_WARNINGS: '1' },
+  });
+  process.exit(r.status === null ? 1 : r.status);
+}
 const fs = require('fs');
 const path = require('path');
 
