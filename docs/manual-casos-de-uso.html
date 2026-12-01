@@ -114,6 +114,7 @@
   .tag{ display:inline-block; font-size:8pt; font-weight:800; padding:2px 8px; border-radius:20px; }
   .tag.pro{ background:#fef3c7; color:#92400e; }
   .tag.fam{ background:var(--primary-light); color:var(--primary-dark); }
+  .tag.doc{ background:#ede9fe; color:#5b21b6; }
 
   /* ---------- Flujo de pantallas ---------- */
   .flowmap{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:12px 0; }
@@ -232,7 +233,8 @@
   <p style="margin-top:12px">Valeria+ es una app para <strong>practicar lenguaje en casa</strong>, con el niño y
   un adulto al lado. Hace dos cosas, y en este orden: primero <strong>le explica al adulto</strong> qué le pasa a
   su peque y cómo acompañarle, y después le da <strong>ejercicios para hacer juntos</strong>. Por eso la app abre
-  en Academy y no en la rejilla de ejercicios.</p>
+  en Academy y no en la rejilla de ejercicios. En el colegio, el <strong>modo aula</strong> lleva esos mismos
+  ejercicios a la maestra o el maestro de educación especial que trabaja con varios alumnos (capítulo 9).</p>
 
   <div class="callout">
     <div class="lbl">La regla que lo explica todo</div>
@@ -250,9 +252,9 @@
     <tr><td><strong>Ajustes</strong></td><td>Voz e idioma, recordatorios, auditoría de voz y acceso profesional.</td></tr>
   </table>
 
-  <h3>Las dos formas de usar la app</h3>
-  <p>Las dos conviven en el mismo aparato. No hay que cerrar sesión: se cambia con un <strong>PIN de cuatro
-  dígitos</strong> que define el logopeda.</p>
+  <h3>Las tres formas de usar la app</h3>
+  <p>Conviven en el mismo aparato y no hay que cerrar sesión. El modo Profesional y el modo aula piden
+  cada uno su propio PIN; sin PIN, la app está en modo Familia.</p>
   <table>
     <tr><th style="width:24%">Modo</th><th>Quién</th><th>Qué puede hacer</th></tr>
     <tr><td><span class="tag fam">Familia</span><br><span class="small muted">el de siempre</span></td>
@@ -261,10 +263,13 @@
     <tr><td><span class="tag pro">Profesional</span><br><span class="small muted">pide PIN</span></td>
       <td>Logopeda</td>
       <td>Todo lo anterior <strong>y además elegir qué se practica</strong>. Al guardar, vuelve solo al modo Familia.</td></tr>
+    <tr><td><span class="tag doc">Modo aula</span><br><span class="small muted">PIN de docente</span></td>
+      <td>Maestra o maestro de educación especial</td>
+      <td>Preparar sesiones para varios alumnos con agenda visual, registrar qué ayuda necesitó cada uno y ver cómo se va retirando. No ve los perfiles de las familias (capítulo 9).</td></tr>
   </table>
   <div class="callout warn">
     <div class="lbl">El PIN</div>
-    <p style="margin:4px 0 0">Al desbloquear por primera vez, el logopeda crea su perfil y elige su PIN personal de 4 cifras (no hay PIN fijo ni maestro).</p>
+    <p style="margin:4px 0 0">Al desbloquear por primera vez, el logopeda crea su perfil y elige su PIN personal de 4 cifras (no hay PIN fijo ni maestro). El PIN del docente es otro, de 4 a 6 cifras, y se crea al entrar por primera vez en el modo aula.</p>
   </div>
 
   <h3>Lúa</h3>
@@ -295,7 +300,7 @@
       <ol class="steps">
         <li>Abrir la app y pulsar <strong>«Comenzar»</strong>. Pasar la pantalla de créditos con <strong>«Continuar»</strong>.</li>
         <li>Elegir <strong>«Perfil nuevo»</strong>.</li>
-        <li>Rellenar los datos del niño: <strong>nombre y apellidos</strong>, fecha de nacimiento, <strong>NHC</strong> y género.</li>
+        <li>Rellenar los datos del niño: <strong>nombre y apellidos</strong>, fecha de nacimiento y género.</li>
         <li>Rellenar los del <strong>tutor</strong>: nombre, vínculo, <strong>correo</strong> y teléfono.</li>
         <li>Elegir la <strong>patología</strong> y anotar el médico y el logopeda.</li>
         <li>Pulsar <strong>«Guardar ficha»</strong>. Sale la confirmación «Ficha guardada en este dispositivo. No sale de aquí.».</li>
@@ -798,14 +803,9 @@
     <div class="tb">
       <ol class="steps">
         <li>Pestaña <strong>Ajustes</strong> → <strong>«Acceso Profesional»</strong> → introducir el PIN.</li>
-        <li>Aparecen a la vez un <strong>código QR</strong> con el resumen y el <strong>menú de compartir</strong> con el registro completo.</li>
-        <li><strong>Sin conexión:</strong> escanee el QR con otro móvil.<br><strong>Con conexión:</strong> elija correo o WhatsApp para mandar el registro entero.</li>
-        <li>Tras un envío correcto la app vacía el archivo del aparato y lo confirma.</li>
+        <li>Aparecen a la vez un <strong>código QR</strong> con el resumen y el <strong>menú de compartir</strong> con el registro completo. Si el resumen no cabe en el QR, la app lo avisa.</li>
+        <li><strong>Sin conexión:</strong> escanee el QR con otro móvil. <strong>Con conexión:</strong> elija correo o WhatsApp para mandar el registro entero. Tras un envío correcto, la app vacía el archivo del aparato y lo confirma; si cancela, no se borra nada.</li>
       </ol>
-      <div class="ifs"><div class="lbl">Y si…</div><ul>
-        <li><strong>Cancela el compartir:</strong> no se borra nada. El QR sigue ahí y puede reintentarlo.</li>
-        <li><strong>El resumen no cabe en el QR:</strong> la app avisa; use el compartir del registro completo.</li>
-      </ul></div>
     </div>
   </div>
 </section>
@@ -944,6 +944,13 @@
     <tr><td><strong>English (US)</strong><br><span class="small muted">beta</span></td><td>Voz neuronal propia y banco completo. No marca como error los rasgos del inglés afroamericano ni los del hablante bilingüe.</td></tr>
   </table>
 
+  <h3>En el modo aula</h3>
+  <p>Cada alumno tiene su <strong>lengua de trabajo</strong>. Durante su turno, sus ejercicios y la voz de Lúa usan esa
+  lengua, y al salir del aula la app vuelve a la variedad que tenía. Lúa dice tres frases fijas con voz neuronal en
+  castellano, galego, català e inglés: <em>«¡Ahora te toca!»</em>, <em>«Cambio de plan»</em> y <em>«¡Bien hecho, aula!»</em>.
+  Con euskara o dominicano esas tres frases suenan en castellano. El alias del alumno no se dice en voz alta: se ve en el
+  rótulo del turno.</p>
+
   <h3>Voz de casa y auditoría del banco</h3>
   <div class="task">
     <div class="th"><span class="n">Opcional</span><span class="t">Revisar locuciones y usar la voz del cuidador</span><span class="who">Familia y logopeda</span></div>
@@ -1019,6 +1026,15 @@
     se guarda un resumen criptográfico, nunca el número.</p>
   </div>
 
+  <div class="callout">
+    <div class="lbl">El modo aula</div>
+    <p style="margin:4px 0 0">De cada alumno solo se guarda un <strong>alias</strong> (nunca el nombre real), un avatar, la
+    lengua de trabajo, los apoyos pedagógicos que marque el docente, sus registros de ayudas y su progreso de juego. No se pide
+    fecha de nacimiento, contacto, patología ni foto. Todo va cifrado en el aparato, aparte de los perfiles de las familias.
+    Del PIN del docente solo se guarda un resumen criptográfico. El informe y la nota para la familia solo salen del aparato
+    si el docente los comparte. El <strong>centro educativo</strong> es el responsable de esos datos; «Eliminar alumno» los borra.</p>
+  </div>
+
   <p><strong>No hay nube.</strong> Valeria+ no tiene servidor, ni cuentas, ni copia remota: todo vive en el aparato y
   desaparece al desinstalar la app. Para cambiar de teléfono, use la <strong>Copia cifrada del perfil (<code>.valeria</code>)</strong>
   con frase secreta desde Seguimiento.</p>
@@ -1072,6 +1088,15 @@
     <tr><td>La Pizarra Mágica está en castellano con otra variedad puesta</td><td>Es así hoy: los textos escritos de esa pantalla solo están en castellano. Lo que Lúa dice sí suena en la variedad puesta.</td></tr>
   </table>
 
+  <h3>Modo aula</h3>
+  <table>
+    <tr><th style="width:38%">Le pasa esto</th><th>Haga esto</th></tr>
+    <tr><td>El PIN de docente no entra</td><td>Tras cinco intentos fallidos se bloquea cinco minutos; la pantalla muestra la cuenta atrás. No hay PIN maestro ni forma de recuperarlo: si nadie lo recuerda, la única salida es borrar los datos de la app desde los ajustes de Android, y eso borra también los perfiles de las familias de ese aparato. Antes, exporte cada perfil con su copia cifrada <code>.valeria</code>.</td></tr>
+    <tr><td>Un alumno hace los ejercicios en otra lengua</td><td>Revise su lengua de trabajo en su ficha de alumno: se aplica al empezar su turno.</td></tr>
+    <tr><td>Faltan actividades en el catálogo del plan</td><td>Algún alumno elegido tiene el apoyo «sin ruido», que oculta las actividades con ruido de fondo. El plan lo avisa.</td></tr>
+    <tr><td>La app se cerró en mitad de un turno</td><td>Al volver a abrirla, recupera el perfil y la variedad que había antes del aula. La actividad que estaba a medias no se guarda: repítala con el alumno.</td></tr>
+  </table>
+
   <h3>Realidad Aumentada</h3>
   <table>
     <tr><th style="width:38%">Le pasa esto</th><th>Haga esto</th></tr>
@@ -1090,12 +1115,9 @@
   <h2 class="chapter">Modo aula</h2>
   <p style="margin-top:12px">Para maestras y maestros de educación especial (PT, AL, aula TEA o aula específica) que trabajan con
   varios alumnos en el mismo aparato. Se entra con <strong>«Soy docente · Modo aula»</strong> en la Bienvenida y no cambia nada
-  de lo que ven las familias. De cada alumno solo se guarda un <strong>alias</strong>, un avatar y, si quieres, apoyos
-  pedagógicos; todo va cifrado en el aparato y sin servidor. El centro educativo es el responsable de esos datos.</p>
-  <div class="callout warn">
-    <div class="lbl">Sobre las capturas</div>
-    <p style="margin:4px 0 0">Son de la versión web de prueba, con alumnos y registros de ejemplo. Este módulo no se ha visto todavía en un aparato Android.</p>
-  </div>
+  de lo que ven las familias. Usa los mismos ejercicios que el resto de la app; lo que añade es organizarlos para un grupo,
+  anticipárselos con apoyo visual y registrar la ayuda de cada alumno. Qué se guarda de cada uno está en el capítulo 7.</p>
+  <p class="small muted">Las capturas llevan alumnos y registros de ejemplo.</p>
 
   <div class="task">
     <div class="th"><span class="n">Tarea</span><span class="t">Entrar al aula y conocer el Hub</span><span class="who pro">Docente</span></div>
@@ -1118,7 +1140,7 @@
     <div class="tb">
       <ol class="steps">
         <li>En el Hub, tocar <strong>«+ Añadir»</strong>.</li>
-        <li>Escribir un <strong>alias</strong> (nunca el nombre real ni datos de salud: la pantalla lo recuerda), elegir un avatar (12 iconos y 6 colores) y la lengua de trabajo.</li>
+        <li>Escribir un <strong>alias</strong> (nunca el nombre real ni datos de salud: la pantalla lo recuerda), elegir un avatar (12 iconos y 6 colores) y la lengua de trabajo, que se aplica a sus ejercicios y a la voz de Lúa durante su turno.</li>
         <li>Marcar, si hacen falta, los <strong>apoyos</strong>: pictogramas, espera larga, sin ruido, respuesta señalando y pantalla simple. Cada uno explica qué hace.</li>
         <li>Para borrar a un alumno, <strong>«Eliminar alumno»</strong>: se borran también sus registros, su progreso y su historial.</li>
       </ol>
@@ -1150,14 +1172,14 @@
       <ol class="steps">
         <li>Arriba va la <strong>agenda «primero → después»</strong>: la actividad actual resaltada y las hechas tachadas.</li>
         <li>Antes de cada paso hay un <strong>temporizador visual</strong> de 10 segundos (20 con «espera larga») que se puede saltar.</li>
-        <li>Lúa anuncia <strong>«Le toca a …»</strong>. Al tocar <strong>«Empezar»</strong>, el aparato trabaja con el perfil de ese alumno y abre la actividad.</li>
+        <li>El rótulo muestra a quién le toca, con su avatar, y Lúa lo anuncia con <strong>«¡Ahora te toca!»</strong>. Al tocar <strong>«Empezar»</strong>, la app trabaja con el perfil y la lengua de ese alumno y abre la actividad.</li>
         <li>Al volver, aparece la <strong>hoja de registro</strong> de un toque: <strong>Logrado</strong>, <strong>Con ayuda</strong> o <strong>No logrado</strong>. Con ayuda, se indica cuál: física, modelado, gestual, verbal o visual. La nota es opcional y sin datos personales.</li>
         <li>Con <strong>«Siguiente alumno»</strong> o <strong>«Siguiente paso»</strong> sigue la sesión. Al final, un resumen y <strong>«Guardar y volver al aula»</strong>.</li>
       </ol>
       <p style="margin-top:8px">Si el plan cambia sobre la marcha, el botón <strong>Docente</strong> permite saltar o reordenar los pasos que quedan y Lúa avisa al grupo con «Cambio de plan».</p>
       <div class="shots">
         <figure class="shot"><img src="screenshots/aula-sesion-transicion-es-390.png" alt="Transición con temporizador"><figcaption><span class="fig"></span> · Temporizador antes de cada paso.</figcaption></figure>
-        <figure class="shot"><img src="screenshots/aula-sesion-turnos-es-390.png" alt="Turno de un alumno"><figcaption><span class="fig"></span> · Lúa anuncia a quién le toca.</figcaption></figure>
+        <figure class="shot"><img src="screenshots/aula-sesion-turnos-es-390.png" alt="Turno de un alumno"><figcaption><span class="fig"></span> · Rótulo del turno y aviso de Lúa.</figcaption></figure>
         <figure class="shot"><img src="screenshots/aula-sesion-registro-es-390.png" alt="Hoja de registro con ayuda"><figcaption><span class="fig"></span> · Registro de un toque y tipo de ayuda.</figcaption></figure>
       </div>
     </div>

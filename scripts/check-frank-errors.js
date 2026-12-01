@@ -98,6 +98,18 @@ const checks = [
     return /flexShrink:\s*1/.test(txt) && /numberOfLines=\{2\}[^>]*vqLangTxt/.test(v)
       && /flexDirection:\s*'column'/.test(btn);
   }],
+  // Una función nueva se integra en el manual y el README donde toca (quién hace qué, privacidad,
+  // voces, problemas), sin duplicar ni dejar datos viejos; no basta un capítulo pegado al final (R43).
+  ['R43 Manual y README integran el modo aula sin datos desfasados', () => {
+    const m = read('docs/manual-casos-de-uso.html');
+    const r = read('README.md');
+    const cap = (n) => m.slice(m.indexOf(`Capítulo ${n}</div>`), m.indexOf(`Capítulo ${n + 1}</div>`) > 0 ? m.indexOf(`Capítulo ${n + 1}</div>`) : undefined);
+    return !/<strong>NHC<\/strong>/.test(m)
+      && !/no se ha visto todavía en un aparato Android/.test(m)
+      && /Las tres formas de usar la app/.test(m) && /tag doc/.test(m)
+      && /modo aula/i.test(cap(6)) && /modo aula/i.test(cap(7)) && /Modo aula/.test(cap(8))
+      && /### Modo aula/.test(r) && /\*\*Docente\*\*/.test(r);
+  }],
 ];
 let bad = 0;
 for (const [name, fn] of checks) {
