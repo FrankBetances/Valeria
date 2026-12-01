@@ -27,7 +27,7 @@ const check = (cond, okMsg, failMsg) => (cond ? ok(okMsg) : fallo(failMsg || okM
 
 function makeDeviceStore() { return { asyncMem: new Map(), secureMem: new Map() }; }
 const devices = {
-  pro: makeDeviceStore(), famA: makeDeviceStore(), famB: makeDeviceStore(), famC: makeDeviceStore(), famD: makeDeviceStore(),
+  pro: makeDeviceStore(), pro2: makeDeviceStore(), famA: makeDeviceStore(), famB: makeDeviceStore(), famC: makeDeviceStore(), famD: makeDeviceStore(),
 };
 let activeDev = devices.pro;
 
@@ -282,6 +282,26 @@ Module._load = function (req, parent) {
   const iD = await cartera.importInformeCode(infD.code);
   check(iD.ok && iD.entry.familyPubKey.length > 0, 'cartera: la primera firma válida de una familia vinculada desde el profesional se adopta');
   check((await cartera.importInformeCode(infD.code)).duplicate === true, 'cartera: y no se duplica');
+
+  // Dos profesionales con el mismo niño: cada pase sustituye solo los módulos de quien lo firma
+  switchTo('pro2');
+  await follow.addPro({ name: 'Marta Ruiz', role: 'logopeda', centre: 'Centro Norte', pin: '2468' });
+  const altaM = await cartera.addPatientFromLinkCode(vinculos.famA, { alias: 'Lu', edad: '4' });
+  const paseM = await cartera.generatePase(altaM.entry.id, { c: { pares: 2, audicion: 1 }, r: '', n: '' });
+  switchTo('famA');
+  await follow.importNoteCodeDetailed(paseM.code, { acceptNewSigner: true });
+  const planAM = await follow.loadPlan();
+  check(planAM.lenguaje?.by === 'Laura Gómez' && planAM.pares?.by === 'Marta Ruiz' && planAM.audicion?.by === 'Marta Ruiz' && planAM.audicion?.perWeek === 1,
+    'familia: el pase de un segundo profesional conserva los módulos del primero', JSON.stringify(planAM));
+  switchTo('pro');
+  await follow.verifyPin('1357');
+  const paseL2 = await cartera.generatePase(ids.famA, { c: { lenguaje: 3 }, r: '', n: '' });
+  switchTo('famA');
+  await follow.importNoteCodeDetailed(paseL2.code);
+  const planAL = await follow.loadPlan();
+  check(planAL.lenguaje?.perWeek === 3 && planAL.pares?.by === 'Marta Ruiz' && planAL.audicion?.by === 'Marta Ruiz',
+    'familia: un pase nuevo del primer profesional solo cambia sus módulos', JSON.stringify(planAL));
+  switchTo('pro');
 
   // Orden: sin informe primero
   const orden = cartera.sortCartera(await cartera.listCartera(), now).map((e) => e.alias);
