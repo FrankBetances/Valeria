@@ -42,8 +42,8 @@ dislexia o TEA. Nombrar la condición sirve para encontrar el contenido; no es u
 
 | Persona | Qué hace en la app |
 | --- | --- |
-| **Familia** | Practica lo que el profesional ha recomendado, ve lo hecho frente a lo recomendado y le escribe dudas u observaciones |
-| **Profesional** (con su propio PIN) | Elige qué actividades se practican y con qué frecuencia, deja indicaciones escritas y ajusta los retos durante la sesión |
+| **Familia** | Practica lo que el profesional ha recomendado, ve lo hecho frente a lo recomendado (con la tarjeta «Esta semana te toca» en el Hub), le envía su informe de seguimiento y le escribe dudas u observaciones |
+| **Profesional** (logopeda, otorrino, atención temprana, docente u otro; con su propio PIN) | Elige qué actividades se practican, lleva su **cartera** de perfiles (solo alias y edad), manda a cada familia un pase con las veces por semana, la revisión y una nota, recibe sus informes de seguimiento y ajusta los retos durante la sesión |
 | **Docente** (modo aula, con su PIN) | Prepara sesiones para varios alumnos, registra qué ayuda necesitó cada uno y comparte el avance con el equipo y la familia |
 | **Otros centros** | Leen el resumen de estimulación en casa, solo si la familia lo autoriza |
 | **Lúa**, la gata | Acompaña y celebra en cada módulo; no puntúa ni evalúa |
@@ -65,12 +65,17 @@ dislexia o TEA. Nombrar la condición sirve para encontrar el contenido; no es u
 
 ### Seguimiento entre consultas
 
+El seguimiento funciona en los dos sentidos y sin servidor: del profesional a la familia va el **pase de consulta** y de la familia al profesional, el **informe de seguimiento**, ambos cifrados y firmados para un vínculo que se crea una sola vez escaneando el QR de la familia. El formato de cada código está en [docs/formato-codigos-valeria.md](docs/formato-codigos-valeria.md).
+
+- **Cartera del profesional** («Soy profesional · Cartera» en la Bienvenida, con el PIN profesional): un aparato, perfiles sin límite, de cada uno solo el alias y la edad. El profesional añade un perfil escaneando el QR de la familia (sin ficha ni perfil activo en su aparato) o lo añade sin vincular y vincula después. La lista pone primero a quien necesita atención y muestra el último informe, el porcentaje de la última semana completa y la próxima revisión; cada perfil trae la pauta, el gráfico de hecho frente a recomendado, las notas de la familia y el historial de pases.
+- **Pase de consulta** (`VALERIA-PASE1:`): un solo código con los módulos y las veces por semana, la fecha de revisión y una nota para la familia. La primera vez, la familia acepta al profesional (nombre, profesión y centro) antes de guardar nada. Con él aparece en el Hub la tarjeta **«Esta semana te toca»**.
+- **Informe de seguimiento** (`VALERIA-INFORME1:`): lo hecho frente a lo recomendado por semana y módulo, una nota de la familia y las notas leídas. El profesional lo escanea en su cartera sin elegir antes el perfil.
 - **Frecuencia recomendada:** el profesional fija cuántas sesiones por semana de cada una de las 12 áreas (incluidas Escritura, Aventuras con Lúa, Realidad Aumentada, Cápsulas TPR y Retos STEAM) y puede enviarlas firmadas con `VALERIA-PAUTA2:`.
 - **Hecho frente a recomendado:** cada sesión terminada se registra sola; la pantalla lo muestra esta semana y en las ocho últimas, y los recordatorios diarios enlazan directamente con las áreas pendientes.
-- **Notas y vínculo cifrados entre aparatos:** en consulta, familia y profesional se vinculan con un QR (`VALERIA-VINCULO1:`); las notas (`VALERIA-NOTA2:`) y acuses de lectura (`VALERIA-LEIDO2:`) viajan cifrados y firmados. Canal asíncrono, sin triaje; no es para urgencias.
+- **Notas y vínculo cifrados entre aparatos:** en consulta, familia y profesional se vinculan con un QR (`VALERIA-VINCULO1:`), el mismo de la cartera; las notas (`VALERIA-NOTA2:`) y acuses de lectura (`VALERIA-LEIDO2:`) viajan cifrados y firmados. Canal asíncrono, sin triaje; no es para urgencias.
 - **Otros centros e informe HTML:** con autorización de la familia, revocable y registrada, un resumen (QR, texto o informe HTML autocontenido) que no incluye datos identificativos no autorizados.
 - **Copia cifrada de perfil (`.valeria`):** exportación e importación local protegida por frase secreta para cambiar de dispositivo sin nube.
-- **Un PIN por profesional:** sin PIN maestro; cada profesional entra con el suyo (con bloqueo progresivo tras intentos fallidos). En modo familia solo se ve lo recomendado.
+- **Un PIN por profesional:** el mismo abre la edición profesional, Seguimiento y la cartera; sin PIN maestro; cada profesional entra con el suyo (con bloqueo progresivo tras intentos fallidos). En modo familia solo se ve lo recomendado.
 
 ### Modo aula
 
@@ -86,6 +91,7 @@ Para maestras y maestros de educación especial (PT, AL, aula TEA o específica)
 - **No hay servidor, ni cuentas, ni SDK de terceros.** La app no hace llamadas de red propias; en Android usa la API Play Age Signals exclusivamente en memoria al arrancar para comprobar el acompañamiento adulto.
 - Perfiles, sesiones, notas, consentimientos y grabaciones opcionales de **Voz de casa** se guardan **cifrados en el aparato** (`XChaCha20-Poly1305`) y desaparecen al desinstalar (o al retirar el consentimiento en el caso de la voz del cuidador).
 - **No se guarda ni se envía audio del niño ni imagen de cámara**: el reconocimiento de voz se procesa en el turno y se descarta; la cámara de RA solo produce números y funciona únicamente en primer plano.
+- En la **cartera del profesional** solo se guardan el alias y la edad de cada perfil (ni nombre completo, ni fecha de nacimiento, ni contacto, ni patología), más la pauta, los informes recibidos y la clave del vínculo; todo cifrado en su aparato, que se borra con «Quitar de la cartera» o al borrar los datos de la app.
 - En el **modo aula** solo se guarda un alias por alumno, nunca datos de salud ni de contacto, cifrado y aparte de los perfiles de las familias; el centro educativo es el responsable de esos datos.
 - Un dato solo sale del teléfono cuando el adulto lo comparte él mismo desde el menú de compartir de Android.
 
