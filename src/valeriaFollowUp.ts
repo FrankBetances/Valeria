@@ -10,6 +10,10 @@
 // · Vínculo QR `VALERIA-VINCULO1:`, notas cifradas y firmadas con Ed25519
 //   `VALERIA-NOTA2:`, acuses de lectura `VALERIA-LEIDO2:`, enlace `valeria://`,
 //   compatibilidad lectura `VALERIA-NOTA1:` y exportación `.valeria`.
+// · Cartera del profesional (1/12/2026): pase de consulta `VALERIA-PASE1:`
+//   (pauta + revisión + nota en un solo código) e informe de la familia
+//   `VALERIA-INFORME1:`. El codec puro vive en `valeriaCarteraCodec.ts` y el
+//   almacén de la cartera en `valeriaCartera.ts`.
 // ============================================================================
 import { STORAGE_KEYS } from './valeriaTheme';
 import {
@@ -43,10 +47,17 @@ import {
   PatientRecord,
 } from './valeriaPatients';
 import { xchacha20poly1305 } from '@noble/ciphers/chacha.js';
+import {
+  FOLLOW_AREAS, FollowArea, PASE_PREFIX, INFORME_NOTE_MAX, MAX_WEEKS_PER_REPORT,
+  signPayload, verifyPayload, parseEnvelope, verifyEnvelope, openPase, buildInforme,
+  InformeWeek,
+} from './valeriaCarteraCodec';
 
-export const FOLLOW_AREAS = ['audicion', 'lenguaje', 'tea', 'dislexia', 'pares', 'expansion', 'sensorial', 'escritura', 'aventuras', 'ra', 'tpr', 'steam'] as const;
-export type FollowArea = typeof FOLLOW_AREAS[number];
-export type ProRole = 'logopeda' | 'orl' | 'atencion' | 'otro';
+export { FOLLOW_AREAS, signPayload, verifyPayload };
+export type { FollowArea };
+export type ProRole = 'logopeda' | 'orl' | 'atencion' | 'docente' | 'otro';
+export const PRO_ROLES: readonly ProRole[] = ['logopeda', 'orl', 'atencion', 'docente', 'otro'];
+const asRole = (v: unknown): ProRole => (PRO_ROLES as readonly unknown[]).includes(v) ? (v as ProRole) : 'logopeda';
 
 export const PIN_PBKDF2_ITERS = 100_000;
 export const LINK_PREFIX = 'VALERIA-VINCULO1:';
@@ -69,7 +80,7 @@ const FAMILY_PUB_KEY = '@valeria_family_pubkey_v2';
 const LINKS_KEY_BASE = '@valeria_patient_links';
 const PRO_SK_PREFIX = 'valeria_pro_sk_';
 const FAM_SK_KEY = 'valeria_fam_sk_v1';
-const LINK_SK_PREFIX = 'valeria_link_key_';
+export const LINK_SK_PREFIX = 'valeria_link_key_';
 
 export interface Professional {
   id: string;
@@ -147,10 +158,20 @@ export interface PinLockStatus {
   lockedUntil: number;
 }
 
+export interface NewSignerInfo {
+  pubKey: string;
+  name: string;
+  role: ProRole;
+  centre: string;
+}
+
 export type ImportCodeResult =
   | {
     ok: true;
-    kind: 'note' | 'receipt' | 'plan';
+    kind: 'note' | 'receipt' | 'plan' | 'pase';
+    /** Pase: fecha de revisión AAAA-MM-DD ('' si no hay) y áreas pautadas. */
+    review?: string;
+    areas?: number;
     status: 'verified' | 'legacy_unverified';
     duplicate?: boolean;
     author?: string;
@@ -163,6 +184,12 @@ export type ImportCodeResult =
   | {
     ok: false;
     reason: 'no_patient' | 'bad_format' | 'wrong_patient' | 'unverified' | 'save_error';
+  }
+  | {
+    /** Pase bien descifrado y firmado, pero de un profesional que esta familia aún no conoce: hay que preguntar. */
+    ok: false;
+    reason: 'new_signer';
+    signer: NewSignerInfo;
   };
 
 const ONE_YEAR = 365 * 86_400_000;
@@ -182,7 +209,7 @@ export function withLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
   return next;
 }
 
-async function readEnc<T>(key: string, fallback: T): Promise<T> {
+export async function readEnc<T>(key: string, fallback: T): Promise<T> {
   try {
     const val = await readEncryptedJSON<T>(key);
     return val === null ? fallback : val;
@@ -191,7 +218,7 @@ async function readEnc<T>(key: string, fallback: T): Promise<T> {
   }
 }
 
-async function writeEnc(key: string, v: unknown): Promise<boolean> {
+export async function writeEnc(key: string, v: unknown): Promise<boolean> {
   return writeEncryptedJSON(key, v);
 }
 
@@ -225,7 +252,7 @@ async function getKnownSignersMap(): Promise<Record<string, KnownSigner>> {
   return readEnc<Record<string, KnownSigner>>(KNOWN_SIGNERS_KEY, {});
 }
 
-async function recordKnownSigner(signer: KnownSigner): Promise<void> {
+export async function recordKnownSigner(signer: KnownSigner): Promise<void> {
   await withLock(KNOWN_SIGNERS_KEY, async () => {
     const map = await getKnownSignersMap();
     map[signer.pubKey] = signer;
@@ -233,7 +260,7 @@ async function recordKnownSigner(signer: KnownSigner): Promise<void> {
   });
 }
 
-async function ensureProSigningKeys(pro: Professional): Promise<{ pro: Professional; skB64: string }> {
+export async function ensureProSigningKeys(pro: Professional): Promise<{ pro: Professional; skB64: string }> {
   const existingSk = await getSecureItem(`${PRO_SK_PREFIX}${pro.id}`);
   if (existingSk && pro.pubKey) {
     return { pro, skB64: existingSk };
@@ -254,7 +281,7 @@ async function ensureProSigningKeys(pro: Professional): Promise<{ pro: Professio
   return { pro: updated, skB64 };
 }
 
-async function getOrCreateFamilyKeys(): Promise<{ pubKey: string; skB64: string }> {
+export async function getOrCreateFamilyKeys(): Promise<{ pubKey: string; skB64: string }> {
   const existingSk = await getSecureItem(FAM_SK_KEY);
   const existingPub = await readEnc<string | null>(FAMILY_PUB_KEY, null);
   if (existingSk && existingPub) return { pubKey: existingPub, skB64: existingSk };
@@ -271,22 +298,6 @@ async function getOrCreateFamilyKeys(): Promise<{ pubKey: string; skB64: string 
     addedAt: new Date().toISOString(),
   });
   return { pubKey, skB64 };
-}
-
-function signPayload(skB64: string, canonical: string): string {
-  const sig = ed25519.sign(utf8ToBytes(canonical), b64UrlToBytes(skB64));
-  return bytesToB64Url(sig);
-}
-
-function verifyPayload(pubB64: string, canonical: string, sigB64: string): boolean {
-  try {
-    const pub = b64UrlToBytes(pubB64);
-    const sig = b64UrlToBytes(sigB64);
-    if (pub.length !== 32 || sig.length !== 64) return false;
-    return ed25519.verify(sig, utf8ToBytes(canonical), pub);
-  } catch (e) {
-    return false;
-  }
 }
 
 // ---- Profesionales y PIN (P3.4 · PBKDF2-SHA256 + bloqueo persistido) -------
@@ -503,6 +514,28 @@ export async function savePlan(counts: Partial<Record<FollowArea, number>>): Pro
   });
 }
 
+// ---- Último pase de consulta aceptado (revisión y nota) --------------------
+
+export interface PaseMeta {
+  /** Id del pase (12 hex): es también el id de su nota. */
+  i: string;
+  /** Fecha de revisión AAAA-MM-DD, o ''. */
+  r: string;
+  /** Texto de la nota del profesional (puede ir vacío). */
+  n: string;
+  /** Cuándo lo firmó el profesional (ISO). */
+  t: string;
+  by: string;
+  role: ProRole;
+  centre: string;
+}
+
+export async function loadPaseMeta(): Promise<PaseMeta | null> {
+  const prefix = await activeFollowPrefix();
+  if (!prefix) return null;
+  return readEnc<PaseMeta | null>(k(STORAGE_KEYS.paseSeguimiento, prefix), null);
+}
+
 export const plannedAreas = (p: FrequencyPlan): FollowArea[] =>
   FOLLOW_AREAS.filter((a) => (p[a]?.perWeek ?? 0) > 0);
 
@@ -646,7 +679,13 @@ async function ensureLocalPatientLink(): Promise<{ link: PatientLink; linkKey: U
   });
 }
 
-export async function createLinkPayload(): Promise<{
+/**
+ * QR de vínculo (`VALERIA-VINCULO1:`) del paciente activo.
+ * `asFamily: true` firma SIEMPRE con la identidad de la familia aunque haya un
+ * profesional desbloqueado en el aparato: la cartera del profesional guarda esa
+ * clave para verificar los informes, y con la del profesional no coincidiría.
+ */
+export async function createLinkPayload(opts?: { asFamily?: boolean }): Promise<{
   ok: boolean;
   code?: string;
   qrOk?: boolean;
@@ -660,7 +699,7 @@ export async function createLinkPayload(): Promise<{
   let role: ProRole | 'family' = 'family';
   let centre = '';
 
-  if (activePro) {
+  if (activePro && !opts?.asFamily) {
     const keys = await ensureProSigningKeys(activePro);
     activePro = keys.pro;
     pubKey = keys.pro.pubKey!;
@@ -672,17 +711,63 @@ export async function createLinkPayload(): Promise<{
     pubKey = fam.pubKey;
   }
 
+  return finishLinkCode({ pidHash: res.link.pidHash, linkKey: res.linkKey, pubKey, name, role, centre });
+}
+
+/** Empaqueta un vínculo ya resuelto como `VALERIA-VINCULO1:` (lo usa también la cartera). */
+export function finishLinkCode(d: {
+  pidHash: string; linkKey: Uint8Array; pubKey: string; name: string; role: string; centre: string;
+}): { ok: true; code: string; qrOk: boolean } {
   const payload = {
     v: 1,
-    pidHash: res.link.pidHash,
-    linkKey: bytesToB64Url(res.linkKey),
-    pubKey,
-    name,
-    role,
-    centre,
+    pidHash: d.pidHash,
+    linkKey: bytesToB64Url(d.linkKey),
+    pubKey: d.pubKey,
+    name: d.name,
+    role: d.role,
+    centre: d.centre,
   };
   const code = `${LINK_PREFIX}${bytesToB64Url(utf8ToBytes(JSON.stringify(payload)))}`;
   return { ok: true, code, qrOk: code.length <= MAX_QR_CHARS };
+}
+
+export interface ParsedLink {
+  pidHash: string;
+  linkKey: string;
+  pubKey: string;
+  name: string;
+  role: string;
+  centre: string;
+}
+
+/** Lee un `VALERIA-VINCULO1:` sin tocar el almacén. `null` si no es un vínculo válido. */
+export function parseLinkCode(raw: string): ParsedLink | null {
+  const clean = raw.replace(/\s+/g, '');
+  if (!clean.startsWith(LINK_PREFIX)) return null;
+  let data: any;
+  try {
+    data = JSON.parse(bytesToUtf8(b64UrlToBytes(clean.slice(LINK_PREFIX.length))));
+  } catch (e) {
+    return null;
+  }
+  if (!data || data.v !== 1 || typeof data.pidHash !== 'string' || typeof data.linkKey !== 'string' || typeof data.pubKey !== 'string') {
+    return null;
+  }
+  try {
+    if (b64UrlToBytes(data.pidHash).length !== 16) return null;
+    if (b64UrlToBytes(data.linkKey).length !== 32) return null;
+    if (b64UrlToBytes(data.pubKey).length !== 32) return null;
+  } catch (e) {
+    return null;
+  }
+  return {
+    pidHash: data.pidHash,
+    linkKey: data.linkKey,
+    pubKey: data.pubKey,
+    name: String(data.name || ''),
+    role: String(data.role || ''),
+    centre: typeof data.centre === 'string' ? data.centre : '',
+  };
 }
 
 export async function importLinkCode(raw: string): Promise<{
@@ -694,35 +779,17 @@ export async function importLinkCode(raw: string): Promise<{
   const lkKey = await linksKey();
   if (!lkKey) return { ok: false, reason: 'no_patient' };
 
-  const clean = raw.replace(/\s+/g, '');
-  if (!clean.startsWith(LINK_PREFIX)) return { ok: false, reason: 'bad_format' };
-
-  let data: any;
-  try {
-    data = JSON.parse(bytesToUtf8(b64UrlToBytes(clean.slice(LINK_PREFIX.length))));
-  } catch (e) {
-    return { ok: false, reason: 'bad_format' };
-  }
-
-  if (!data || data.v !== 1 || typeof data.pidHash !== 'string' || typeof data.linkKey !== 'string' || typeof data.pubKey !== 'string') {
-    return { ok: false, reason: 'bad_format' };
-  }
-  try {
-    if (b64UrlToBytes(data.pidHash).length !== 16) return { ok: false, reason: 'bad_format' };
-    if (b64UrlToBytes(data.linkKey).length !== 32) return { ok: false, reason: 'bad_format' };
-    if (b64UrlToBytes(data.pubKey).length !== 32) return { ok: false, reason: 'bad_format' };
-  } catch (e) {
-    return { ok: false, reason: 'bad_format' };
-  }
+  const data = parseLinkCode(raw);
+  if (!data) return { ok: false, reason: 'bad_format' };
 
   const savedKey = await setSecureItem(`${LINK_SK_PREFIX}${data.pidHash}`, data.linkKey);
   if (!savedKey) return { ok: false, reason: 'save_error' };
 
   const signer: KnownSigner = {
     pubKey: data.pubKey,
-    label: String(data.name || 'Profesional'),
-    role: data.role,
-    centre: typeof data.centre === 'string' ? data.centre : '',
+    label: data.name || 'Profesional',
+    role: (data.role || undefined) as KnownSigner['role'],
+    centre: data.centre,
     addedAt: new Date().toISOString(),
   };
   await recordKnownSigner(signer);
@@ -1015,6 +1082,85 @@ export async function exportSignedPlanCode(
   return { ok: true, code, qrOk: code.length <= MAX_QR_CHARS };
 }
 
+const ymdLocal = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/**
+ * Informe de seguimiento de la familia (`VALERIA-INFORME1:`): lo hecho frente a
+ * lo pautado, por semana y módulo, desde el último pase (o 4 semanas), más una
+ * nota opcional y las notas del profesional que la familia tiene. Va firmado
+ * con la clave de la familia y cifrado con la `linkKey` del vínculo.
+ */
+export async function exportFamilyReportCode(note?: string, now = new Date()): Promise<{
+  ok: boolean;
+  code?: string;
+  url?: string;
+  qrOk?: boolean;
+  reason?: 'no_patient' | 'no_link' | 'no_plan';
+}> {
+  const pid = await activePid();
+  if (!pid) return { ok: false, reason: 'no_patient' };
+  const [plan, events, notes, meta] = await Promise.all([loadPlan(), loadStimulation(), loadNotes(), loadPaseMeta()]);
+  const planned = plannedAreas(plan);
+  if (!planned.length) return { ok: false, reason: 'no_plan' };
+
+  const linkInfo = await resolvePreferredLinkForSend();
+  if (!linkInfo) return { ok: false, reason: 'no_link' };
+  const fam = await getOrCreateFamilyKeys();
+
+  const sinceMs = meta?.t && Number.isFinite(Date.parse(meta.t)) ? Date.parse(meta.t) : now.getTime() - 28 * 86_400_000;
+  const sinceMonday = mondayOf(new Date(sinceMs)).getTime();
+  const weeks: InformeWeek[] = weeklySummary(events, plan, MAX_WEEKS_PER_REPORT, now)
+    .filter((r) => r.start.getTime() >= sinceMonday)
+    .map((r) => {
+      const areas: InformeWeek['areas'] = {};
+      for (const a of planned) areas[a] = [r.byArea[a]?.done ?? 0, plan[a]!.perWeek];
+      return { monday: ymdLocal(r.start), areas };
+    });
+
+  const read = notes
+    .filter((n) => n.from === 'pro')
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, 4)
+    .map((n) => n.id.slice(0, 12));
+
+  const { code } = buildInforme({
+    pidHash: linkInfo.pidHash,
+    linkKey: linkInfo.linkKey,
+    skB64: fam.skB64,
+    pubKey: fam.pubKey,
+    since: ymdLocal(new Date(sinceMs)),
+    weeks,
+    note: note ? note.slice(0, INFORME_NOTE_MAX * 2) : undefined,
+    read,
+    at: now.toISOString(),
+  });
+  return { ok: true, code, url: `${NOTE_URL_PREFIX}${encodeURIComponent(code)}`, qrOk: code.length <= MAX_QR_CHARS };
+}
+
+export interface ThisWeek {
+  rows: Array<{ area: FollowArea; done: number; planned: number }>;
+  /** Última nota del profesional (la del pase, o una suelta). */
+  note?: { author: string; text: string };
+  /** Próxima revisión AAAA-MM-DD, si el pase la trae. */
+  review?: string;
+}
+
+/** Lo que toca esta semana según la pauta (para la tarjeta del Hub). `null` sin pauta: la tarjeta no aparece. */
+export async function loadThisWeek(now = new Date()): Promise<ThisWeek | null> {
+  const [plan, events, notes, meta] = await Promise.all([loadPlan(), loadStimulation(), loadNotes(), loadPaseMeta()]);
+  const planned = plannedAreas(plan);
+  if (!planned.length) return null;
+  const week = weeklySummary(events, plan, 1, now)[0];
+  const rows = planned.map((area) => ({ area, done: week?.byArea[area]?.done ?? 0, planned: plan[area]!.perWeek }));
+  const lastPro = notes.filter((n) => n.from === 'pro').sort((a, b) => b.at.localeCompare(a.at))[0];
+  return {
+    rows,
+    ...(lastPro ? { note: { author: lastPro.author, text: lastPro.text } } : {}),
+    ...(meta?.r ? { review: meta.r } : {}),
+  };
+}
+
 export function extractNoteCodeFromInput(raw: string): string {
   const trimmed = raw.trim();
   const idx = trimmed.indexOf('valeria://nota');
@@ -1051,7 +1197,7 @@ async function isTrustedSigner(link: PatientLink, pubKey: string): Promise<boole
   return false;
 }
 
-export async function importNoteCodeDetailed(raw: string): Promise<ImportCodeResult> {
+export async function importNoteCodeDetailed(raw: string, opts?: { acceptNewSigner?: boolean }): Promise<ImportCodeResult> {
   const prefix = await activeFollowPrefix();
   if (!prefix) return { ok: false, reason: 'no_patient' };
 
@@ -1128,6 +1274,104 @@ export async function importNoteCodeDetailed(raw: string): Promise<ImportCodeRes
     };
   }
 
+  // 1a) Pase de consulta (VALERIA-PASE1:): pauta, revisión y nota en un solo código
+  if (clean.startsWith(PASE_PREFIX)) {
+    const env = parseEnvelope('PASE1', clean);
+    if (!env) return { ok: false, reason: 'bad_format' };
+
+    const { link, linkKey } = await resolveLinkKeyForImport(env.pidHash);
+    if (!link || !linkKey) return { ok: false, reason: 'wrong_patient' };
+
+    // Descifrarlo prueba que quien lo manda escaneó el QR de esta familia; la
+    // firma, que lo escribió quien dice la clave `k` de dentro.
+    const inner = openPase(env, linkKey);
+    if (!inner || !verifyEnvelope('PASE1', env, inner.pubKey)) return { ok: false, reason: 'unverified' };
+    const areaCount = Object.keys(inner.counts).length;
+    if (areaCount === 0) return { ok: false, reason: 'bad_format' };
+
+    const role = asRole(inner.role);
+    if (!(await isTrustedSigner(link, inner.pubKey))) {
+      if (!opts?.acceptNewSigner) {
+        return { ok: false, reason: 'new_signer', signer: { pubKey: inner.pubKey, name: inner.name, role, centre: inner.centre } };
+      }
+      const signer: KnownSigner = { pubKey: inner.pubKey, label: inner.name, role, centre: inner.centre, addedAt: new Date().toISOString() };
+      await recordKnownSigner(signer);
+      const lkKey = await linksKey();
+      if (lkKey) {
+        await withLock(lkKey, async () => {
+          const links = await readEnc<PatientLink[]>(lkKey, []);
+          let entry = links.find((l) => l.pidHash === env.pidHash);
+          if (!entry) {
+            entry = { pidHash: env.pidHash, knownPubKeys: [], createdAt: signer.addedAt };
+            links.push(entry);
+          }
+          if (!entry.knownPubKeys.some((x) => x.pubKey === signer.pubKey)) entry.knownPubKeys.push(signer);
+          return writeEnc(lkKey, links);
+        });
+      }
+    }
+
+    const metaKey = k(STORAGE_KEYS.paseSeguimiento, prefix);
+    const prev = await readEnc<PaseMeta | null>(metaKey, null);
+    const result = {
+      ok: true as const,
+      kind: 'pase' as const,
+      status: 'verified' as const,
+      author: inner.name,
+      centre: inner.centre,
+      review: inner.review,
+      areas: areaCount,
+    };
+    const planKey = k(STORAGE_KEYS.pautaFrecuencia, prefix);
+    const current = await readEnc<FrequencyPlan>(planKey, {});
+    // Mismo pase otra vez, o uno de este profesional anterior al suyo ya aplicado: no pisa nada.
+    const lastByThisPro = Math.max(0, ...FOLLOW_AREAS.map((a) => (current[a]?.by === inner.name ? Date.parse(current[a]!.at) || 0 : 0)));
+    if ((prev && prev.i === inner.id) || lastByThisPro > Date.parse(inner.at)) {
+      return { ...result, duplicate: true };
+    }
+
+    // Varios profesionales con el mismo niño (logopeda y docente): cada pase sustituye
+    // solo los módulos de quien lo firma; los de los demás se conservan.
+    const nextPlan: FrequencyPlan = {};
+    for (const a of FOLLOW_AREAS) {
+      const old = current[a];
+      if (old && old.by !== inner.name) nextPlan[a] = old;
+      const v = inner.counts[a];
+      if (v) nextPlan[a] = { perWeek: v, by: inner.name, role, at: inner.at };
+    }
+    const savedPlan = await withLock(planKey, () => writeEnc(planKey, nextPlan));
+    if (!savedPlan) return { ok: false, reason: 'save_error' };
+
+    const meta: PaseMeta = { i: inner.id, r: inner.review, n: inner.note, t: inner.at, by: inner.name, role, centre: inner.centre };
+    const savedMeta = await withLock(metaKey, () => writeEnc(metaKey, meta));
+
+    let savedNote = true;
+    if (inner.note) {
+      const notesKey = k(STORAGE_KEYS.notasSeguimiento, prefix);
+      savedNote = await withLock(notesKey, async () => {
+        const list = await readEnc<FollowNote[]>(notesKey, []);
+        if (list.some((x) => x.id === inner.id)) return true;
+        list.push({
+          id: inner.id,
+          from: 'pro',
+          author: inner.name,
+          role,
+          ...(inner.centre ? { centre: inner.centre } : {}),
+          text: inner.note,
+          at: inner.at,
+          imported: true,
+          pubKey: inner.pubKey,
+          sig: env.sig,
+          verified: true,
+        });
+        return writeEnc(notesKey, list.slice(-200));
+      });
+    }
+    if (!savedMeta || !savedNote) return { ok: false, reason: 'save_error' };
+    planChangeListener?.();
+    return result;
+  }
+
   // 1b) Pauta de frecuencia firmada (VALERIA-PAUTA2:)
   if (clean.startsWith(PAUTA2_PREFIX)) {
     let env: any;
@@ -1163,7 +1407,7 @@ export async function importNoteCodeDetailed(raw: string): Promise<ImportCodeRes
 
     const planKey = k(STORAGE_KEYS.pautaFrecuencia, prefix);
     const at = String(inner.at || new Date().toISOString());
-    const role: ProRole = inner.role === 'orl' || inner.role === 'atencion' || inner.role === 'otro' ? inner.role : 'logopeda';
+    const role: ProRole = asRole(inner.role);
     const nextPlan: FrequencyPlan = {};
     for (const a of FOLLOW_AREAS) {
       const rawVal = Number(inner.counts[a] ?? 0);
@@ -1326,6 +1570,8 @@ export interface PatientExportBundle {
   notes: FollowNote[];
   consent: ShareConsent;
   linksPublic: PatientLink[];
+  /** Último pase de consulta aceptado (revisión y nota). Ausente en copias anteriores. */
+  pase?: PaseMeta | null;
 }
 
 export async function exportPatientBundle(passphrase: string): Promise<{
@@ -1339,7 +1585,7 @@ export async function exportPatientBundle(passphrase: string): Promise<{
   if (passphrase.trim().length < 6) return { ok: false, reason: 'short_passphrase' };
 
   try {
-    const [historial, ling, plan, stimulation, notes, consent, linksPublic] = await Promise.all([
+    const [historial, ling, plan, stimulation, notes, consent, linksPublic, pase] = await Promise.all([
       readSessionHistory(),
       readLingHistory(),
       loadPlan(),
@@ -1347,6 +1593,7 @@ export async function exportPatientBundle(passphrase: string): Promise<{
       loadNotes(),
       loadConsent(),
       listLinks(),
+      loadPaseMeta(),
     ]);
 
     const bundle: PatientExportBundle = {
@@ -1360,6 +1607,7 @@ export async function exportPatientBundle(passphrase: string): Promise<{
       notes,
       consent,
       linksPublic,
+      pase,
     };
     const sealed = await sealWithPassphrase(bundle, passphrase);
     const safeName = (patient.nombre || patient.nhc || 'perfil')
@@ -1404,6 +1652,7 @@ export async function importPatientBundle(raw: string, passphrase: string): Prom
       k(STORAGE_KEYS.compartirConsentimiento, prefix),
       bundle.consent ?? { granted: false, at: '', log: [] },
     );
+    if (bundle.pase) await writeEnc(k(STORAGE_KEYS.paseSeguimiento, prefix), bundle.pase);
     const okHist = await writeEncryptedJSON(
       STORAGE_KEYS.historial,
       Array.isArray(bundle.historial) ? bundle.historial : [],

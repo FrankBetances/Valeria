@@ -30,21 +30,28 @@ import {
   addNote, markFamilyNotesReviewed, exportSignedNoteCode, exportSignedPlanCode, importNoteCodeDetailed, loadConsent,
   setConsent, listPros, addPro, removePro, resetPros, currentPro, clearCurrentPro,
   createLinkPayload, importLinkCode, listLinks, exportPatientBundle, importPatientBundle,
-  buildConsultationReportHtml, LINK_PREFIX, extractNoteCodeFromInput,
+  buildConsultationReportHtml, LINK_PREFIX, extractNoteCodeFromInput, PRO_ROLES, exportFamilyReportCode, NewSignerInfo,
 } from './valeriaFollowUp';
 import { readActivePatient } from './valeriaPatients';
+import { INFORME_NOTE_MAX } from './valeriaCarteraCodec';
 
 const INK = '#00756f';      // turquesa oscuro: texto blanco encima ≈ 5,4:1
 const DONE = '#00857f';
 const PLAN_BG = '#e3ecea';
 const FAMILY = '#8a4b00';   // ámbar oscuro para las notas de la familia
-const ROLES: ProRole[] = ['logopeda', 'orl', 'atencion', 'otro'];
+const ROLES: readonly ProRole[] = PRO_ROLES;
 
 const fmt = (iso: string | Date) => {
   const d = typeof iso === 'string' ? new Date(iso) : iso;
   return Number.isNaN(d.getTime()) ? '' : `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
 };
 const fmtShort = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}`;
+const fmtYmd = (ymd: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd);
+  return m ? `${Number(m[3])}/${Number(m[2])}/${m[1]}` : '';
+};
+/** Etiqueta de profesión en minúscula dentro de una frase («logopeda»), salvo siglas («ENT»). */
+const inSentence = (label: string) => (label === label.toUpperCase() ? label : label.toLocaleLowerCase());
 
 /**
  * Texto legible que recibe otro centro: sin ficha clínica.
@@ -107,7 +114,10 @@ export const ValeriaFollowUpScreen: React.FC<{
   const [importText, setImportText] = useState('');
   const [statusBanner, setStatusBanner] = useState<{ kind: 'ok' | 'warn' | 'err'; text: string } | null>(null);
   const [linkQr, setLinkQr] = useState<{ code: string; qrOk: boolean } | null>(null);
-  const [outgoingCode, setOutgoingCode] = useState<{ code: string; url?: string; qrOk: boolean; label: string } | null>(null);
+  const [outgoingCode, setOutgoingCode] = useState<{ code: string; url?: string; qrOk: boolean; label: string; intro?: string; title?: string; caption?: string } | null>(null);
+  // Pase de un profesional que esta familia aún no conoce: se pregunta antes de aplicarlo.
+  const [pendingSigner, setPendingSigner] = useState<{ raw: string; signer: NewSignerInfo } | null>(null);
+  const [reportNote, setReportNote] = useState('');
   const [receiptBox, setReceiptBox] = useState<{ code: string; url?: string; qrOk: boolean } | null>(null);
 
   const [exportPass, setExportPass] = useState('');
@@ -151,7 +161,7 @@ export const ValeriaFollowUpScreen: React.FC<{
 
   useEffect(() => () => clearCurrentPro(), []);
 
-  const handleIncomingRawCode = useCallback(async (raw: string) => {
+  const handleIncomingRawCode = useCallback(async (raw: string, opts?: { acceptNewSigner?: boolean }) => {
     const clean = extractNoteCodeFromInput(raw);
     if (!clean) {
       setStatusBanner({ kind: 'err', text: f.importBad });
@@ -172,7 +182,12 @@ export const ValeriaFollowUpScreen: React.FC<{
       }
       return;
     }
-    const res = await importNoteCodeDetailed(raw);
+    const res = await importNoteCodeDetailed(raw, opts);
+    if (!res.ok && res.reason === 'new_signer') {
+      setPendingSigner({ raw, signer: res.signer });
+      setStatusBanner(null);
+      return;
+    }
     if (!res.ok) {
       const msg = res.reason === 'wrong_patient'
         ? f.wrongPatientError
@@ -189,6 +204,15 @@ export const ValeriaFollowUpScreen: React.FC<{
       setStatusBanner({ kind: 'ok', text: msg });
       notify(msg);
       setImportText('');
+      await reload();
+      return;
+    }
+    if (res.kind === 'pase') {
+      const msg = res.duplicate ? t.cartera.paseDup : t.cartera.paseImported(res.author ?? '', res.areas ?? 0, res.review ? fmtYmd(res.review) : '');
+      setStatusBanner({ kind: 'ok', text: msg });
+      notify(msg);
+      setImportText('');
+      setPendingSigner(null);
       await reload();
       return;
     }
@@ -213,7 +237,7 @@ export const ValeriaFollowUpScreen: React.FC<{
     }
     setImportText('');
     await reload();
-  }, [f, reload]);
+  }, [f, t, reload]);
 
   useEffect(() => {
     const incoming = route?.params?.incomingCode;
@@ -268,6 +292,21 @@ export const ValeriaFollowUpScreen: React.FC<{
     await reload();
   };
 
+  const onSendReport = async () => {
+    const res = await exportFamilyReportCode(reportNote);
+    if (!res.ok || !res.code) {
+      const msg = res.reason === 'no_plan' ? t.cartera.reportNoPlan : res.reason === 'no_link' ? t.cartera.reportNoLink : f.saveError;
+      setStatusBanner({ kind: 'err', text: msg });
+      return;
+    }
+    setStatusBanner(null);
+    setReportNote('');
+    setOutgoingCode({
+      code: res.code, url: res.url, qrOk: !!res.qrOk, label: t.cartera.reportTitle, caption: t.cartera.reportReady,
+      intro: t.cartera.reportShareIntro, title: t.cartera.reportShareTitle,
+    });
+  };
+
   const onProNote = async () => {
     const p = currentPro();
     if (!p || !proText.trim()) return;
@@ -293,7 +332,8 @@ export const ValeriaFollowUpScreen: React.FC<{
   };
 
   const onShowLinkQr = async () => {
-    const res = await createLinkPayload();
+    // La familia siempre firma como familia: su profesional guarda esa clave para verificar sus informes.
+    const res = await createLinkPayload({ asFamily: !who });
     if (res.ok && res.code) {
       setLinkQr({ code: res.code, qrOk: !!res.qrOk });
       await reload();
@@ -550,16 +590,37 @@ export const ValeriaFollowUpScreen: React.FC<{
 
               <View style={s.linkBox}>
                 <Text style={s.fieldLbl}>{f.linkTitle}</Text>
-                <Text style={s.muted}>{f.linkSub}</Text>
+                <Text style={s.muted}>{who ? f.linkSub : t.cartera.familyLinkSub}</Text>
                 <Text style={s.signed}>{f.linkedDevices(links.length)}</Text>
                 <View style={s.btnRow}>
                   <Pressable onPress={() => void onShowLinkQr()} style={[s.btn, s.btnGhost, s.flex1]} accessibilityRole="button">
-                    <Text style={s.btnGhostTxt}>{f.showLinkQrBtn}</Text>
+                    <Text style={s.btnGhostTxt}>{who ? f.showLinkQrBtn : t.cartera.familyLinkBtn}</Text>
                   </Pressable>
                   <Pressable onPress={() => setScanOpen(true)} style={[s.btn, s.btnGhost, s.flex1]} accessibilityRole="button">
-                    <Text style={s.btnGhostTxt}>{f.scanLinkBtn}</Text>
+                    <Text style={s.btnGhostTxt}>{who ? f.scanLinkBtn : t.cartera.scanPaseBtn}</Text>
                   </Pressable>
                 </View>
+                {!!pendingSigner && (
+                  <View style={s.signerBox} role="alert">
+                    <Text style={s.signerTitle}>{t.cartera.signerAskTitle}</Text>
+                    <Text style={s.signerAsk}>
+                      {t.cartera.signerAsk(pendingSigner.signer.name, inSentence(f.roles[pendingSigner.signer.role]), pendingSigner.signer.centre)}
+                    </Text>
+                    <Text style={s.muted}>{t.cartera.signerAskBody}</Text>
+                    <View style={s.btnRow}>
+                      <Pressable
+                        onPress={() => { const p = pendingSigner; setPendingSigner(null); void handleIncomingRawCode(p.raw, { acceptNewSigner: true }); }}
+                        style={[s.btn, s.flex1]} accessibilityRole="button">
+                        <Text style={s.btnTxt}>{t.cartera.signerAccept}</Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={() => { setPendingSigner(null); setImportText(''); setStatusBanner({ kind: 'warn', text: t.cartera.signerRejected }); }}
+                        style={[s.btn, s.btnGhost, s.flex1]} accessibilityRole="button">
+                        <Text style={s.btnGhostTxt}>{t.cartera.signerReject}</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                )}
                 {linkQr && (
                   <View style={s.qrBox}>
                     {linkQr.qrOk && <View style={s.qrWrap}><ValeriaQRCode value={linkQr.code} size={220} /></View>}
@@ -604,17 +665,31 @@ export const ValeriaFollowUpScreen: React.FC<{
               </View>
               <Text style={s.muted}>{f.familySendHelp}</Text>
 
+              {!who && (
+                <View style={s.reportBox}>
+                  <Text style={s.fieldLbl}>{t.cartera.reportTitle}</Text>
+                  <Text style={s.muted}>{t.cartera.reportSub}</Text>
+                  <TextInput value={reportNote} onChangeText={(v) => setReportNote(v.slice(0, INFORME_NOTE_MAX))}
+                    placeholder={t.cartera.reportNotePh} placeholderTextColor="#6b7280" multiline maxLength={INFORME_NOTE_MAX}
+                    style={s.input} accessibilityLabel={t.cartera.reportNotePh} />
+                  <Text style={s.reportCount}>{t.cartera.noteCount(Array.from(reportNote).length, INFORME_NOTE_MAX)}</Text>
+                  <Pressable onPress={() => void onSendReport()} style={s.btn} accessibilityRole="button">
+                    <Text style={s.btnTxt}>{t.cartera.reportBtn}</Text>
+                  </Pressable>
+                </View>
+              )}
+
               {outgoingCode && (
                 <View style={s.qrBox}>
                   <Text style={s.fieldLbl}>{outgoingCode.label}</Text>
                   {outgoingCode.qrOk && <View style={s.qrWrap}><ValeriaQRCode value={outgoingCode.code} size={220} /></View>}
-                  <Text style={s.qrCap}>{outgoingCode.qrOk ? f.codeReadyQr : f.codeTooLongForQr}</Text>
+                  <Text style={s.qrCap}>{outgoingCode.qrOk ? (outgoingCode.caption ?? f.codeReadyQr) : f.codeTooLongForQr}</Text>
                   <View style={s.btnRow}>
-                    <Pressable onPress={() => void Share.share({ title: f.codeShareTitle, message: `${f.codeShareIntro}\n\n${outgoingCode.code}` })} style={[s.btn, s.flex1]} accessibilityRole="button">
+                    <Pressable onPress={() => void Share.share({ title: outgoingCode.title ?? f.codeShareTitle, message: `${outgoingCode.intro ?? f.codeShareIntro}\n\n${outgoingCode.code}` })} style={[s.btn, s.flex1]} accessibilityRole="button">
                       <Text style={s.btnTxt}>{f.shareCodeBtn}</Text>
                     </Pressable>
                     {!!outgoingCode.url && (
-                      <Pressable onPress={() => void Share.share({ title: f.codeShareTitle, message: outgoingCode.url! })} style={[s.btn, s.btnGhost, s.flex1]} accessibilityRole="button">
+                      <Pressable onPress={() => void Share.share({ title: outgoingCode.title ?? f.codeShareTitle, message: outgoingCode.url! })} style={[s.btn, s.btnGhost, s.flex1]} accessibilityRole="button">
                         <Text style={s.btnGhostTxt}>{f.shareLinkBtn}</Text>
                       </Pressable>
                     )}
@@ -832,6 +907,11 @@ const s = StyleSheet.create({
   muted: { fontFamily: FONT.bodyBold, fontSize: 13, color: V.color.textSecondary, lineHeight: 18 },
   disclaimer: { fontFamily: FONT.bodyBold, fontSize: 12.5, color: '#7c2d12', backgroundColor: '#fff7ed', borderRadius: 10, padding: 10, lineHeight: 17 },
   linkBox: { backgroundColor: '#f5fbfa', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#d9eeec', gap: 6 },
+  signerBox: { backgroundColor: '#fff8ec', borderRadius: 14, padding: 12, borderWidth: 1.5, borderColor: '#e8c37a', gap: 8, marginTop: 4 },
+  signerTitle: { fontFamily: FONT.bodyBlack, fontSize: 13, letterSpacing: 0.6, textTransform: 'uppercase', color: '#8a4b00' },
+  signerAsk: { fontFamily: FONT.display, fontSize: 18, lineHeight: 23, color: V.color.textPrimary },
+  reportBox: { backgroundColor: '#f5fbfa', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#d9eeec', gap: 8, marginTop: 4 },
+  reportCount: { alignSelf: 'flex-end', fontFamily: FONT.bodyBold, fontSize: 12.5, color: V.color.textSecondary },
   qrBox: { backgroundColor: '#f8faf9', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#e2e8e6', gap: 8, marginTop: 4 },
   banner: { borderRadius: 12, padding: 10, borderWidth: 1 },
   bannerOk: { backgroundColor: '#ecfdf5', borderColor: '#a7f3d0' },

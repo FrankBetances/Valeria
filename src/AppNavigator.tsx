@@ -56,6 +56,9 @@ import { AulaPlanScreen } from './ValeriaAula/AulaPlanScreen';
 import { AulaSesionScreen } from './ValeriaAula/AulaSesionScreen';
 import { AulaSeguimientoScreen } from './ValeriaAula/AulaSeguimientoScreen';
 import { AulaInformeScreen } from './ValeriaAula/AulaInformeScreen';
+import { CarteraScreen } from './ValeriaCartera/CarteraScreen';
+import { CarteraPacienteScreen } from './ValeriaCartera/CarteraPacienteScreen';
+import { INFORME_PREFIX } from './valeriaCarteraCodec';
 import type { Sesion as AulaSesionData } from './ValeriaAula/aulaTypes';
 import ValeriaPatientSelectScreen from './ValeriaPatientSelectScreen';
 import ValeriaFichaRegistroScreen from './ValeriaFichaRegistroScreen';
@@ -105,6 +108,8 @@ export type ValeriaStackParamList = {
   AulaSesion: { rutinaId?: string; sesion?: AulaSesionData } | undefined;
   AulaSeguimiento: { pid?: string; tab?: 'alumno' | 'grupo' } | undefined;
   AulaInforme: { pid?: string } | undefined;
+  Cartera: { incomingCode?: string } | undefined;
+  CarteraPaciente: { id: string };
   LuaInfo: undefined;
   PatientSelect: undefined;
   FichaRegistro: undefined;
@@ -160,6 +165,8 @@ export const ValeriaNavigator: React.FC = () => (
     <Stack.Screen name="AulaSesion" component={AulaSesionScreen as any} />
     <Stack.Screen name="AulaSeguimiento" component={AulaSeguimientoScreen as any} />
     <Stack.Screen name="AulaInforme" component={AulaInformeScreen as any} />
+    <Stack.Screen name="Cartera" component={CarteraScreen as any} />
+    <Stack.Screen name="CarteraPaciente" component={CarteraPacienteScreen as any} />
     <Stack.Screen name="LuaInfo" component={ValeriaLuaScreen} />
     <Stack.Screen name="PatientSelect" component={ValeriaPatientSelectScreen} />
     <Stack.Screen name="FichaRegistro" component={ValeriaFichaRegistroScreen} />
@@ -275,7 +282,9 @@ export const ValeriaApp: React.FC = () => {
     let incomingCode = m[1];
     try { incomingCode = decodeURIComponent(m[1]); } catch (e) { /* use raw */ }
     if (navigationRef.isReady()) {
-      navigationRef.navigate('FollowUp', { incomingCode });
+      // Un informe de la familia lo abre la cartera del profesional; el resto, el seguimiento.
+      if (incomingCode.replace(/\s+/g, '').startsWith(INFORME_PREFIX)) navigationRef.navigate('Cartera', { incomingCode });
+      else navigationRef.navigate('FollowUp', { incomingCode });
     }
   };
 

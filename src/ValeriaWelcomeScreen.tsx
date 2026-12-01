@@ -13,7 +13,7 @@
 // ============================================================================
 import React, { useEffect, useRef } from 'react';
 import { Breathe } from './ui/motion';
-import { View, Text, Pressable, StyleSheet, Animated, Easing, StatusBar } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Animated, Easing, StatusBar, useWindowDimensions } from 'react-native';
 import { V } from './valeriaTheme';
 import { CatPixel } from './ValeriaCatPixel';
 import { BlockIcon } from './ValeriaBlockIcons';
@@ -26,6 +26,11 @@ import { Text as UiText } from './components/ui/text';
 
 export const ValeriaWelcomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const t = useT();
+  // Con tres botones debajo (empezar, docente, profesional), en pantallas de menos de 700 px de alto
+  // la gata y el logo se achican para que nada quede recortado ni pegado a los botones.
+  const { height } = useWindowDimensions();
+  const compact = height < 700;
+  const mascotBox = compact ? 112 : 150;
   const intro = useRef(new Animated.Value(0)).current;   // entrada elástica de la mascota
   const float = useRef(new Animated.Value(0)).current;   // flotación + balanceo continuo
   const jump = useRef(new Animated.Value(0)).current;    // salto de alegría periódico
@@ -89,12 +94,13 @@ export const ValeriaWelcomeScreen: React.FC<{ navigation: any }> = ({ navigation
       <View style={[s.blob, { bottom: 160, left: -70, width: 200, height: 200, opacity: 0.08 }]} />
 
       <View style={s.center}>
-        <View style={s.mascotWrap}>
-          <Animated.View style={[s.halo, { opacity: haloOpacity, transform: [{ scale: haloScale }] }]} />
+        <View style={[s.mascotWrap, { width: mascotBox, height: mascotBox }]}>
+          <Animated.View style={[s.halo, { width: mascotBox, height: mascotBox, borderRadius: mascotBox / 2, opacity: haloOpacity, transform: [{ scale: haloScale }] }]} />
           <Animated.View
             style={[
               s.mascotTile,
               {
+                width: mascotBox, height: mascotBox,
                 opacity: intro,
                 transform: [
                   { scale: introScale },
@@ -105,13 +111,13 @@ export const ValeriaWelcomeScreen: React.FC<{ navigation: any }> = ({ navigation
               },
             ]}
           >
-            <Breathe><CatPixel size={104} /></Breathe>
+            <Breathe><CatPixel size={compact ? 78 : 104} /></Breathe>
           </Animated.View>
         </View>
 
         <Animated.View style={contentStyle}>
           {/* <Image source={logoWhite} style={s.logo} /> */}
-          <Text style={s.logoFallback}>valeria+</Text>
+          <Text style={[s.logoFallback, compact && { marginTop: 12 }]}>valeria+</Text>
 
           <Text style={s.tagline}>{t.welcome.tagline}</Text>
           <Text style={s.sub}>{t.welcome.sub}</Text>
@@ -123,9 +129,16 @@ export const ValeriaWelcomeScreen: React.FC<{ navigation: any }> = ({ navigation
         {/* Modo aula: botón secundario, debajo del de empezar. El texto va en tinta oscura (15:1) sobre el fondo claro del botón. */}
         <Button
           variant="secondary" onPress={() => navigation.navigate('AulaPin', { para: 'entrar' })}
-          accessibilityLabel={t.aula.welcomeBtnA11y} className="mt-4 h-12 rounded-2xl bg-white/90"
+          accessibilityLabel={t.aula.welcomeBtnA11y} className="mt-3 h-12 rounded-2xl bg-white/90"
         >
           <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.bodyBlack }} numberOfLines={1}>{t.aula.welcomeBtn}</UiText>
+        </Button>
+        {/* Cartera del profesional: mismo estilo que «Soy docente», justo debajo. */}
+        <Button
+          variant="secondary" onPress={() => navigation.navigate('Cartera')}
+          accessibilityLabel={t.cartera.welcomeBtnA11y} className="mt-3 h-12 rounded-2xl bg-white/90"
+        >
+          <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.bodyBlack }} numberOfLines={1}>{t.cartera.welcomeBtn}</UiText>
         </Button>
         <View style={s.trust}>
           <BlockIcon name="lock" color="#0b1220" size={13} />
@@ -160,7 +173,7 @@ const s = StyleSheet.create({
   },
   // primaryDark sobre blanco daba 3,1:1 (WCAG AA pide 4,5:1); dark da 18,7:1.
   primaryBtnTxt: { fontFamily: FONT.display,color: V.color.dark, fontSize: 17 },
-  trust: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14 },
+  trust: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12 },
   trustTxt: { color: '#0b1220', fontSize: 12, fontFamily: FONT.bodyBold },
 });
 

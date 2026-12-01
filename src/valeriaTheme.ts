@@ -116,6 +116,8 @@ export const STORAGE_KEYS = {
   estimulacion: '@valeria_estimulacion',       // Seguimiento: fecha ISO + área de cada sesión hecha (cifrado, sufijo por paciente)
   notasSeguimiento: '@valeria_notas_seguimiento', // Seguimiento: notas profesional↔familia (cifrado, sufijo por paciente)
   compartirConsentimiento: '@valeria_compartir_consentimiento', // Seguimiento: consentimiento para otros centros + registro (cifrado)          // Mundos STEAM: perfil de adaptación elegido a mano con PIN (ausente = ninguno)
+  paseSeguimiento: '@valeria_pase_seguimiento', // Seguimiento: último pase de consulta aceptado (revisión, nota, quién) (cifrado, sufijo por paciente)
+  cartera: '@valeria_cartera_v1',              // Cartera del profesional: alias, edad, vínculo, pauta e informes de cada paciente (cifrado)
   vozContador: '@valeria_voz_contador',        // Contador local de locuciones pregrabadas vs sistema (cifrado, sin texto)
   // Modo aula (P3/P4): todo cifrado y local. Solo alias y apoyos pedagógicos.
   aulaAlumnos: '@valeria_aula_alumnos',        // Aula: alumnos (alias, avatar, idioma, apoyos), cifrado

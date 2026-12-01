@@ -153,6 +153,8 @@
   .aula .shot.bottom img{ object-position:bottom; }
   .aula .shot.free{ width:62mm; }
   .aula .shot.free img{ height:auto; }
+  /* Capturas largas de Seguimiento: se recortan por abajo para no dejar páginas a medias (R40). */
+  .crop img{ height:44mm; object-fit:cover; object-position:top; }
   .shot figcaption{ margin-top:5px; font-size:8.5pt; font-weight:700; color:var(--ink2); line-height:1.35; }
   .shot figcaption .fig{ color:var(--primary-dark); font-weight:800; }
 
@@ -192,8 +194,8 @@
   <div class="brand">valeria+</div>
   <img class="mascot" src="lua-mascota.png" alt="Lúa, la gata de Valeria+">
   <h1>Manual de uso</h1>
-  <div class="sub">Cómo usar la app, paso a paso. Para la familia que practica en casa y para el logopeda que prescribe.</div>
-  <div class="pill">Versión 16 · Noviembre de 2026</div>
+  <div class="sub">Cómo usar la app, paso a paso. Para la familia que practica en casa, para el profesional que lleva su cartera y para el docente de aula.</div>
+  <div class="pill">Versión 17 · Diciembre de 2026</div>
   <div class="meta">
     Si solo va a leer una página, lea «Los primeros quince minutos».<br>
     Castellano · Galego · Dominicano · Euskara · English (US) · Català
@@ -211,9 +213,9 @@
     <li class="section-label">El día a día</li>
     <li><span class="num">3</span><span class="txt">Las tareas de cada día</span></li>
     <li><span class="num">4</span><span class="txt">Qué hay dentro: los diez bloques</span></li>
-    <li class="section-label">Para el logopeda</li>
+    <li class="section-label">Para el profesional</li>
     <li><span class="num">5</span><span class="txt">Prescribir, ajustar y exportar</span></li>
-    <li><span class="num">5b</span><span class="txt">Seguimiento entre consultas</span></li>
+    <li><span class="num">5b</span><span class="txt">Seguimiento entre consultas y cartera del profesional</span></li>
     <li class="section-label">Ajustes y garantías</li>
     <li><span class="num">6</span><span class="txt">Idiomas y voces</span></li>
     <li><span class="num">7</span><span class="txt">Privacidad: qué se guarda y qué no</span></li>
@@ -233,7 +235,9 @@
   <p style="margin-top:12px">Valeria+ es una app para <strong>practicar lenguaje en casa</strong>, con el niño y
   un adulto al lado. Hace dos cosas, y en este orden: primero <strong>le explica al adulto</strong> qué le pasa a
   su peque y cómo acompañarle, y después le da <strong>ejercicios para hacer juntos</strong>. Por eso la app abre
-  en Academy y no en la rejilla de ejercicios. En el colegio, el <strong>modo aula</strong> lleva esos mismos
+  en Academy y no en la rejilla de ejercicios. El profesional que sigue al niño (logopeda, otorrino, atención temprana u otro)
+  recomienda cuánto practicar y ve lo que la familia ha hecho, sin servidor de por medio: lo lleva en su
+  <strong>cartera</strong> (capítulo 5b). En el colegio, el <strong>modo aula</strong> lleva esos mismos
   ejercicios a la maestra o el maestro de educación especial que trabaja con varios alumnos (capítulo 9).</p>
 
   <div class="callout">
@@ -248,7 +252,7 @@
   <table>
     <tr><th style="width:24%">Pestaña</th><th>Qué encontrará</th></tr>
     <tr><td><strong>Academy</strong></td><td>Formación <strong>para usted</strong>, no para el niño. Cápsulas de dos minutos sobre lenguaje, hipoacusia, dislalias, dislexia, TEA, mitos y lengua de signos.</td></tr>
-    <tr><td><strong>Ejercicios</strong></td><td>La rejilla de bloques para practicar. Aquí está también la tarjeta de Lúa con el progreso y los premios.</td></tr>
+    <tr><td><strong>Ejercicios</strong></td><td>La rejilla de bloques para practicar. Aquí está también la tarjeta de Lúa con el progreso y los premios y, si su profesional le ha mandado una pauta, la tarjeta «Esta semana te toca» (capítulo 5b).</td></tr>
     <tr><td><strong>Ajustes</strong></td><td>Voz e idioma, recordatorios, auditoría de voz y acceso profesional.</td></tr>
   </table>
 
@@ -261,15 +265,15 @@
       <td>Madre, padre o cuidador</td>
       <td>Practicar lo que hay prescrito, hacer las sesiones, poner recordatorios y ver el progreso.</td></tr>
     <tr><td><span class="tag pro">Profesional</span><br><span class="small muted">pide PIN</span></td>
-      <td>Logopeda</td>
-      <td>Todo lo anterior <strong>y además elegir qué se practica</strong>. Al guardar, vuelve solo al modo Familia.</td></tr>
+      <td>Logopeda, otorrino, atención temprana u otro profesional</td>
+      <td>Todo lo anterior <strong>y además elegir qué se practica</strong>; al guardar, vuelve solo al modo Familia. También puede abrir su <strong>cartera</strong> con «Soy profesional · Cartera» en la Bienvenida: un aparato, tantos perfiles como necesite, de cada uno solo el alias y la edad (capítulo 5b).</td></tr>
     <tr><td><span class="tag doc">Modo aula</span><br><span class="small muted">PIN de docente</span></td>
       <td>Maestra o maestro de educación especial</td>
       <td>Preparar sesiones para varios alumnos con agenda visual, registrar qué ayuda necesitó cada uno y ver cómo se va retirando. No ve los perfiles de las familias (capítulo 9).</td></tr>
   </table>
   <div class="callout warn">
     <div class="lbl">El PIN</div>
-    <p style="margin:4px 0 0">Al desbloquear por primera vez, el logopeda crea su perfil y elige su PIN personal de 4 cifras (no hay PIN fijo ni maestro). El PIN del docente es otro, de 4 a 6 cifras, y se crea al entrar por primera vez en el modo aula.</p>
+    <p style="margin:4px 0 0">Al desbloquear por primera vez, el profesional crea su perfil (nombre, profesión y centro) y elige su PIN personal de 4 cifras (no hay PIN fijo ni maestro). El mismo PIN abre la edición profesional, Seguimiento y la cartera. El PIN del docente es otro, de 4 a 6 cifras, y se crea al entrar por primera vez en el modo aula.</p>
   </div>
 
   <h3>Lúa</h3>
@@ -369,6 +373,12 @@
       </div>
     </div>
   </div>
+
+  <div class="callout">
+    <div class="lbl">Si ya tiene profesional</div>
+    <p style="margin:4px 0 0">Para que le recomiende cuánto practicar y para devolverle lo hecho, abra Seguimiento y
+    enséñele su QR con «Vincular con mi profesional». Se hace una sola vez y está explicado en el capítulo 5b.</p>
+  </div>
 </section>
 
 <!-- ================= 3 ================= -->
@@ -437,7 +447,7 @@
   </div>
 
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Ver cómo va</span><span class="who">Familia y logopeda</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Ver cómo va</span><span class="who">Familia y profesional</span></div>
     <div class="tb">
       <ol class="steps">
         <li>El panel de resultados se abre al terminar una sesión, o desde la ficha del perfil.</li>
@@ -464,7 +474,7 @@
       <ol class="steps">
         <li>Pestaña <strong>Ajustes</strong> → <strong>«Recordatorios de sesión»</strong> → encender el interruptor.</li>
         <li>Conceder el permiso de notificaciones si el sistema lo pide (<em>en el teléfono: notificación del sistema, captura pendiente de aparato</em>).</li>
-        <li>Marcar las franjas que quiera. Si el profesional fijó pauta en <strong>Seguimiento</strong>, el texto de cada aviso muestra las áreas pendientes de esa semana.</li>
+        <li>Marcar las franjas que quiera. Si el profesional fijó pauta (con un pase de su cartera o en <strong>Seguimiento</strong>), el texto de cada aviso muestra las áreas pendientes de esa semana.</li>
       </ol>
       <table style="margin-top:10px">
         <tr><th style="width:26%">Franja</th><th>Qué llega</th></tr>
@@ -475,7 +485,7 @@
       </table>
       <div class="ifs"><div class="lbl">Y si…</div><ul>
         <li><strong>Denegó el permiso:</strong> la app avisa; hay que concederlo en los ajustes del teléfono.</li>
-        <li><strong>El profesional cambia la pauta:</strong> los avisos futuros se reprograman solos al guardar o importar la pauta.</li>
+        <li><strong>El profesional cambia la pauta:</strong> los avisos futuros se reprograman solos al guardar o importar la pauta o el pase.</li>
         <li><strong>Apaga una franja o las cuatro:</strong> se cancelan de inmediato; sin franjas activas el interruptor grande se apaga solo.</li>
       </ul></div>
     </div>
@@ -737,10 +747,10 @@
 <section class="page-break">
   <div class="chapter-kicker">Capítulo 5</div>
   <h2 class="chapter">Prescribir, ajustar y exportar</h2>
-  <p style="margin-top:12px">Este capítulo es para el logopeda. Todo lo de aquí pide el <strong>PIN</strong>.</p>
+  <p style="margin-top:12px">Este capítulo es para el profesional (logopeda, otorrino, atención temprana u otro). Todo lo de aquí pide el <strong>PIN</strong>.</p>
 
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Elegir qué practica la familia</span><span class="who pro">Logopeda</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Elegir qué practica la familia</span><span class="who pro">Profesional</span></div>
     <div class="tb">
       <ol class="steps">
         <li>Abrir el bloque: <strong>Audición</strong>, <strong>Lenguaje</strong>, <strong>TEA</strong>, <strong>Dislexia</strong>, <strong>Pares Mínimos</strong>, <strong>Expansión Semántica</strong> o <strong>Integración Sensorial</strong>.</li>
@@ -750,7 +760,7 @@
       </ol>
       <p style="margin-top:8px">En modo Familia <strong>solo se ve lo recomendado</strong>. Lo retirado no aparece
       en la lista: una línea al final indica cuántas actividades quedan sin recomendar y que solo las ve el
-      profesional con su PIN. El PIN de cada profesional vale para los siete bloques.</p>
+      profesional con su PIN. El PIN de cada profesional vale para los siete bloques. Cuántas veces por semana se practica cada módulo se fija aparte, en el pase de consulta de la cartera (capítulo 5b).</p>
       <div class="ifs"><div class="lbl">Y si…</div><ul>
         <li><strong>El PIN es incorrecto:</strong> los puntos se marcan en rojo y se puede repetir.</li>
         <li><strong>Solo quiere mirar:</strong> sin PIN se ve la lista de lo recomendado, y el botón <strong>▶</strong> de cada fila lo arranca. Lo no recomendado solo aparece con el PIN.</li>
@@ -765,7 +775,7 @@
   </div>
 
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Subir la carga durante el ejercicio</span><span class="who pro">Logopeda</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Subir la carga durante el ejercicio</span><span class="who pro">Profesional</span></div>
     <div class="tb">
       <p class="lead">Es el <strong>Panel del Adulto</strong>. Tres retos que <strong>solo se activan a mano</strong>:
       la app no los enciende ni los ajusta nunca por su cuenta.</p>
@@ -782,7 +792,7 @@
   </div>
 
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Ajustar los umbrales de Realidad Aumentada</span><span class="who pro">Logopeda</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Ajustar los umbrales de Realidad Aumentada</span><span class="who pro">Profesional</span></div>
     <div class="tb">
       <ol class="steps">
         <li>Abrir el <strong>Panel del Adulto</strong> dentro del bloque de RA. Aparece al terminar una actividad con cámara, al pulsar «Continuar»: así no se hace delante del niño.</li>
@@ -799,7 +809,7 @@
   </div>
 
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Exportar los datos de uso</span><span class="who pro">Logopeda</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Exportar los datos de uso</span><span class="who pro">Profesional</span></div>
     <div class="tb">
       <ol class="steps">
         <li>Pestaña <strong>Ajustes</strong> → <strong>«Acceso Profesional»</strong> → introducir el PIN.</li>
@@ -814,26 +824,73 @@
 <section class="page-break">
   <div class="chapter-kicker">Capítulo 5b</div>
   <h2 class="chapter">Seguimiento entre consultas</h2>
-  <p style="margin-top:12px">Pantalla <strong>Seguimiento</strong>: se abre desde <strong>Ajustes → «Seguimiento entre
-  consultas»</strong> o desde la tarjeta del mismo nombre en <strong>Resultados</strong>. Reúne el plan semanal,
-  las notas cifradas de extremo a extremo tras vínculo QR, la pauta firmada, la copia portátil <code>.valeria</code>,
-  el informe HTML de consulta y los PIN de cada profesional. Todo se guarda cifrado en el aparato (<code>XChaCha20-Poly1305</code>),
-  separado por perfil y sin servidor.</p>
+  <p style="margin-top:12px">Seguimiento es el intercambio entre la familia y su profesional en <strong>los dos sentidos</strong>: el
+  profesional recomienda cuántas veces por semana practicar cada módulo, la familia practica, y lo hecho vuelve al
+  profesional antes de la siguiente consulta. No hay servidor ni cuentas: los datos viajan en <strong>códigos cifrados y
+  firmados</strong> que se enseñan como QR o se mandan por mensaje. Qué se guarda y dónde está en el capítulo 7.</p>
+  <p>Hay dos maneras de llevarlo. La habitual es la <strong>cartera del profesional</strong>: un solo aparato, tantos perfiles
+  como haga falta y cada familia con su propio móvil. La alternativa, para quien no usa cartera, es hacerlo desde el móvil de
+  la familia con el PIN del profesional (al final del capítulo). Los dos usan los mismos códigos.</p>
+
+  <table>
+    <tr><th style="width:27%">Código</th><th style="width:20%">Lo genera</th><th>Qué lleva</th></tr>
+    <tr><td><strong>Vínculo</strong><br><code>VALERIA-VINCULO1</code></td><td>La familia (o el profesional, si añade un perfil sin vincular)</td><td>La clave compartida de ese perfil y quién lo muestra. Se hace <strong>una sola vez</strong>.</td></tr>
+    <tr><td><strong>Pase de consulta</strong><br><code>VALERIA-PASE1</code></td><td>El profesional</td><td>Los módulos y las veces por semana, la fecha de revisión, una nota para la familia (hasta 300 caracteres) y el nombre, la profesión y el centro de quien lo firma.</td></tr>
+    <tr><td><strong>Informe de seguimiento</strong><br><code>VALERIA-INFORME1</code></td><td>La familia</td><td>Lo hecho frente a lo recomendado, por semana y módulo (hasta seis semanas), una nota de la familia (hasta 200 caracteres) y qué notas del profesional ha leído.</td></tr>
+  </table>
+  <p class="small muted">Los códigos antiguos (<code>VALERIA-NOTA2</code>, <code>VALERIA-PAUTA2</code>, <code>VALERIA-LEIDO2</code>) se siguen leyendo y siguen sirviendo en la alternativa del final.</p>
 
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Recomendar y enviar la frecuencia semanal (VALERIA-PAUTA2)</span><span class="who pro">Logopeda</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Abrir la cartera y añadir un perfil</span><span class="who pro">Profesional</span></div>
+    <div class="tb">
+      <p class="lead">Sirve a cualquier profesional: logopeda, otorrino, atención temprana, docente u otro. De cada perfil solo se guardan el <strong>alias</strong> y la <strong>edad</strong>, y no hay límite de perfiles.</p>
+      <ol class="steps">
+        <li>En la Bienvenida, pulsar <strong>«Soy profesional · Cartera»</strong>.</li>
+        <li>La primera vez, la hoja <strong>«Primer acceso profesional»</strong> pide nombre y apellidos, profesión (Logopeda, Otorrino, Atención temprana, Docente u Otro), centro y un PIN de 4 cifras. Es el mismo PIN que abre la edición profesional (capítulo 5). Después basta con el PIN.</li>
+        <li>Pulsar <strong>«Añadir perfil»</strong> y escribir el alias (no el nombre completo) y la edad.</li>
+        <li>Pulsar <strong>«Escanear el QR de la familia»</strong>. La familia abre Seguimiento › <strong>«Vincular con mi profesional»</strong> y enseña su QR. El perfil queda en la cartera ya vinculado; no hace falta ficha ni perfil activo en su aparato.</li>
+        <li>Si la familia no está delante, <strong>«Añadir sin vincular»</strong>. Más tarde, dentro del perfil, <strong>«Vincular: enseñar mi QR»</strong>, que la familia escanea en Seguimiento › <strong>«Escanear QR»</strong>.</li>
+      </ol>
+      <p style="margin-top:8px">Si añade a una familia que ya estaba, la app lo dice y actualiza el vínculo sin duplicar el perfil. Si el QR no se lee, el capítulo 8 explica el atajo por mensaje.</p>
+      <div class="shots">
+        <figure class="shot sm"><img src="screenshots/cartera-acceso-es-390.png" alt="Primer acceso profesional"><figcaption><span class="fig"></span> · El primer acceso: nombre, profesión, centro y PIN.</figcaption></figure>
+        <figure class="shot sm"><img src="screenshots/cartera-anadir-es-390.png" alt="Añadir perfil"><figcaption><span class="fig"></span> · Alias y edad, y escanear el QR de la familia.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Fijar la pauta y mandar el pase de consulta</span><span class="who pro">Profesional</span></div>
+    <div class="tb">
+      <p class="lead">Un solo código lleva a la familia todo lo que usted decide en la consulta.</p>
+      <ol class="steps">
+        <li>En la lista de la cartera, tocar el perfil.</li>
+        <li>En <strong>«Pauta para casa»</strong>, fijar con <strong>−</strong> y <strong>+</strong> las veces por semana (de 0 a 14) de cada uno de los 12 módulos: Audición, Lenguaje, Comunicación (TEA), Lectoescritura, Pares mínimos, Vocabulario, Sensorial, Escritura, Aventuras con Lúa, Realidad Aumentada, Cápsulas TPR y Retos STEAM. Con cero, el módulo no entra.</li>
+        <li>En <strong>«Próxima revisión»</strong>, elegir 1, 2 o 4 semanas, <strong>«Otra fecha»</strong> (escrita como AAAA-MM-DD) o sin fecha.</li>
+        <li>En <strong>«Nota para la familia»</strong>, escribir qué practicar y cómo, en pocas palabras (hasta 300 caracteres).</li>
+        <li>Pulsar <strong>«Generar pase»</strong>. Sale el QR: la familia lo escanea en Seguimiento › <strong>«Escanear pase»</strong>. Para mandarlo por mensaje, <strong>«Compartir código»</strong> o <strong>«Compartir enlace»</strong>.</li>
+      </ol>
+      <p style="margin-top:8px">Qué actividades concretas se practican dentro de cada módulo se sigue eligiendo en cada bloque (capítulo 5); el pase fija <strong>cuántas veces por semana</strong>. Si varios profesionales llevan al mismo niño (por ejemplo un logopeda y una docente), cada pase sustituye solo los módulos de quien lo firma y conserva los de los demás. En «Pases enviados» queda el historial; junto a uno aparece «la familia lo ha recibido» cuando un informe suyo lo confirma.</p>
+      <div class="shots">
+        <figure class="shot sm"><img src="screenshots/cartera-ficha-es-390.png" alt="Pauta de un perfil"><figcaption><span class="fig"></span> · Pauta, revisión y nota para la familia.</figcaption></figure>
+        <figure class="shot sm"><img src="screenshots/cartera-pase-es-390.png" alt="Pase de consulta"><figcaption><span class="fig"></span> · El pase en QR, con «Compartir código» y «Compartir enlace».</figcaption></figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Recibir el pase y aceptar al profesional</span><span class="who">Familia</span></div>
     <div class="tb">
       <ol class="steps">
-        <li>En Seguimiento, pulsar <strong>«Desbloquear Edición Profesional»</strong> e introducir su PIN. La cabecera pasa a decir <strong>«Profesional: su nombre»</strong>.</li>
-        <li>En <strong>Frecuencia recomendada</strong>, fijar con <strong>−</strong> y <strong>+</strong> las sesiones por semana (0 a 14) de las 12 áreas: Audición, Lenguaje, Comunicación (TEA), Lectoescritura, Pares mínimos, Vocabulario, Sensorial, Escritura, Aventuras con Lúa, Realidad Aumentada, Cápsulas TPR y Retos STEAM.</li>
-        <li>Pulsar <strong>«Guardar frecuencia»</strong>. Cada área queda firmada: «Recomendado por <em>nombre</em> el <em>fecha</em>», y los recordatorios diarios se actualizan solos.</li>
-        <li>Para enviarla al teléfono de la familia a distancia, pulsar <strong>«Enviar frecuencia como código (VALERIA-PAUTA2)»</strong> y compartir el código o QR firmado.</li>
-        <li>Al terminar, <strong>«Cerrar sesión profesional»</strong>. Salir de la pantalla también cierra la sesión.</li>
+        <li>Abrir <strong>Seguimiento</strong> (en Ajustes › «Seguimiento entre consultas», o desde la tarjeta del mismo nombre en Resultados) y pulsar <strong>«Escanear pase»</strong>. Si le llegó por mensaje, péguelo en «¿Te han enviado indicaciones por mensaje?» y pulse <strong>«Importar código»</strong>.</li>
+        <li>La primera vez que un profesional le manda un pase, la app pregunta <strong>«¿Aceptas a …, logopeda, …?»</strong> con su nombre, su profesión y su centro. Pulse <strong>«Sí, aceptar»</strong> si lo conoce; con <strong>«No»</strong> no se guarda nada.</li>
+        <li>Al aceptar se guardan la <strong>frecuencia recomendada</strong>, firmada con el nombre del profesional, su <strong>nota</strong> y la <strong>fecha de revisión</strong>. Los recordatorios diarios se reprograman solos (capítulo 3).</li>
+        <li>En la pestaña <strong>Ejercicios</strong> aparece la tarjeta <strong>«Esta semana te toca»</strong>: una pastilla por módulo con lo hecho sobre lo recomendado («2/3»), la nota del profesional (dos líneas) y «Revisión: fecha». Un toque abre Seguimiento. Si hay más de ocho módulos, la tarjeta añade «y N más».</li>
       </ol>
-      <p style="margin-top:8px">Qué actividades concretas se practican se sigue eligiendo en cada bloque (capítulo 5); aquí se fija <strong>cuántas veces por semana</strong>.</p>
+      <p style="margin-top:8px">La tarjeta solo existe mientras haya una pauta recomendada; sin ella, la pestaña Ejercicios queda como siempre.</p>
       <div class="shots">
-        <figure class="shot"><img src="screenshots/67-seguimiento-frecuencia-pro.png" alt="Frecuencia recomendada con el PIN"><figcaption><span class="fig"></span> · Con el PIN: una fila por área, con − y +.</figcaption></figure>
-        <figure class="shot"><img src="screenshots/69-seguimiento-vinculo-pauta2.png" alt="Vínculo QR y código de pauta firmada"><figcaption><span class="fig"></span> · Vínculo QR entre aparatos y pauta firmada VALERIA-PAUTA2.</figcaption></figure>
+        <figure class="shot sm"><img src="screenshots/cartera-dialogo-es-390.png" alt="Aceptar al profesional"><figcaption><span class="fig"></span> · La app pregunta antes de guardar nada.</figcaption></figure>
+        <figure class="shot sm"><img src="screenshots/cartera-hub-es-390.png" alt="Esta semana te toca"><figcaption><span class="fig"></span> · La tarjeta del Hub, solo con pauta.</figcaption></figure>
       </div>
     </div>
   </div>
@@ -848,19 +905,76 @@
       </ol>
       <p style="margin-top:8px">Cada sesión terminada en cualquiera de las 12 áreas se apunta sola con su fecha (incluida la Pizarra Mágica/Escritura, Aventuras con Lúa, Realidad Aumentada, Cápsulas TPR y Retos STEAM). Para el porcentaje, lo hecho en un área cuenta como máximo lo recomendado.</p>
       <div class="shots">
-        <figure class="shot"><img src="screenshots/63-seguimiento-resumen.png" alt="Realizado frente a recomendado"><figcaption><span class="fig"></span> · Esta semana, las ocho últimas y el detalle por área.</figcaption></figure>
+        <figure class="shot crop"><img src="screenshots/63-seguimiento-resumen.png" alt="Realizado frente a recomendado"><figcaption><span class="fig"></span> · Esta semana, las ocho últimas y el detalle por área.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Enviar el informe de seguimiento a su profesional</span><span class="who">Familia</span></div>
+    <div class="tb">
+      <p class="lead">Es la vuelta: lo que la familia ha practicado llega al profesional <strong>antes de la revisión</strong>, firmado por su móvil.</p>
+      <ol class="steps">
+        <li>En Seguimiento, bajo las notas, localizar <strong>«Enviar informe a mi profesional»</strong> (aparece en modo Familia).</li>
+        <li>Si quiere, escribir una <strong>nota para su profesional</strong> (hasta 200 caracteres).</li>
+        <li>Pulsar <strong>«Enviar informe a mi profesional»</strong>. Sale el QR; el profesional lo escanea en su cartera. Para mandarlo por mensaje, <strong>«Compartir código»</strong> o <strong>«Compartir enlace»</strong>.</li>
+      </ol>
+      <p style="margin-top:8px">El informe cuenta la práctica <strong>desde el último pase</strong> (o las últimas cuatro semanas) y, como mucho, las seis últimas semanas. Solo incluye los módulos recomendados. Va cifrado y firmado para ese vínculo.</p>
+      <div class="shots">
+        <figure class="shot sm"><img src="screenshots/cartera-informe-es-390.png" alt="Enviar informe"><figcaption><span class="fig"></span> · El informe de la familia, con nota opcional y QR.</figcaption></figure>
       </div>
     </div>
   </div>
 
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Vincular aparatos y escribirse notas cifradas</span><span class="who">Familia y logopeda</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Recibir los informes y ver cómo va cada perfil</span><span class="who pro">Profesional</span></div>
+    <div class="tb">
+      <ol class="steps">
+        <li>En la cartera, pulsar <strong>«Escanear informe»</strong> y apuntar al QR de la familia. Si le llegó por mensaje, péguelo en <strong>«¿Te lo han enviado por mensaje?»</strong> y pulse <strong>«Importar código»</strong>.</li>
+        <li>No hace falta abrir antes el perfil: la cartera lo reconoce por el vínculo. Comprueba la firma con la clave guardada al vincular y no guarda un informe que no verifique. Uno repetido no se duplica.</li>
+        <li>La lista muestra, por perfil, el alias y la edad, «Último informe: hace N días», el <strong>porcentaje de la última semana completa</strong> con su barra y la próxima revisión. La barra es <strong>verde</strong> desde el 80 %, <strong>ámbar</strong> del 50 al 79 %, <strong>roja</strong> por debajo del 50 % y <strong>gris</strong> sin datos. Arriba van los que necesitan atención: primero los que no han mandado informe y luego los de porcentaje más bajo. El buscador filtra por alias.</li>
+        <li>Dentro del perfil, <strong>«Hecho frente a recomendado»</strong> dibuja una barra por semana, <strong>«Notas de la familia»</strong> recoge lo que escribieron en cada informe y <strong>«Pases enviados»</strong> guarda el historial.</li>
+      </ol>
+      <div class="shots">
+        <figure class="shot sm"><img src="screenshots/cartera-lista-es-390.png" alt="La cartera"><figcaption><span class="fig"></span> · La lista, con quien necesita atención arriba.</figcaption></figure>
+        <figure class="shot sm"><img src="screenshots/cartera-grafico-es-390.png" alt="Hecho frente a recomendado"><figcaption><span class="fig"></span> · Una barra por semana, hecho frente a recomendado.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:18px">Alternativa: llevarlo desde el móvil de la familia</h3>
+  <p>Es el modo anterior y sigue disponible: el profesional entra con su PIN en el <strong>propio móvil de la familia</strong>, en
+  la pantalla Seguimiento. Sirve cuando el profesional no usa cartera. Reúne el plan semanal, las notas cifradas,
+  la pauta firmada, la copia portátil <code>.valeria</code>, el informe HTML de consulta y los PIN de cada profesional.
+  El vínculo es el mismo que el de la cartera; lo que sigue son solo los pasos que no se repiten arriba.</p>
+
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Recomendar y enviar la frecuencia con el PIN (VALERIA-PAUTA2)</span><span class="who pro">Profesional</span></div>
+    <div class="tb">
+      <ol class="steps">
+        <li>En Seguimiento, pulsar <strong>«Desbloquear Edición Profesional»</strong> e introducir su PIN. La cabecera pasa a decir <strong>«Profesional: su nombre»</strong>.</li>
+        <li>En <strong>Frecuencia recomendada</strong>, fijar con <strong>−</strong> y <strong>+</strong> las sesiones por semana (0 a 14) de las 12 áreas: Audición, Lenguaje, Comunicación (TEA), Lectoescritura, Pares mínimos, Vocabulario, Sensorial, Escritura, Aventuras con Lúa, Realidad Aumentada, Cápsulas TPR y Retos STEAM.</li>
+        <li>Pulsar <strong>«Guardar frecuencia»</strong>. Cada área queda firmada: «Recomendado por <em>nombre</em> el <em>fecha</em>», y los recordatorios diarios se actualizan solos.</li>
+        <li>Para enviarla al teléfono de la familia a distancia, pulsar <strong>«Enviar frecuencia como código (VALERIA-PAUTA2)»</strong> y compartir el código o QR firmado.</li>
+        <li>Al terminar, <strong>«Cerrar sesión profesional»</strong>. Salir de la pantalla también cierra la sesión.</li>
+      </ol>
+      <p style="margin-top:8px">Con la cartera esto va en el pase de consulta, junto a la nota y la fecha de revisión; aquí solo se manda la frecuencia.</p>
+      <div class="shots">
+        <figure class="shot crop"><img src="screenshots/67-seguimiento-frecuencia-pro.png" alt="Frecuencia recomendada con el PIN"><figcaption><span class="fig"></span> · Con el PIN: una fila por área, con − y +.</figcaption></figure>
+        <figure class="shot crop"><img src="screenshots/69-seguimiento-vinculo-pauta2.png" alt="Vínculo QR y código de pauta firmada"><figcaption><span class="fig"></span> · Vínculo QR entre aparatos y pauta firmada VALERIA-PAUTA2.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Vincular aparatos y escribirse notas cifradas</span><span class="who">Familia y profesional</span></div>
     <div class="tb">
       <p class="lead">Es un canal <strong>sin prisa</strong>: el profesional lo lee en la siguiente revisión. <strong>No es
       para urgencias</strong> y la app no analiza las notas ni da consejos automáticos. Si algo preocupa hoy, se llama
       al centro; en una urgencia, al 112. La pantalla lo recuerda encima de las notas.</p>
       <ol class="steps">
-        <li><strong>Vincular una sola vez en consulta:</strong> en <strong>Vínculo entre aparatos</strong>, un teléfono pulsa <strong>«Mostrar QR de vínculo»</strong> (<code>VALERIA-VINCULO1:</code>) y el otro lo escanea con <strong>«Escanear vínculo»</strong> (<em>el escáner con cámara trasera es una pantalla nativa: captura pendiente de aparato</em>).</li>
+        <li><strong>Vincular una sola vez en consulta</strong> (es el mismo vínculo de la cartera): en <strong>Vínculo entre aparatos</strong>, un teléfono pulsa <strong>«Mostrar QR de vínculo»</strong> (<code>VALERIA-VINCULO1:</code>) y el otro lo escanea con <strong>«Escanear vínculo»</strong> (<em>el escáner con cámara trasera es una pantalla nativa: captura pendiente de aparato</em>).</li>
         <li><strong>La familia:</strong> escribe en «Tu duda u observación» y pulsa <strong>«Guardar nota para el profesional»</strong> (o <strong>«Enviar al profesional»</strong> para generar su QR/código cifrado <code>VALERIA-NOTA2:</code>).</li>
         <li><strong>El profesional, en consulta o a distancia:</strong> entra con su PIN, escribe la indicación y pulsa <strong>«Guardar en este aparato»</strong> o <strong>«Enviar como código»</strong> (<code>VALERIA-NOTA2:</code>, cifrado y firmado para ese vínculo).</li>
         <li><strong>Importar al recibir un mensaje:</strong> pegarlo en «¿Te han enviado indicaciones por mensaje?» (o usar <strong>«Escanear QR»</strong>) y pulsar <strong>«Importar código»</strong>. Sirve para <code>VALERIA-NOTA2:</code>, <code>VALERIA-PAUTA2:</code>, <code>VALERIA-VINCULO1:</code> y acuses <code>VALERIA-LEIDO2:</code>.</li>
@@ -871,7 +985,7 @@
         <li><strong>Se pega dos veces el mismo código:</strong> la nota o pauta no se duplica.</li>
       </ul></div>
       <div class="shots">
-        <figure class="shot"><img src="screenshots/66-seguimiento-profesional.png" alt="Notas vistas por el profesional"><figcaption><span class="fig"></span> · Con el PIN del profesional: su indicación cifrada y firmada con su centro.</figcaption></figure>
+        <figure class="shot crop"><img src="screenshots/66-seguimiento-profesional.png" alt="Notas vistas por el profesional"><figcaption><span class="fig"></span> · Con el PIN del profesional: su indicación cifrada y firmada con su centro.</figcaption></figure>
       </div>
     </div>
   </div>
@@ -892,18 +1006,18 @@
         <li><strong>Sin permiso:</strong> no hay QR, resumen ni informe HTML.</li>
       </ul></div>
       <div class="shots">
-        <figure class="shot"><img src="screenshots/65-seguimiento-otros-centros.png" alt="Otros centros"><figcaption><span class="fig"></span> · El permiso, la opción de notas familiares, el QR y el informe HTML.</figcaption></figure>
+        <figure class="shot crop"><img src="screenshots/65-seguimiento-otros-centros.png" alt="Otros centros"><figcaption><span class="fig"></span> · El permiso, la opción de notas familiares, el QR y el informe HTML.</figcaption></figure>
       </div>
     </div>
   </div>
 
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Dar de alta a los profesionales y su PIN</span><span class="who pro">Logopeda</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Dar de alta a los profesionales y su PIN</span><span class="who pro">Profesional</span></div>
     <div class="tb">
       <ol class="steps">
         <li><strong>La primera vez</strong>, sin ningún profesional dado de alta, al pulsar el candado aparece el formulario para crear al primer profesional y su PIN personal de 4 cifras.</li>
-        <li>En <strong>Profesionales y PIN</strong>, rellenar nombre y apellidos, especialidad (Logopeda, Otorrino, Atención temprana u Otro), centro y un PIN de 4 cifras. Pulsar <strong>«Dar de alta»</strong>.</li>
-        <li>No existe ningún PIN maestro: cada profesional entra con el suyo.</li>
+        <li>En <strong>Profesionales y PIN</strong>, rellenar nombre y apellidos, profesión (Logopeda, Otorrino, Atención temprana, Docente u Otro; el rol Docente no es el modo aula, que tiene su propio PIN y sus alumnos), centro y un PIN de 4 cifras. Pulsar <strong>«Dar de alta»</strong>.</li>
+        <li>No existe ningún PIN maestro: cada profesional entra con el suyo, y el mismo PIN abre la cartera.</li>
         <li>Para dar de baja a alguien, entrar con un PIN y pulsar la <strong>✕</strong> de su fila.</li>
       </ol>
       <div class="ifs"><div class="lbl">Y si…</div><ul>
@@ -911,10 +1025,11 @@
         <li><strong>Nadie recuerda el PIN:</strong> la familia pulsa <strong>«He olvidado el PIN»</strong> y confirma. Se borran los profesionales de ese aparato; frecuencias y notas se conservan, las firmas previas mantienen su estado y las siguientes notas quedan marcadas «tras restablecer».</li>
       </ul></div>
       <div class="shots">
-        <figure class="shot sm"><img src="screenshots/68-seguimiento-pin-propio.png" alt="Cada profesional usa su propio PIN"><figcaption><span class="fig"></span> · Cada profesional entra con su propio PIN personal.</figcaption></figure>
+        <figure class="shot sm crop"><img src="screenshots/68-seguimiento-pin-propio.png" alt="Cada profesional usa su propio PIN"><figcaption><span class="fig"></span> · Cada profesional entra con su propio PIN personal.</figcaption></figure>
       </div>
     </div>
   </div>
+
 </section>
 
 <!-- ================= 6 ================= -->
@@ -929,7 +1044,7 @@
     <tr><td><strong>«Idioma de la aplicación»</strong><br><span class="small muted">Ajustes</span></td><td>Los <strong>menús que lee usted</strong>. Están traducidos completos en castellano, galego, català y English.</td></tr>
   </table>
   <p>Por defecto van juntos: cambiar uno arrastra el otro. Si quiere <strong>los menús en un idioma y los ejercicios
-  en otro</strong> —el caso del logopeda con pacientes de varias lenguas—, elija <strong>primero</strong> el idioma
+  en otro</strong> —el caso del logopeda con niños de varias lenguas—, elija <strong>primero</strong> el idioma
   de la aplicación y <strong>después</strong> la variedad en «Voz de la app». Esa segunda elección manda y se
   conserva.</p>
 
@@ -953,7 +1068,7 @@
 
   <h3>Voz de casa y auditoría del banco</h3>
   <div class="task">
-    <div class="th"><span class="n">Opcional</span><span class="t">Revisar locuciones y usar la voz del cuidador</span><span class="who">Familia y logopeda</span></div>
+    <div class="th"><span class="n">Opcional</span><span class="t">Revisar locuciones y usar la voz del cuidador</span><span class="who">Familia y profesional</span></div>
     <div class="tb">
       <ol class="steps">
         <li><strong>Voz de casa (Pares Mínimos y Expansión Semántica):</strong> tras activar el permiso local, el adulto graba su propia voz para cada palabra y elige entre <strong>Voz de la app</strong> o <strong>Voz de casa</strong>. Las grabaciones viven cifradas en el aparato y se borran al retirar el permiso.</li>
@@ -982,7 +1097,7 @@
   <h2 class="chapter">Privacidad: qué se guarda y qué no</h2>
 
   <p style="margin-top:12px">La app <strong>funciona entera sin conexión</strong>. Los perfiles, el historial, la
-  evolución por fonema, el seguimiento, las notas, los consentimientos y las grabaciones locales se guardan
+  evolución por fonema, el seguimiento, la cartera del profesional, las notas, los consentimientos y las grabaciones locales se guardan
   <strong>cifrados en el propio aparato con XChaCha20-Poly1305</strong>. No hace falta cuenta ni internet para usarla.</p>
 
   <div class="callout violet">
@@ -1021,9 +1136,22 @@
   <div class="callout">
     <div class="lbl">Seguimiento entre consultas</div>
     <p style="margin:4px 0 0">Notas, pauta semanal, sesiones, consentimientos y vínculos se guardan <strong>cifrados
-    en el aparato</strong>, separados por perfil. Los códigos <code>VALERIA-VINCULO1</code>, <code>VALERIA-NOTA2</code>,
-    <code>VALERIA-LEIDO2</code> y <code>VALERIA-PAUTA2</code> viajan cifrados y firmados para el par vinculado; del PIN solo
+    en el aparato</strong>, separados por perfil. Los códigos <code>VALERIA-VINCULO1</code>, <code>VALERIA-PASE1</code>, <code>VALERIA-INFORME1</code>,
+    <code>VALERIA-NOTA2</code>, <code>VALERIA-LEIDO2</code> y <code>VALERIA-PAUTA2</code> viajan cifrados y firmados para el par vinculado; del PIN solo
     se guarda un resumen criptográfico, nunca el número.</p>
+  </div>
+
+  <div class="callout">
+    <div class="lbl">La cartera del profesional</div>
+    <p style="margin:4px 0 0">De cada perfil solo se guardan el <strong>alias</strong> y la <strong>edad</strong>: ni nombre
+    completo, ni fecha de nacimiento, ni contacto, ni patología. Además, la recomendación semanal y la nota para la
+    familia, los <strong>informes de seguimiento recibidos</strong> (con la nota de la familia) y el historial de pases enviados.
+    Todo va <strong>cifrado en el aparato del profesional</strong>, aparte de los perfiles de las familias, y la clave de cada vínculo
+    en el almacén seguro del teléfono; del PIN solo se guarda un resumen criptográfico. No hay servidor ni cuenta: esos datos solo
+    salen del aparato en los QR o códigos que la familia o el profesional decidan compartir.</p>
+    <p style="margin:8px 0 0"><strong>Cómo se borra:</strong> «Quitar de la cartera», dentro del perfil, borra de ese aparato el alias,
+    la edad, la pauta, los informes y la clave del vínculo; la familia conserva todo lo suyo. Para vaciar la cartera entera, se
+    borran los datos de la app desde los ajustes de Android (lo que borra también los perfiles de las familias de ese aparato).</p>
   </div>
 
   <div class="callout">
@@ -1091,10 +1219,25 @@
   <h3>Modo aula</h3>
   <table>
     <tr><th style="width:38%">Le pasa esto</th><th>Haga esto</th></tr>
-    <tr><td>El PIN de docente no entra</td><td>Tras cinco intentos fallidos se bloquea cinco minutos; la pantalla muestra la cuenta atrás. No hay PIN maestro ni forma de recuperarlo: si nadie lo recuerda, la única salida es borrar los datos de la app desde los ajustes de Android, y eso borra también los perfiles de las familias de ese aparato. Antes, exporte cada perfil con su copia cifrada <code>.valeria</code>.</td></tr>
+    <tr><td>El PIN de docente no entra</td><td>Tras cinco intentos fallidos se bloquea cinco minutos; la pantalla muestra la cuenta atrás. No hay PIN maestro ni forma de recuperarlo: si nadie lo recuerda, la única salida es borrar los datos de la app desde los ajustes de Android, y eso borra también los perfiles de las familias de ese aparato y la cartera del profesional. Antes, exporte cada perfil con su copia cifrada <code>.valeria</code>.</td></tr>
     <tr><td>Un alumno hace los ejercicios en otra lengua</td><td>Revise su lengua de trabajo en su ficha de alumno: se aplica al empezar su turno.</td></tr>
     <tr><td>Faltan actividades en el catálogo del plan</td><td>Algún alumno elegido tiene el apoyo «sin ruido», que oculta las actividades con ruido de fondo. El plan lo avisa.</td></tr>
     <tr><td>La app se cerró en mitad de un turno</td><td>Al volver a abrirla, recupera el perfil y la variedad que había antes del aula. La actividad que estaba a medias no se guarda: repítala con el alumno.</td></tr>
+  </table>
+
+  <h3>Seguimiento y cartera</h3>
+  <table>
+    <tr><th style="width:38%">Le pasa esto</th><th>Haga esto</th></tr>
+    <tr><td>El QR de la familia no se lee</td><td>La familia pulsa <strong>«Compartir código»</strong> bajo su QR y se lo manda por mensaje. En la cartera, péguelo en <strong>«¿Te lo han enviado por mensaje?»</strong> y pulse <strong>«Importar código»</strong>. Lo mismo vale para el pase y el informe.</td></tr>
+    <tr><td>El pase o el informe no caben en un QR</td><td>La app lo avisa y deja solo «Compartir código». Se manda por mensaje y se pega al otro lado.</td></tr>
+    <tr><td>«Ese informe es de un perfil que no está en tu cartera»</td><td>Se firmó para otro vínculo. Añada ese perfil con «Añadir perfil» › «Escanear el QR de la familia» y pida a la familia que envíe el informe de nuevo.</td></tr>
+    <tr><td>«No verificado: la firma o la clave no coinciden»</td><td>El informe no se guarda. Suele ser un código copiado a medias («Ese código no es válido. Cópialo entero»); péguelo entero. Si persiste, vuelvan a vincular.</td></tr>
+    <tr><td>La app pregunta «¿Aceptas a …?»</td><td>Es la primera vez que ese profesional le manda un pase. Pulse «Sí, aceptar» si lo conoce: se guardan su recomendación y su nota. Con «No» no se guarda nada («Pase no aceptado»).</td></tr>
+    <tr><td>«Ese vínculo lo firma un profesional, no una familia»</td><td>La cartera solo escanea el QR de una familia. Pídale que abra Seguimiento › «Vincular con mi profesional».</td></tr>
+    <tr><td>«Falta que la familia escanee tu QR» o no puede generar el pase</td><td>El perfil está sin vincular. Dentro del perfil, «Vincular: enseñar mi QR», y la familia lo escanea en «Escanear QR». Un pase también pide al menos un módulo con veces.</td></tr>
+    <tr><td>No aparece «Esta semana te toca»</td><td>Solo existe si hay una pauta recomendada. Escanee primero el pase de su profesional.</td></tr>
+    <tr><td>«Enviar informe» dice que no hay pauta o que falta vincular</td><td>El informe cuenta lo hecho frente a lo recomendado: hacen falta un pase recibido y el vínculo con el profesional.</td></tr>
+    <tr><td>Quitó un perfil de la cartera por error</td><td>Se borran su pauta, sus informes y la clave del vínculo. Hay que volver a añadirlo escaneando el QR de la familia y volver a mandarle el pase.</td></tr>
   </table>
 
   <h3>Realidad Aumentada</h3>
@@ -1116,7 +1259,7 @@
   <p style="margin-top:12px">Para maestras y maestros de educación especial (PT, AL, aula TEA o aula específica) que trabajan con
   varios alumnos en el mismo aparato. Se entra con <strong>«Soy docente · Modo aula»</strong> en la Bienvenida y no cambia nada
   de lo que ven las familias. Usa los mismos ejercicios que el resto de la app; lo que añade es organizarlos para un grupo,
-  anticipárselos con apoyo visual y registrar la ayuda de cada alumno. Qué se guarda de cada uno está en el capítulo 7.</p>
+  anticipárselos con apoyo visual y registrar la ayuda de cada alumno. Qué se guarda de cada uno está en el capítulo 7. Si la docente también sigue a niños con sus familias, eso se hace desde la cartera con el rol Docente (capítulo 5b): es otro acceso, con su PIN, aparte del aula.</p>
   <p class="small muted">Las capturas llevan alumnos y registros de ejemplo.</p>
 
   <div class="task">
@@ -1301,7 +1444,7 @@
 </section>
 
 <div class="footer-note">
-  Valeria+ · Manual de uso · v16 · Contacto: frank.alberto.betances.reinoso@gmail.com
+  Valeria+ · Manual de uso · v17 · Contacto: frank.alberto.betances.reinoso@gmail.com
 </div>
 
 </body>

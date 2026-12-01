@@ -109,3 +109,53 @@ Las áreas válidas para `counts` (`0..14` sesiones/semana) son:
 ## 4. Exportación de perfil `.valeria` (`VALERIA-EXPORT1:`)
 
 PBKDF2-HMAC-SHA256 (`100_000` iteraciones, sal de 16 bytes) + XChaCha20-Poly1305. Nunca incluye las claves privadas Ed25519 de los profesionales ni secretos ajenos al perfil.
+
+---
+
+## 5. `VALERIA-PASE1:` y `VALERIA-INFORME1:` (cartera del profesional)
+
+Implementación: `src/valeriaCarteraCodec.ts` (codec puro, sin almacenamiento). Se usan con el mismo vínculo (`linkKey` y claves Ed25519) que los códigos de las secciones 1 a 3, pero **no** llevan el JSON exterior en Base64URL: el sobre son cuatro campos Base64URL separados por punto, para que quepan en un QR (`MAX_QR_CHARS` = 950 caracteres; si un código lo supera, la app ofrece solo «Compartir código»).
+
+```
+VALERIA-PASE1:<pidHash>.<nonce>.<ct>.<sig>      firma el profesional
+VALERIA-INFORME1:<pidHash>.<nonce>.<ct>.<sig>   firma la familia
+```
+
+- `pidHash`: 16 bytes en Base64URL (el mismo resumen del pid del perfil que usa el vínculo). `nonce`: 24 bytes. `ct`: `XChaCha20-Poly1305(linkKey, nonce, UTF8(JSON(inner)))`. `sig`: Ed25519 de 64 bytes sobre `UTF8("PASE1|" + pidHash + "|" + nonce + "|" + ct)` (o `"INFORME1|…"`).
+- Al importar: se localiza la `linkKey` por `pidHash` (si no hay vínculo, rechazo), se descifra `ct` y se verifica `sig` con la clave pública que lleva el interior (`k`). El informe, además, se contrasta en la cartera con la clave pública de la familia guardada al vincular. Una firma alterada, un `pidHash` ajeno o una `linkKey` equivocada se rechazan.
+- Las áreas van por **posición** en `FOLLOW_AREAS` (`audicion`, `lenguaje`, `tea`, `dislexia`, `pares`, `expansion`, `sensorial`, `escritura`, `aventuras`, `ra`, `tpr`, `steam`). **La lista es append-only**: reordenarla asignaría las veces por semana al módulo equivocado en un código ya entregado.
+
+### 5.1 Interior de `VALERIA-PASE1:`
+
+```json
+{
+  "i": "<id del pase, hex>",
+  "c": [3, 2, 0, 0, 5],
+  "r": "AAAA-MM-DD",
+  "n": "<nota para la familia, hasta 300 caracteres>",
+  "b": "<nombre del profesional, hasta 40>",
+  "o": "<rol: logopeda | orl | atencion | docente | otro>",
+  "e": "<centro, hasta 40>",
+  "t": 1764620000,
+  "k": "<Ed25519 pubKey del profesional, Base64URL>"
+}
+```
+
+`c` son las veces por semana (0 a 14) por posición, sin ceros al final. `r`, `n` y `e` solo aparecen si hay valor. `t` son segundos Unix. Si el firmante es desconocido para esa familia, pero el pase descifra bien, la app pregunta («¿Aceptas a …?») antes de guardar nada.
+
+### 5.2 Interior de `VALERIA-INFORME1:`
+
+```json
+{
+  "i": "<id del informe, hex>",
+  "d": 20423,
+  "a": [[0, 3], [1, 2]],
+  "w": [[20416, [3, 2]], [20423, [2, 2]]],
+  "n": "<nota de la familia, hasta 200 caracteres>",
+  "l": ["<ids (12 primeros caracteres) de notas del profesional leídas, hasta 4>"],
+  "t": 1764620000,
+  "k": "<Ed25519 pubKey de la familia, Base64URL>"
+}
+```
+
+`d` es el día desde el que cuenta el informe (días desde 1970). `a` es la cabecera común `[posición del área, veces recomendadas]`, con los módulos de la última semana. `w` lleva, por semana (hasta 6), `[lunes en días desde 1970, [hechas, …]]` en el orden de `a`. `n` y `l` solo aparecen si hay valor. La cartera guarda hasta 26 informes por perfil y no duplica por `i`.
