@@ -43,7 +43,10 @@ export const CarteraScreen: React.FC<{ navigation: any; route?: { params?: { inc
   const t = useT();
   const c = t.cartera;
   const [unlocked, setUnlocked] = useState(isUnlocked());
-  const [pinOpen, setPinOpen] = useState(!isUnlocked());
+  // La hoja del PIN se abre DESPUÉS de montar (montada ya abierta no hace la transición y queda fuera de
+  // pantalla) y se desmonta tras cerrarse (en web su capa seguía capturando los toques de la cartera).
+  const [pinOpen, setPinOpen] = useState(false);
+  const [pinMounted, setPinMounted] = useState(true);
   const [list, setList] = useState<CarteraEntry[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [query, setQuery] = useState('');
@@ -66,6 +69,20 @@ export const CarteraScreen: React.FC<{ navigation: any; route?: { params?: { inc
     void load();
     return navigation.addListener('focus', () => { void load(); });
   }, [navigation, load, unlocked]);
+
+  const showPin = useCallback(() => {
+    setPinMounted(true);
+    setTimeout(() => setPinOpen(true), 60);
+  }, []);
+  const hidePin = useCallback(() => {
+    setPinOpen(false);
+    setTimeout(() => setPinMounted(false), 350);
+  }, []);
+
+  useEffect(() => {
+    if (isUnlocked()) { setPinMounted(false); return; }
+    showPin();
+  }, [showPin]);
 
   // La sesión profesional se cierra al salir de la cartera (igual que en Seguimiento).
   useEffect(() => () => clearCurrentPro(), []);
@@ -143,14 +160,14 @@ export const CarteraScreen: React.FC<{ navigation: any; route?: { params?: { inc
       <View style={s.actions}>
         <Button
           onPress={() => setAdding((v) => !v)} accessibilityLabel={c.addTitle}
-          className="h-12 flex-1 rounded-2xl bg-[#00c4bd]"
+          className="h-12 rounded-2xl bg-[#00c4bd]"
         >
           <Plus size={20} color={INK} strokeWidth={3} />
           <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.display }} numberOfLines={1}>{c.addTitle}</UiText>
         </Button>
         <Button
           variant="outline" onPress={() => setScan('report')} accessibilityLabel={c.scanReportBtn}
-          className="h-12 flex-1 rounded-2xl border-[#00756f] bg-white"
+          className="h-12 rounded-2xl border-[#00756f] bg-white"
         >
           <ScanLine size={19} color={TEAL} strokeWidth={2.4} />
           <UiText className="text-base text-[#005f5b]" style={{ fontFamily: FONT.bodyBlack }} numberOfLines={1}>{c.scanReportBtn}</UiText>
@@ -160,10 +177,12 @@ export const CarteraScreen: React.FC<{ navigation: any; route?: { params?: { inc
       {adding && (
         <Reanimated.View entering={enterAt(0)} style={s.card}>
           <Text style={s.cardTitle}>{c.addTitle}</Text>
+          <Text style={s.fieldLbl}>{c.aliasLabel}</Text>
           <TextInput
             value={alias} onChangeText={setAlias} placeholder={c.addAliasPh} placeholderTextColor="#6b7280"
             maxLength={ALIAS_MAX} style={s.input} accessibilityLabel={c.addAliasPh}
           />
+          <Text style={s.fieldLbl}>{c.edadLabel}</Text>
           <TextInput
             value={edad} onChangeText={setEdad} placeholder={c.addEdadPh} placeholderTextColor="#6b7280"
             maxLength={EDAD_MAX} style={s.input} accessibilityLabel={c.addEdadPh}
@@ -207,7 +226,7 @@ export const CarteraScreen: React.FC<{ navigation: any; route?: { params?: { inc
       <ScreenHeader
         onBack={() => navigation.goBack()} backLabel={t.common.back}
         kicker={c.kicker} title={c.title}
-        subtitle={pro ? `${pro.name} · ${subtitle}` : subtitle}
+        subtitle={pro ? `${pro.name} · ${subtitle}` : unlocked ? subtitle : undefined}
       />
 
       {unlocked && (
@@ -229,7 +248,7 @@ export const CarteraScreen: React.FC<{ navigation: any; route?: { params?: { inc
           )}
           ListFooterComponent={(
             <Pressable
-              onPress={() => { clearCurrentPro(); setUnlocked(false); setPinOpen(true); }}
+              onPress={() => { clearCurrentPro(); setUnlocked(false); showPin(); }}
               accessibilityRole="button" style={s.lock}
             >
               <Lock size={16} color="#4b5563" strokeWidth={2.4} />
@@ -279,19 +298,23 @@ export const CarteraScreen: React.FC<{ navigation: any; route?: { params?: { inc
         />
       )}
 
-      <ProPinModal
-        open={pinOpen}
-        onClose={() => { setPinOpen(false); if (!isUnlocked()) navigation.goBack(); }}
-        subtitle={c.pinSubtitle}
-        onUnlock={() => { setPinOpen(false); setUnlocked(true); }}
-      />
+      {pinMounted && (
+        <ProPinModal
+          open={pinOpen}
+          onClose={() => { hidePin(); if (!isUnlocked()) navigation.goBack(); }}
+          subtitle={c.pinSubtitle}
+          onUnlock={() => { hidePin(); setUnlocked(true); }}
+        />
+      )}
 
-      <ValeriaQrScanModal
-        open={scan !== null}
-        onClose={() => setScan(null)}
-        subtitle={c.scanSub}
-        onScanned={(code) => { setScan(null); void handleCode(code); }}
-      />
+      {scan !== null && (
+        <ValeriaQrScanModal
+          open
+          onClose={() => setScan(null)}
+          subtitle={c.scanSub}
+          onScanned={(code) => { setScan(null); void handleCode(code); }}
+        />
+      )}
     </View>
   );
 };
@@ -299,7 +322,7 @@ export const CarteraScreen: React.FC<{ navigation: any; route?: { params?: { inc
 const s = StyleSheet.create({
   flex: { flex: 1, backgroundColor: V.color.pageBg },
   listPad: { padding: 20, paddingBottom: 40 },
-  actions: { flexDirection: 'row', gap: 10 },
+  actions: { gap: 10 },
   card: { backgroundColor: '#ffffff', borderRadius: 22, borderWidth: 1, borderColor: '#ece5d8', padding: 16, marginTop: 14, gap: 10 },
   cardTitle: { fontFamily: FONT.display, fontSize: 18, lineHeight: 23, color: V.color.textPrimary },
   input: {

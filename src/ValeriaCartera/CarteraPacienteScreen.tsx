@@ -153,8 +153,9 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
   }
 
   const weeks = entry ? mergedWeeks(entry).slice(-8) : [];
+  // Ancho útil: pantalla − márgenes − relleno de la tarjeta − eje Y; cada semana son dos barras y su hueco.
   const chartW = Math.max(220, width - 40 - 32 - 36);
-  const group = Math.floor(chartW / Math.max(1, weeks.length));
+  const group = Math.floor((chartW - 14) / Math.max(1, weeks.length));
   const barW = Math.max(8, Math.min(18, Math.floor((group - 10) / 2)));
   const sums = weeks.map((w) => {
     let done = 0; let planned = 0;
