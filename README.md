@@ -9,7 +9,8 @@
 ### Entiende su lenguaje, practica en casa. Lúa os acompaña
 
 **Aplicación educativa para madres, padres y cuidadores: forma sobre el desarrollo del lenguaje
-y la comunicación en la infancia y facilita la práctica en casa, guiada por el profesional.**
+y la comunicación en la infancia y facilita la práctica en casa, guiada por el profesional.
+Con el modo aula, también para docentes de educación especial.**
 Funciona sin conexión y sin cuentas.
 
 ![Castellano](https://img.shields.io/badge/Castellano-es-C8102E?style=flat-square)
@@ -43,6 +44,7 @@ dislexia o TEA. Nombrar la condición sirve para encontrar el contenido; no es u
 | --- | --- |
 | **Familia** | Practica lo que el profesional ha recomendado, ve lo hecho frente a lo recomendado y le escribe dudas u observaciones |
 | **Profesional** (con su propio PIN) | Elige qué actividades se practican y con qué frecuencia, deja indicaciones escritas y ajusta los retos durante la sesión |
+| **Docente** (modo aula, con su PIN) | Prepara sesiones para varios alumnos, registra qué ayuda necesitó cada uno y comparte el avance con el equipo y la familia |
 | **Otros centros** | Leen el resumen de estimulación en casa, solo si la familia lo autoriza |
 | **Lúa**, la gata | Acompaña y celebra en cada módulo; no puntúa ni evalúa |
 
@@ -70,11 +72,21 @@ dislexia o TEA. Nombrar la condición sirve para encontrar el contenido; no es u
 - **Copia cifrada de perfil (`.valeria`):** exportación e importación local protegida por frase secreta para cambiar de dispositivo sin nube.
 - **Un PIN por profesional:** sin PIN maestro; cada profesional entra con el suyo (con bloqueo progresivo tras intentos fallidos). En modo familia solo se ve lo recomendado.
 
+### Modo aula
+
+Para maestras y maestros de educación especial (PT, AL, aula TEA o específica) que trabajan con varios alumnos en un mismo aparato. Usa los mismos ejercicios de la app y añade lo que pide un aula:
+
+- **Alumnos con alias:** sin nombre real ni datos de salud; cada uno con su avatar, su lengua de trabajo (se aplica a sus ejercicios y a la voz de Lúa) y apoyos opcionales como «sin ruido» o «pantalla simple».
+- **Plan de sesión y rutinas:** de 3 a 6 actividades, por turnos en una tableta, en pizarra proyectada o en un rincón autónomo bloqueado con el PIN del docente.
+- **Agenda visual y registro de ayudas:** tira «primero → después» con temporizador de transición, y al terminar cada actividad un registro de un toque (logrado, con ayuda o no logrado, y qué ayuda: física, modelado, gestual, verbal o visual).
+- **Seguimiento:** curva de ayudas por alumno, panel del grupo, informe con QR y una nota para la familia que el docente comparte.
+
 ## Privacidad
 
 - **No hay servidor, ni cuentas, ni SDK de terceros.** La app no hace llamadas de red propias; en Android usa la API Play Age Signals exclusivamente en memoria al arrancar para comprobar el acompañamiento adulto.
 - Perfiles, sesiones, notas, consentimientos y grabaciones opcionales de **Voz de casa** se guardan **cifrados en el aparato** (`XChaCha20-Poly1305`) y desaparecen al desinstalar (o al retirar el consentimiento en el caso de la voz del cuidador).
 - **No se guarda ni se envía audio del niño ni imagen de cámara**: el reconocimiento de voz se procesa en el turno y se descarta; la cámara de RA solo produce números y funciona únicamente en primer plano.
+- En el **modo aula** solo se guarda un alias por alumno, nunca datos de salud ni de contacto, cifrado y aparte de los perfiles de las familias; el centro educativo es el responsable de esos datos.
 - Un dato solo sale del teléfono cuando el adulto lo comparte él mismo desde el menú de compartir de Android.
 
 Política de privacidad: [castellano](https://frankbetances.github.io/Valeria/privacidad.html) ·
@@ -116,7 +128,7 @@ están en [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Documento | Para quién |
 | --- | --- |
-| [Manual de casos de uso](docs/manual-casos-de-uso.html) ([PDF](docs/Valeria-Manual-Casos-de-Uso.pdf) · [DOCX](docs/Valeria-Manual-Casos-de-Uso.docx)) | Familias y profesionales |
+| [Manual de casos de uso](docs/manual-casos-de-uso.html) ([PDF](docs/Valeria-Manual-Casos-de-Uso.pdf) · [DOCX](docs/Valeria-Manual-Casos-de-Uso.docx)) | Familias, profesionales y docentes |
 | [Cobertura del manual por pantalla](docs/manual-cobertura.md) | Revisión de pantallas y capturas |
 | [Seguridad de los datos en Google Play](docs/play-console-seguridad-datos.md) | Quien publica en Play Console |
 | [`site/`](site/) | Páginas legales publicadas en GitHub Pages |

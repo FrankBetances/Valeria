@@ -1,6 +1,6 @@
 # Entrega de Sonnet · Modo aula, ficha sin NHC y tarjetas de voz (29/11/2026)
 
-**Falta:** el `workflow_dispatch` de `android.yml` sobre la rama (lo lanza Opus), con el APK y el AAB; nada de esto está visto en un aparato Android; y Frank tiene que quitar el número de historia clínica del formulario de Seguridad de los datos en Play Console. Las frases de Lúa del aula no tienen audio neuronal (voz del sistema) hasta que se generen en GitHub.
+**Estado (1/12/2026, Opus):** build de publicación de la rama verde (run 858, `workflow_dispatch`), mergeado a `main` (`3f09020d`, build 860 verde) y **probado por Frank en Android sin fallos**. Las frases fijas de Lúa del aula tienen voz neuronal (es/gl/en/ca, generadas en GitHub). Política de privacidad y página de eliminación con el modo aula completas el 1/12 en la rama. **Falta:** publicarlas en `main` y en GitHub Pages; Frank tiene que quitar el número de historia clínica del formulario de Seguridad de los datos en Play Console; quedan 6 audios en el límite de volumen (gl/eu/en, 2 cada uno), que no bloquean el build.
 
 ## Run y APK
 

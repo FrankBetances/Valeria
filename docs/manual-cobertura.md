@@ -37,6 +37,14 @@ Inventario completo de pantallas registradas en [`src/AppNavigator.tsx`](../src/
 | `SteamLuaSolo` | `ValeriaSteamLuaSoloScreen` | Cap. 4 · Acompaña a Lúa | `52-ra-set-sin-arcore.png` |
 | `ArCatalog` | `ValeriaArCatalogScreen` | Cap. 4 · Realidad Aumentada | `50-ra-catalogo.png` |
 | `ArActivity` | `ValeriaArActivityScreen` | Cap. 4 · Realidad Aumentada con cámara | `53-ra-lua-mesa.png` (*Pantalla nativa: captura pendiente de aparato* para la detección facial en vivo) |
+| `AulaPin` | `ValeriaAula/AulaPinScreen` | Cap. 9 · Entrar al aula | `aula-pin-crear-es-390.png` |
+| `AulaHub` | `ValeriaAula/AulaHubScreen` | Cap. 9 · Entrar al aula y conocer el Hub | `aula-bienvenida-es-390.png`, `aula-hub-es-390.png` |
+| `AulaAlumno` | `ValeriaAula/AulaAlumnoScreen` | Cap. 9 · Dar de alta a los alumnos | `aula-alumno-es-390.png` |
+| `AulaPlan` | `ValeriaAula/AulaPlanScreen` | Cap. 9 · Preparar el plan de la sesión | `aula-plan-es-390.png`, `aula-plan-autonomo-es-390.png` |
+| `AulaSesion` | `ValeriaAula/AulaSesionScreen` | Cap. 9 · Turnos, pizarra y rincón autónomo | `aula-sesion-turnos-es-390.png`, `aula-sesion-transicion-es-390.png`, `aula-sesion-registro-es-390.png`, `aula-sesion-docente-es-390.png`, `aula-sesion-pizarra-turno-es-390.png`, `aula-sesion-pizarra-estrellas-es-390.png`, `aula-sesion-autonomo-es-390.png`, `aula-sesion-autonomo-pulsando-es-390.png`, `aula-sesion-autonomo-fin-es-390.png` |
+| `AulaSeguimiento` | `ValeriaAula/AulaSeguimientoScreen` | Cap. 9 · Seguimiento por alumno y por grupo | `aula-seguimiento-alumno-es-390.png`, `aula-seguimiento-grupo-es-390.png`, `aula-seguimiento-vacio-es-390.png`, `aula-nota-casa-es-390.png` |
+| `AulaInforme` | `ValeriaAula/AulaInformeScreen` | Cap. 9 · Informe del periodo | `aula-informe-es-390.png` |
+| `Academy` (`dominio: 'aula'`) | `AcademyDomainScreen` | Cap. 9 · Formación «En el aula» | `aula-formacion-es-390.png` |
 
 ## Envoltorios globales, modales y flujos exclusivos de Android
 
