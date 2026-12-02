@@ -110,6 +110,16 @@ const checks = [
       && /modo aula/i.test(cap(6)) && /modo aula/i.test(cap(7)) && /Modo aula/.test(cap(8))
       && /### Modo aula/.test(r) && /\*\*Docente\*\*/.test(r);
   }],
+  // Inicio del aula: «Salir del modo aula» es un Pressable con estilos propios, no el Button de
+  // Reusables con clases de altura (se montaba sobre «Formación» en Android). El aula usa el mismo
+  // registro y PIN de 4 cifras que el modo profesional (R46).
+  ['R46 Aula: salida sin solape y registro de docente con PIN de 4 cifras', () => {
+    const hub = read('src/ValeriaAula/AulaHubScreen.tsx');
+    const pin = read('src/ValeriaAula/AulaPinScreen.tsx');
+    const exit = hub.slice(hub.indexOf('{/* 4 · Salida'), hub.indexOf('</ScrollView>'));
+    return /<Pressable/.test(exit) && !/<Button/.test(exit)
+      && /registrarDocente/.test(pin) && /verificarPinAula/.test(pin) && !/setAulaPin/.test(pin);
+  }],
 ];
 let bad = 0;
 for (const [name, fn] of checks) {
