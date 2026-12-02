@@ -221,15 +221,16 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         />
 
         {/* 4 · Salida: pide el PIN */}
-        <View style={s.exit}>
-          <Button
-            variant="outline" onPress={() => navigation.navigate('AulaPin', { para: 'salir' })}
-            accessibilityLabel={a.exitBtn} className="h-12 rounded-2xl border-[#cfd8d6] bg-white"
-          >
-            <Lock size={18} color={V.color.textSecondary} strokeWidth={2.2} />
-            <UiText className="text-base text-[#1f2937]" style={{ fontFamily: FONT.bodyBlack }}>{a.exitBtn}</UiText>
-          </Button>
-        </View>
+        {/* Pressable con estilos propios (sin clases de Uniwind ni alturas fijas): en Android el
+            botón anterior se montaba sobre «Formación» (Frank, 2/12/2026, R46). */}
+        <Pressable
+          onPress={() => navigation.navigate('AulaPin', { para: 'salir' })}
+          style={({ pressed }) => [s.exit, pressed && s.exitPressed]}
+          accessibilityRole="button" accessibilityLabel={a.exitBtn}
+        >
+          <Lock size={18} color={V.color.textSecondary} strokeWidth={2.2} />
+          <Text style={s.exitTxt}>{a.exitBtn}</Text>
+        </Pressable>
       </ScrollView>
 
       <Dialog open={renombrar} onOpenChange={setRenombrar}>
@@ -287,7 +288,13 @@ const s = StyleSheet.create({
   legendDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: ALERTA },
   legendTxt: { flexShrink: 1, fontFamily: FONT.bodyBold, fontSize: 13, color: V.color.textSecondary },
 
-  exit: { marginTop: 22 },
+  exit: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, alignSelf: 'stretch',
+    minHeight: 52, marginTop: 24, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16,
+    borderWidth: 1.5, borderColor: '#cfd8d6', backgroundColor: '#ffffff',
+  },
+  exitPressed: { backgroundColor: '#f3efe6' },
+  exitTxt: { fontFamily: FONT.bodyBlack, fontSize: 16, color: '#1f2937', flexShrink: 1, textAlign: 'center' },
   input: {
     borderWidth: 1, borderColor: '#cfd8d6', borderRadius: 12, padding: 12, fontFamily: FONT.bodyBold, fontSize: 16,
     color: V.color.textPrimary, backgroundColor: '#ffffff', minHeight: 48,

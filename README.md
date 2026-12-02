@@ -44,7 +44,7 @@ dislexia o TEA. Nombrar la condición sirve para encontrar el contenido; no es u
 | --- | --- |
 | **Familia** | Practica lo que el profesional ha recomendado, ve lo hecho frente a lo recomendado (con la tarjeta «Esta semana te toca» en el Hub), le envía su informe de seguimiento y le escribe dudas u observaciones |
 | **Profesional** (logopeda, otorrino, atención temprana, docente u otro; con su propio PIN) | Elige qué actividades se practican, lleva su **cartera** de perfiles (solo alias y edad), manda a cada familia un pase con las veces por semana, la revisión y una nota, recibe sus informes de seguimiento y ajusta los retos durante la sesión |
-| **Docente** (modo aula, con su PIN) | Prepara sesiones para varios alumnos, registra qué ayuda necesitó cada uno y comparte el avance con el equipo y la familia |
+| **Docente** (modo aula; se registra la primera vez y entra con un PIN de 4 cifras, el mismo de su cartera) | Prepara sesiones para varios alumnos, registra qué ayuda necesitó cada uno y comparte el avance con el equipo y la familia |
 | **Otros centros** | Leen el resumen de estimulación en casa, solo si la familia lo autoriza |
 | **Lúa**, la gata | Acompaña y celebra en cada módulo; no puntúa ni evalúa |
 

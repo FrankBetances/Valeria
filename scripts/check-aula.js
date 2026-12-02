@@ -357,6 +357,33 @@ async function main() {
     assert.strictEqual(regs[0].actividadId, 'n3', 'se descartan los más antiguos');
   });
 
+  await check('e2 · registro de docente y PIN de 4 cifras como el profesional (R46)', async () => {
+    reset();
+    const doc = load('src/ValeriaAula/aulaDocente.ts');
+    const follow = load('src/valeriaFollowUp.ts');
+    assert.strictEqual(await doc.aulaAcceso(), 'ninguno');
+    assert.strictEqual(await doc.registrarDocente({ nombre: '', centro: '', aula: '', pin: '1234', pin2: '1234' }), 'name');
+    assert.strictEqual(await doc.registrarDocente({ nombre: 'Ana', centro: '', aula: '', pin: '12345', pin2: '12345' }), 'pinFormat');
+    assert.strictEqual(await doc.registrarDocente({ nombre: 'Ana', centro: '', aula: '', pin: '1234', pin2: '4321' }), 'pinMismatch');
+    // PIN antiguo de aula: sigue valiendo hasta el registro, que lo borra.
+    assert.strictEqual(await store.setAulaPin('482100'), true);
+    assert.strictEqual(await doc.aulaAcceso(), 'legacy');
+    assert.strictEqual((await doc.verificarPinAula('482100')).ok, true);
+    assert.strictEqual(await doc.registrarDocente({ nombre: 'Ana', centro: 'CEIP Sur', aula: 'Aula TEA', pin: '2468', pin2: '2468' }), null);
+    assert.strictEqual(await doc.aulaAcceso(), 'docente');
+    assert.strictEqual(await store.hasAulaPin(), false, 'el PIN antiguo se borra al registrarse');
+    assert.strictEqual(await store.readAulaNombre(), 'Aula TEA');
+    const pros = await follow.listPros();
+    assert(pros.length === 1 && pros[0].role === 'docente' && pros[0].centre === 'CEIP Sur');
+    assert.strictEqual(follow.currentPro(), null, 'el aula no deja abierta la sesión profesional');
+    assert.strictEqual((await doc.verificarPinAula('2468')).ok, true);
+    assert.strictEqual(follow.currentPro(), null);
+    assert.strictEqual((await doc.verificarPinAula('482100')).ok, false, 'el PIN antiguo ya no vale');
+    let r;
+    for (let i = 0; i < 5; i++) r = await doc.verificarPinAula('0000');
+    assert(r.bloqueadoHasta > Date.now(), 'bloqueo progresivo del PIN profesional');
+  });
+
   await check('f · en pizarra el XP y el historial van al perfil de grupo, no a un alumno ni a la familia', async () => {
     reset();
     await patients.saveActivePatient(familia);

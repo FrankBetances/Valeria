@@ -1,14 +1,16 @@
 // ============================================================================
 // Valeria+ · Modo aula · PIN de docente (P5.2)
 //
-// Tres usos con el mismo teclado (patrón de ProPinModal):
-//   · crear   — la primera vez: PIN de 4 a 6 cifras y repetirlo;
-//   · entrar  — desde la Bienvenida, cuando ya hay PIN;
-//   · salir   — «Salir del modo aula» del Hub: restaura el perfil familiar.
-// 5 fallos seguidos bloquean 5 minutos (lo aplica `verifyAulaPin`).
+// Mismo modelo que el modo profesional (2/12/2026, Frank):
+//   · registro — la primera vez: nombre, centro, nombre del aula y PIN de 4
+//                cifras (dos veces). Crea un profesional con rol «docente».
+//   · entrar / salir / desbloquear — teclado de 4 cifras que entra solo al
+//                completar el PIN, con el bloqueo progresivo del PIN profesional.
+// Un PIN de aula antiguo (4-6 cifras) sigue valiendo; al entrar con él se pide
+// el registro y el antiguo se borra (`aulaDocente.ts`).
 // ============================================================================
-import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { Delete } from 'lucide-react-native';
@@ -19,15 +21,14 @@ import { enterAt } from '../ui/motion';
 import { Button } from '../components/ui/button';
 import { Text as UiText } from '../components/ui/text';
 import { useT } from '../i18n';
-import {
-  aulaPinBloqueo, hasAulaPin, isValidAulaPin, setAulaPin, verifyAulaPin,
-} from './aulaStore';
+import { isValidAulaPin, readAulaNombre } from './aulaStore';
+import { aulaAcceso, bloqueoPinAula, registrarDocente, verificarPinAula, AulaAcceso } from './aulaDocente';
 import { emitAulaUnlock, endAulaSession, recoverAulaSession } from './aulaSession';
 
 type Para = 'entrar' | 'salir' | 'desbloquear';
-type Fase = 'cargando' | 'crear' | 'confirmar' | 'pedir';
+type Fase = 'cargando' | 'registro' | 'pedir';
 
-const MAX = 6;
+const MAX_LEGACY = 6;
 const KEYS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']];
 
 const mmss = (ms: number): string => {
@@ -42,7 +43,9 @@ export const AulaPinScreen: React.FC<{ navigation: any; route?: { params?: { par
   const para: Para = p0 === 'salir' || p0 === 'desbloquear' ? p0 : 'entrar';
   const [fase, setFase] = useState<Fase>('cargando');
   const [pin, setPin] = useState('');
-  const [primero, setPrimero] = useState('');
+  const [acceso, setAcceso] = useState<AulaAcceso>('ninguno');
+  const [migrar, setMigrar] = useState(false);
+  const [reg, setReg] = useState({ nombre: '', centro: '', aula: '', pin: '', pin2: '' });
   const [msg, setMsg] = useState('');
   const [bloqueo, setBloqueo] = useState(0);
   const [ahora, setAhora] = useState(Date.now());
@@ -51,9 +54,12 @@ export const AulaPinScreen: React.FC<{ navigation: any; route?: { params?: { par
   useEffect(() => {
     void (async () => {
       try { await recoverAulaSession(); } catch (e) { /* noop */ }
-      const hay = await hasAulaPin();
-      setFase(hay ? 'pedir' : 'crear');
-      setBloqueo(await aulaPinBloqueo());
+      const ac = await aulaAcceso();
+      setAcceso(ac);
+      const aula = await readAulaNombre().catch(() => '');
+      setReg((r) => ({ ...r, aula }));
+      setFase(ac === 'ninguno' ? 'registro' : 'pedir');
+      setBloqueo(await bloqueoPinAula());
       setAhora(Date.now());
     })();
   }, []);
@@ -67,12 +73,17 @@ export const AulaPinScreen: React.FC<{ navigation: any; route?: { params?: { par
   const restante = Math.max(0, bloqueo - ahora);
   const bloqueado = restante > 0;
 
-  const digito = useCallback((d: string) => {
-    if (ocupado || bloqueado) return;
+  // PIN de docente: 4 cifras y entra solo, como el profesional. El antiguo: hasta 6 y botón.
+  const max = acceso === 'legacy' ? MAX_LEGACY : 4;
+
+  const digito = (d: string) => {
+    if (ocupado || bloqueado || pin.length >= max) return;
     void Haptics.selectionAsync();
     setMsg('');
-    setPin((p) => (p.length >= MAX ? p : p + d));
-  }, [ocupado, bloqueado]);
+    const next = pin + d;
+    setPin(next);
+    if (acceso !== 'legacy' && next.length === 4) void comprobar(next);
+  };
 
   const borrar = () => { setMsg(''); setPin((p) => p.slice(0, -1)); };
 
@@ -90,42 +101,48 @@ export const AulaPinScreen: React.FC<{ navigation: any; route?: { params?: { par
     }
   };
 
-  const confirmar = async () => {
-    if (ocupado || !isValidAulaPin(pin)) return;
+  const comprobar = async (valor: string) => {
+    if (ocupado || !isValidAulaPin(valor)) return;
     setOcupado(true);
     try {
-      if (fase === 'crear') {
-        setPrimero(pin); setPin(''); setMsg(''); setFase('confirmar');
-      } else if (fase === 'confirmar') {
-        if (pin !== primero) {
-          setPin(''); setPrimero(''); setFase('crear'); setMsg(a.pinMismatch);
-        } else if (await setAulaPin(pin)) {
-          await alEntrar();
-        } else {
-          setPin(''); setMsg(a.pinSaveFail);
+      const r = await verificarPinAula(valor);
+      if (r.ok) {
+        // Entrar con el PIN antiguo: antes, el registro de docente (el antiguo se borra al registrarse).
+        if (acceso === 'legacy' && para === 'entrar') {
+          setPin(''); setMsg(''); setMigrar(true); setFase('registro');
+          return;
         }
-      } else {
-        const r = await verifyAulaPin(pin);
-        if (r.ok) { await alEntrar(); return; }
-        setPin('');
-        setBloqueo(r.bloqueadoHasta);
-        setAhora(Date.now());
-        setMsg(r.bloqueadoHasta > Date.now() ? '' : a.pinWrong(r.fallosRestantes));
+        await alEntrar();
+        return;
       }
+      setPin('');
+      setBloqueo(r.bloqueadoHasta);
+      setAhora(Date.now());
+      setMsg(r.bloqueadoHasta > Date.now() ? '' : a.pinWrong(r.fallosRestantes));
     } finally { setOcupado(false); }
   };
 
-  const titulo = fase === 'confirmar' ? a.pinConfirmTitle
-    : fase === 'crear' ? a.pinCreateTitle
+  const registrar = async () => {
+    if (ocupado) return;
+    setOcupado(true);
+    try {
+      const err = await registrarDocente(reg);
+      if (!err) { await alEntrar(); return; }
+      setMsg(err === 'name' ? a.regErrName : err === 'pinFormat' ? a.regErrPin
+        : err === 'pinMismatch' ? a.pinMismatch : err === 'pinTaken' ? a.regErrPinTaken : a.pinSaveFail);
+      if (err === 'pinMismatch' || err === 'pinTaken') setReg((r) => ({ ...r, pin: '', pin2: '' }));
+    } finally { setOcupado(false); }
+  };
+
+  const titulo = fase === 'registro' ? a.regTitle
     : para === 'desbloquear' ? a.pinUnlockTitle : para === 'salir' ? a.pinExitTitle : a.pinEnterTitle;
-  const subtitulo = fase === 'confirmar' ? a.pinConfirmSub
-    : fase === 'crear' ? a.pinCreateSub
+  // En el registro la explicación va en el cuerpo: en la cabecera se cortaba a 320 px.
+  const subtitulo = fase === 'registro' ? undefined
     : para === 'desbloquear' ? a.pinUnlockSub : para === 'salir' ? a.pinExitSub : a.pinEnterSub;
-  const boton = fase === 'crear' ? t.common.continue
-    : fase === 'confirmar' ? a.pinSetBtn
-    : para === 'desbloquear' ? a.pinUnlockBtn : para === 'salir' ? a.pinExitBtn : a.pinEnterBtn;
+  const boton = para === 'desbloquear' ? a.pinUnlockBtn : para === 'salir' ? a.pinExitBtn : a.pinEnterBtn;
   const aviso = bloqueado ? a.pinLocked(mmss(restante)) : msg;
-  const listo = isValidAulaPin(pin) && !bloqueado && !ocupado && fase !== 'cargando';
+  const listo = isValidAulaPin(pin) && !bloqueado && !ocupado && fase === 'pedir';
+  const pinDigits = (v: string) => v.replace(/\D/g, '').slice(0, 4);
 
   return (
     <View style={s.flex}>
@@ -134,9 +151,47 @@ export const AulaPinScreen: React.FC<{ navigation: any; route?: { params?: { par
         kicker={a.kicker} title={titulo} subtitle={subtitulo}
       />
       <ScrollView style={s.flex} contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {fase === 'registro' ? (
+          <Animated.View entering={enterAt(0)} style={s.panel}>
+            <Text style={s.intro}>{migrar ? a.regMigrateSub : a.regSub}</Text>
+            <TextInput
+              value={reg.nombre} onChangeText={(v) => setReg((r) => ({ ...r, nombre: v }))}
+              placeholder={a.regNamePh} placeholderTextColor="#6b7280" style={s.input}
+              accessibilityLabel={a.regNamePh} maxLength={60} autoCapitalize="words"
+            />
+            <TextInput
+              value={reg.centro} onChangeText={(v) => setReg((r) => ({ ...r, centro: v }))}
+              placeholder={a.regCentrePh} placeholderTextColor="#6b7280" style={s.input}
+              accessibilityLabel={a.regCentrePh} maxLength={80}
+            />
+            <TextInput
+              value={reg.aula} onChangeText={(v) => setReg((r) => ({ ...r, aula: v }))}
+              placeholder={a.regAulaPh} placeholderTextColor="#6b7280" style={s.input}
+              accessibilityLabel={a.regAulaPh} maxLength={40}
+            />
+            <TextInput
+              value={reg.pin} onChangeText={(v) => setReg((r) => ({ ...r, pin: pinDigits(v) }))}
+              placeholder={a.regPinPh} placeholderTextColor="#6b7280" style={s.input}
+              keyboardType="number-pad" secureTextEntry maxLength={4} accessibilityLabel={a.regPinPh}
+            />
+            <TextInput
+              value={reg.pin2} onChangeText={(v) => setReg((r) => ({ ...r, pin2: pinDigits(v) }))}
+              placeholder={a.regPin2Ph} placeholderTextColor="#6b7280" style={s.input}
+              keyboardType="number-pad" secureTextEntry maxLength={4} accessibilityLabel={a.regPin2Ph}
+            />
+            {!!msg && <Text style={[s.msg, s.msgErr]} accessibilityLiveRegion="polite" role="alert">{msg}</Text>}
+            <Pressable
+              onPress={() => void registrar()} disabled={ocupado}
+              style={[s.regBtn, ocupado && s.keyOff]} accessibilityRole="button" accessibilityLabel={a.regBtn}
+            >
+              <Text style={s.regBtnTxt}>{a.regBtn}</Text>
+            </Pressable>
+            <Text style={s.note}>{a.regNote}</Text>
+          </Animated.View>
+        ) : (
         <Animated.View entering={enterAt(0)} style={s.panel}>
-          <View style={s.dots} accessible accessibilityLabel={a.pinDigits(pin.length)} accessibilityRole="text">
-            {Array.from({ length: MAX }, (_, i) => (
+          <View style={s.dots} accessible accessibilityLabel={a.pinDigits(pin.length, max)} accessibilityRole="text">
+            {Array.from({ length: max }, (_, i) => (
               <View key={i} style={[s.dot, i < pin.length ? s.dotOn : i < 4 ? s.dotReq : s.dotOpt]} />
             ))}
           </View>
@@ -157,16 +212,18 @@ export const AulaPinScreen: React.FC<{ navigation: any; route?: { params?: { par
             </View>
           </View>
 
-          <Button
-            onPress={() => void confirmar()}
-            disabled={!listo}
-            accessibilityLabel={boton}
-            className="mt-5 h-14 rounded-2xl bg-[#00c4bd]"
-          >
-            <UiText className="text-lg text-[#0b1220]" style={{ fontFamily: FONT.display }}>{boton}</UiText>
-          </Button>
-          {fase === 'crear' && <Text style={s.note}>{a.pinCreateNote}</Text>}
+          {acceso === 'legacy' && (
+            <Button
+              onPress={() => void comprobar(pin)}
+              disabled={!listo}
+              accessibilityLabel={boton}
+              className="mt-5 h-14 rounded-2xl bg-[#00c4bd]"
+            >
+              <UiText className="text-lg text-[#0b1220]" style={{ fontFamily: FONT.display }}>{boton}</UiText>
+            </Button>
+          )}
         </Animated.View>
+        )}
       </ScrollView>
     </View>
   );
@@ -199,6 +256,13 @@ const s = StyleSheet.create({
   keyDel: { backgroundColor: '#f3efe6' },
   keyOff: { opacity: 0.45 },
   keyTxt: { fontFamily: FONT.display, fontSize: 28, color: V.color.textPrimary },
+  input: {
+    borderWidth: 1, borderColor: '#cfd8d6', borderRadius: 12, padding: 12, fontFamily: FONT.bodyBold, fontSize: 16,
+    color: V.color.textPrimary, backgroundColor: '#ffffff', minHeight: 50, marginBottom: 10,
+  },
+  intro: { fontFamily: FONT.bodyBold, fontSize: 15, lineHeight: 21, color: V.color.textSecondary, marginBottom: 14 },
+  regBtn: { backgroundColor: '#00756f', borderRadius: 16, minHeight: 54, alignItems: 'center', justifyContent: 'center', marginTop: 6, paddingHorizontal: 16 },
+  regBtnTxt: { fontFamily: FONT.display, fontSize: 18, color: '#ffffff', textAlign: 'center' },
   note: { marginTop: 16, fontFamily: FONT.body, fontSize: 13.5, lineHeight: 19, color: V.color.textSecondary, textAlign: 'center' },
 });
 
