@@ -120,6 +120,27 @@ const checks = [
     return /<Pressable/.test(exit) && !/<Button/.test(exit)
       && /registrarDocente/.test(pin) && /verificarPinAula/.test(pin) && !/setAulaPin/.test(pin);
   }],
+  // Todo teclado de PIN tiene su tecla Enter y un botón de confirmar siempre visible; nada de entrar
+  // solo al completar las cifras sin forma visible de confirmar (R47). Vive en el teclado único (R48).
+  ['R47 PIN: tecla Enter en el teclado y botón de confirmar, sin entrar solo', () => {
+    const pad = read('src/ui/PinPad.tsx');
+    return /CornerDownLeft/.test(pad) && /s\.keyEnter/.test(pad) && /onPress=\{submit\}[\s\S]*onPress=\{submit\}/.test(pad)
+      && !/length === (PIN_LEN|4|maxLen)\)\s*(void )?onSubmit/.test(pad);
+  }],
+  // Un solo teclado de PIN en toda la app (ui/PinPad) y el mismo registro: PIN de 4 cifras escrito
+  // dos veces en el aula, en el primer profesional y en «Añadir profesional» (R48).
+  ['R48 PIN uniforme: un solo teclado (PinPad) y PIN repetido en todos los registros', () => {
+    const fs = require('fs'); const path = require('path');
+    const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []);
+    const others = walk('src').filter((f) => !f.endsWith(path.join('ui', 'PinPad.tsx')))
+      .filter((f) => /pressDigit|⌫|\['1', '2', '3'\], \['4'/.test(fs.readFileSync(f, 'utf8')));
+    const pro = read('src/ValeriaProPin.tsx'); const aula = read('src/ValeriaAula/AulaPinScreen.tsx');
+    const fu = read('src/ValeriaFollowUpScreen.tsx');
+    return others.length === 0 && /<PinPad/.test(pro) && /<PinPad/.test(aula)
+      && /setupPin2/.test(pro) && /errPinMismatch/.test(pro)
+      && /pin2/.test(aula) && /newPro\.pin2/.test(fu) && /errPinMismatch/.test(fu);
+  }],
 ];
 let bad = 0;
 for (const [name, fn] of checks) {

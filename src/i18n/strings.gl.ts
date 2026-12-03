@@ -1058,6 +1058,9 @@ export const GL: UiStrings = {
   },
 
   pro: {
+    pinEnterBtn: "Entrar",
+    pinDelete: "Borrar a última cifra",
+    pinDigits: (n: number, max = 4): string => `${n} de ${max} cifras escritas`,
     unlockPill: 'Desbloquear a Edición Profesional',
     unlockedPill: 'Modo profesional activo',
     modalTitle: 'Modo Profesional',
@@ -2157,6 +2160,8 @@ export const GL: UiStrings = {
     errName: 'Falta o nome.',
     errPinFormat: 'O PIN son 4 números.',
     errPinTaken: 'Ese PIN xa o usa outra persoa. Escolle outro.',
+    pin2Ph: "Repite o PIN",
+    errPinMismatch: "Os dous PIN non coinciden. Escríbeos outra vez.",
     forgotPin: 'Esquecín o PIN',
     forgotConfirmTitle: 'Borrar os profesionais?',
     forgotConfirmBody: 'Bórranse os profesionais e os seus PIN deste aparello. As notas asinadas antes conservan a verificación e as seguintes quedarán marcadas «tras restablecer».',

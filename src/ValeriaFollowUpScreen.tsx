@@ -126,8 +126,8 @@ export const ValeriaFollowUpScreen: React.FC<{
   const [importPass, setImportPass] = useState('');
   const [bundleBanner, setBundleBanner] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
-  const [newPro, setNewPro] = useState<{ name: string; role: ProRole; centre: string; pin: string }>({
-    name: '', role: 'logopeda', centre: '', pin: '',
+  const [newPro, setNewPro] = useState<{ name: string; role: ProRole; centre: string; pin: string; pin2: string }>({
+    name: '', role: 'logopeda', centre: '', pin: '', pin2: '',
   });
   const [proErr, setProErr] = useState('');
 
@@ -443,13 +443,20 @@ export const ValeriaFollowUpScreen: React.FC<{
   };
 
   const onAddPro = async () => {
-    const err = await addPro(newPro);
+    // Mismo registro que el aula y el primer profesional: el PIN se escribe dos veces (R48).
+    if (/^\d{4}$/.test(newPro.pin) && newPro.pin !== newPro.pin2) {
+      setProErr(f.errPinMismatch);
+      setNewPro((p) => ({ ...p, pin: '', pin2: '' }));
+      return;
+    }
+    const err = await addPro({ name: newPro.name, role: newPro.role, centre: newPro.centre, pin: newPro.pin });
     if (err) {
       setProErr(err === 'name' ? f.errName : err === 'pinFormat' ? f.errPinFormat : f.errPinTaken);
+      if (err === 'pinTaken') setNewPro((p) => ({ ...p, pin: '', pin2: '' }));
       return;
     }
     setProErr('');
-    setNewPro({ name: '', role: 'logopeda', centre: '', pin: '' });
+    setNewPro({ name: '', role: 'logopeda', centre: '', pin: '', pin2: '' });
     notify(f.proAdded);
     await reload();
   };
@@ -859,6 +866,9 @@ export const ValeriaFollowUpScreen: React.FC<{
                   <TextInput value={newPro.centre} onChangeText={(v) => setNewPro((p) => ({ ...p, centre: v }))} placeholder={f.centrePh} placeholderTextColor="#6b7280" style={s.input} />
                   <TextInput value={newPro.pin} onChangeText={(v) => setNewPro((p) => ({ ...p, pin: v.replace(/\D/g, '').slice(0, 4) }))} placeholder={f.pinPh}
                     placeholderTextColor="#6b7280" style={s.input} keyboardType="number-pad" secureTextEntry maxLength={4} />
+                  <TextInput value={newPro.pin2} onChangeText={(v) => setNewPro((p) => ({ ...p, pin2: v.replace(/\D/g, '').slice(0, 4) }))} placeholder={f.pin2Ph}
+                    placeholderTextColor="#6b7280" style={s.input} keyboardType="number-pad" secureTextEntry maxLength={4}
+                    accessibilityLabel={f.pin2Ph} returnKeyType="done" onSubmitEditing={() => void onAddPro()} />
                   {!!proErr && <Text style={s.err}>{proErr}</Text>}
                   <Pressable onPress={() => void onAddPro()} style={s.btn} accessibilityRole="button"><Text style={s.btnTxt}>{f.addProBtn}</Text></Pressable>
                 </View>

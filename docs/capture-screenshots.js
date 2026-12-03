@@ -172,6 +172,7 @@ const pause = (page, ms) => page.waitForTimeout(ms);
     await page.getByPlaceholder('Nombre y apellidos').fill('Ana López');
     await page.getByPlaceholder('Centro').fill('Hospital Infantil');
     await page.getByPlaceholder('PIN de 4 dígitos').fill('2468');
+    await page.getByPlaceholder('Repite el PIN').fill('2468');
     await page.getByText('Crear profesional y abrir', { exact: true }).click();
     await page.getByText('Modo profesional activo', { exact: true }).waitFor({ timeout: 5000 }).catch(() => {});
     await page.getByRole('button', { name: /Volver|Atrás/i }).first().click();
@@ -589,12 +590,15 @@ const pause = (page, ms) => page.waitForTimeout(ms);
     await page.getByPlaceholder('Nombre y apellidos').fill('Ana López');
     await page.getByPlaceholder('Centro').fill('Hospital Infantil');
     await page.getByPlaceholder('PIN de 4 dígitos').fill('2468');
+    await page.getByPlaceholder('Repite el PIN').fill('2468');
     await page.getByText('Crear profesional y abrir', { exact: true }).click();
   } else {
     for (const d of ['2', '4', '6', '8']) {
       await page.getByText(d, { exact: true }).last().click();
       await pause(page, 120);
     }
+    // El PIN nunca entra solo: se confirma con el botón (R47/R48).
+    await page.getByText('Entrar', { exact: true }).last().click();
   }
   await page.getByText('Profesional: Ana López').waitFor({ timeout: 15000 });
   await pause(page, 600);
@@ -663,6 +667,8 @@ const pause = (page, ms) => page.waitForTimeout(ms);
       await page.getByText(d, { exact: true }).last().click();
       await pause(page, 120);
     }
+    // El PIN nunca entra solo: se confirma con el botón (R47/R48).
+    await page.getByText('Entrar', { exact: true }).last().click();
   }
   await page.getByText('Banco de voz', { exact: true }).waitFor({ timeout: 15000 });
   await pause(page, 700);

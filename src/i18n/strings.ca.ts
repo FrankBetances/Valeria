@@ -1000,6 +1000,9 @@ export const CA: UiStrings = {
   },
 
   pro: {
+    pinEnterBtn: "Entrar",
+    pinDelete: "Esborrar l'última xifra",
+    pinDigits: (n: number, max = 4): string => `${n} de ${max} xifres escrites`,
     unlockPill: 'Desbloquejar l\'Edició Professional',
     unlockedPill: 'Mode professional actiu',
     modalTitle: 'Mode Professional',
@@ -2072,6 +2075,8 @@ export const CA: UiStrings = {
     errName: 'Falta el nom.',
     errPinFormat: 'El PIN són 4 xifres.',
     errPinTaken: 'Aquest PIN ja el fa servir una altra persona. Tria\'n un altre.',
+    pin2Ph: "Repeteix el PIN",
+    errPinMismatch: "Els dos PIN no coincideixen. Escriu-los una altra vegada.",
     forgotPin: 'He oblidat el PIN',
     forgotConfirmTitle: 'Esborrar els professionals?',
     forgotConfirmBody: 'S\'esborren els professionals i els seus PIN d\'aquest aparell. Les notes signades abans conserven la verificació i les següents quedaran marcades «després de restablir».',

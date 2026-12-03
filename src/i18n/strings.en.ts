@@ -1039,6 +1039,9 @@ export const EN: UiStrings = {
   },
 
   pro: {
+    pinEnterBtn: "Enter",
+    pinDelete: "Delete the last digit",
+    pinDigits: (n: number, max = 4): string => `${n} of ${max} digits entered`,
     unlockPill: 'Unlock professional editing',
     unlockedPill: 'Professional mode active',
     modalTitle: 'Professional Mode',
@@ -2114,6 +2117,8 @@ export const EN: UiStrings = {
     errName: 'The name is missing.',
     errPinFormat: 'The PIN is 4 digits.',
     errPinTaken: 'Someone else already uses that PIN. Choose another.',
+    pin2Ph: "Repeat the PIN",
+    errPinMismatch: "The two PINs do not match. Type them again.",
     forgotPin: 'I forgot the PIN',
     forgotConfirmTitle: 'Delete the professionals?',
     forgotConfirmBody: 'The professionals and their PINs are deleted from this device. Earlier signed notes keep their verification and subsequent notes are marked "post-reset".',

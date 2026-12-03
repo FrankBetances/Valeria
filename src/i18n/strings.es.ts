@@ -1049,6 +1049,9 @@ export const ES = {
   },
 
   pro: {
+    pinEnterBtn: "Entrar",
+    pinDelete: "Borrar la última cifra",
+    pinDigits: (n: number, max = 4): string => `${n} de ${max} cifras escritas`,
     unlockPill: 'Desbloquear Edición Profesional',
     unlockedPill: 'Modo profesional activo',
     modalTitle: 'Modo Profesional',
@@ -2185,6 +2188,8 @@ export const ES = {
     errName: 'Falta el nombre.',
     errPinFormat: 'El PIN son 4 números.',
     errPinTaken: 'Ese PIN ya lo usa otra persona. Elige otro.',
+    pin2Ph: "Repite el PIN",
+    errPinMismatch: "Los dos PIN no coinciden. Escríbelos otra vez.",
     forgotPin: 'He olvidado el PIN',
     forgotConfirmTitle: '¿Borrar los profesionales?',
     forgotConfirmBody: 'Se borran los profesionales y sus PIN de este aparato. Las notas firmadas antes conservan su verificación y las siguientes quedarán marcadas «tras restablecer».',
