@@ -1,6 +1,6 @@
 // ============================================================================
 // Valeria+ · PIN Profesional compartido (V1.0)
-// Píldora "Desbloquear Edición Profesional" + modal de PIN con teclado numérico.
+// Píldora "Desbloquear Edición Profesional" + modal de PIN con el teclado único (ui/PinPad, R48).
 // Un único lugar para la validación (hash SHA-256, sin texto plano) que usan
 // Prescripción de Terapias, Pares Mínimos y Expansión Semántica.
 // ============================================================================
@@ -11,6 +11,7 @@ import { BlockIcon } from './ValeriaBlockIcons';
 import { useT } from './i18n';
 import { FONT } from './ui/fonts';
 import { BottomSheet } from 'heroui-native';
+import { PinPad } from './ui/PinPad';
 import { verifyPin, listPros, addPro, getPinLockStatus, ProRole, PRO_ROLES } from './valeriaFollowUp';
 
 // ----------------------------------------------------------------------------
@@ -110,6 +111,7 @@ export const ProPinModal: React.FC<{
   const [setupRole, setSetupRole] = useState<ProRole>('logopeda');
   const [setupCentre, setSetupCentre] = useState('');
   const [setupPin, setSetupPin] = useState('');
+  const [setupPin2, setSetupPin2] = useState('');
   const [setupErr, setSetupErr] = useState('');
 
   React.useEffect(() => {
@@ -135,43 +137,38 @@ export const ProPinModal: React.FC<{
 
   const close = () => { setPin(''); setPinErr(false); setSetupErr(''); onClose(); };
 
-  const pressDigit = async (d: string) => {
-    if (checking || pin.length >= 4) return;
+  // Teclado único (R48): nunca entra solo, se confirma con Enter o con el botón.
+  const verify = async (value: string) => {
+    if (checking || value.length !== 4) return;
     if (Date.now() < lockedUntil) { setPinErr(true); return; }
-    const next = pin + d;
-    setPin(next);
-    setPinErr(false);
-    if (next.length === 4) {
-      setChecking(true);
-      let ok = false;
-      try { ok = !!(await verifyPin(next)); } catch (e) { ok = false; }
-      const lock = await getPinLockStatus();
-      setLockedUntil(lock.lockedUntil);
-      setNowMs(Date.now());
-      setChecking(false);
-      if (ok) {
-        setPin('');
-        setPinErr(false);
-        onUnlock();
-      } else {
-        setPinErr(true);
-        setPin('');
-      }
-    }
+    setChecking(true);
+    let ok = false;
+    try { ok = !!(await verifyPin(value)); } catch (e) { ok = false; }
+    const lock = await getPinLockStatus();
+    setLockedUntil(lock.lockedUntil);
+    setNowMs(Date.now());
+    setChecking(false);
+    setPin('');
+    if (ok) { setPinErr(false); onUnlock(); } else setPinErr(true);
   };
 
   const submitSetup = async () => {
     if (checking) return;
+    if (/^\d{4}$/.test(setupPin) && setupPin !== setupPin2) {
+      setSetupErr(f.errPinMismatch); setSetupPin(''); setSetupPin2(''); return;
+    }
     setChecking(true);
     const err = await addPro({ name: setupName, role: setupRole, centre: setupCentre, pin: setupPin });
     setChecking(false);
     if (err) {
       setSetupErr(err === 'name' ? f.errName : err === 'pinFormat' ? f.errPinFormat : f.errPinTaken);
+      if (err === 'pinTaken') { setSetupPin(''); setSetupPin2(''); }
       return;
     }
     setSetupName('');
     setSetupCentre('');
     setSetupPin('');
+    setSetupPin2('');
     setSetupErr('');
     setHasPros(true);
     onUnlock();
@@ -235,6 +232,19 @@ export const ProPinModal: React.FC<{
               maxLength={4}
               accessibilityLabel={f.pinPh}
             />
+            <TextInput
+              value={setupPin2}
+              onChangeText={(v) => setSetupPin2(v.replace(/\D/g, '').slice(0, 4))}
+              placeholder={f.pin2Ph}
+              placeholderTextColor="#6b7280"
+              style={s.input}
+              keyboardType="number-pad"
+              secureTextEntry
+              maxLength={4}
+              accessibilityLabel={f.pin2Ph}
+              returnKeyType="done"
+              onSubmitEditing={() => void submitSetup()}
+            />
             {!!setupErr && <Text style={s.setupErr}>{setupErr}</Text>}
             <Pressable onPress={() => void submitSetup()} style={s.setupBtn} accessibilityRole="button">
               <Text style={s.setupBtnTxt}>{t.pro.setupBtn}</Text>
@@ -244,29 +254,17 @@ export const ProPinModal: React.FC<{
           <>
             <Text style={s.modalTitle}>{t.pro.modalTitle}</Text>
             <Text style={s.modalSub}>{subtitle ?? t.pro.pinSubtitleDefault}</Text>
-            <View style={s.pinRow}>
-              {[0, 1, 2, 3].map((i) => {
-                const filled = i < pin.length;
-                return <View key={i} style={[s.pinCell, pinErr ? s.pinCellErr : filled ? s.pinCellOn : s.pinCellOff]} />;
-              })}
-            </View>
-            <Text style={[s.pinError, { opacity: (pinErr || locked) ? 1 : 0 }]}>
-              {locked ? t.pro.pinLockedWait(remainSec) : t.pro.pinError}
-            </Text>
-            <View style={s.keypad}>
-              {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-                <Pressable key={d} onPress={() => void pressDigit(d)} style={[s.key, locked && s.keyOff]} disabled={locked}>
-                  <Text style={s.keyTxt}>{d}</Text>
-                </Pressable>
-              ))}
-              <View style={[s.key, { backgroundColor: 'transparent', borderWidth: 0 }]} />
-              <Pressable onPress={() => void pressDigit('0')} style={[s.key, locked && s.keyOff]} disabled={locked}>
-                <Text style={s.keyTxt}>0</Text>
-              </Pressable>
-              <Pressable onPress={() => setPin((p) => p.slice(0, -1))} style={[s.key, { backgroundColor: '#fff' }]}>
-                <Text style={[s.keyTxt, { fontSize: 20, color: '#6b7280' }]}>⌫</Text>
-              </Pressable>
-            </View>
+            <PinPad
+              value={pin}
+              onChange={(v) => { setPinErr(false); setPin(v); }}
+              onSubmit={(v) => void verify(v)}
+              submitLabel={t.pro.pinEnterBtn}
+              message={locked ? t.pro.pinLockedWait(remainSec) : pinErr ? t.pro.pinError : ''}
+              locked={locked}
+              busy={checking}
+              deleteLabel={t.pro.pinDelete}
+              digitsLabel={t.pro.pinDigits}
+            />
           </>
         )}
         </ScrollView>
@@ -290,16 +288,6 @@ const s = StyleSheet.create({
   modalClose: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#f1f5f4', alignItems: 'center', justifyContent: 'center' },
   modalTitle: { fontFamily: FONT.display, fontSize: 20, color: V.color.textPrimary, marginTop: 12 },
   modalSub: { fontFamily: FONT.bodyBold, fontSize: 13.5, color: V.color.textSecondary, marginTop: 4, lineHeight: 19 },
-  pinRow: { flexDirection: 'row', gap: 13, justifyContent: 'center', marginTop: 22, marginBottom: 6 },
-  pinCell: { width: 16, height: 16, borderRadius: 8 },
-  pinCellOff: { backgroundColor: '#fff', borderWidth: 2, borderColor: '#d8dedd' },
-  pinCellOn: { backgroundColor: V.color.primary },
-  pinCellErr: { backgroundColor: '#fecdd3' },
-  pinError: { fontFamily: FONT.bodyBlack, minHeight: 20, textAlign: 'center', color: V.color.error, fontSize: 12.5 },
-  keypad: { flexDirection: 'row', flexWrap: 'wrap', gap: 11, marginTop: 14 },
-  key: { width: '30%', height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: V.color.pageBg, borderWidth: 1, borderColor: '#eef2f1' },
-  keyOff: { opacity: 0.45 },
-  keyTxt: { fontFamily: FONT.display, fontSize: 24, color: V.color.textPrimary },
   setupWrap: { gap: 8, marginTop: 4 },
   input: { borderWidth: 1, borderColor: '#cfd8d6', borderRadius: 12, padding: 11, fontFamily: FONT.bodyBold, fontSize: 14, color: V.color.textPrimary, backgroundColor: '#fff', minHeight: 44 },
   roleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
