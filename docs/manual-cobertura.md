@@ -10,7 +10,7 @@ Inventario completo de pantallas registradas en [`src/AppNavigator.tsx`](../src/
 | `Credits` | `ValeriaCreditsScreen` | Cap. 2 · Los primeros quince minutos | `02-creditos.png` |
 | `LuaInfo` | `ValeriaLuaInfoScreen` | Cap. 1 · Lúa y Cap. 3 · Premios | `25-premios.png` (colección y ficha de Lúa) |
 | `PatientSelect` | `ValeriaPatientSelectScreen` | Cap. 3 · Volver a un perfil ya registrado | `16-pacientes.png` |
-| `FichaRegistro` | `ValeriaFichaScreen` | Cap. 2 · Crear el perfil del niño / Cap. 5 · Copiar o trasladar ficha | `03-ficha-registro.png`, `04-ficha-guardada.png` |
+| `FichaRegistro` | `ValeriaFichaRegistroScreen` | Cap. 2 · Crear el perfil del niño / Cap. 5 · Copiar o trasladar ficha | `02b-quien-practica.png`, `03a-ficha-obligatorios.png`, `03-ficha-registro.png`, `04-ficha-guardada.png` |
 | `ExerciseSelection` → `AcademyTab` | `AcademyHubScreen` | Cap. 2 · Empezar por Academy y Cap. 3 | `27-academy-hub.png` |
 | `ExerciseSelection` → `TerapiasTab` | `ValeriaHubScreen` | Cap. 2 · Primera sesión y Cap. 3 | `05-hub-bloques.png`, `lua-antojo.png`, `lua-caricia.png` |
 | `ExerciseSelection` → `AjustesTab` | `ValeriaSettingsScreen` | Cap. 2, 5, 5b y 6 · Ajustes, voz, recordatorios y acceso profesional | `24-ajustes.png`, `22-voz-variedad.png` |

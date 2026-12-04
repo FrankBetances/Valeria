@@ -92,44 +92,53 @@ const pause = (page, ms) => page.waitForTimeout(ms);
   await shot(page, '02-creditos');
   console.log('02 creditos ✓');
 
-  // 03 · Ficha de registro (rellena)
+  // 02b · «Conoce a Lúa · ¿Quién va a practicar hoy?» (Créditos → Continuar)
   await page.getByText('Continuar', { exact: true }).click();
-  // Con pacientes ya sembrados, la app NO va directa a la ficha: intercala la
-  // pantalla «¿quién va a practicar hoy?». El script se escribió antes de que
-  // esa pantalla existiera y por eso moría aquí esperando un campo de texto que
-  // no llega. Se pide ficha nueva, que es lo que ilustra esta captura.
-  const nuevoPaciente = page.getByText('Perfil nuevo', { exact: true });
-  if (await nuevoPaciente.count()) {
-    await nuevoPaciente.click();
-    await pause(page, 800);
-  }
+  await page.getByText('¿Quién va a practicar hoy?').waitFor();
+  await page.getByText('¿Quién va a practicar hoy?').scrollIntoViewIfNeeded();
+  await pause(page, 900);
+  await shot(page, '02b-quien-practica');
+  console.log('02b quién practica ✓');
+
+  // 03a · Ficha vacía tras «Guardar ficha»: obligatorios en rojo
+  await page.getByText('Perfil nuevo', { exact: true }).click();
   await page.getByPlaceholder('Nombre del niño').waitFor();
+  await pause(page, 600);
+  await page.getByText('Guardar ficha', { exact: true }).click();
   await pause(page, 400);
+  await page.getByPlaceholder('Nombre del niño').scrollIntoViewIfNeeded();
+  await shot(page, '03a-ficha-obligatorios');
+  console.log('03a obligatorios ✓');
+
+  // 03 · Ficha rellena (niño y tutor), desde arriba y sin foco en un campo
   await page.getByPlaceholder('Nombre del niño').fill('Lucía Martínez');
   await page.getByPlaceholder('DD / MM / AAAA').fill('12/04/2019');
   await page.getByText('Niña', { exact: true }).click();
-  await shot(page, '03-ficha-registro');
-  console.log('03 ficha ✓');
-
   await page.getByPlaceholder('Nombre del tutor').fill('María Fernández');
   await page.getByText('Selecciona el vínculo…').click();
   await page.getByText('Madre', { exact: true }).click();
   await page.getByPlaceholder('tutor@correo.com').fill('maria.fernandez@correo.com');
   await page.getByPlaceholder('Ej. 600 123 456').fill('600 123 456');
+  await page.evaluate(() => {
+    if (document.activeElement) document.activeElement.blur();
+    document.querySelectorAll('div').forEach((d) => { if (d.scrollTop > 0) d.scrollTop = 0; });
+  });
+  await pause(page, 500);
+  await shot(page, '03-ficha-registro');
+  console.log('03 ficha ✓');
+
   await page.getByText('Selecciona una patología…').click();
   await page.getByText('Hipoacusia con Implante Coclear', { exact: true }).click();
   await page.getByPlaceholder('Dr./Dra. …').fill('Dr. Frank Betances');
   await page.getByPlaceholder('Nombre del logopeda').fill('Laura Gómez');
 
-  // 04 · Ficha guardada
+  // 04 · Ficha guardada: confirmación y «Empezar por la formación →»
   await page.getByText('Guardar ficha', { exact: true }).click();
-  // Fragmento, no la frase entera: este `waitFor` llevaba el texto literal
-  // «Ficha guardada y cifrada en el dispositivo.», que 6fad83b retiró el 7/9/2026
-  // al dejar de prometer un cifrado que la ficha no tiene. Desde entonces el
-  // capturador moría aquí, en el paso 04, y con él el control de calidad visual
-  // que la regla 1 exige. Un retoque de copy no puede volver a apagarlo.
+  // Fragmento, no la frase entera: un retoque de copy no puede volver a
+  // apagar el capturador (6fad83b, 7/9/2026).
   await page.getByText(/Ficha guardada/).waitFor();
-  await pause(page, 400);
+  await page.getByText('Empezar por la formación →').scrollIntoViewIfNeeded();
+  await pause(page, 500);
   await shot(page, '04-ficha-guardada');
   console.log('04 guardada ✓');
 
