@@ -43,6 +43,7 @@ import {
   praisePhrase, almostPhrase, noHearPhrase, togetherPhrase,
 } from './valeriaVoice';
 import { SpeakButton, TurnPhaseStrip } from './ValeriaVoiceUI';
+import { createSpeakChainer } from './valeriaSpeakChainer';
 import { FichaVisual } from './ValeriaPictograms';
 import {
   DifficultyLevel,
@@ -228,29 +229,6 @@ interface StepRecord { stars: 1 | 2 | 3; heard: string; mode: 'comprension' | 'p
 // locución real, no solo la consigna inicial (celebración, corrección,
 // reintento y modelo lento también deben verse reflejados).
 interface LivePrompt { text: string; mode: 'child' | 'slowPhrase'; }
-
-// Combina onDone/onError del TTS en un único "continuar" con rescate temporal
-// y pausa opcional encadenada, ambos cancelables al desmontar.
-const createSpeakChainer = (timers: Set<ReturnType<typeof setTimeout>>, isMounted: () => boolean) =>
-  (fn: () => void, maxWaitMs = 15000, pauseMs = 0) => {
-    let fired = false;
-    const clear = (id: ReturnType<typeof setTimeout>) => { clearTimeout(id); timers.delete(id); };
-    const run = () => {
-      if (!isMounted()) return;
-      if (pauseMs > 0) {
-        const p = setTimeout(() => { timers.delete(p); if (isMounted()) fn(); }, pauseMs);
-        timers.add(p);
-      } else {
-        fn();
-      }
-    };
-    const timer = setTimeout(() => {
-      if (!fired) { fired = true; timers.delete(timer); if (isMounted()) fn(); }
-    }, maxWaitMs);
-    timers.add(timer);
-    const once = () => { if (!fired) { fired = true; clear(timer); run(); } };
-    return { onDone: once, onError: once };
-  };
 
 export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   useActiveTimeMonitor(true);

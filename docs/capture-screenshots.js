@@ -228,23 +228,23 @@ const pause = (page, ms) => page.waitForTimeout(ms);
   // ===================== EXPANSIÓN SEMÁNTICA =====================
   await openHubFresh();
   await page.getByLabel('Practicar expansión semántica y progresión léxica').click();
-  await page.getByLabel(/Practicar escenario Rutina de mañana/).waitFor();
+  await page.getByRole('button', { name: /^rutina /i }).first().waitFor();
   await pause(page, 600);
   await shot(page, '10-expansion-escenarios');  // 10 · lista de escenarios
   console.log('10 expansion escenarios ✓');
 
-  // Pestaña Progresión
-  await page.getByText('Progresión', { exact: true }).click();
-  await page.getByText('PROGRESIÓN LÉXICA', { exact: true }).waitFor();
+  // Pestaña Categorías (progresión léxica)
+  await page.getByText('Categorías', { exact: true }).click();
+  await page.getByText('CATEGORÍAS LÉXICAS', { exact: true }).waitFor();
   await pause(page, 500);
   await shot(page, '11-expansion-progresion');  // 11 · progresión léxica
   console.log('11 expansion progresion ✓');
 
   // Iniciar un escenario para captura de juego
-  await page.getByText('Escenarios', { exact: true }).click();
-  await page.getByLabel(/Practicar escenario Rutina de mañana/).waitFor();
+  await page.getByText('Rutinas', { exact: true }).click();
+  await page.getByRole('button', { name: /^rutina /i }).first().waitFor();
   await pause(page, 300);
-  await page.getByLabel(/Practicar escenario Rutina de mañana/).click();
+  await page.getByRole('button', { name: /^rutina /i }).first().click();
   // Los escenarios abren primero una PREPARACIÓN («qué vais a hacer» + material)
   // que se confirma antes de empezar. Tolerante: si un escenario no la trae, sigue.
   const listo = page.getByText('Ya lo tengo todo', { exact: true });

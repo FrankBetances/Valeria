@@ -42,6 +42,7 @@ import {
   almostPhrase, noHearPhrase, togetherPhrase,
 } from './valeriaVoice';
 import { SpeakButton, TurnPhaseStrip } from './ValeriaVoiceUI';
+import { createSpeakChainer } from './valeriaSpeakChainer';
 import { FichaVisual } from './ValeriaPictograms';
 import { PairStage, TrialTrack, StageStep } from './ui/PairStage';
 import { ValeriaSessionBreakOverlay, pickSessionBreak, SessionBreak } from './ValeriaSessionBreakOverlay';
@@ -105,30 +106,6 @@ interface TrialRecord {
   foils: number;      // veces que el STT captó la palabra contraria (sustitución real)
   stars: 1 | 2 | 3;
 }
-
-// Combina onDone/onError del TTS en un único "continuar" que solo dispara una
-// vez, con temporizador de rescate y pausa opcional encadenada, ambos
-// cancelables al desmontar.
-const createSpeakChainer = (timers: Set<ReturnType<typeof setTimeout>>, isMounted: () => boolean) =>
-  (fn: () => void, maxWaitMs = 15000, pauseMs = 0) => {
-    let fired = false;
-    const clear = (id: ReturnType<typeof setTimeout>) => { clearTimeout(id); timers.delete(id); };
-    const run = () => {
-      if (!isMounted()) return;
-      if (pauseMs > 0) {
-        const p = setTimeout(() => { timers.delete(p); if (isMounted()) fn(); }, pauseMs);
-        timers.add(p);
-      } else {
-        fn();
-      }
-    };
-    const timer = setTimeout(() => {
-      if (!fired) { fired = true; timers.delete(timer); if (isMounted()) fn(); }
-    }, maxWaitMs);
-    timers.add(timer);
-    const once = () => { if (!fired) { fired = true; clear(timer); run(); } };
-    return { onDone: once, onError: once };
-  };
 
 // ----------------------------------------------------------------------------
 // Sello doble: dos huellas en extremos opuestos que padre e hijo deben pulsar

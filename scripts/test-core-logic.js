@@ -357,4 +357,84 @@ test('P6 · Cédulas Especiales de anticipación: 6 integradas en 4 idiomas y CR
   assert.equal(list2.length, 0);
 });
 
+test('P8 · Micro-retos en casa: 24 tarjetas en 4 idiomas y registro cifrado semanal', async () => {
+  clearMockStorage();
+  const microChallenges = loadTs(path.join(ROOT, 'src/valeriaHomeMicroChallenges.ts'));
+  assert.equal(microChallenges.TOTAL_MICRO_RETOS, 24);
+  for (const lang of ['es', 'en', 'ca', 'gl']) {
+    const cards = microChallenges.getMicroRetos(lang);
+    assert.equal(cards.length, 24);
+    assert.ok(cards.every((c) => c.titulo.trim() && c.objetivo.trim() && c.queDecir.trim() && c.queEvitar.trim()));
+  }
+
+  const fixedDay = new Date(2026, 11, 4, 10, 0, 0); // 2026-12-04 (viernes)
+  const res1 = await microChallenges.markMicroRetoDone('mr_bano_01', fixedDay);
+  assert.equal(res1.ok, true);
+  assert.equal(res1.log.length, 1);
+
+  // Mismo reto el mismo día no se duplica
+  const resDup = await microChallenges.markMicroRetoDone('mr_bano_01', fixedDay);
+  assert.equal(resDup.log.length, 1);
+
+  // Otro reto el mismo día sí incrementa
+  const res2 = await microChallenges.markMicroRetoDone('mr_mer_01', fixedDay);
+  assert.equal(res2.log.length, 2);
+  assert.equal(microChallenges.isMicroRetoDoneToday(res2.log, 'mr_bano_01', fixedDay), true);
+  assert.equal(microChallenges.isMicroRetoDoneToday(res2.log, 'mr_mer_02', fixedDay), false);
+  assert.equal(microChallenges.countMicroRetosThisWeek(res2.log, fixedDay), 2);
+
+  const blob = mockStorage['@valeria_micro_retos_v1'];
+  assert.ok(typeof blob === 'string' && blob.startsWith('v2:') && !blob.includes('mr_bano_01'));
+});
+
+test('P8 · Fichas imprimibles A4: HTML autocontenido para Memorama, Secuencias y Montessori', () => {
+  const printSheets = loadTs(path.join(ROOT, 'src/valeriaPrintSheets.ts'));
+  const memHtml = printSheets.buildMemoramaPrintHtml('es');
+  assert.ok(memHtml.includes('<!DOCTYPE html>') && memHtml.includes('@page') && memHtml.includes('Memorama'));
+  assert.equal((memHtml.match(/class="card"/g) || []).length, 16);
+
+  const seqHtml = printSheets.buildSequencesPrintHtml('gl');
+  assert.ok(seqHtml.includes('<!DOCTYPE html>') && seqHtml.includes('@page'));
+
+  const monHtml = printSheets.buildMontessoriLettersPrintHtml('en');
+  assert.ok(monHtml.includes('<svg viewBox=') && monHtml.includes('b/d'));
+});
+
+test('P7/P4 · paseAreasToAulaSteps prioriza áreas indicadas y respeta sin_ruido sin PII', () => {
+  const aulaTemplates = loadTs(path.join(ROOT, 'src/ValeriaAula/aulaTemplates.ts'));
+  const mockCatalog = [
+    { id: 'n1', tipo: 'bloque', ref: 'au1', titulo: 'Audición con ruido', icono: 'ear', area: 'audicion', ruido: true },
+    { id: 'c1', tipo: 'bloque', ref: 'dx1', titulo: 'Lectura clara', icono: 'book', area: 'dislexia', ruido: false },
+    { id: 'c2', tipo: 'sensorial', ref: 'ISA-01', titulo: 'Calma táctil', icono: 'hand', area: 'sensorial', ruido: false },
+    { id: 'c3', tipo: 'expansion', ref: 'exp', titulo: 'Vocabulario visual', icono: 'layers', area: 'vocabulario', ruido: false },
+  ];
+  const steps = aulaTemplates.paseAreasToAulaSteps({ audicion: 5, dislexia: 3, sensorial: 2 }, mockCatalog, true);
+  assert.equal(steps.length, 3);
+  assert.ok(steps.every((st) => st.id !== 'n1'));
+  assert.equal(steps[0].id, 'c1');
+});
+
+test('P9 · createSpeakChainer dispara una sola vez y cancela tras desmontar; sha256Hex estándar', async () => {
+  const chainerMod = loadTs(path.join(ROOT, 'src/valeriaSpeakChainer.ts'));
+  const timers = new Set();
+  let mounted = true;
+  const chain = chainerMod.createSpeakChainer(timers, () => mounted);
+
+  let calls = 0;
+  const cb = chain(() => { calls += 1; }, 2000, 0);
+  cb.onDone();
+  cb.onError();
+  assert.equal(calls, 1);
+
+  mounted = false;
+  const cbUnmounted = chain(() => { calls += 1; }, 2000, 0);
+  cbUnmounted.onDone();
+  assert.equal(calls, 1);
+  for (const id of timers) clearTimeout(id);
+
+  const hash = await valeriaCrypto.sha256Hex('abc');
+  assert.equal(hash, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+});
+
+
 
