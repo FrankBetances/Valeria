@@ -65,7 +65,7 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
 
   if (!story) {
     return (
-      <View style={[s.container, { paddingTop: insets.top }]}>
+      <View style={s.container}>
         <View style={s.topBar}>
           <Pressable
             onPress={() => navigation.goBack()}
@@ -83,7 +83,7 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
   const currentParagraph = story.paragraphs[paragraphIndex];
 
   return (
-    <View style={[s.container, { paddingTop: insets.top }]}>
+    <View style={s.container}>
       {/* Barra superior */}
       <ScreenHeader onBack={() => navigation.goBack()} backLabel={t.common.back}
         kicker={t.hub.luaTitle} icon="story" title={story.title} subtitle={story.suggestedAgeText} />

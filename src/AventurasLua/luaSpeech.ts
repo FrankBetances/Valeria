@@ -24,9 +24,10 @@
 // ============================================================================
 import type { SpeechOptions } from 'expo-speech';
 import { contentLocale } from '../valeriaLocale';
+import { PRAISE_BANK } from '../valeriaPhraseBank';
 import { LUA_BANK_LANGS } from './Catalog/luaCatalogsFor';
 import {
-  speakToChild, speakToChildSeq, speakToChildIn, speakToChildSeqIn,
+  praisePhrase, speakToChild, speakToChildSeq, speakToChildIn, speakToChildSeqIn,
 } from '../valeriaVoice';
 
 /** Las variedades que SÍ tienen este contenido en su lengua: el castellano, el
@@ -47,4 +48,11 @@ export const speakLuaToChild = (text: string, extra: SpeechOptions = {}): void =
 export const speakLuaToChildSeq = (parts: string[], extra: SpeechOptions = {}): void => {
   if (ownVoice()) speakToChildSeq(parts, extra);
   else speakToChildSeqIn('es', 'es-ES', parts, extra);
+};
+
+export const speakLuaPraise = (): string => {
+  const f = praisePhrase();
+  if (ownVoice()) speakToChild(f);
+  else speakToChildIn('es', 'es-ES', PRAISE_BANK[0]);
+  return f;
 };

@@ -8,46 +8,35 @@
 // Al niño se le habla siempre con `speakToChild` sobre texto que está en el
 // corpus; las consignas de los diez juegos entran por `luaVoiceLines`.
 // ============================================================================
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Animated, { FlipInEasyY, ReduceMotion, ZoomIn } from "react-native-reanimated";
 import { ReactiveTile } from "../../ui/ReactiveTile";
 import { ScreenHeader } from "../../ui/ScreenHeader";
-import { praisePhrase } from '../../valeriaVoice';
 import { View, Text, StyleSheet, ScrollView, Pressable, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useT } from "../../i18n";
 import { BlockIcon } from "../../ValeriaBlockIcons";
 import { CatPixel } from "../../ValeriaCatPixel";
 import { FichaVisual } from "../../ValeriaPictograms";
-import { speakLuaToChild, speakLuaToChildSeq } from "../luaSpeech";
+import { speakLuaToChild, speakLuaPraise } from "../luaSpeech";
 import { LUA_COLORS, LUA_RADII } from "../Theme/luaTheme";
 import { LuaGame, LuaGameItem, luaGamesFor } from "../index";
 import { getLocale } from "../../valeriaLocale";
 import { luaCompleteActivity, useLuaActivityCleanup } from "../luaActivityReward";
-import { FONT } from '../../ui/fonts';
+import {
+  clearMemoryMismatch,
+  initialMemoryState,
+  MemoryGameState,
+  pairDeck,
+  sequenceDeck,
+  stepMemoryTap,
+} from "../luaGameLogic";
+import { FONT } from "../../ui/fonts";
 
 interface Props {
   navigation: any;
   route: { params: { gameId: string } };
 }
-
-/**
- * Baraja DETERMINISTA: Fisher-Yates con semilla fija en vez de Math.random, para
- * que el tablero no se recoloque solo en cada repintado con un niño a media
- * partida. Y de verdad baraja: con el reparto anterior las dos mitades salían en
- * el mismo orden y cada pareja caía en la misma columna, así que el memorama se
- * resolvía sin memoria ninguna.
- */
-const pairDeck = (items: LuaGameItem[]): LuaGameItem[] => {
-  const deck = [...items, ...items];
-  let seed = 20260903;
-  for (let i = deck.length - 1; i > 0; i--) {
-    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-    const j = seed % (i + 1);
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  return deck;
-};
 
 export const LuaGamePlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   // Corta el desfile del premio si el niño sale a mitad (ver luaActivityReward).
@@ -60,28 +49,49 @@ export const LuaGamePlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   const game: LuaGame | undefined =
     catalogo.find((g) => g.id === gameId) || catalogo[0];
 
-  const [revealed, setRevealed] = useState<Record<number, boolean>>({});
+  const [memoryState, setMemoryState] = useState<MemoryGameState>(initialMemoryState);
   const [marked, setMarked] = useState<Record<number, boolean>>({});
   const [ordered, setOrdered] = useState<number[]>([]);
   const [finished, setFinished] = useState(false);
   const [cluesShown, setCluesShown] = useState(0);
+  const [feedbackCue, setFeedbackCue] = useState<string | null>(null);
+
+  const flipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finishedRef = useRef(false);
+
+  useEffect(() => {
+    setMemoryState(initialMemoryState());
+    setMarked({});
+    setOrdered([]);
+    setFinished(false);
+    finishedRef.current = false;
+    setCluesShown(0);
+    setFeedbackCue(null);
+    if (flipTimerRef.current) {
+      clearTimeout(flipTimerRef.current);
+      flipTimerRef.current = null;
+    }
+  }, [game?.id]);
+
+  useEffect(() => () => {
+    if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
+  }, []);
 
   const deck = useMemo(() => (game?.kind === "memory" ? pairDeck(game.items) : []), [game]);
+  const seqDeck = useMemo(() => (game?.kind === "sequence" ? sequenceDeck(game.items) : []), [game]);
 
-  // El tablero se reparte por el ancho real. Con un tamaño fijo, el memorama de
-  // 8 tarjetas salía a dos columnas y cuatro filas de scroll en un móvil.
   const GAP = 8;
   const PAD = 16;
   const cols = game?.kind === "memory" ? 4 : 3;
   const cardW = Math.floor((width - PAD * 2 - GAP * (cols - 1)) / cols);
   const picSize = Math.max(34, Math.min(58, cardW - 26));
-  // «Pandereta» no cabe a 14 pt en una tarjeta de 4 columnas y partía en
-  // «Panderet / a». El cuerpo baja con la rejilla, no al revés.
   const labelSize = cols >= 4 ? 12 : 14;
 
   const handleFinish = useCallback(async () => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
     setFinished(true);
-    praisePhrase(); // Lúa celebra en pantalla al terminar (R17)
+    speakLuaPraise();
     await luaCompleteActivity(game?.items.length ?? 1);
   }, [game]);
 
@@ -89,24 +99,79 @@ export const LuaGamePlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 
   if (!game) return <View style={s.container} />;
 
+  const hasTargets = game.kind !== "memory" && game.kind !== "sequence"
+    && game.items.some((x) => typeof x.isTarget === "boolean");
+
   const tap = (idx: number, item: LuaGameItem) => {
-    say(item.label);
-    if (game.kind === "memory") { setRevealed((p) => ({ ...p, [idx]: true })); return; }
-    if (game.kind === "sequence") {
-      setOrdered((p) => (p.includes(idx) ? p : [...p, idx]));
+    if (game.kind === "memory") {
+      if (memoryState.locked || memoryState.matchedIds[idx] || memoryState.flippedIds.includes(idx)) return;
+      say(item.label);
+      const next = stepMemoryTap(memoryState, idx, deck);
+      setMemoryState(next);
+      if (next.justMatched) {
+        setFeedbackCue(t.luaHub.gameMatchedPair);
+        if (next.completed) void handleFinish();
+      } else if (next.mismatchPair) {
+        setFeedbackCue(t.luaHub.gameTryAgain);
+        if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
+        flipTimerRef.current = setTimeout(() => {
+          setMemoryState((cur) => clearMemoryMismatch(cur));
+          flipTimerRef.current = null;
+        }, 850);
+      } else {
+        setFeedbackCue(null);
+      }
       return;
     }
+
+    if (game.kind === "sequence") {
+      say(item.label);
+      const expected = seqDeck[idx]?.expectedPos ?? idx;
+      if (ordered.includes(idx)) return;
+      if (expected === ordered.length) {
+        const nextOrd = [...ordered, idx];
+        setOrdered(nextOrd);
+        setFeedbackCue(t.luaHub.gameSeqGood);
+        if (nextOrd.length === seqDeck.length) void handleFinish();
+      } else {
+        setFeedbackCue(t.luaHub.gameTryAgain);
+      }
+      return;
+    }
+
+    say(item.label);
+    if (hasTargets) {
+      if (item.isTarget) {
+        const nextMarked = { ...marked, [idx]: true };
+        setMarked(nextMarked);
+        setFeedbackCue(t.luaHub.evalTargetReinforcement);
+        const totalTargets = game.items.filter((x) => x.isTarget).length;
+        const hitTargets = game.items.filter((x, i) => x.isTarget && nextMarked[i]).length;
+        if (hitTargets === totalTargets && totalTargets > 0) void handleFinish();
+      } else {
+        setFeedbackCue(t.luaHub.gameTryAgain);
+      }
+      return;
+    }
+
     setMarked((p) => ({ ...p, [idx]: !p[idx] }));
+    setFeedbackCue(null);
   };
 
-  const cells = game.kind === "memory" ? deck : game.items;
+  const cells = game.kind === "memory"
+    ? deck
+    : game.kind === "sequence"
+      ? seqDeck.map((c) => c.item)
+      : game.items;
   const rowGroups = game.groups && (game.kind === "odd_one_out" || game.kind === "sorting")
     ? game.groups
     : null;
 
   const renderCell = (item: LuaGameItem, idx: number) => {
-    const hidden = game.kind === "memory" && !revealed[idx];
-    const isMarked = !!marked[idx];
+    const isMatched = game.kind === "memory" && !!memoryState.matchedIds[idx];
+    const isOpen = game.kind === "memory" && (isMatched || memoryState.flippedIds.includes(idx));
+    const hidden = game.kind === "memory" && !isOpen;
+    const isMarked = game.kind === "memory" ? isMatched : !!marked[idx];
     const seqPos = game.kind === "sequence" ? ordered.indexOf(idx) : -1;
     return (
       <ReactiveTile key={`${item.label}-${idx}`} index={idx} ok={isMarked} bad={false}>
@@ -139,7 +204,7 @@ export const LuaGamePlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   };
 
   return (
-    <View style={[s.container, { paddingTop: insets.top }]}>
+    <View style={s.container}>
       <ScreenHeader onBack={() => navigation.goBack()} backLabel={t.common.back}
         kicker={t.hub.luaTitle} icon="game" title={game.title} />
 
@@ -160,8 +225,13 @@ export const LuaGamePlayerScreen: React.FC<Props> = ({ navigation, route }) => {
           </Pressable>
         </View>
 
-        {/* Pistas progresivas: se descubren de una en una para que el niño
-            tenga margen de acertar antes de que se lo den hecho. */}
+        {feedbackCue ? (
+          <View style={s.cueBanner}>
+            <Text style={s.cueBannerTxt}>{feedbackCue}</Text>
+          </View>
+        ) : null}
+
+        {/* Pistas progresivas */}
         {game.kind === "clue_reveal" && (
           <View style={s.clueBlock}>
             {(game.clues ?? []).map((clue, i) => (
@@ -297,6 +367,22 @@ const s = StyleSheet.create({
   finishDoneTxt: {
     marginTop: 8, fontSize: 17, fontWeight: "800",
     color: LUA_COLORS.mintDark, textAlign: "center",
+  },
+  cueBanner: {
+    marginBottom: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: LUA_RADII.lg,
+    backgroundColor: LUA_COLORS.mintLight,
+    borderWidth: 1,
+    borderColor: LUA_COLORS.mintDark,
+    alignItems: "center",
+  },
+  cueBannerTxt: {
+    fontFamily: FONT.bodyBold,
+    fontSize: 13.5,
+    color: LUA_COLORS.mintDark,
+    textAlign: "center",
   },
 });
 

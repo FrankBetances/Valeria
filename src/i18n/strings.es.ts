@@ -1893,6 +1893,7 @@ export const ES = {
     // grabación; mientras no exista, no se promete.)
     hearModel: 'Oír la letra',
     clearCanvas: 'Limpiar pizarra',
+    undo: 'Deshacer',
     toggleGuide: 'Pauta Montessori',
     checkStroke: '¡Comprobar trazo!',
     strokeCompleted: '¡Trazo perfecto!',
@@ -1959,6 +1960,9 @@ export const ES = {
     sectionEmptyForBand: 'Todavía no hay nada de esta sección para esta edad.',
     gameBlankSlot: 'Espacio libre',
     gameClue: (n: number): string => `Pista ${n}`,
+    gameMatchedPair: '¡Pareja encontrada!',
+    gameTryAgain: 'Prueba con otra tarjeta',
+    gameSeqGood: '¡Muy bien! Sigue el orden',
     secGamesTitle: 'Juegos con Lúa',
     secGamesSub: 'Juegos de selección: memorama, imagen-palabra, sonidos iniciales, secuencias, clasificación, atención y pistas.',
     secGamesBadge: (n: number): string => `${n} juegos`,

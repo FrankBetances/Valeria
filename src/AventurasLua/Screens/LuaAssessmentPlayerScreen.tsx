@@ -39,6 +39,9 @@ import {
   luaAssessmentFor,
 } from "../index";
 import { getLocale } from "../../valeriaLocale";
+import { STORAGE_KEYS } from "../../valeriaTheme";
+import { readEncryptedJSON, writeEncryptedJSON } from "../../valeriaCrypto";
+import { readActivePatient, appendSessionHistory } from "../../valeriaPatients";
 
 interface Props {
   navigation: any;
@@ -66,6 +69,7 @@ export const LuaAssessmentPlayerScreen: React.FC<Props> = ({ navigation, route }
     Math.min(Math.max(0, initialQuestionIndex), Math.max(0, bandQuestions.length - 1))
   );
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
+  const [outcomes, setOutcomes] = useState<Record<string, "target" | "recast">>({});
   const [guidanceOpen, setGuidanceOpen] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
 
@@ -84,18 +88,45 @@ export const LuaAssessmentPlayerScreen: React.FC<Props> = ({ navigation, route }
   const handleSelectOption = (optionId: string, isTarget: boolean) => {
     setSelectedOptionId(optionId);
     if (!currentQ) return;
+    setOutcomes((prev) => ({ ...prev, [currentQ.id]: isTarget ? "target" : "recast" }));
     // Lo que oye el niño. Nunca `modelingFeedback`: eso es la pauta del adulto
     // y se lee en el panel, no se locuta.
     speakLuaToChild(isTarget ? currentQ.clinicalSupport.targetFeedback : currentQ.childRecast);
   };
 
-  // Cierre de serie. Sin esto la serie no existía para la app: ni XP, ni racha,
-  // ni insignia, y la gata del aparato se quedaba con la cara de antes mientras
-  // el niño veía su premio en la tableta.
+  // Cierre de serie: suma premio, registra resumen cifrado por pid y sesión en historial.
   const finishBand = useCallback(async () => {
     setIsCompleted(true);
     await luaCompleteActivity(bandQuestions.length);
-  }, [bandQuestions.length]);
+    try {
+      const active = await readActivePatient();
+      const pid = active?.pid;
+      const values = Object.values(outcomes);
+      const targets = values.filter((v) => v === "target").length;
+      const recasts = values.filter((v) => v === "recast").length;
+      const prev = await readEncryptedJSON<Array<Record<string, unknown>>>(STORAGE_KEYS.aventurasResumen);
+      const next = [
+        ...(Array.isArray(prev) ? prev : []),
+        {
+          ...(pid ? { pid } : {}),
+          date: new Date().toISOString().slice(0, 10),
+          ageBand,
+          total: bandQuestions.length,
+          targets,
+          recasts,
+        },
+      ].slice(-100);
+      await writeEncryptedJSON(STORAGE_KEYS.aventurasResumen, next);
+      await appendSessionHistory({
+        area: "aventuras",
+        date: new Date().toISOString().slice(0, 10),
+        name: t.luaHub.secAssessmentTitle,
+        avg: values.length ? Math.max(1, Math.min(3, Math.round(((targets * 3 + recasts * 2) / values.length) * 10) / 10)) : 2,
+        completed: true,
+        note: t.luaHub.evalBandCompletedTitle,
+      });
+    } catch { /* noop */ }
+  }, [ageBand, bandQuestions.length, outcomes, t.luaHub.evalBandCompletedTitle, t.luaHub.secAssessmentTitle]);
 
   const handleNext = () => {
     if (currentIndex < bandQuestions.length - 1) {
@@ -113,7 +144,7 @@ export const LuaAssessmentPlayerScreen: React.FC<Props> = ({ navigation, route }
 
   if (!currentQ || bandQuestions.length === 0) {
     return (
-      <View style={[s.container, { paddingTop: insets.top }]}>
+      <View style={s.container}>
         <View style={s.topBar}>
           <Pressable
             onPress={() => navigation.goBack()}
@@ -130,7 +161,7 @@ export const LuaAssessmentPlayerScreen: React.FC<Props> = ({ navigation, route }
   }
 
   return (
-    <View style={[s.container, { paddingTop: insets.top }]}>
+    <View style={s.container}>
       {/* Barra superior */}
       <ScreenHeader onBack={() => navigation.goBack()} backLabel={t.common.back}
         kicker={t.luaHub.secAssessmentTitle} icon="clinical" title={t.luaHub.evalProgress(currentIndex + 1, bandQuestions.length)}

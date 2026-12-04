@@ -104,6 +104,9 @@ const valeriaLocale = loadTs(path.join(ROOT, 'src/valeriaLocale.ts'));
 const valeriaGamification = loadTs(path.join(ROOT, 'src/valeriaGamification.ts'));
 const valeriaCarteraCodec = loadTs(path.join(ROOT, 'src/valeriaCarteraCodec.ts'));
 const valeriaCrypto = loadTs(path.join(ROOT, 'src/valeriaCrypto.ts'));
+const valeriaWritingGeometry = loadTs(path.join(ROOT, 'src/valeriaWritingGeometry.ts'));
+const valeriaWritingBank = loadTs(path.join(ROOT, 'src/valeriaWritingBank.ts'));
+const luaGameLogic = loadTs(path.join(ROOT, 'src/AventurasLua/luaGameLogic.ts'));
 
 test('B1 · upsertFamilyPatient conserva 2 perfiles distintos al registrar un segundo hijo', async () => {
   clearMockStorage();
@@ -214,4 +217,70 @@ test('Cartera codec · ida y vuelta Ed25519 PASE1 / INFORME1 dentro de 950 carac
   assert.ok(openInf);
   assert.equal(openInf.weeks.length, 1);
   assert.equal(valeriaCarteraCodec.weekPercent(openInf.weeks[0].areas), 100);
+});
+
+test('B3 · Pizarra Mágica acepta trazo direccional correcto y rechaza inversión en b/d', () => {
+  const critB = valeriaWritingBank.WRITING_EXERCISES.find((e) => e.id === 'crit-b');
+  const critD = valeriaWritingBank.WRITING_EXERCISES.find((e) => e.id === 'crit-d');
+  assert.ok(critB && critD);
+
+  const forwardB = critB.guide.waypoints.map((w) => ({ x: w.x, y: w.y }));
+  const resOkB = valeriaWritingGeometry.evaluateDirectionalStroke([forwardB], critB.guide.waypoints, 32);
+  assert.equal(resOkB.success, true);
+  assert.equal(resOkB.reversed, false);
+  assert.equal(resOkB.score, 100);
+
+  // Tolerancia de 1 waypoint saltado en medio
+  const skipOneB = forwardB.filter((_, i) => i !== 3);
+  const resSkip = valeriaWritingGeometry.evaluateDirectionalStroke([skipOneB], critB.guide.waypoints, 32);
+  assert.equal(resSkip.success, true);
+
+  // Trazado invertido de fin a inicio: debe rechazarse
+  const reverseB = [...forwardB].reverse();
+  const resRevB = valeriaWritingGeometry.evaluateDirectionalStroke([reverseB], critB.guide.waypoints, 32);
+  assert.equal(resRevB.success, false);
+  assert.equal(resRevB.reversed, true);
+
+  // Trazado invertido de la d (palo arriba/abajo al revés empezando por 6): rechazado
+  const reverseD = [...critD.guide.waypoints].reverse().map((w) => ({ x: w.x, y: w.y }));
+  const resRevD = valeriaWritingGeometry.evaluateDirectionalStroke([reverseD], critD.guide.waypoints, 32);
+  assert.equal(resRevD.success, false);
+  assert.equal(resRevD.reversed, true);
+});
+
+test('B7 · Memorama y secuencia determinista en Aventuras con Lúa', () => {
+  const items = [
+    { pic: 'perro', label: 'Perro' },
+    { pic: 'gato', label: 'Gato' },
+    { pic: 'pato', label: 'Pato' },
+  ];
+  const deck = luaGameLogic.pairDeck(items);
+  assert.equal(deck.length, 6);
+
+  const idxPerro1 = deck.findIndex((c) => c.label === 'Perro');
+  const idxPerro2 = deck.findIndex((c, i) => c.label === 'Perro' && i !== idxPerro1);
+  const idxGato1 = deck.findIndex((c) => c.label === 'Gato');
+
+  let state = luaGameLogic.initialMemoryState();
+  state = luaGameLogic.stepMemoryTap(state, idxPerro1, deck);
+  assert.deepEqual(state.flippedIds, [idxPerro1]);
+
+  // Pareja distinta -> bloquea esperando vuelta de 850 ms y se limpia con clearMemoryMismatch
+  state = luaGameLogic.stepMemoryTap(state, idxGato1, deck);
+  assert.equal(state.locked, true);
+  assert.deepEqual(state.mismatchPair, [idxPerro1, idxGato1]);
+  state = luaGameLogic.clearMemoryMismatch(state);
+  assert.equal(state.locked, false);
+  assert.deepEqual(state.flippedIds, []);
+
+  // Pareja igual -> queda marcada
+  state = luaGameLogic.stepMemoryTap(state, idxPerro1, deck);
+  state = luaGameLogic.stepMemoryTap(state, idxPerro2, deck);
+  assert.equal(state.justMatched, true);
+  assert.equal(state.matchedIds[idxPerro1], true);
+  assert.equal(state.matchedIds[idxPerro2], true);
+
+  // Secuencia barajada conserva los expectedPos 0..n-1
+  const seq = luaGameLogic.sequenceDeck(items);
+  assert.deepEqual(seq.map((s) => s.expectedPos).sort((a, b) => a - b), [0, 1, 2]);
 });

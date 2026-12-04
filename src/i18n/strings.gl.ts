@@ -1868,6 +1868,7 @@ export const GL: UiStrings = {
     // O que soa é o NOME da letra, non o fonema illado: o botón di o que fai.
     hearModel: 'Oír a letra',
     clearCanvas: 'Limpar o encerado',
+    undo: 'Desfacer',
     toggleGuide: 'Pauta Montessori',
     checkStroke: 'Comprobar o trazo!',
     strokeCompleted: 'Trazo perfecto!',
@@ -1934,6 +1935,9 @@ export const GL: UiStrings = {
     sectionEmptyForBand: 'Aínda non hai nada desta sección para esta idade.',
     gameBlankSlot: 'Espazo libre',
     gameClue: (n: number): string => `Pista ${n}`,
+    gameMatchedPair: 'Parella atopada!',
+    gameTryAgain: 'Proba con outra tarxeta',
+    gameSeqGood: 'Moi ben! Segue a orde',
     secGamesTitle: 'Xogos con Lúa',
     secGamesSub: 'Xogos de selección: memorama, imaxe-palabra, sons iniciais, secuencias, clasificación, atención e pistas.',
     secGamesBadge: (n: number): string => `${n} xogos`,

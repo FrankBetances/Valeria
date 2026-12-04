@@ -19,7 +19,6 @@ import { speakLuaToChild, speakLuaToChildSeq } from "../luaSpeech";
 import { LUA_COLORS, LUA_RADII } from "../Theme/luaTheme";
 import { luaCompleteActivity, useLuaActivityCleanup } from "../luaActivityReward";
 import { LuaSong, luaSongsFor } from "../index";
-import { LuaRhythmBar } from "../LuaRhythmBar";
 import { getLocale } from "../../valeriaLocale";
 import { FONT } from '../../ui/fonts';
 
@@ -43,7 +42,6 @@ export const LuaSongPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   const song: LuaSong | undefined =
     catalogo.find((s) => s.id === songId) || catalogo[0];
 
-  const [isPlaying, setIsPlaying] = useState(false);
   const [finished, setFinished] = useState(false);
   const [tappedElements, setTappedElements] = useState<Record<string, boolean>>({});
 
@@ -64,7 +62,7 @@ export const LuaSongPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 
   if (!song) {
     return (
-      <View style={[s.container, { paddingTop: insets.top }]}>
+      <View style={s.container}>
         <View style={s.topBar}>
           <Pressable
             onPress={() => navigation.goBack()}
@@ -80,7 +78,7 @@ export const LuaSongPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   }
 
   return (
-    <View style={[s.container, { paddingTop: insets.top }]}>
+    <View style={s.container}>
       {/* Barra superior */}
       <ScreenHeader onBack={() => navigation.goBack()} backLabel={t.common.back}
         kicker={t.hub.luaTitle} icon="song" title={song.title} subtitle={song.subtitle} />

@@ -20,15 +20,19 @@
 // así una clave inexistente o mal escrita la caza el compilador, no el QA.
 // ============================================================================
 import { useSyncExternalStore } from 'react';
-import { getUiLang, subscribeUiLang } from '../valeriaUiLang';
+import { getUiLang, subscribeUiLang, UiLang } from '../valeriaUiLang';
 import { CATALOGUES, tNow, UiStrings } from './catalog';
+
+export function useUiLang(): UiLang {
+  return useSyncExternalStore(subscribeUiLang, getUiLang, getUiLang);
+}
 
 // Catálogo activo, reactivo. `getUiLang` como snapshot es estable (devuelve un
 // literal), así que useSyncExternalStore no entra en bucle de renders.
 export function useT(): UiStrings {
-  const lang = useSyncExternalStore(subscribeUiLang, getUiLang, getUiLang);
+  const lang = useUiLang();
   return CATALOGUES[lang];
 }
 
 export { tNow };
-export type { UiStrings };
+export type { UiStrings, UiLang };

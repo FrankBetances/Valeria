@@ -6,21 +6,24 @@
 import { ScreenHeader } from './ui/ScreenHeader';
 import { emitLuaCheer } from './luaCheerBus';
 import { TrialTrack } from './ui/PairStage';
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, Pressable, ScrollView, StyleSheet, Modal,
-  Dimensions, Animated, Easing, Vibration, Platform,
+  useWindowDimensions, Vibration, Platform,
 } from 'react-native';
+import { Undo2 } from 'lucide-react-native';
 import { V } from './valeriaTheme';
 import { BlockIcon } from './ValeriaBlockIcons';
 import { CatPixel } from './ValeriaCatPixel';
-import { useT, UiStrings } from './i18n';
+import { useT, useUiLang, UiStrings } from './i18n';
 import { speakWordSlow, speakToChild, stopSpeaking } from './valeriaVoice';
 import { registerSession } from './valeriaGamification';
 import { luaSessionReward, cancelSessionReward } from './valeriaLuaSession';
 import { logStimulation } from './valeriaFollowUp';
+import { appendSessionHistory } from './valeriaPatients';
 import { ValeriaWritingCanvas, ValeriaWritingCanvasRef } from './ValeriaWritingCanvas';
 import { WRITING_EXERCISES, WritingItem, writingPraiseFor } from './valeriaWritingBank';
+import { writingCopyFor } from './valeriaWritingI18n';
 import { contentLocale } from './valeriaLocale';
 import { FONT } from './ui/fonts';
 
@@ -50,8 +53,11 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
   onComplete,
 }) => {
   const t = useT();
+  const uiLang = useUiLang();
+  const { width: windowWidth } = useWindowDimensions();
   const canvasRef = useRef<ValeriaWritingCanvasRef>(null);
   const loggedStimRef = useRef(false);
+  const loggedSessionRef = useRef(false);
   const [category, setCategory] = useState<'critical' | 'warmup' | 'free'>('critical');
   const [exerciseIndex, setExerciseIndex] = useState(0);
   const [selectedColor, setSelectedColor] = useState('#00C4BE');
@@ -67,9 +73,21 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
   }, []);
 
   const ensureWritingLogged = () => {
-    if (loggedStimRef.current) return;
-    loggedStimRef.current = true;
-    void logStimulation('escritura');
+    if (!loggedStimRef.current) {
+      loggedStimRef.current = true;
+      void logStimulation('escritura');
+    }
+    if (!loggedSessionRef.current) {
+      loggedSessionRef.current = true;
+      void appendSessionHistory({
+        area: 'escritura',
+        date: new Date().toISOString().slice(0, 10),
+        name: t.writing.title,
+        avg: 3,
+        completed: true,
+        note: t.writing.strokeCompletedSub,
+      });
+    }
   };
 
   // Filtrar ejercicios por categoría
@@ -78,14 +96,15 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
   );
 
   const currentExercise: WritingItem | undefined = currentCategoryList[exerciseIndex];
+  const currentCopy = currentExercise ? writingCopyFor(currentExercise, uiLang) : null;
 
   // Canvas size
-  const windowWidth = Dimensions.get('window').width;
   const canvasWidth = Math.min(windowWidth - 32, 440);
   const canvasHeight = 310;
 
   const handleStrokeChange = (count: number) => {
     setHasDrawn(count > 0);
+    if (count === 0) setEvaluationResult(null);
   };
 
   const handleValidateStroke = (success: boolean, score: number) => {
@@ -120,13 +139,18 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
     }
   };
 
-  // Deja el lienzo y la evaluación como al entrar. Lo comparten el paso al
-  // siguiente trazo y la vuelta al anterior.
+  // Deja el lienzo y la evaluación como al entrar.
   const resetCanvas = () => {
     setShowCelebration(false);
     setEvaluationResult(null);
     setHasDrawn(false);
     canvasRef.current?.clear();
+  };
+
+  const switchCategory = (next: 'critical' | 'warmup' | 'free') => {
+    resetCanvas();
+    setCategory(next);
+    setExerciseIndex(0);
   };
 
   const handleNextExercise = () => {
@@ -147,9 +171,6 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
     }
   };
 
-  // Volver atrás sin rehacer la serie entera. Con cuatro letras se podía vivir
-  // sin esto; con doce, repetir la que acaba de salir mal obligaba a dar toda
-  // la vuelta.
   const handlePrevExercise = () => {
     if (exerciseIndex === 0) return;
     resetCanvas();
@@ -158,8 +179,6 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
 
   return (
     <View style={s.container}>
-      {/* Cabecera común de los módulos (src/ui/ScreenHeader). Era la única
-          blanca: la pizarra parecía de otra app. */}
       <ScreenHeader onBack={onBack} backLabel={t.common.back}
         kicker={t.writing.kicker} icon="pencil" title={t.writing.title} />
 
@@ -167,7 +186,7 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
         {/* Selector de Categorías / Pestañas */}
         <View style={s.tabRow}>
           <Pressable
-            onPress={() => { setCategory('critical'); setExerciseIndex(0); canvasRef.current?.clear(); }}
+            onPress={() => switchCategory('critical')}
             style={[s.tabPill, category === 'critical' && s.tabPillActive]}
           >
             <BlockIcon name="dyslexia" color={category === 'critical' ? '#FFFFFF' : V.color.textSecondary} size={15} />
@@ -175,7 +194,7 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
           </Pressable>
 
           <Pressable
-            onPress={() => { setCategory('warmup'); setExerciseIndex(0); canvasRef.current?.clear(); }}
+            onPress={() => switchCategory('warmup')}
             style={[s.tabPill, category === 'warmup' && s.tabPillActive]}
           >
             <BlockIcon name="move" color={category === 'warmup' ? '#FFFFFF' : V.color.textSecondary} size={15} />
@@ -183,7 +202,7 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
           </Pressable>
 
           <Pressable
-            onPress={() => { setCategory('free'); setExerciseIndex(0); canvasRef.current?.clear(); }}
+            onPress={() => switchCategory('free')}
             style={[s.tabPill, category === 'free' && s.tabPillActive]}
           >
             <BlockIcon name="tip" color={category === 'free' ? '#FFFFFF' : V.color.textSecondary} size={15} />
@@ -232,8 +251,8 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
                 )}
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={s.instructionTitle}>{currentExercise.title}</Text>
-                <Text style={s.instructionPrompt}>{currentExercise.prompt}</Text>
+                <Text style={s.instructionTitle}>{currentCopy?.title ?? currentExercise.title}</Text>
+                <Text style={s.instructionPrompt}>{currentCopy?.prompt ?? currentExercise.prompt}</Text>
               </View>
               {/* Solo en las letras. En un lazo no hay letra que oír: el botón
                   decía «Oír la letra» y pronunciaba «olas». */}
@@ -247,7 +266,7 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
           </View>
         )}
 
-        {/* Barra de Herramientas de Trazado (Colores, Pincel, Pauta) */}
+        {/* Barra de Herramientas de Trazado (Colores, Pincel, Pauta, Deshacer, Borrar) */}
         <View style={s.toolsRow}>
           {/* Selector de Color de Tiza */}
           <View style={s.paletteGroup}>
@@ -281,15 +300,28 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
             onPress={() => setShowMontessori(!showMontessori)}
             style={[s.toolBtn, showMontessori && s.toolBtnActive]}
             accessibilityRole="switch"
+            accessibilityLabel={t.writing.toggleGuide}
           >
             <BlockIcon name={showMontessori ? 'eye' : 'eyeOff'} color={showMontessori ? V.color.primaryDark : V.color.textSecondary} size={16} />
           </Pressable>
 
+          {/* Botón Deshacer último trazo */}
+          <Pressable
+            onPress={() => canvasRef.current?.undo()}
+            disabled={!hasDrawn}
+            style={[s.toolBtn, !hasDrawn && { opacity: 0.45 }]}
+            accessibilityRole="button"
+            accessibilityLabel={t.writing.undo}
+          >
+            <Undo2 color={V.color.primaryDark} size={16} />
+          </Pressable>
+
           {/* Botón Borrar */}
           <Pressable
-            onPress={() => { canvasRef.current?.clear(); setHasDrawn(false); setEvaluationResult(null); }}
+            onPress={resetCanvas}
             style={s.toolBtn}
             accessibilityRole="button"
+            accessibilityLabel={t.writing.clearCanvas}
           >
             <BlockIcon name="eraser" color="#EF4444" size={16} />
           </Pressable>
@@ -307,6 +339,13 @@ export const ValeriaWritingExerciseScreen: React.FC<ValeriaWritingExerciseScreen
           onStrokeChange={handleStrokeChange}
           onValidateStroke={handleValidateStroke}
         />
+
+        {category !== 'free' && hasDrawn && evaluationResult && !evaluationResult.success && (
+          <View style={s.almostHint}>
+            <Text style={s.almostHintTitle}>{t.writing.strokeAlmost}</Text>
+            <Text style={s.almostHintSub}>{t.writing.strokeAlmostSub}</Text>
+          </View>
+        )}
 
         {/* Botonera de Acción en Thumb Zone */}
         <View style={s.actionsRow}>
@@ -663,5 +702,26 @@ const s = StyleSheet.create({
     fontSize: 15,
     fontWeight: V.font.bold,
     color: '#FFFFFF',
+  },
+  almostHint: {
+    width: '100%',
+    marginTop: 10,
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#F4E6B8',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  almostHintTitle: {
+    fontSize: 13.5,
+    fontFamily: FONT.bodyBlack,
+    color: '#92711A',
+  },
+  almostHintSub: {
+    fontSize: 12.5,
+    fontFamily: FONT.bodyBold,
+    color: '#7A5C10',
+    marginTop: 2,
   },
 });
