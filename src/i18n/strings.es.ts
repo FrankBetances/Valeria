@@ -25,6 +25,7 @@ export const ES = {
     close: 'Cerrar',
     accept: 'Aceptar',
     loading: 'Cargando…',
+    qrTooLong: 'Resumen demasiado largo para el QR',
   },
 
   // [v11] Etiquetas de la barra de pestañas inferior. OJO: son etiquetas
@@ -760,6 +761,7 @@ export const ES = {
     tabSequences: 'Progresión',
     tabContrasts: 'Contrastes',
     kindScenario: 'Rutina',
+    kindCategory: 'Categoría',
     kindSequence: 'Progresión',
     kindContrast: 'Contraste',
     stepPoints: ' · el niño señala',
@@ -1054,6 +1056,7 @@ export const ES = {
     pinDigits: (n: number, max = 4): string => `${n} de ${max} cifras escritas`,
     unlockPill: 'Desbloquear Edición Profesional',
     unlockedPill: 'Modo profesional activo',
+    unlockedNotify: 'Modo profesional desbloqueado.',
     modalTitle: 'Modo Profesional',
     pinError: 'PIN incorrecto. Inténtalo de nuevo.',
     setupTitle: 'Primer acceso profesional',
@@ -1235,6 +1238,16 @@ export const ES = {
       `\n  Medido en ${mk} ${model} · nivel de aptitud ${level} · ${fps} fps sostenidos`,
     shareThresholds: (hold: number, turn: number, win: number, dwell: number): string =>
       `\n  Umbrales fijados por el adulto: sostén ${hold} ms · giro ${turn}° · ventana ${win} ms · fijación ${dwell} ms`,
+    emptyTitle: 'Aún no hay sesiones registradas',
+    emptySub: 'Completa tu primera actividad y verás aquí la evolución y el historial de este perfil.',
+    emptyHistoryLine: 'Sin sesiones registradas todavía.',
+    extraModulesTitle: 'Otras áreas practicadas',
+    sensorySummary: (sessions: number, xp: number): string =>
+      `Integración sensorial: ${sessions} ${sessions === 1 ? 'sesión' : 'sesiones'} (${xp} XP)`,
+    writingSummary: (sessions: number): string =>
+      `Pizarra Mágica: ${sessions} ${sessions === 1 ? 'práctica' : 'prácticas'}`,
+    lingSummary: (ident: number, detect: number, date: string): string =>
+      `Test de Ling (${date}): ${ident} identificados · ${detect} detectados`,
   },
 
   // Notificaciones locales. Las escribe la app y las lee el ADULTO en la
@@ -2761,6 +2774,21 @@ export const ES = {
     homeBtn: 'Compartir la nota',
     homeText: (alias: string, acts: string): string =>
       `Valeria+ · Nota del aula\nEsta semana, en el aula, ${alias} ha trabajado: ${acts}.\nEs un resumen de lo que hemos hecho, no una evaluación. Si queréis repetir alguna actividad en casa, hacedlo con calma y sin presión.`,
+  },
+
+  voiceErrors: {
+    network:
+      'El reconocimiento se está haciendo por internet y no hay conexión. Conecta el aparato a la red, o descarga el paquete de voz desde «Voz de la app» para que funcione sin conexión.',
+    audioCapture: 'Otra aplicación está usando el micrófono. Ciérrala (o corta la llamada) y probad otra vez.',
+    busy: 'El reconocedor de voz está ocupado con otra petición. Esperad un momento y probad otra vez.',
+    client: 'El reconocedor de voz del sistema no pudo atender la petición. Probad otra vez; si sigue, reiniciad el aparato.',
+    languageNotSupported:
+      'El reconocedor del sistema no tiene esta lengua. Descarga su paquete de voz desde «Voz de la app», o cambia de variedad en esa misma tarjeta.',
+    serviceNotAllowed: 'El sistema no permite a la app usar el reconocimiento de voz. Revisa los permisos en Ajustes.',
+    unknown: (code: string): string => `No se pudo escuchar (${code || 'motivo desconocido'}).`,
+    asrUnavailable: 'El reconocimiento de voz no está disponible en este dispositivo.',
+    micPermissionNeeded: 'Concede el permiso de micrófono para jugar con la voz.',
+    micPermissionError: 'No se pudo pedir el permiso de micrófono.',
   },
 };
 

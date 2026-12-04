@@ -18,6 +18,7 @@ import { AdultFold } from '../ui/AdultFold';
 import Reanimated, { ReduceMotion, ZoomIn } from 'react-native-reanimated';
 import { Breathe, ProgressRing } from '../ui/motion';
 import { V } from '../valeriaTheme';
+import { useActiveTimeMonitor } from '../valeriaActiveTimeMonitor';
 import { useT } from '../i18n';
 import { getLocale } from '../valeriaLocale';
 import { BlockIcon } from '../ValeriaBlockIcons';
@@ -57,6 +58,7 @@ export const SensoryExerciseScreen: React.FC<{ navigation: any; route: any }> = 
   navigation,
   route,
 }) => {
+  useActiveTimeMonitor(true);
   const t = useT();
   const locale = getLocale();
   const exerciseId = route?.params?.exerciseId ?? 'ISA-01';

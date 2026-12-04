@@ -26,6 +26,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Animated, Easing, Switch, BackHandler } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { V, STORAGE_KEYS } from './valeriaTheme';
+import { readEncryptedJSON, writeEncryptedJSON } from './valeriaCrypto';
+import { useActiveTimeMonitor } from './valeriaActiveTimeMonitor';
 import { appendSessionHistory } from './valeriaPatients';
 import { useT, UiStrings } from './i18n';
 import { ProUnlockPill, ProPinModal } from './ValeriaProPin';
@@ -250,6 +252,7 @@ const createSpeakChainer = (timers: Set<ReturnType<typeof setTimeout>>, isMounte
   };
 
 export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+  useActiveTimeMonitor(true);
   const t = useT();
   // Banco de la variedad activa (fijado al montar, como en Pares Mínimos):
   // es/gl usan el base; es-DO el dominicano (léxico local + registro caribeño).
@@ -381,10 +384,11 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
   }, [listening, pulse]);
 
   // ---------------------------------------------------- prescripción (PIN) --
-  const TOTAL_ACTIVITIES = bank.scenarios.length + bank.sequences.length + bank.capsules.length;
+  const TOTAL_ACTIVITIES = bank.scenarios.length + bank.categories.length + bank.sequences.length + bank.capsules.length;
   const isPrescribed = (id: string) => prescribed[id] !== false;
   const activeCount =
     bank.scenarios.filter((x) => isPrescribed(x.id)).length +
+    bank.categories.filter((x) => isPrescribed(x.id)).length +
     bank.sequences.filter((x) => isPrescribed(x.id)).length +
     bank.capsules.filter((x) => isPrescribed(x.id)).length;
 
@@ -640,7 +644,13 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
     const avg = res.reduce((a, r) => a + r.stars, 0) / (res.length || 1);
     try {
       const d = new Date();
-      const kindLbl = sess.kind === 'scenario' ? t.semantic.kindScenario : sess.kind === 'sequence' ? t.semantic.kindSequence : t.semantic.kindContrast;
+      const kindLbl = sess.kind === 'scenario'
+        ? t.semantic.kindScenario
+        : sess.kind === 'category'
+          ? t.semantic.kindCategory
+          : sess.kind === 'sequence'
+            ? t.semantic.kindSequence
+            : t.semantic.kindContrast;
       // ES-12: en los contrastes la nota separa lo que el niño COMPRENDE de lo
       // que PRODUCE. Son dos habilidades distintas y mezclarlas en una sola
       // media oculta el caso típico: entiende el par pero aún no lo dice.
@@ -661,10 +671,10 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
         // de tener que interpretar una frase.
         ...(comp.length ? { split: { comprension: mediaNum(comp), produccion: mediaNum(prod) } } : {}),
       });
-      const rawSe = await AsyncStorage.getItem(STORAGE_KEYS.expansionSemantica);
-      const se = rawSe ? JSON.parse(rawSe) : [];
+      const seRaw = await readEncryptedJSON<any[]>(STORAGE_KEYS.expansionSemantica);
+      const se = Array.isArray(seRaw) ? seRaw : [];
       se.push({ date: d.toISOString(), kind: sess.kind, title: sess.title, steps: res });
-      await AsyncStorage.setItem(STORAGE_KEYS.expansionSemantica, JSON.stringify(se));
+      await writeEncryptedJSON(STORAGE_KEYS.expansionSemantica, se.slice(-500));
     } catch (e) { /* almacenamiento no disponible */ }
     try {
       const premio = await registerSession(avg, res.length);
@@ -892,7 +902,7 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
         <ProPinModal
           open={pinOpen}
           onClose={() => setPinOpen(false)}
-          onUnlock={() => { setPinOpen(false); setUnlocked(true); notify('Modo profesional desbloqueado.'); }}
+          onUnlock={() => { setPinOpen(false); setUnlocked(true); notify(t.pro.unlockedNotify); }}
           subtitle={t.semantic.pinSubtitle}
         />
       </View>

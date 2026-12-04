@@ -120,11 +120,11 @@ export async function syncUiLangToLocale(loc: Locale): Promise<void> {
 // propia (no lo hay hoy) no aparece en la tabla y no mueve la variedad.
 const KEY_PREV_LOCALE = '@valeria_locale_before_en';
 
-const LOCALE_OF_UI_LANG: Partial<Record<UiLang, Locale>> = { en: 'en-US', ca: 'ca' };
+const LOCALE_OF_UI_LANG: Partial<Record<UiLang, Locale>> = { en: 'en-US', ca: 'ca', gl: 'gl' };
 
-// Variedades "propiedad" de un idioma de interfaz: al salir de ellas hay que
-// devolver la variedad anterior, no dejar al usuario en la que curioseó.
-const OWNED_LOCALES = new Set<Locale>(Object.values(LOCALE_OF_UI_LANG) as Locale[]);
+// Variedades "propiedad" de un idioma de interfaz temporal (inglés/catalán): al volver al
+// idioma neutro ('es') se devuelve la variedad de origen (p. ej. 'gl'), sin pisar al gallego.
+const OWNED_LOCALES = new Set<Locale>(['en-US', 'ca']);
 
 export async function setAppLanguage(lang: UiLang): Promise<void> {
   const before = getLocale();

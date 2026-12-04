@@ -10,13 +10,16 @@ import { View, Text, StyleSheet } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { V } from './valeriaTheme';
 import { FONT } from './ui/fonts';
+import { useT } from './i18n';
 
 export const ValeriaQRCode: React.FC<{ value: string; size?: number }> = ({ value, size = 220 }) => {
+  const t = useT();
   const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => { setFailed(false); }, [value]);
   if (failed) {
     return (
       <View style={[s.fallback, { width: size, height: size }]}>
-        <Text style={s.fallbackTxt}>Resumen demasiado largo para el QR</Text>
+        <Text style={s.fallbackTxt}>{t.common.qrTooLong}</Text>
       </View>
     );
   }

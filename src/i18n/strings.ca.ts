@@ -29,6 +29,7 @@ export const CA: UiStrings = {
     close: 'Tancar',
     accept: 'D\'acord',
     loading: 'S\'està carregant…',
+    qrTooLong: 'Resum massa llarg per al QR',
   },
 
   // [v11] Etiquetes de la barra de pestanyes inferior. Són etiquetes VISIBLES,
@@ -726,6 +727,7 @@ export const CA: UiStrings = {
     tabSequences: 'Progressió',
     tabContrasts: 'Contrastos',
     kindScenario: 'Rutina',
+    kindCategory: 'Categoria',
     kindSequence: 'Progressió',
     kindContrast: 'Contrast',
     stepPoints: ' · l\'infant assenyala',
@@ -1005,6 +1007,7 @@ export const CA: UiStrings = {
     pinDigits: (n: number, max = 4): string => `${n} de ${max} xifres escrites`,
     unlockPill: 'Desbloquejar l\'Edició Professional',
     unlockedPill: 'Mode professional actiu',
+    unlockedNotify: 'Mode professional desbloquejat.',
     modalTitle: 'Mode Professional',
     pinError: 'PIN incorrecte. Torna-ho a provar.',
     setupTitle: 'Primer accés professional',
@@ -1174,6 +1177,16 @@ export const CA: UiStrings = {
       `\n  Mesurat a ${mk} ${model} · nivell d'aptitud ${level} · ${fps} fps sostinguts`,
     shareThresholds: (hold: number, turn: number, win: number, dwell: number): string =>
       `\n  Umbrars fixats per l'adult: manteniment ${hold} ms · gir ${turn}° · finestra ${win} ms · fixació ${dwell} ms`,
+    emptyTitle: 'Encara no hi ha sessions registrades',
+    emptySub: 'Completa la teva primera activitat i veuràs aquí l’evolució i l’historial d’aquest perfil.',
+    emptyHistoryLine: 'Sense sessions registrades encara.',
+    extraModulesTitle: 'Altres àrees practicades',
+    sensorySummary: (sessions: number, xp: number): string =>
+      `Integració sensorial: ${sessions} ${sessions === 1 ? 'sessió' : 'sessions'} (${xp} XP)`,
+    writingSummary: (sessions: number): string =>
+      `Pissarra Màgica: ${sessions} ${sessions === 1 ? 'pràctica' : 'pràctiques'}`,
+    lingSummary: (ident: number, detect: number, date: string): string =>
+      `Test de Ling (${date}): ${ident} identificats · ${detect} detectats`,
   },
 
   notifications: {
@@ -2644,5 +2657,20 @@ export const CA: UiStrings = {
     homeBtn: 'Compartir la nota',
     homeText: (alias: string, acts: string): string =>
       `Valeria+ · Nota de l'aula\nAquesta setmana, a l'aula, ${alias} ha treballat: ${acts}.\nÉs un resum del que hem fet, no una avaluació. Si voleu repetir alguna activitat a casa, feu-ho amb calma i sense pressió.`,
+  },
+
+  voiceErrors: {
+    network:
+      'El reconeixement s’està fent per internet i no hi ha connexió. Connecta el dispositiu a la xarxa o descarrega el paquet de veu des de «Veu de l’app» perquè funcioni sense connexió.',
+    audioCapture: 'Una altra aplicació està fent servir el micròfon. Tanca-la (o talla la trucada) i torneu-ho a provar.',
+    busy: 'El reconeixedor de veu està ocupat amb una altra petició. Espereu un moment i torneu-ho a provar.',
+    client: 'El reconeixedor de veu del sistema no ha pogut atendre la petició. Torneu-ho a provar; si segueix, reinicieu el dispositiu.',
+    languageNotSupported:
+      'El reconeixedor del sistema no té aquesta llengua. Descarrega el seu paquet de veu des de «Veu de l’app» o canvia de varietat en aquesta mateixa targeta.',
+    serviceNotAllowed: 'El sistema no permet a l’app fer servir el reconeixement de veu. Revisa els permisos a Ajustos.',
+    unknown: (code: string): string => `No s’ha pogut escoltar (${code || 'motiu desconegut'}).`,
+    asrUnavailable: 'El reconeixement de veu no està disponible en aquest dispositiu.',
+    micPermissionNeeded: 'Concedeix el permís de micròfon per jugar amb la veu.',
+    micPermissionError: 'No s’ha pogut demanar el permís de micròfon.',
   },
 };

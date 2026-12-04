@@ -3,14 +3,14 @@
 import React, { useEffect } from 'react';
 import { ViewStyle, StyleProp } from 'react-native';
 import Animated, {
-  Easing, FadeInDown, ReduceMotion, useAnimatedProps, useAnimatedStyle, useReducedMotion,
+  Easing, FadeIn, ReduceMotion, useAnimatedProps, useAnimatedStyle, useReducedMotion,
   useSharedValue, withDelay, withRepeat, withSequence, withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
-/** Entrada en cascada: cada fila llega un poco después que la anterior. */
+/** Entrada en cascada: opacidad pura (sin desplazamiento vertical de layout en Android). */
 export const enterAt = (index = 0) =>
-  FadeInDown.delay(Math.min(index, 10) * 55).duration(380).reduceMotion(ReduceMotion.System);
+  FadeIn.delay(Math.min(index, 10) * 55).duration(320).reduceMotion(ReduceMotion.System);
 
 /** Respiración suave (Lúa en la cabecera): sube 3 px y vuelve, sin parar. */
 export const Breathe: React.FC<{ children: React.ReactNode; style?: StyleProp<ViewStyle> }> = ({ children, style }) => {

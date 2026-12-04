@@ -44,6 +44,7 @@ export const GL: UiStrings = {
     close: 'Pechar',
     accept: 'Aceptar',
     loading: 'Cargando…',
+    qrTooLong: 'Resumo demasiado longo para o QR',
   },
 
   // [v11] Etiquetas da barra de lapelas inferior. OLLO: son etiquetas VISIBLES,
@@ -773,6 +774,7 @@ export const GL: UiStrings = {
     tabSequences: 'Progresión',
     tabContrasts: 'Contrastes',
     kindScenario: 'Rutina',
+    kindCategory: 'Categoría',
     kindSequence: 'Progresión',
     kindContrast: 'Contraste',
     stepPoints: ' · o neno sinala',
@@ -1063,6 +1065,7 @@ export const GL: UiStrings = {
     pinDigits: (n: number, max = 4): string => `${n} de ${max} cifras escritas`,
     unlockPill: 'Desbloquear a Edición Profesional',
     unlockedPill: 'Modo profesional activo',
+    unlockedNotify: 'Modo profesional desbloqueado.',
     modalTitle: 'Modo Profesional',
     pinError: 'PIN incorrecto. Téntao de novo.',
     setupTitle: 'Primeiro acceso profesional',
@@ -1238,6 +1241,16 @@ export const GL: UiStrings = {
       `\n  Medido en ${mk} ${model} · nivel de aptitude ${level} · ${fps} fps sostidos`,
     shareThresholds: (hold: number, turn: number, win: number, dwell: number): string =>
       `\n  Limiares fixados polo adulto: sostén ${hold} ms · xiro ${turn}° · xanela ${win} ms · fixación ${dwell} ms`,
+    emptyTitle: 'Aínda non hai sesións rexistradas',
+    emptySub: 'Completa a túa primeira actividade e verás aquí a evolución e o historial deste perfil.',
+    emptyHistoryLine: 'Sen sesións rexistradas aínda.',
+    extraModulesTitle: 'Outras áreas practicadas',
+    sensorySummary: (sessions: number, xp: number): string =>
+      `Integración sensorial: ${sessions} ${sessions === 1 ? 'sesión' : 'sesións'} (${xp} XP)`,
+    writingSummary: (sessions: number): string =>
+      `Pizarra Máxica: ${sessions} ${sessions === 1 ? 'práctica' : 'prácticas'}`,
+    lingSummary: (ident: number, detect: number, date: string): string =>
+      `Test de Ling (${date}): ${ident} identificados · ${detect} detectados`,
   },
 
   // Notificacións locais. Escríbeas a app e léeas o ADULTO na pantalla de
@@ -2729,5 +2742,20 @@ export const GL: UiStrings = {
     homeBtn: 'Compartir a nota',
     homeText: (alias: string, acts: string): string =>
       `Valeria+ · Nota da aula\nEsta semana, na aula, ${alias} traballou: ${acts}.\nÉ un resumo do que fixemos, non unha avaliación. Se queredes repetir algunha actividade na casa, facédeo con calma e sen présa.`,
+  },
+
+  voiceErrors: {
+    network:
+      'O recoñecemento estase facendo por internet e non hai conexión. Conecta o aparello á rede, ou descarga o paquete de voz desde «Voz da app» para que funcione sen conexión.',
+    audioCapture: 'Outra aplicación está usando o micrófono. Péchaa (ou corta a chamada) e probade outra vez.',
+    busy: 'O recoñecedor de voz está ocupado con outra petición. Agardade un momento e probade outra vez.',
+    client: 'O recoñecedor de voz do sistema non puido atender a petición. Probade outra vez; se segue, reiniciade o aparello.',
+    languageNotSupported:
+      'O recoñecedor do sistema non ten esta lingua. Descarga o seu paquete de voz desde «Voz da app», ou cambia de variedade nesa mesma tarxeta.',
+    serviceNotAllowed: 'O sistema non permite á app usar o recoñecemento de voz. Revisa os permisos en Axustes.',
+    unknown: (code: string): string => `Non se puido escoitar (${code || 'motivo descoñecido'}).`,
+    asrUnavailable: 'O recoñecemento de voz non está dispoñible neste dispositivo.',
+    micPermissionNeeded: 'Concede o permiso de micrófono para xogar coa voz.',
+    micPermissionError: 'Non se puido pedir o permiso de micrófono.',
   },
 };

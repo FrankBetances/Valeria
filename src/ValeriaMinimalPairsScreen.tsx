@@ -27,6 +27,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Animated, Easing, Switch, GestureResponderEvent, BackHandler } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { V, STORAGE_KEYS } from './valeriaTheme';
+import { readEncryptedJSON, writeEncryptedJSON } from './valeriaCrypto';
 import { appendSessionHistory } from './valeriaPatients';
 import { ProUnlockPill, ProPinModal } from './ValeriaProPin';
 import { registerSession, SessionReward } from './valeriaGamification';
@@ -624,11 +625,11 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
           : t.pairs.noteSubs(substitutions, res.length, corrections, p.errorLabel.toLowerCase()),
         completed: true,
       });
-      // Registro clínico por par: evolución del % de sustitución entre sesiones.
-      const rawPm = await AsyncStorage.getItem(STORAGE_KEYS.paresMinimos);
-      const pm = rawPm ? JSON.parse(rawPm) : [];
+      // Registro de contraste por par: evolución del % de sustitución entre sesiones (cifrado y acotado).
+      const pmRaw = await readEncryptedJSON<any[]>(STORAGE_KEYS.paresMinimos);
+      const pm = Array.isArray(pmRaw) ? pmRaw : [];
       pm.push({ date: d.toISOString(), pairId: p.id, phoneme: p.phoneme, trials: res });
-      await AsyncStorage.setItem(STORAGE_KEYS.paresMinimos, JSON.stringify(pm));
+      await writeEncryptedJSON(STORAGE_KEYS.paresMinimos, pm.slice(-500));
     } catch (e) { /* almacenamiento no disponible */ }
     try {
       const premio = await registerSession(avg, res.length);
@@ -815,7 +816,7 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
         <ProPinModal
           open={pinOpen}
           onClose={() => setPinOpen(false)}
-          onUnlock={() => { setPinOpen(false); setUnlocked(true); notify('Modo profesional desbloqueado.'); }}
+          onUnlock={() => { setPinOpen(false); setUnlocked(true); notify(t.pro.unlockedNotify); }}
           subtitle={t.pairs.pinSubtitle}
         />
       </View>

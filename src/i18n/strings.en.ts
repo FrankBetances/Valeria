@@ -26,6 +26,7 @@ export const EN: UiStrings = {
     close: 'Close',
     accept: 'OK',
     loading: 'Loading…',
+    qrTooLong: 'Summary too long for the QR code',
   },
 
   // [v11] Bottom tab bar labels. These are VISIBLE labels, not route names:
@@ -752,6 +753,7 @@ export const EN: UiStrings = {
     tabSequences: 'Progression',
     tabContrasts: 'Contrasts',
     kindScenario: 'Routine',
+    kindCategory: 'Category',
     kindSequence: 'Progression',
     kindContrast: 'Contrast',
     stepPoints: ' · the child points',
@@ -1044,6 +1046,7 @@ export const EN: UiStrings = {
     pinDigits: (n: number, max = 4): string => `${n} of ${max} digits entered`,
     unlockPill: 'Unlock professional editing',
     unlockedPill: 'Professional mode active',
+    unlockedNotify: 'Professional mode unlocked.',
     modalTitle: 'Professional Mode',
     pinError: 'Wrong PIN. Try again.',
     setupTitle: 'First professional setup',
@@ -1213,6 +1216,16 @@ export const EN: UiStrings = {
       `\n  Measured on ${mk} ${model} · capability level ${level} · ${fps} sustained fps`,
     shareThresholds: (hold: number, turn: number, win: number, dwell: number): string =>
       `\n  Thresholds set by the grown-up: hold ${hold} ms · turn ${turn}° · window ${win} ms · fixation ${dwell} ms`,
+    emptyTitle: 'No sessions recorded yet',
+    emptySub: 'Complete your first activity and you will see this profile’s progress and history here.',
+    emptyHistoryLine: 'No sessions recorded yet.',
+    extraModulesTitle: 'Other practiced areas',
+    sensorySummary: (sessions: number, xp: number): string =>
+      `Sensory integration: ${sessions} ${sessions === 1 ? 'session' : 'sessions'} (${xp} XP)`,
+    writingSummary: (sessions: number): string =>
+      `Magic Board: ${sessions} ${sessions === 1 ? 'practice' : 'practices'}`,
+    lingSummary: (ident: number, detect: number, date: string): string =>
+      `Ling test (${date}): ${ident} identified · ${detect} detected`,
   },
 
   notifications: {
@@ -2686,5 +2699,20 @@ export const EN: UiStrings = {
     homeBtn: 'Share the note',
     homeText: (alias: string, acts: string): string =>
       `Valeria+ · Classroom note\nThis week in the classroom, ${alias} worked on: ${acts}.\nIt is a summary of what we did, not an assessment. If you would like to repeat an activity at home, do it calmly and without pressure.`,
+  },
+
+  voiceErrors: {
+    network:
+      'Speech recognition is running online and there is no connection. Connect the device to the internet, or download the voice pack from “App voice” so it works offline.',
+    audioCapture: 'Another app is using the microphone. Close it (or end the call) and try again.',
+    busy: 'The speech recogniser is busy with another request. Wait a moment and try again.',
+    client: 'The system speech recogniser could not handle the request. Try again; if it continues, restart the device.',
+    languageNotSupported:
+      'The system recogniser does not have this language. Download its voice pack from “App voice”, or switch variety in that card.',
+    serviceNotAllowed: 'The system does not allow the app to use speech recognition. Check permissions in Settings.',
+    unknown: (code: string): string => `Could not hear (${code || 'unknown reason'}).`,
+    asrUnavailable: 'Speech recognition is not available on this device.',
+    micPermissionNeeded: 'Grant microphone permission to play with voice.',
+    micPermissionError: 'Could not request microphone permission.',
   },
 };
