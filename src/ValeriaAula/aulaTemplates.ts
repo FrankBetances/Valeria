@@ -7,6 +7,12 @@
 // ============================================================================
 import type { Actividad, ModoSesion } from './aulaTypes';
 import type { ActividadAula, AulaArea } from './aulaCatalog';
+import { xchacha20poly1305 } from '@noble/ciphers/chacha.js';
+import { b64UrlToBytes, bytesToUtf8, getSecureItem } from '../valeriaCrypto';
+import {
+  FOLLOW_AREAS, FollowArea, openPase, parseEnvelope, PASE_PREFIX, verifyEnvelope, verifyPayload,
+} from '../valeriaCarteraCodec';
+import { LINK_SK_PREFIX, PAUTA2_PREFIX } from '../valeriaFollowUp';
 
 export type AulaTemplateId = 'lenguaje' | 'lectura' | 'calma_tea' | 'pizarra_steam';
 
@@ -97,4 +103,132 @@ export function buildTemplateSteps(
   }
 
   return picked;
+}
+
+const FOLLOW_TO_AULA_AREA: Partial<Record<FollowArea, AulaArea>> = {
+  audicion: 'audicion',
+  lenguaje: 'lenguaje',
+  tea: 'tea',
+  dislexia: 'dislexia',
+  pares: 'pares',
+  expansion: 'vocabulario',
+  sensorial: 'sensorial',
+  escritura: 'escritura',
+  aventuras: 'aventuras',
+  steam: 'steam',
+  tpr: 'aventuras',
+};
+
+/**
+ * Convierte un mapa `{ area: veces/semana }` del logopeda en 3–6 pasos de aula
+ * ordenados por prioridad, respetando `hideNoise` y sin ningún dato personal.
+ */
+export function paseAreasToAulaSteps(
+  counts: Partial<Record<FollowArea, number>>,
+  catalog: readonly ActividadAula[],
+  hideNoise = false,
+): Actividad[] {
+  if (catalog.length === 0) return [];
+  const pool = hideNoise ? catalog.filter((x) => !x.ruido) : catalog;
+  if (pool.length === 0) return [];
+
+  const rankedAreas = FOLLOW_AREAS
+    .filter((a) => (counts[a] ?? 0) > 0 && FOLLOW_TO_AULA_AREA[a])
+    .sort((a, b) => (counts[b] ?? 0) - (counts[a] ?? 0));
+
+  if (rankedAreas.length === 0) return [];
+
+  const used = new Set<string>();
+  const picked: Actividad[] = [];
+
+  for (const fArea of rankedAreas) {
+    if (picked.length >= 6) break;
+    const aulaArea = FOLLOW_TO_AULA_AREA[fArea]!;
+    const match = pool.find((x) => x.area === aulaArea && !used.has(x.id));
+    if (match) {
+      used.add(match.id);
+      picked.push(toActividad(match));
+    }
+  }
+
+  for (const item of pool) {
+    if (picked.length >= 3) break;
+    if (!used.has(item.id)) {
+      used.add(item.id);
+      picked.push(toActividad(item));
+    }
+  }
+
+  return picked;
+}
+
+export async function importPaseCodeToAulaSteps(
+  rawInput: string,
+  catalog: readonly ActividadAula[],
+  hideNoise = false,
+): Promise<
+  | { ok: true; pasos: Actividad[]; areas: FollowArea[] }
+  | { ok: false; reason: 'bad_format' | 'no_link' | 'unverified' | 'empty' }
+> {
+  let clean = rawInput.trim();
+  const cIdx = clean.indexOf('?c=');
+  if (clean.startsWith('valeria://') && cIdx >= 0) {
+    try { clean = decodeURIComponent(clean.slice(cIdx + 3)); } catch (e) { /* use raw */ }
+  }
+  clean = clean.replace(/\s+/g, '');
+
+  let counts: Partial<Record<FollowArea, number>> | null = null;
+
+  if (clean.startsWith(PASE_PREFIX)) {
+    const env = parseEnvelope('PASE1', clean);
+    if (!env) return { ok: false, reason: 'bad_format' };
+    const rawKey = await getSecureItem(`${LINK_SK_PREFIX}${env.pidHash}`);
+    if (!rawKey) return { ok: false, reason: 'no_link' };
+    let keyBytes: Uint8Array;
+    try { keyBytes = b64UrlToBytes(rawKey); } catch (e) { return { ok: false, reason: 'no_link' }; }
+    const inner = openPase(env, keyBytes);
+    if (!inner || !verifyEnvelope('PASE1', env, inner.pubKey)) {
+      return { ok: false, reason: 'unverified' };
+    }
+    // Se descartan nombre, centro, notas y pidHash: el aula solo hereda las áreas.
+    counts = { ...inner.counts };
+  } else if (clean.startsWith(PAUTA2_PREFIX)) {
+    let env: any;
+    try {
+      env = JSON.parse(bytesToUtf8(b64UrlToBytes(clean.slice(PAUTA2_PREFIX.length))));
+    } catch (e) {
+      return { ok: false, reason: 'bad_format' };
+    }
+    if (!env || env.ver !== 2 || typeof env.pidHash !== 'string' || typeof env.nonce !== 'string' || typeof env.ct !== 'string' || typeof env.sig !== 'string') {
+      return { ok: false, reason: 'bad_format' };
+    }
+    const rawKey = await getSecureItem(`${LINK_SK_PREFIX}${env.pidHash}`);
+    if (!rawKey) return { ok: false, reason: 'no_link' };
+    let inner: any;
+    try {
+      const nonce = b64UrlToBytes(env.nonce);
+      const ct = b64UrlToBytes(env.ct);
+      const linkKey = b64UrlToBytes(rawKey);
+      if (nonce.length !== 24 || ct.length < 16 || linkKey.length !== 32) return { ok: false, reason: 'unverified' };
+      inner = JSON.parse(bytesToUtf8(xchacha20poly1305(linkKey, nonce).decrypt(ct)));
+    } catch (e) {
+      return { ok: false, reason: 'unverified' };
+    }
+    if (!inner || typeof inner.counts !== 'object' || !inner.pubKey || !verifyPayload(inner.pubKey, `2|${env.pidHash}|${env.nonce}|${env.ct}`, env.sig)) {
+      return { ok: false, reason: 'unverified' };
+    }
+    const next: Partial<Record<FollowArea, number>> = {};
+    for (const a of FOLLOW_AREAS) {
+      const n = Math.round(Number(inner.counts[a] ?? 0));
+      if (Number.isFinite(n) && n > 0) next[a] = Math.min(14, n);
+    }
+    counts = next;
+  } else {
+    return { ok: false, reason: 'bad_format' };
+  }
+
+  const areas = FOLLOW_AREAS.filter((a) => (counts?.[a] ?? 0) > 0);
+  const pasos = paseAreasToAulaSteps(counts ?? {}, catalog, hideNoise);
+  if (pasos.length === 0) return { ok: false, reason: 'empty' };
+  return { ok: true, pasos, areas };
 }

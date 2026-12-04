@@ -1124,6 +1124,50 @@ export async function exportFamilyReportCode(note?: string, now = new Date()): P
     .slice(0, 4)
     .map((n) => n.id.slice(0, 12));
 
+  // Resumen compacto de bloques con más necesidad de apoyo y último Test de Ling (sin PII).
+  let lingSummary: string | undefined;
+  try {
+    const lingAll = await readLingHistory<{ pid?: string; identificados?: number; detectados?: number }>();
+    const lingList = lingAll.filter((item) => !item?.pid || item.pid === pid);
+    const lastLing = lingList[lingList.length - 1];
+    if (lastLing && typeof lastLing.identificados === 'number') {
+      const det = typeof lastLing.detectados === 'number' ? ` · d${lastLing.detectados}` : '';
+      lingSummary = `Ling ${lastLing.identificados}/6${det}`.slice(0, 24);
+    }
+  } catch (e) { /* ling opcional */ }
+
+  const topList: string[] = [];
+  try {
+    const pmAll = await readEncryptedJSON<any[]>(STORAGE_KEYS.paresMinimos);
+    if (Array.isArray(pmAll) && pmAll.length) {
+      const byPair = new Map<string, number>();
+      for (const s of pmAll.slice(-40)) {
+        if (s?.pid && s.pid !== pid) continue;
+        const label = typeof s?.phoneme === 'string' && s.phoneme.trim()
+          ? s.phoneme.trim()
+          : (typeof s?.pairId === 'string' ? s.pairId.trim() : '');
+        if (!label || !Array.isArray(s.trials)) continue;
+        const misses = s.trials.filter((tr: any) => tr && (tr.result !== 'ok' || Number(tr.foils) > 0)).length;
+        if (misses > 0) byPair.set(label, (byPair.get(label) ?? 0) + misses);
+      }
+      for (const [label, n] of [...byPair.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3)) {
+        topList.push(`${label} (${n})`.slice(0, 24));
+      }
+    }
+  } catch (e) { /* paresMinimos opcional */ }
+
+  if (topList.length < 3 && weeks.length > 0) {
+    const curAreas = weeks[weeks.length - 1].areas;
+    const lags = planned
+      .map((a) => ({ area: a, done: curAreas[a]?.[0] ?? 0, plan: curAreas[a]?.[1] ?? 0 }))
+      .filter((x) => x.plan > 0 && x.done < x.plan)
+      .sort((a, b) => (a.done / a.plan) - (b.done / b.plan));
+    for (const item of lags) {
+      if (topList.length >= 3) break;
+      topList.push(`${item.area} ${item.done}/${item.plan}`.slice(0, 24));
+    }
+  }
+
   const { code } = buildInforme({
     pidHash: linkInfo.pidHash,
     linkKey: linkInfo.linkKey,
@@ -1133,6 +1177,9 @@ export async function exportFamilyReportCode(note?: string, now = new Date()): P
     weeks,
     note: note ? note.slice(0, INFORME_NOTE_MAX * 2) : undefined,
     read,
+    ...(topList.length ? { top: topList } : {}),
+    ...(lingSummary ? { ling: lingSummary } : {}),
+    maxChars: MAX_QR_CHARS,
     at: now.toISOString(),
   });
   return { ok: true, code, url: `${NOTE_URL_PREFIX}${encodeURIComponent(code)}`, qrOk: code.length <= MAX_QR_CHARS };

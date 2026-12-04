@@ -14,7 +14,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { ArrowDown, ArrowUp, CalendarDays, Check, Copy, Play, Plus, Search, Trash2, X } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, CalendarDays, Check, Copy, FileDown, Play, Plus, Search, Trash2, X } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
@@ -28,7 +28,7 @@ import { useT } from '../i18n';
 import { getUiLang } from '../valeriaUiLang';
 import type { Actividad, Alumno, DiaSemana, ModoSesion, Rutina } from './aulaTypes';
 import { buildAulaCatalog, filtrarPorApoyos, type ActividadAula, type AulaArea } from './aulaCatalog';
-import { AULA_TEMPLATES, buildTemplateSteps, type AulaTemplateId } from './aulaTemplates';
+import { AULA_TEMPLATES, buildTemplateSteps, importPaseCodeToAulaSteps, type AulaTemplateId } from './aulaTemplates';
 import { eliminarRutina, guardarRutina, newPid, readAlumnos, readRutinas } from './aulaStore';
 import { ActIcon, Avatar, Chip, SectionTitle } from './aulaUi';
 
@@ -65,6 +65,9 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
   const [intento, setIntento] = useState(false);
   const [guardada, setGuardada] = useState(false);
   const [borrar, setBorrar] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importCode, setImportCode] = useState('');
+  const [importErr, setImportErr] = useState('');
 
   const [busca, setBusca] = useState('');
   const [area, setArea] = useState<AulaArea | 'todas'>('todas');
@@ -182,6 +185,25 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
     setPasos(steps);
     elegirModo(spec.modo);
     if (!titulo.trim()) setTitulo(a.templateTitles[tplId]);
+  };
+
+  const importarCodigoLogopeda = async () => {
+    setImportErr('');
+    const res = await importPaseCodeToAulaSteps(importCode, catalogo, sinRuido.length > 0);
+    if (!res.ok) {
+      setImportErr(
+        res.reason === 'no_link' ? a.importPlanErrNoLink
+          : res.reason === 'unverified' ? a.importPlanErrUnverified
+            : res.reason === 'empty' ? a.importPlanErrEmpty
+              : a.importPlanErrBad,
+      );
+      return;
+    }
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setPasos(res.pasos);
+    setImportOpen(false);
+    setImportCode('');
+    setAvisoAuto(a.importPlanOk(res.pasos.length));
   };
 
   const anadir = (x: ActividadAula) => {
@@ -353,7 +375,7 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
       ) : (
         <>
           <ScrollView style={s.flex} contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            {/* Plantillas de 1 toque (D2) */}
+            {/* Plantillas de 1 toque (D2) y puente Logopeda -> Aula (L4) */}
             <SectionTitle hint={a.templatesSub}>{a.templatesTitle}</SectionTitle>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.tplRow}>
               {AULA_TEMPLATES.map((tpl) => (
@@ -366,6 +388,14 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
                 />
               ))}
             </ScrollView>
+            <Pressable
+              onPress={() => { setImportErr(''); setImportOpen(true); }}
+              accessibilityRole="button"
+              style={s.importBtn}
+            >
+              <FileDown size={17} color="#005f5b" strokeWidth={2.4} />
+              <Text style={s.importBtnTxt}>{a.importPlanBtn}</Text>
+            </Pressable>
 
             {/* Título */}
             <Animated.View entering={enterAt(0)} style={[s.card, { marginTop: 14 }]}>
@@ -549,6 +579,32 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
           </Button>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={importOpen} onOpenChange={setImportOpen}>
+        <DialogContent closeLabel={t.common.close}>
+          <DialogHeader>
+            <DialogTitle className="text-xl font-extrabold">{a.importPlanTitle}</DialogTitle>
+            <DialogDescription className="text-sm font-semibold leading-5">{a.importPlanBody}</DialogDescription>
+          </DialogHeader>
+          <TextInput
+            value={importCode}
+            onChangeText={setImportCode}
+            placeholder={a.importPlanPh}
+            placeholderTextColor="#6b7280"
+            multiline
+            autoCapitalize="none"
+            style={s.importInput}
+            accessibilityLabel={a.importPlanTitle}
+          />
+          {!!importErr && <Text style={s.errTxt} role="alert">{importErr}</Text>}
+          <Button onPress={() => void importarCodigoLogopeda()} disabled={!importCode.trim()} accessibilityLabel={a.importPlanConfirm} className="h-12 rounded-2xl bg-[#00c4bd]">
+            <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.display }}>{a.importPlanConfirm}</UiText>
+          </Button>
+          <Button variant="outline" onPress={() => setImportOpen(false)} accessibilityLabel={t.common.cancel} className="h-12 rounded-2xl bg-white">
+            <UiText className="text-base text-[#1f2937]" style={{ fontFamily: FONT.bodyBlack }}>{t.common.cancel}</UiText>
+          </Button>
+        </DialogContent>
+      </Dialog>
     </View>
   );
 };
@@ -635,6 +691,15 @@ const s = StyleSheet.create({
   actAdd: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#ffd23f', alignItems: 'center', justifyContent: 'center' },
   actAddOff: { opacity: 0.4 },
   actDone: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#00756f', alignItems: 'center', justifyContent: 'center' },
+  importBtn: {
+    flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 8, marginTop: 8,
+    paddingHorizontal: 14, minHeight: 44, borderRadius: 22, borderWidth: 1.5, borderColor: '#9ed9d5', backgroundColor: '#f6f9f8',
+  },
+  importBtnTxt: { fontFamily: FONT.bodyBlack, fontSize: 13.5, color: '#005f5b' },
+  importInput: {
+    borderWidth: 1.5, borderColor: '#cfd8d6', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10,
+    minHeight: 88, textAlignVertical: 'top', fontFamily: FONT.bodyBold, fontSize: 14, color: V.color.textPrimary, backgroundColor: '#ffffff',
+  },
 });
 
 export default AulaPlanScreen;

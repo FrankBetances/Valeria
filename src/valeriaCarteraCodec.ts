@@ -91,6 +91,10 @@ export interface InformeData {
   note: string;
   /** Ids (12 primeros caracteres) de las notas del profesional que la familia tiene. */
   read: string[];
+  /** Hasta 3 bloques o contrastes con más intentos de apoyo (sin PII, ≤24 chars c/u). */
+  top?: string[];
+  /** Resumen compacto del último Test de Ling (ej. "Ling 6/6", ≤24 chars). */
+  ling?: string;
   at: string;
   pubKey: string;
 }
@@ -250,17 +254,20 @@ export function buildInforme(p: {
   skB64: string;
   pubKey: string;
   since: string;
-  /** Todas las semanas llevan los mismos módulos y las mismas veces pautadas: los de la ÚLTIMA semana. */
+  /** Todas las semanas llevan los mismos módulos y las mismas veces recomendadas: los de la ÚLTIMA semana. */
   weeks: InformeWeek[];
   note?: string;
   read?: string[];
+  top?: string[];
+  ling?: string;
+  maxChars?: number;
   at?: string;
   id?: string;
 }): { code: string; id: string } {
   const id = p.id ?? randomHex(6);
   const weeks = p.weeks.slice(-MAX_WEEKS_PER_REPORT);
   const last = weeks[weeks.length - 1];
-  // Cabecera común [posición, pautadas] y, por semana, solo [lunes, hechas…] en el mismo orden.
+  // Cabecera común [posición, recomendadas] y, por semana, solo [lunes, hechas…] en el mismo orden.
   const head: Array<[number, number]> = [];
   FOLLOW_AREAS.forEach((a, i) => {
     const x = last?.areas[a];
@@ -270,7 +277,7 @@ export function buildInforme(p: {
     dateToDays(wk.monday),
     head.map(([i]) => clampInt(wk.areas[FOLLOW_AREAS[i]]?.[0] ?? 0, 0, 999)),
   ]);
-  const inner = {
+  const baseInner = {
     i: id,
     d: dateToDays(DATE_RE.test(p.since) ? p.since : new Date().toISOString().slice(0, 10)),
     a: head,
@@ -280,7 +287,27 @@ export function buildInforme(p: {
     t: secondsOfIso(p.at ?? new Date().toISOString()),
     k: p.pubKey,
   };
-  return { code: seal('INFORME1', p.pidHash, p.linkKey, p.skB64, inner), id };
+  const cleanTop = Array.isArray(p.top)
+    ? p.top.map((item) => clampText(item, 24)).filter(Boolean).slice(0, 3)
+    : [];
+  const cleanLing = p.ling ? clampText(p.ling, 24) : '';
+  const maxChars = p.maxChars ?? 950;
+
+  let code = seal('INFORME1', p.pidHash, p.linkKey, p.skB64, {
+    ...baseInner,
+    ...(cleanTop.length ? { x: cleanTop } : {}),
+    ...(cleanLing ? { g: cleanLing } : {}),
+  });
+  if (code.length > maxChars && cleanLing) {
+    code = seal('INFORME1', p.pidHash, p.linkKey, p.skB64, {
+      ...baseInner,
+      ...(cleanTop.length ? { x: cleanTop } : {}),
+    });
+  }
+  if (code.length > maxChars && (cleanTop.length || cleanLing)) {
+    code = seal('INFORME1', p.pidHash, p.linkKey, p.skB64, baseInner);
+  }
+  return { code, id };
 }
 
 export function openInforme(env: Envelope, linkKey: Uint8Array): InformeData | null {
@@ -299,12 +326,18 @@ export function openInforme(env: Envelope, linkKey: Uint8Array): InformeData | n
     head.forEach(([area, planned], j) => { areas[area] = [clampInt(wk[1][j] ?? 0, 0, 999), planned]; });
     weeks.push({ monday: daysToDate(Number(wk[0])), areas });
   }
+  const top = Array.isArray(v.x)
+    ? (v.x as unknown[]).map((item) => clampText(item, 24)).filter(Boolean).slice(0, 3)
+    : [];
+  const ling = typeof v.g === 'string' ? clampText(v.g, 24) : '';
   return {
     id: v.i,
     since: daysToDate(Number(v.d) || 0),
     weeks,
     note: clampText(v.n, INFORME_NOTE_MAX),
     read: Array.isArray(v.l) ? v.l.filter((x: unknown) => typeof x === 'string').slice(0, READ_IDS_MAX).map((x: string) => x.slice(0, 12)) : [],
+    ...(top.length ? { top } : {}),
+    ...(ling ? { ling } : {}),
     at: isoOfSeconds(v.t),
     pubKey: v.k,
   };

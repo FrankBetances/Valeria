@@ -133,6 +133,8 @@ export const STORAGE_KEYS = {
   calmMode: '@valeria_calm_mode',              // Modo Calma global (preferencia local de accesibilidad visual/sonora, sin PII)
   motorAccess: '@valeria_motor_access',        // Acceso Motor global (antirrebote y sello con un solo dedo, sin PII)
   aulaCedulas: '@valeria_aula_cedulas',        // Cédulas visuales e historias sociales personalizadas (cifrado, sin PII)
+  carteraPlantillas: '@valeria_cartera_plantillas_v1', // Cartera: plantillas personalizadas de pauta (cifrado, sin PII)
+  carteraNotas: '@valeria_cartera_notas_v1',   // Cartera: notas privadas de seguimiento por alias (cifrado, sin PII)
 };
 
 // Marca / mascota: la gata Lúa en píxel art. El componente reutilizable

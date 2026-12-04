@@ -68,8 +68,8 @@ Module._load = function (req, parent) {
   if (stubs[req]) return stubs[req];
   if (parent && (req.startsWith('./') || req.startsWith('../'))) {
     const base = path.resolve(path.dirname(parent.filename), req);
-    for (const ext of ['.ts', '.tsx']) {
-      if (fs.existsSync(base + ext)) return loadTs(base + ext);
+    for (const cand of [base + '.ts', base + '.tsx', path.join(base, 'index.ts'), path.join(base, 'index.tsx')]) {
+      if (fs.existsSync(cand)) return loadTs(cand);
     }
   }
   return origLoad.apply(this, arguments);
@@ -326,6 +326,82 @@ Module._load = function (req, parent) {
   const antes = await C.getSecureItem('valeria_link_key_' + todos.find((e) => e.id === ids.famC).pidHash);
   check(!!antes && (await cartera.removeFromCartera(ids.famC)) && (await cartera.listCartera()).length === 3
     && !(await C.getSecureItem('valeria_link_key_' + todos.find((e) => e.id === ids.famC).pidHash)), 'cartera: quitar a un paciente borra su entrada y su clave');
+
+  // ── e · P7 Cartera v2: INFORME1 ampliado, plantillas, notas privadas, HTML y puente Aula ──
+  const infP7 = codec.buildInforme({
+    pidHash, linkKey, skB64: famSk, pubKey: famPub, since: '2026-11-23',
+    weeks: [{ monday: '2026-11-23', areas: { audicion: [2, 3], pares: [1, 4] } }],
+    note: 'Mejoría en /r/', read: ['abcdef012345'],
+    top: ['/r/-/l/ (3)', 'pares 1/4', 'audicion 2/3'],
+    ling: 'Ling 5/6 · d6',
+  });
+  const envP7 = codec.parseEnvelope('INFORME1', infP7.code);
+  const openP7 = envP7 && codec.openInforme(envP7, linkKey);
+  check(
+    infP7.code.length <= follow.MAX_QR_CHARS
+      && openP7 && Array.isArray(openP7.top) && openP7.top[0] === '/r/-/l/ (3)'
+      && openP7.ling === 'Ling 5/6 · d6',
+    'P7 · INFORME1 conserva top (<=3) y resumen de Ling manteniendo formato compacto',
+  );
+
+  const infMax = codec.buildInforme({
+    pidHash, linkKey, skB64: famSk, pubKey: famPub, since: '2026-10-26', weeks: sixWeeks,
+    note: 'x'.repeat(200), read: ['abcdef012345', 'abcdef012346', 'abcdef012347', 'abcdef012348'],
+    top: ['bloque largo uno 12345', 'bloque largo dos 12345', 'bloque largo tres 12345'],
+    ling: 'Ling 6/6 · detectado 6',
+  });
+  check(
+    infMax.code.length <= follow.MAX_QR_CHARS && !!codec.parseEnvelope('INFORME1', infMax.code),
+    `P7 · INFORME1 máximo auto-omite extras para no superar MAX_QR_CHARS (${infMax.code.length}/${follow.MAX_QR_CHARS})`,
+  );
+
+  check(cartera.BUILT_IN_PAUTA_TEMPLATES.length === 5, 'P7 · 5 plantillas rápidas integradas listas');
+  const savedTpl = await cartera.saveCustomPautaTemplate({ name: 'Mi plantilla /r/', counts: { pares: 4, escritura: 2 }, note: 'Suave' });
+  const tpls = await cartera.listCustomPautaTemplates();
+  check(savedTpl.ok && tpls.length === 1 && tpls[0].counts.pares === 4, 'P7 · plantilla personalizada cifrada');
+  check(await cartera.deleteCustomPautaTemplate(tpls[0].id) && (await cartera.listCustomPautaTemplates()).length === 0, 'P7 · eliminar plantilla personalizada');
+
+  // Notas privadas fuera de CarteraEntry + limpieza al quitar perfil
+  const noteAdded = await cartera.addConsultationNote(ids.famA, 'Observado progreso en contraste <script>alert(1)</script>');
+  const listedNotes = await cartera.listConsultationNotes(ids.famA);
+  check(noteAdded.ok && listedNotes.length === 1 && listedNotes[0].text.includes('progreso'), 'P7 · notas privadas de seguimiento cifradas');
+  const entriesAfterNotes = await cartera.listCartera();
+  const extraAfter = entriesAfterNotes.flatMap((e) => Object.keys(e).filter((k) => !permitidos.has(k)));
+  check(extraAfter.length === 0, 'P7 · notas privadas no añaden campos extra a CarteraEntry');
+
+  const htmlRep = cartera.buildCarteraPatientReportHtml(entA, listedNotes, {
+    title: 'Informe', subtitle: 'Sub', ageLabel: 'Edad 4', reviewLabel: '',
+    planLabel: 'Plan', weeklyLabel: 'Semanal', doneLabel: 'Hecho', plannedLabel: 'Rec',
+    highlightsLabel: 'Destacados', lingLabel: 'Ling', familyNotesLabel: 'Familia',
+    proNotesLabel: 'Privadas', emptyText: 'Vacío', disclaimer: 'Educativo',
+    areaLabels: Object.fromEntries(codec.FOLLOW_AREAS.map((a) => [a, a])), weekShort: (x) => x,
+  });
+  check(
+    htmlRep.includes('Lu') && !htmlRep.includes('<script>alert(1)</script>') && htmlRep.includes('&lt;script&gt;')
+      && !htmlRep.includes('Lucía Prueba') && !htmlRep.includes('HC-A1'),
+    'P7 · buildCarteraPatientReportHtml escapa HTML y excluye PII',
+  );
+
+  // Puente Logopeda -> Aula (L4) mientras el vínculo sigue activo
+  const aulaCatMod = loadTs(path.join(ROOT, 'src', 'ValeriaAula', 'aulaCatalog.ts'));
+  const aulaTplMod = loadTs(path.join(ROOT, 'src', 'ValeriaAula', 'aulaTemplates.ts'));
+  const catalog = aulaCatMod.buildAulaCatalog('es');
+  const aulaSteps = aulaTplMod.paseAreasToAulaSteps({ audicion: 4, pares: 3, lenguaje: 2, sensorial: 1 }, catalog, true);
+  check(
+    aulaSteps.length >= 3 && aulaSteps.every((step) => !catalog.find((c) => c.id === step.id)?.ruido),
+    `P7 · puente Logopeda -> Aula genera ${aulaSteps.length} pasos respetando sin_ruido`,
+  );
+  const resPaseAula = await aulaTplMod.importPaseCodeToAulaSteps(paseA.code, catalog, true);
+  const jsonPaseAula = JSON.stringify(resPaseAula);
+  check(
+    resPaseAula.ok && resPaseAula.pasos.length >= 3 && !jsonPaseAula.includes('Laura Gómez') && !jsonPaseAula.includes('Colegio Sur'),
+    'P7 · importPaseCodeToAulaSteps importa áreas de PASE1 descartando nombre/centro/notas',
+  );
+
+  check(await cartera.removeFromCartera(ids.famA) && (await cartera.listConsultationNotes(ids.famA)).length === 0,
+    'P7 · quitar perfil limpia también sus notas privadas');
+  check((await aulaTplMod.importPaseCodeToAulaSteps(paseA.code, catalog, true)).reason === 'no_link',
+    'P7 · sin linkKey en SecureStore no se descifra el código en Aula');
 
   console.log(fallos === 0 ? '\n✅ check-cartera en verde.' : `\n❌ ${fallos} fallo(s) en check-cartera.`);
   process.exit(fallos === 0 ? 0 : 1);
