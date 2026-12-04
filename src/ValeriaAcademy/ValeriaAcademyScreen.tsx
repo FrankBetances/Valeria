@@ -138,6 +138,16 @@ export const ValeriaAcademyScreen: React.FC<{ navigation: any; route?: { params?
           {ACADEMY_DOMAINS.map((d, i) => (
             <AcademyDomainCard key={d} domain={d} index={i} onPress={onPickDomain} />
           ))}
+          <View style={{ height: 6 }} />
+          <ListRow
+            index={ACADEMY_DOMAINS.length}
+            icon="autism"
+            accent="#00756f"
+            tint="#e6f9f8"
+            title={t.aula.cedulasHubTitle}
+            subtitle={t.aula.cedulasHubSub}
+            onPress={() => navigation.navigate('AulaCedulas')}
+          />
           <View style={{ height: 12 }} />
         </ScrollView>
 

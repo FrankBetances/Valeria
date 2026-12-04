@@ -57,6 +57,7 @@ import { AulaPlanScreen } from './ValeriaAula/AulaPlanScreen';
 import { AulaSesionScreen } from './ValeriaAula/AulaSesionScreen';
 import { AulaSeguimientoScreen } from './ValeriaAula/AulaSeguimientoScreen';
 import { AulaInformeScreen } from './ValeriaAula/AulaInformeScreen';
+import { AulaCedulasScreen } from './ValeriaAula/AulaCedulasScreen';
 import { CarteraScreen } from './ValeriaCartera/CarteraScreen';
 import { CarteraPacienteScreen } from './ValeriaCartera/CarteraPacienteScreen';
 import { INFORME_PREFIX } from './valeriaCarteraCodec';
@@ -109,6 +110,7 @@ export type ValeriaStackParamList = {
   AulaSesion: { rutinaId?: string; sesion?: AulaSesionData } | undefined;
   AulaSeguimiento: { pid?: string; tab?: 'alumno' | 'grupo' } | undefined;
   AulaInforme: { pid?: string } | undefined;
+  AulaCedulas: undefined;
   Cartera: { incomingCode?: string } | undefined;
   CarteraPaciente: { id: string };
   LuaInfo: undefined;
@@ -166,6 +168,7 @@ export const ValeriaNavigator: React.FC = () => (
     <Stack.Screen name="AulaSesion" component={AulaSesionScreen as any} />
     <Stack.Screen name="AulaSeguimiento" component={AulaSeguimientoScreen as any} />
     <Stack.Screen name="AulaInforme" component={AulaInformeScreen as any} />
+    <Stack.Screen name="AulaCedulas" component={AulaCedulasScreen as any} />
     <Stack.Screen name="Cartera" component={CarteraScreen as any} />
     <Stack.Screen name="CarteraPaciente" component={CarteraPacienteScreen as any} />
     <Stack.Screen name="LuaInfo" component={ValeriaLuaScreen} />

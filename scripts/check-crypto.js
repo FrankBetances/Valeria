@@ -159,12 +159,12 @@ function makeV1Blob(keyHex, obj) {
     if (e.isDirectory()) return walk(p);
     return /\.tsx?$/.test(e.name) ? [p] : [];
   });
-  const sensitiveKeys = /AsyncStorage\.setItem\s*\(\s*STORAGE_KEYS\.(registro|pacientes|historial|profesionales|ling|paresMinimos|expansionSemantica|aventurasResumen)\b/;
+  const sensitiveKeys = /AsyncStorage\.setItem\s*\(\s*STORAGE_KEYS\.(registro|pacientes|historial|profesionales|ling|paresMinimos|expansionSemantica|aventurasResumen|aulaCedulas)\b/;
   const badSetItems = walk(path.join(ROOT, 'src')).filter((f) => sensitiveKeys.test(fs.readFileSync(f, 'utf8')));
   if (badSetItems.length) {
     fallo(`escritura en claro detectada con AsyncStorage.setItem en: ${badSetItems.map((f) => path.relative(ROOT, f)).join(', ')}`);
   } else {
-    ok('cero escrituras directas en claro sobre registro, pacientes, historial, profesionales, ling, paresMinimos, expansionSemantica y aventurasResumen');
+    ok('cero escrituras directas en claro sobre registro, pacientes, historial, profesionales, ling, paresMinimos, expansionSemantica, aventurasResumen y aulaCedulas');
   }
 
   // 6. app.json allowBackup y scheme

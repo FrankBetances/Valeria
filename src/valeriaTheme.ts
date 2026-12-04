@@ -132,6 +132,7 @@ export const STORAGE_KEYS = {
   aventurasResumen: '@valeria_aventuras_resumen', // Resúmenes de ejercicios de Aventuras con Lúa por perfil (cifrado, máx. 100)
   calmMode: '@valeria_calm_mode',              // Modo Calma global (preferencia local de accesibilidad visual/sonora, sin PII)
   motorAccess: '@valeria_motor_access',        // Acceso Motor global (antirrebote y sello con un solo dedo, sin PII)
+  aulaCedulas: '@valeria_aula_cedulas',        // Cédulas visuales e historias sociales personalizadas (cifrado, sin PII)
 };
 
 // Marca / mascota: la gata Lúa en píxel art. El componente reutilizable

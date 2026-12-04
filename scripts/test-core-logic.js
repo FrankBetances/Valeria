@@ -112,6 +112,7 @@ const luaGameLogic = loadTs(path.join(ROOT, 'src/AventurasLua/luaGameLogic.ts'))
 const valeriaCalmMode = loadTs(path.join(ROOT, 'src/valeriaCalmMode.ts'));
 const aulaSession = loadTs(path.join(ROOT, 'src/ValeriaAula/aulaSession.ts'));
 const steamProfiles = loadTs(path.join(ROOT, 'src/steam/profiles.ts'));
+const aulaCedulas = loadTs(path.join(ROOT, 'src/ValeriaAula/aulaCedulas.ts'));
 
 test('B1 · upsertFamilyPatient conserva 2 perfiles distintos al registrar un segundo hijo', async () => {
   clearMockStorage();
@@ -323,4 +324,37 @@ test('P5 · Modo Calma y Acceso Motor: preferencias persistentes + apoyos de Aul
   await valeriaCalmMode.setCalmMode(false);
   await valeriaCalmMode.setMotorAccess(false);
 });
+
+test('P6 · Cédulas Especiales de anticipación: 6 integradas en 4 idiomas y CRUD cifrado', async () => {
+  clearMockStorage();
+  for (const lang of ['es', 'en', 'ca', 'gl']) {
+    const built = aulaCedulas.builtInCedulas(lang);
+    assert.equal(built.length, 6);
+    assert.ok(built.every((c) => c.titulo.trim().length > 0 && c.pasos.length >= 3));
+  }
+
+  const saved = await aulaCedulas.saveCustomCedula({
+    titulo: 'Ir al comedor tranquilo',
+    categoria: 'transicion',
+    pasos: [
+      { icono: 'clock', texto: 'Primero lavamos las manos.' },
+      { icono: 'hand', texto: 'Después cogemos la bandeja.' },
+      { icono: 'sparkles', texto: 'Al final nos sentamos con calma.' },
+    ],
+  });
+  assert.ok(saved && saved.custom === true && saved.pasos.length === 3);
+
+  // Almacenado cifrado v2 en reposo (sin texto plano en AsyncStorage)
+  const rawBlob = mockStorage['@valeria_aula_cedulas'];
+  assert.ok(typeof rawBlob === 'string' && rawBlob.startsWith('v2:') && !rawBlob.includes('comedor'));
+
+  const list1 = await aulaCedulas.readCustomCedulas();
+  assert.equal(list1.length, 1);
+  assert.equal(list1[0].titulo, 'Ir al comedor tranquilo');
+
+  await aulaCedulas.deleteCustomCedula(saved.id);
+  const list2 = await aulaCedulas.readCustomCedulas();
+  assert.equal(list2.length, 0);
+});
+
 
