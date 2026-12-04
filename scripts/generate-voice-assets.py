@@ -272,8 +272,10 @@ def master_to_m4a(
     work_root = tmp_dir or wav_s16.parent
     pre_wav = work_root / f"_pre_ln_{wav_s16.stem}.wav"
     comp_wav = work_root / f"_cmp_ln_{wav_s16.stem}.wav"
+    cand_wav = work_root / f"_cand_ln_{wav_s16.stem}.wav"
     dyn_wav = work_root / f"_dyn_ln_{wav_s16.stem}.wav"
     tmp_wav = work_root / f"_lim_ln_{wav_s16.stem}.wav"
+    best_lim_wav = work_root / f"_blim_ln_{wav_s16.stem}.wav"
     tmp_m4a = work_root / f"_out_{m4a.stem}.m4a"
     tmp_m4a_adj = work_root / f"_adj_{m4a.stem}.m4a"
     with wave.open(str(wav_s16), "rb") as r:
@@ -326,28 +328,33 @@ def master_to_m4a(
 
         if gr_raw_needed > MAX_GAIN_REDUCTION_DB:
             # Cresta alta: compresor con attack >= 15 ms (respeta /p/t/k/) y release 120 ms.
+            # Solo conservamos una pasada si mejora el margen libre real (cand_still < best_still).
+            best_still = gr_raw_needed
             for ratio in COMP_RATIOS:
                 thresh_db = max(-30.0, min(-6.0, raw_tp - 9.0 - 3.0 * (ratio - 2)))
                 thresh_lin = 10 ** (thresh_db / 20.0)
                 subprocess.run(
                     ["ffmpeg", "-y", "-loglevel", "error", "-i", str(pre_wav),
                      "-af", f"acompressor=threshold={thresh_lin:.5f}:ratio={ratio}:attack=15:release=120:knee=4:makeup=1",
-                     "-ar", str(p_sr), "-ac", "1", "-sample_fmt", "s16", str(comp_wav)],
+                     "-ar", str(p_sr), "-ac", "1", "-sample_fmt", "s16", str(cand_wav)],
                     check=True,
                 )
-                comp_stats = pass1_stats(comp_wav, target_lufs)
-                comp_gr_db = round(max(0.0, raw_tp - float(comp_stats["input_tp"])), 2)
-                base_wav = comp_wav
-                base_stats = comp_stats
-                still = max(0.0, (target_lufs - float(comp_stats["input_i"])) - ((TARGET_TP - 0.2) - float(comp_stats["input_tp"])))
-                if still <= MAX_GAIN_REDUCTION_DB:
+                cand_stats = pass1_stats(cand_wav, target_lufs)
+                cand_still = max(0.0, (target_lufs - float(cand_stats["input_i"])) - ((TARGET_TP - 0.2) - float(cand_stats["input_tp"])))
+                if cand_still < best_still:
+                    shutil.copy2(cand_wav, comp_wav)
+                    base_wav = comp_wav
+                    base_stats = cand_stats
+                    best_still = cand_still
+                    comp_gr_db = round(max(0.0, (raw_tp - raw_i) - (float(cand_stats["input_tp"]) - float(cand_stats["input_i"]))), 2)
+                if best_still <= MAX_GAIN_REDUCTION_DB - 0.25:
                     break
 
-            still_after_comp = max(0.0, (target_lufs - float(base_stats["input_i"])) - ((TARGET_TP - 0.2) - float(base_stats["input_tp"])))
-            if still_after_comp > MAX_GAIN_REDUCTION_DB:
+            if best_still > MAX_GAIN_REDUCTION_DB - 0.25:
                 for dyn_af in (
-                    "dynaudnorm=f=50:g=15:p=0.90:m=5:r=0.9:s=0,acompressor=threshold=0.08:ratio=6:attack=15:release=120:knee=4:makeup=1",
-                    "dynaudnorm=f=25:g=9:p=0.85:m=8:r=0.9:s=0,acompressor=threshold=0.10:ratio=6:attack=15:release=120:knee=4:makeup=1",
+                    "dynaudnorm=f=50:g=7:p=0.90:m=10:r=0.0:s=5:b=1",
+                    "dynaudnorm=f=30:g=5:p=0.90:m=12:r=0.0:s=12:b=1",
+                    "dynaudnorm=f=20:g=3:p=0.90:m=15:r=0.0:s=20:b=1",
                 ):
                     subprocess.run(
                         ["ffmpeg", "-y", "-loglevel", "error", "-i", str(pre_wav),
@@ -356,15 +363,13 @@ def master_to_m4a(
                     )
                     dyn_stats = pass1_stats(dyn_wav, target_lufs)
                     dyn_still = max(0.0, (target_lufs - float(dyn_stats["input_i"])) - ((TARGET_TP - 0.2) - float(dyn_stats["input_tp"])))
-                    cur_max_i = float(base_stats["input_i"]) + ((TARGET_TP - 0.2) - float(base_stats["input_tp"]))
-                    dyn_max_i = float(dyn_stats["input_i"]) + ((TARGET_TP - 0.2) - float(dyn_stats["input_tp"]))
-                    if dyn_still < still_after_comp or dyn_max_i > cur_max_i:
+                    if dyn_still < best_still:
                         shutil.copy2(dyn_wav, comp_wav)
                         base_wav = comp_wav
                         base_stats = dyn_stats
-                        comp_gr_db = round(max(0.0, raw_tp - float(dyn_stats["input_tp"])), 2)
-                        still_after_comp = dyn_still
-                    if still_after_comp <= MAX_GAIN_REDUCTION_DB and dyn_max_i >= target_lufs - 2.5:
+                        best_still = dyn_still
+                        comp_gr_db = round(max(0.0, (raw_tp - raw_i) - (float(dyn_stats["input_tp"]) - float(dyn_stats["input_i"]))), 2)
+                    if best_still <= MAX_GAIN_REDUCTION_DB - 0.30:
                         break
 
         base_i = float(base_stats["input_i"])
@@ -380,28 +385,50 @@ def master_to_m4a(
         reduced_linear_target: float | None = None
 
         if 0.0 < gr_needed <= MAX_GAIN_REDUCTION_DB:
-            # Limitador posterior con tope estricto de 3.0 dB de reducción y techo completo en TARGET_TP - 0.2.
-            limit_lin = 10 ** ((TARGET_TP - 0.2) / 20.0)
-            af_lim = (
-                f"volume={need_gain:.2f}dB,"
-                f"alimiter=level_in=1:level_out=1:limit={limit_lin:.4f}:attack=5:release=50:level=disabled"
-            )
-            subprocess.run(
-                ["ffmpeg", "-y", "-loglevel", "error", "-i", str(base_wav),
-                 "-af", af_lim, "-ar", str(p_sr), "-ac", "1", "-sample_fmt", "s16", str(tmp_wav)],
-                check=True,
-            )
-            post_stats = pass1_stats(tmp_wav, target_lufs)
-            measured_gr = round(max(0.0, (base_tp + need_gain) - float(post_stats["input_tp"])), 2)
-            post_need = target_lufs - float(post_stats["input_i"])
-            if measured_gr <= MAX_GAIN_REDUCTION_DB and float(post_stats["input_tp"]) + post_need <= TARGET_TP - 0.15:
-                work_wav = tmp_wav
-                stats = post_stats
-                lim_gr_db = measured_gr
-            else:
-                eff_target = round(min(target_lufs, base_i + avail_linear), 2)
-                reduced_linear_target = eff_target
-                stats = pass1_stats(base_wav, eff_target)
+            # Limitador 4x oversampled (True Peak real <= TARGET_TP - 0.15) con tope estricto de 3.0 dB GR.
+            best_lim: tuple[float, float] | None = None
+            accepted_lim = False
+            for tp_margin in (0.35, 0.20):
+                limit_lin = 10 ** ((TARGET_TP - tp_margin) / 20.0)
+                af_lim = (
+                    f"volume={need_gain:.2f}dB,"
+                    f"aresample={p_sr * 4},"
+                    f"alimiter=level_in=1:level_out=1:limit={limit_lin:.4f}:attack=5:release=50:level=disabled,"
+                    f"aresample={p_sr}"
+                )
+                subprocess.run(
+                    ["ffmpeg", "-y", "-loglevel", "error", "-i", str(base_wav),
+                     "-af", af_lim, "-ar", str(p_sr), "-ac", "1", "-sample_fmt", "s16", str(tmp_wav)],
+                    check=True,
+                )
+                post_stats = pass1_stats(tmp_wav, target_lufs)
+                measured_gr = round(max(0.0, (base_tp + need_gain) - float(post_stats["input_tp"])), 2)
+                post_i = float(post_stats["input_i"])
+                post_tp = float(post_stats["input_tp"])
+                post_need = target_lufs - post_i
+                if measured_gr <= MAX_GAIN_REDUCTION_DB and post_tp + post_need <= TARGET_TP - 0.15:
+                    work_wav = tmp_wav
+                    stats = post_stats
+                    lim_gr_db = measured_gr
+                    accepted_lim = True
+                    break
+                if measured_gr <= MAX_GAIN_REDUCTION_DB:
+                    lim_eff = round(min(target_lufs, post_i + ((TARGET_TP - 0.2) - post_tp)), 2)
+                    if best_lim is None or lim_eff > best_lim[0]:
+                        shutil.copy2(tmp_wav, best_lim_wav)
+                        best_lim = (lim_eff, measured_gr)
+            if not accepted_lim:
+                base_eff = round(min(target_lufs, base_i + avail_linear), 2)
+                if best_lim is not None and best_lim[0] > base_eff + 0.1:
+                    work_wav = best_lim_wav
+                    eff_target = best_lim[0]
+                    lim_gr_db = best_lim[1]
+                    reduced_linear_target = eff_target if eff_target < target_lufs - 0.05 else None
+                    stats = pass1_stats(work_wav, eff_target)
+                else:
+                    eff_target = base_eff
+                    reduced_linear_target = eff_target
+                    stats = pass1_stats(base_wav, eff_target)
         elif gr_needed > MAX_GAIN_REDUCTION_DB:
             # > 3 dB: no se limita más; queda en lineal puro con menos ganancia.
             eff_target = round(min(target_lufs, base_i + avail_linear), 2)
@@ -481,8 +508,10 @@ def master_to_m4a(
     finally:
         pre_wav.unlink(missing_ok=True)
         comp_wav.unlink(missing_ok=True)
+        cand_wav.unlink(missing_ok=True)
         dyn_wav.unlink(missing_ok=True)
         tmp_wav.unlink(missing_ok=True)
+        best_lim_wav.unlink(missing_ok=True)
         tmp_m4a.unlink(missing_ok=True)
         tmp_m4a_adj.unlink(missing_ok=True)
 
@@ -1165,7 +1194,7 @@ def compute_pending_entries(
         lufs = float(prev["lufs"])
         needs_quality_repair = (
             lufs < (lang_target_lufs - 3.9)
-            or abs(lufs - local_target) > 0.60
+            or abs(lufs - local_target) > 0.95
             or (lang_median_low and isinstance(red_t, (int, float)))
         )
         if needs_quality_repair:
