@@ -117,7 +117,7 @@ const checks = [
     const hub = read('src/ValeriaAula/AulaHubScreen.tsx');
     const pin = read('src/ValeriaAula/AulaPinScreen.tsx');
     const exit = hub.slice(hub.indexOf('{/* 4 · Salida'), hub.indexOf('</ScrollView>'));
-    return /<Pressable/.test(exit) && !/<Button/.test(exit)
+    return /<(Pressable|ListRow)/.test(exit) && !/<Button/.test(exit)
       && /registrarDocente/.test(pin) && /verificarPinAula/.test(pin) && !/setAulaPin/.test(pin);
   }],
   // Todo teclado de PIN tiene su tecla Enter y un botón de confirmar siempre visible; nada de entrar
@@ -140,6 +140,14 @@ const checks = [
     return others.length === 0 && /<PinPad/.test(pro) && /<PinPad/.test(aula)
       && /setupPin2/.test(pro) && /errPinMismatch/.test(pro)
       && /pin2/.test(aula) && /newPro\.pin2/.test(fu) && /errPinMismatch/.test(fu);
+  }],
+  // El inicio del aula no se pinta hasta tener los datos y «Salir» es una fila más de la lista: si la
+  // tarjeta de arriba cambia de altura mientras las filas entran animadas, en Android se quedan
+  // desplazadas y «Formación» tapa «Salir». Volvió con el 873 aunque el 870 estaba bien (R49).
+  ['R49 Aula: inicio pintado tras cargar y «Salir» como fila de la lista (no se solapa con Formación)', () => {
+    const hub = read('src/ValeriaAula/AulaHubScreen.tsx');
+    const exit = hub.slice(hub.indexOf('{/* 4 · Salida'), hub.indexOf('</ScrollView>'));
+    return /\{cargado && \(<>/.test(hub) && /<ListRow[\s\S]*a\.exitBtn/.test(exit) && !/<(Button|Pressable)/.test(exit);
   }],
 ];
 let bad = 0;
