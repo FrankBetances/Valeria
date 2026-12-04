@@ -163,6 +163,9 @@ jobs:
       - name: Comprobar cobertura del corpus de voz (es/gl/eu)
         run: node scripts/check-voice-corpus-coverage.js
 
+      - name: Comprobar calidad y parámetros maestros de los bancos de voz
+        run: node scripts/check-voice-assets-quality.js
+
       # Reglas de contenido acordadas con ACOPROS (ES-06, ES-10, ES-13). El
       # script existía desde la fase 3 pero nadie lo ejecutaba: el plan lo daba
       # por gate activo y en realidad solo protegía a quien se acordara de
@@ -449,6 +452,12 @@ jobs:
       # cartera no guarda más identidad que alias y edad.
       - name: Comprobar la cartera del profesional (PASE1, INFORME1, identidad mínima)
         run: node scripts/check-cartera.js
+
+      - name: Comprobar regresiones R1-R54 (errores-frank)
+        run: node scripts/check-frank-errors.js
+
+      - name: Pruebas unitarias de lógica pura (node --test)
+        run: node --test scripts/test-core-logic.js
 
       - name: Comprobar tipos
         run: npm run typecheck

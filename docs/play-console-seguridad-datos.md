@@ -189,6 +189,18 @@ Con consentimiento explícito y revocable del adulto, `src/valeriaCaregiverVoice
   La primera vez que el revisor abre «Modo Profesional», la app le pide crear un
   profesional y elegir su propio PIN personal de 4 dígitos (con PBKDF2-SHA256 y bloqueo
   progresivo tras intentos fallidos). Ningún PIN fijo aparece en el repositorio.
+- **Modo Aula, Cédulas, Cartera y Práctica en casa (sin backend ni PII extra).** El Modo Aula
+  almacena de forma cifrada únicamente `alias`, avatar, lengua y apoyos pedagógicos en
+  claves locales aisladas del historial familiar (`check-aula.js`), junto con las cédulas
+  de anticipación propias (`@valeria_aula_cedulas`, cifrado v2). La Cartera del
+  Profesional almacena cifrados únicamente `alias` y `edad` (sin nombre legal, teléfono
+  ni correo del menor), plantillas de pauta (`@valeria_cartera_plantillas_v1`) y notas
+  privadas locales (`@valeria_cartera_notas_v1`, que se eliminan con «Quitar de la
+  cartera»), e intercambia pases e informes sin conexión mediante códigos QR firmados con
+  Ed25519 y cifrados con XChaCha20-Poly1305 (`check-cartera.js`). El registro de
+  micro-retos cotidianos en casa (`@valeria_micro_retos_v1`) se guarda igualmente cifrado
+  v2 sin datos personales, y las preferencias de accesibilidad sensorial/motriz
+  (`@valeria_calm_mode`, `@valeria_motor_access`) permanecen locales en el aparato.
 
 ---
 

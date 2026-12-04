@@ -11,7 +11,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { Send } from 'lucide-react-native';
+import { FileText, Home, Send } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
@@ -26,8 +26,8 @@ import { buildAulaCatalog } from './aulaCatalog';
 import { readAlumnos, readAulaNombre, readRegistros } from './aulaStore';
 import { Avatar, Chip, SectionTitle } from './aulaUi';
 import {
-  actividadesTrabajadas, ayudaPrincipal, inicioSemana, masSemanas, resumen, textoInforme, textoQr,
-  type InformeAlumno, type InformeDatos,
+  actividadesTrabajadas, ayudaPrincipal, htmlInformeAula, inicioSemana, masSemanas, resumen,
+  textoInforme, textoPropuestaCasa, textoQr, type InformeAlumno, type InformeDatos,
 } from './aulaSeguimiento';
 
 type Params = { pid?: string };
@@ -79,11 +79,13 @@ export const AulaInformeScreen: React.FC<{ navigation: any; route?: { params?: P
   const hayRegistros = datos.alumnos.some((x) => x.resumen.actividades > 0);
   const texto = textoInforme(a, datos);
   const qr = textoQr(a, datos);
+  const html = useMemo(() => htmlInformeAula(a, datos), [a, datos]);
+  const propuestaCasa = useMemo(() => textoPropuestaCasa(a, datos), [a, datos]);
   const tamQr = Math.min(260, width - 40 - 32 - 8);
 
-  const compartir = async () => {
+  const compartirTexto = async (title: string, message: string) => {
     setAviso('');
-    try { await Share.share({ title: a.reportShareTitle, message: texto }); } catch (e) { setAviso(a.reportShareFail); }
+    try { await Share.share({ title, message }); } catch (e) { setAviso(a.reportShareFail); }
   };
 
   return (
@@ -117,9 +119,21 @@ export const AulaInformeScreen: React.FC<{ navigation: any; route?: { params?: P
           <Text style={s.cardTitle}>{a.reportPreviewTitle}</Text>
           <Text style={s.preview} selectable>{texto}</Text>
           <View style={s.gap}>
-            <Button onPress={() => void compartir()} accessibilityLabel={a.reportShare} className="h-12 rounded-2xl bg-[#00c4bd]">
+            <Button onPress={() => void compartirTexto(a.reportShareTitle, texto)} accessibilityLabel={a.reportShare} className="h-12 rounded-2xl bg-[#00c4bd]">
               <Send size={20} color="#0b1220" strokeWidth={2.6} />
               <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.display }}>{a.reportShare}</UiText>
+            </Button>
+          </View>
+          <View style={s.gapSmall}>
+            <Button variant="outline" onPress={() => void compartirTexto(a.reportHtmlTitle, html)} accessibilityLabel={a.reportHtmlBtn} className="h-12 rounded-2xl border-[#00756f] bg-white">
+              <FileText size={19} color="#005f5b" strokeWidth={2.4} />
+              <UiText className="text-base text-[#005f5b]" style={{ fontFamily: FONT.bodyBlack }}>{a.reportHtmlBtn}</UiText>
+            </Button>
+          </View>
+          <View style={s.gapSmall}>
+            <Button variant="outline" onPress={() => void compartirTexto(a.homeProposalTitle, propuestaCasa)} accessibilityLabel={a.homeProposalBtn} className="h-12 rounded-2xl border-[#cfd8d6] bg-white">
+              <Home size={19} color="#0b1220" strokeWidth={2.2} />
+              <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.bodyBlack }}>{a.homeProposalBtn}</UiText>
             </Button>
           </View>
           {!!aviso && <Text style={s.aviso} role="alert">{aviso}</Text>}
@@ -142,6 +156,7 @@ const s = StyleSheet.create({
   scroll: { padding: 20, paddingBottom: 36 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   gap: { marginTop: 14 },
+  gapSmall: { marginTop: 8 },
   empty: { fontFamily: FONT.bodyBold, fontSize: 15, lineHeight: 21, color: V.color.textSecondary, marginTop: 18, marginLeft: 4 },
   card: { backgroundColor: '#ffffff', borderRadius: 22, borderWidth: 1, borderColor: '#ece5d8', padding: 16, marginTop: 18 },
   cardTitle: { fontFamily: FONT.display, fontSize: 18, lineHeight: 23, color: V.color.textPrimary },

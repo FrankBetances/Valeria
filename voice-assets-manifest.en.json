@@ -11,8 +11,8 @@
  },
  "generatedBy": "github-actions",
  "entries": 789,
- "totalBytes": 20192768,
- "totalSeconds": 2194.8,
+ "totalBytes": 20191324,
+ "totalSeconds": 2194.9,
  "files": [
   {
    "id": "en_child_fc1ae37d_50",
@@ -358,14 +358,14 @@
   {
    "id": "en_child_641bcceb_61",
    "file": "en_child_641bcceb_61.m4a",
-   "seconds": 3.8,
-   "bytes": 34353,
-   "lufs": -17.1,
+   "seconds": 3.84,
+   "bytes": 34312,
+   "lufs": -17.5,
    "normType": "linear",
    "compressorGainReductionDb": 0.0,
    "limiterGainReductionDb": 0.0,
    "paramsHash": "cb4e2aaa6137879e",
-   "reducedLinearTarget": -17.82
+   "reducedLinearTarget": -17.47
   },
   {
    "id": "en_child_2f969c91_61",
@@ -2292,14 +2292,14 @@
   {
    "id": "en_tutor_77334213_59",
    "file": "en_tutor_77334213_59.m4a",
-   "seconds": 3.34,
-   "bytes": 30839,
-   "lufs": -18.9,
+   "seconds": 3.28,
+   "bytes": 29897,
+   "lufs": -19.9,
    "normType": "linear",
    "compressorGainReductionDb": 0.0,
    "limiterGainReductionDb": 0.0,
    "paramsHash": "cb4e2aaa6137879e",
-   "reducedLinearTarget": -19.56
+   "reducedLinearTarget": -19.9
   },
   {
    "id": "en_child_2496d174_42",
@@ -2504,13 +2504,14 @@
   {
    "id": "en_slow_aeb18dae_44",
    "file": "en_slow_aeb18dae_44.m4a",
-   "seconds": 3.57,
-   "bytes": 32836,
-   "lufs": -16.4,
+   "seconds": 3.7,
+   "bytes": 33714,
+   "lufs": -17.1,
    "normType": "linear",
    "compressorGainReductionDb": 0.0,
-   "limiterGainReductionDb": 1.35,
-   "paramsHash": "cb4e2aaa6137879e"
+   "limiterGainReductionDb": 0.0,
+   "paramsHash": "cb4e2aaa6137879e",
+   "reducedLinearTarget": -17.43
   },
   {
    "id": "en_tutor_ef86e24c_51",
@@ -2593,12 +2594,12 @@
   {
    "id": "en_slow_2d7ebeb9_44",
    "file": "en_slow_2d7ebeb9_44.m4a",
-   "seconds": 3.98,
-   "bytes": 37399,
-   "lufs": -16.4,
+   "seconds": 4.11,
+   "bytes": 39079,
+   "lufs": -17.0,
    "normType": "linear",
    "compressorGainReductionDb": 0.0,
-   "limiterGainReductionDb": 1.07,
+   "limiterGainReductionDb": 0.0,
    "paramsHash": "cb4e2aaa6137879e"
   },
   {
@@ -6308,14 +6309,14 @@
   {
    "id": "en_child_4e89b308_51",
    "file": "en_child_4e89b308_51.m4a",
-   "seconds": 3.2,
-   "bytes": 30105,
-   "lufs": -21.6,
+   "seconds": 3.13,
+   "bytes": 28094,
+   "lufs": -19.4,
    "normType": "linear",
-   "compressorGainReductionDb": 12.31,
+   "compressorGainReductionDb": 1.87,
    "limiterGainReductionDb": 0.0,
    "paramsHash": "cb4e2aaa6137879e",
-   "reducedLinearTarget": -21.94
+   "reducedLinearTarget": -19.52
   },
   {
    "id": "en_tutor_457cb5b0_54",
@@ -6332,14 +6333,14 @@
   {
    "id": "en_child_2d505a99_4",
    "file": "en_child_2d505a99_4.m4a",
-   "seconds": 0.15,
-   "bytes": 2655,
-   "lufs": -18.9,
+   "seconds": 0.16,
+   "bytes": 2717,
+   "lufs": -20.5,
    "normType": "linear",
-   "compressorGainReductionDb": 0.0,
+   "compressorGainReductionDb": 0.93,
    "limiterGainReductionDb": 0.0,
    "paramsHash": "cb4e2aaa6137879e",
-   "reducedLinearTarget": -18.06
+   "reducedLinearTarget": -19.93
   },
   {
    "id": "en_child_bb357f55_4",
@@ -8174,14 +8175,14 @@
   {
    "id": "en_slow_ec0c35c4_1",
    "file": "en_slow_ec0c35c4_1.m4a",
-   "seconds": 0.52,
-   "bytes": 5294,
-   "lufs": -22.5,
+   "seconds": 0.56,
+   "bytes": 5557,
+   "lufs": -20.2,
    "normType": "linear",
-   "compressorGainReductionDb": 12.78,
+   "compressorGainReductionDb": 0.0,
    "limiterGainReductionDb": 0.0,
    "paramsHash": "cb4e2aaa6137879e",
-   "reducedLinearTarget": -22.15
+   "reducedLinearTarget": -19.85
   },
   {
    "id": "en_slow_f50c43ef_1",
@@ -8378,8 +8379,8 @@
    "id": "en_slow_348f1364_4",
    "file": "en_slow_348f1364_4.m4a",
    "seconds": 0.33,
-   "bytes": 3778,
-   "lufs": -17.6,
+   "bytes": 3962,
+   "lufs": -17.4,
    "normType": "linear",
    "compressorGainReductionDb": 0.0,
    "limiterGainReductionDb": 0.0,
@@ -8399,14 +8400,13 @@
   {
    "id": "en_slow_afad8963_4",
    "file": "en_slow_afad8963_4.m4a",
-   "seconds": 0.24,
-   "bytes": 3291,
-   "lufs": -19.1,
+   "seconds": 0.15,
+   "bytes": 2648,
+   "lufs": -16.9,
    "normType": "linear",
    "compressorGainReductionDb": 0.0,
    "limiterGainReductionDb": 0.0,
-   "paramsHash": "cb4e2aaa6137879e",
-   "reducedLinearTarget": -18.4
+   "paramsHash": "cb4e2aaa6137879e"
   },
   {
    "id": "en_slow_be565411_31",
@@ -8624,14 +8624,14 @@
   {
    "id": "en_child_6e121e4c_66",
    "file": "en_child_6e121e4c_66.m4a",
-   "seconds": 4.18,
-   "bytes": 37639,
-   "lufs": -17.6,
+   "seconds": 4.11,
+   "bytes": 36765,
+   "lufs": -19.5,
    "normType": "linear",
-   "compressorGainReductionDb": 0.0,
+   "compressorGainReductionDb": 1.1,
    "limiterGainReductionDb": 0.0,
    "paramsHash": "cb4e2aaa6137879e",
-   "reducedLinearTarget": -18.25
+   "reducedLinearTarget": -19.5
   },
   {
    "id": "en_child_394459ec_47",

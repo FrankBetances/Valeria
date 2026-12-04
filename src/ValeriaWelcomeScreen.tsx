@@ -13,7 +13,7 @@
 // ============================================================================
 import React, { useEffect, useRef } from 'react';
 import { Breathe } from './ui/motion';
-import { View, Text, Pressable, StyleSheet, Animated, Easing, StatusBar, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, View, Text, Pressable, StyleSheet, Animated, Easing, StatusBar, useWindowDimensions } from 'react-native';
 import { V } from './valeriaTheme';
 import { CatPixel } from './ValeriaCatPixel';
 import { BlockIcon } from './ValeriaBlockIcons';
@@ -38,38 +38,49 @@ export const ValeriaWelcomeScreen: React.FC<{ navigation: any }> = ({ navigation
   const content = useRef(new Animated.Value(0)).current; // texto y botones
 
   useEffect(() => {
-    // La mascota "salta" a escena con rebote elástico.
-    Animated.spring(intro, { toValue: 1, friction: 5, tension: 46, useNativeDriver: true }).start();
+    let active = true;
+    const handles: Animated.CompositeAnimation[] = [];
 
-    // El resto del contenido aparece justo después, deslizándose hacia arriba.
-    Animated.timing(content, {
+    const introAnim = Animated.spring(intro, { toValue: 1, friction: 5, tension: 46, useNativeDriver: true });
+    const contentAnim = Animated.timing(content, {
       toValue: 1, duration: 650, delay: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true,
-    }).start();
+    });
+    handles.push(introAnim, contentAnim);
+    introAnim.start();
+    contentAnim.start();
 
-    // Flotación con ligero balanceo, como si respirara.
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(float, { toValue: 1, duration: 1900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(float, { toValue: 0, duration: 1900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      ]),
-    ).start();
+    AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
+      if (!active || reduced) return;
 
-    // Cada pocos segundos, un pequeño salto de entusiasmo con squash & stretch.
-    Animated.loop(
-      Animated.sequence([
-        Animated.delay(3400),
-        Animated.timing(jump, { toValue: 1, duration: 300, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        Animated.timing(jump, { toValue: 0, duration: 420, easing: Easing.bounce, useNativeDriver: true }),
-      ]),
-    ).start();
+      const floatLoop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(float, { toValue: 1, duration: 1900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+          Animated.timing(float, { toValue: 0, duration: 1900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        ]),
+      );
+      const jumpLoop = Animated.loop(
+        Animated.sequence([
+          Animated.delay(3400),
+          Animated.timing(jump, { toValue: 1, duration: 300, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(jump, { toValue: 0, duration: 420, easing: Easing.bounce, useNativeDriver: true }),
+        ]),
+      );
+      const haloLoop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(halo, { toValue: 1, duration: 2200, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(halo, { toValue: 0, duration: 0, useNativeDriver: true }),
+        ]),
+      );
+      handles.push(floatLoop, jumpLoop, haloLoop);
+      floatLoop.start();
+      jumpLoop.start();
+      haloLoop.start();
+    }).catch(() => {});
 
-    // Halo que se expande y desvanece detrás de la mascota.
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(halo, { toValue: 1, duration: 2200, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        Animated.timing(halo, { toValue: 0, duration: 0, useNativeDriver: true }),
-      ]),
-    ).start();
+    return () => {
+      active = false;
+      handles.forEach((h) => h.stop());
+    };
   }, [intro, float, jump, halo, content]);
 
   const floatY = float.interpolate({ inputRange: [0, 1], outputRange: [0, -7] });

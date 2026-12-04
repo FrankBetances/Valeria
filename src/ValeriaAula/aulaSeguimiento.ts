@@ -224,3 +224,96 @@ export function textoQr(a: AulaTextos, d: InformeDatos): string {
   while (txt.length > MAX_QR_CHARS && n > 0) { n--; txt = armar(n); }
   return txt.length > MAX_QR_CHARS ? txt.slice(0, MAX_QR_CHARS) : txt;
 }
+
+const escapeHtml = (s: string): string =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+/**
+ * Informe imprimible autónomo en HTML (sin red ni scripts externos).
+ * Incluye únicamente alias, recuentos de sesión y apoyos observados.
+ */
+export function htmlInformeAula(a: AulaTextos, d: InformeDatos): string {
+  const titulo = escapeHtml(a.reportHtmlHeading(d.aula, fechaLarga(d.desde), fechaLarga(d.hasta)));
+  const rows = d.alumnos.map((al) => {
+    const r = al.resumen;
+    const ayuda = al.ayuda ? `${al.ayuda.nombre} (${al.ayuda.n})` : '—';
+    const acts = al.actividades.length ? al.actividades.slice(0, 6).join(', ') : '—';
+    return `<tr>
+      <td><strong>${escapeHtml(al.alias)}</strong></td>
+      <td>${r.sesiones}</td>
+      <td>${r.actividades}</td>
+      <td>${r.logrado} / ${r.conAyuda} / ${r.noLogrado}</td>
+      <td>${escapeHtml(ayuda)}</td>
+      <td>${escapeHtml(acts)}</td>
+    </tr>`;
+  }).join('\n');
+  const body = d.alumnos.length
+    ? `<table>
+  <thead>
+    <tr>
+      <th>${escapeHtml(a.reportHtmlColAlias)}</th>
+      <th>${escapeHtml(a.reportHtmlColSessions)}</th>
+      <th>${escapeHtml(a.reportHtmlColActivities)}</th>
+      <th>${escapeHtml(a.reportHtmlColResults)}</th>
+      <th>${escapeHtml(a.reportHtmlColHelp)}</th>
+      <th>${escapeHtml(a.reportHtmlColRecent)}</th>
+    </tr>
+  </thead>
+  <tbody>
+${rows}
+  </tbody>
+</table>`
+    : `<p>${escapeHtml(a.reportEmpty)}</p>`;
+
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>${titulo}</title>
+<style>
+  @page { size: A4; margin: 16mm; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #0b1220; background: #ffffff; margin: 0; padding: 24px; line-height: 1.45; }
+  h1 { font-size: 20px; margin: 0 0 6px; color: #005f5b; }
+  p.sub { font-size: 13px; color: #4b5563; margin: 0 0 18px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 13px; }
+  th, td { border: 1px solid #d1d5db; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #e6f9f8; color: #0b1220; font-weight: 700; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  footer { font-size: 12px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 10px; }
+</style>
+</head>
+<body>
+  <h1>${titulo}</h1>
+  <p class="sub">${escapeHtml(a.reportSub)}</p>
+  ${body}
+  <footer>${escapeHtml(a.reportFoot)}</footer>
+</body>
+</html>`;
+}
+
+/**
+ * Texto corto y cordial con 2–3 actividades trabajadas para proponer práctica
+ * tranquila en casa (libre de términos clínicos).
+ */
+export function textoPropuestaCasa(a: AulaTextos, d: InformeDatos): string {
+  const vistas = new Set<string>();
+  const top: string[] = [];
+  for (const al of d.alumnos) {
+    for (const act of al.actividades) {
+      if (!vistas.has(act)) {
+        vistas.add(act);
+        top.push(act);
+      }
+      if (top.length >= 3) break;
+    }
+    if (top.length >= 3) break;
+  }
+  if (top.length === 0) return a.homeNone;
+  const quien = d.alumnos.length === 1 ? d.alumnos[0].alias : d.aula;
+  return a.homeProposalText(quien, top.join(', '));
+}

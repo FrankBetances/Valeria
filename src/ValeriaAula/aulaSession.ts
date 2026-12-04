@@ -12,6 +12,7 @@
 // `readActivePatient`/`activeStudentPid` (flujo familiar) lo sustituyen por el
 // previo guardado. La lógica vive en `valeriaPatients.ts` para no crear ciclos.
 // ============================================================================
+import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '../valeriaTheme';
 import { readEncryptedJSON, writeEncryptedJSON } from '../valeriaCrypto';
@@ -20,8 +21,34 @@ import {
   saveActivePatient, setStudentTurnLive, restoreOrphanStudentProfile, restoreAulaLocale,
 } from '../valeriaPatients';
 import { withLock } from '../valeriaFollowUp';
-import type { Alumno } from './aulaTypes';
+import type { Alumno, Apoyo } from './aulaTypes';
 import { getLocale, setLocale, isLocale } from '../valeriaLocale';
+
+// ── Apoyos activos del turno en curso ───────────────────────────────────────
+// Solo en memoria mientras el docente lanza una actividad desde el aula; se
+// limpian al volver al hub de sesión o al salir con `endAulaSession()`. Fuera
+// del aula el array está siempre vacío (efecto cero para familias).
+let activeSupports: readonly Apoyo[] = [];
+const supportListeners = new Set<() => void>();
+const emitSupports = (): void => { supportListeners.forEach((fn) => fn()); };
+
+export function setActiveAulaSupports(apoyos: readonly Apoyo[] | null): void {
+  const next: readonly Apoyo[] = apoyos && apoyos.length ? [...new Set(apoyos)] : [];
+  if (next.length === activeSupports.length && next.every((v, i) => v === activeSupports[i])) return;
+  activeSupports = next;
+  emitSupports();
+}
+
+export const getActiveAulaSupports = (): readonly Apoyo[] => activeSupports;
+
+export const subscribeActiveAulaSupports = (fn: () => void): (() => void) => {
+  supportListeners.add(fn);
+  return () => { supportListeners.delete(fn); };
+};
+
+export function useActiveAulaSupports(): readonly Apoyo[] {
+  return useSyncExternalStore(subscribeActiveAulaSupports, getActiveAulaSupports, getActiveAulaSupports);
+}
 
 /**
  * Empieza el turno de `alumno`: guarda el perfil activo de la familia (solo la
@@ -41,6 +68,7 @@ export function beginStudentTurn(alumno: Alumno): Promise<boolean> {
     const { ok } = await saveActivePatient(perfil);
     if (ok) {
       setStudentTurnLive(true);
+      setActiveAulaSupports(alumno.apoyos);
       // El idioma de trabajo del alumno manda en sus ejercicios (como al elegir
       // un perfil familiar en ValeriaPatientSelectScreen). Se devuelve al salir.
       if (isLocale(alumno.lingua) && alumno.lingua !== getLocale()) {
@@ -55,6 +83,7 @@ export function beginStudentTurn(alumno: Alumno): Promise<boolean> {
 export function endAulaSession(): Promise<boolean> {
   return withLock(STORAGE_KEYS.aulaPerfilPrevio, async () => {
     setStudentTurnLive(false);
+    setActiveAulaSupports(null);
     const box = await readEncryptedJSON<PreviousProfileBox>(STORAGE_KEYS.aulaPerfilPrevio);
     await restoreAulaLocale(box);
     if (box && box.prev && typeof box.prev === 'object') {

@@ -27,6 +27,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Animated, Easing, Switch, GestureResponderEvent, BackHandler } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { V, STORAGE_KEYS } from './valeriaTheme';
+import { readEncryptedJSON, writeEncryptedJSON } from './valeriaCrypto';
 import { appendSessionHistory } from './valeriaPatients';
 import { ProUnlockPill, ProPinModal } from './ValeriaProPin';
 import { registerSession, SessionReward } from './valeriaGamification';
@@ -41,6 +42,7 @@ import {
   almostPhrase, noHearPhrase, togetherPhrase,
 } from './valeriaVoice';
 import { SpeakButton, TurnPhaseStrip } from './ValeriaVoiceUI';
+import { createSpeakChainer } from './valeriaSpeakChainer';
 import { FichaVisual } from './ValeriaPictograms';
 import { PairStage, TrialTrack, StageStep } from './ui/PairStage';
 import { ValeriaSessionBreakOverlay, pickSessionBreak, SessionBreak } from './ValeriaSessionBreakOverlay';
@@ -66,6 +68,8 @@ import { ValeriaAwardsSheet } from './ValeriaAwardsSheet';
 import { loadGame, GameState } from './valeriaGamification';
 import { FONT } from './ui/fonts';
 import { notify } from './ui/notify';
+import { useActiveAulaSupports } from './ValeriaAula/aulaSession';
+import { useMotorAccess } from './valeriaCalmMode';
 
 const TOTAL_TRIALS = 10;
 const SWAP_TRIALS = [3, 7];   // antes de estos ensayos (0-index): ¡Ahora mandas tú!
@@ -103,30 +107,6 @@ interface TrialRecord {
   stars: 1 | 2 | 3;
 }
 
-// Combina onDone/onError del TTS en un único "continuar" que solo dispara una
-// vez, con temporizador de rescate y pausa opcional encadenada, ambos
-// cancelables al desmontar.
-const createSpeakChainer = (timers: Set<ReturnType<typeof setTimeout>>, isMounted: () => boolean) =>
-  (fn: () => void, maxWaitMs = 15000, pauseMs = 0) => {
-    let fired = false;
-    const clear = (id: ReturnType<typeof setTimeout>) => { clearTimeout(id); timers.delete(id); };
-    const run = () => {
-      if (!isMounted()) return;
-      if (pauseMs > 0) {
-        const p = setTimeout(() => { timers.delete(p); if (isMounted()) fn(); }, pauseMs);
-        timers.add(p);
-      } else {
-        fn();
-      }
-    };
-    const timer = setTimeout(() => {
-      if (!fired) { fired = true; timers.delete(timer); if (isMounted()) fn(); }
-    }, maxWaitMs);
-    timers.add(timer);
-    const once = () => { if (!fired) { fired = true; clear(timer); run(); } };
-    return { onDone: once, onError: once };
-  };
-
 // ----------------------------------------------------------------------------
 // Sello doble: dos huellas en extremos opuestos que padre e hijo deben pulsar
 // A LA VEZ para avanzar. Alternativa accesible: mantener pulsada una huella 2 s.
@@ -138,6 +118,7 @@ const createSpeakChainer = (timers: Set<ReturnType<typeof setTimeout>>, isMounte
 // ----------------------------------------------------------------------------
 const DoubleSeal: React.FC<{ label: string; onUnlock: () => void }> = ({ label, onUnlock }) => {
   const t = useT();
+  const motor = useMotorAccess();
   const [touchCount, setTouchCount] = useState(0);
   const fired = useRef(false);
   const unlock = () => { if (!fired.current) { fired.current = true; onUnlock(); } };
@@ -152,8 +133,9 @@ const DoubleSeal: React.FC<{ label: string; onUnlock: () => void }> = ({ label, 
 
   const seal = (who: string) => (
     <Pressable
+      onPress={() => { if (motor) unlock(); }}
       onLongPress={unlock}
-      delayLongPress={2000}
+      delayLongPress={motor ? 700 : 2000}
       accessibilityRole="button"
       accessibilityLabel={t.pairs.sealA11y(who)}
       style={({ pressed }) => [s.sealBtn, (pressed || touchCount >= 2) && s.sealBtnOn]}
@@ -182,7 +164,7 @@ const DoubleSeal: React.FC<{ label: string; onUnlock: () => void }> = ({ label, 
         <Text style={s.sealPlus}>{t.pairs.sealPlus}</Text>
         {seal(t.pairs.sealChild)}
       </View>
-      <Text style={s.sealHint}>{t.pairs.sealHint}</Text>
+      <Text style={s.sealHint}>{motor ? t.pairs.sealMotorHint : t.pairs.sealHint}</Text>
     </View>
   );
 };
@@ -351,9 +333,12 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
   const [prescribed, setPrescribed] = useState<Record<string, boolean>>({});
   const [unlocked, setUnlocked] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
-  const [toast, setToast] = useState('');
   // PM-04: por defecto MANUAL — el micro no arranca solo tras la consigna.
   const [autoRecord, setAutoRecord] = useState(false);
+  const aulaSupports = useActiveAulaSupports();
+  const aulaPoint = aulaSupports.includes('respuesta_senalar');
+  const aulaHideChaos = aulaSupports.includes('pantalla_simple') || aulaSupports.includes('sin_ruido');
+  const aulaPicto = aulaSupports.includes('pictogramas');
   const [howOpen, setHowOpen] = useState(false);
   const [game, setGame] = useState<GameState | null>(null);
   const [awardsOpen, setAwardsOpen] = useState(false);
@@ -448,7 +433,6 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
   const togglePrescribed = (id: string) => {
     if (!unlocked) return;
     setPrescribed((prev) => ({ ...prev, [id]: !(prev[id] !== false) }));
-    setToast('');
   };
 
   const savePrescription = async () => {
@@ -473,7 +457,7 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
     setLivePrompt(spec);
     const cbs = afterSpeak(() => {
       if (!mounted.current) return;
-      if (!asrSupported()) { setStep('judge'); return; }
+      if (aulaPoint || !asrSupported()) { setStep('judge'); return; }
       if (autoRecord) laterTimer(() => listenNow(p), 400);
       else setStep('ready');
     });
@@ -579,7 +563,7 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
     setLivePrompt({ text, mode: 'child' });
     speakToChild(text, afterSpeak(() => {
       if (!mounted.current) return;
-      if (!asrSupported()) { setStep('judge'); return; }
+      if (aulaPoint || !asrSupported()) { setStep('judge'); return; }
       if (autoRecord) laterTimer(() => listenNow(p), 400);
       else setStep('ready');
     }));
@@ -624,11 +608,11 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
           : t.pairs.noteSubs(substitutions, res.length, corrections, p.errorLabel.toLowerCase()),
         completed: true,
       });
-      // Registro clínico por par: evolución del % de sustitución entre sesiones.
-      const rawPm = await AsyncStorage.getItem(STORAGE_KEYS.paresMinimos);
-      const pm = rawPm ? JSON.parse(rawPm) : [];
+      // Registro de contraste por par: evolución del % de sustitución entre sesiones (cifrado y acotado).
+      const pmRaw = await readEncryptedJSON<any[]>(STORAGE_KEYS.paresMinimos);
+      const pm = Array.isArray(pmRaw) ? pmRaw : [];
       pm.push({ date: d.toISOString(), pairId: p.id, phoneme: p.phoneme, trials: res });
-      await AsyncStorage.setItem(STORAGE_KEYS.paresMinimos, JSON.stringify(pm));
+      await writeEncryptedJSON(STORAGE_KEYS.paresMinimos, pm.slice(-500));
     } catch (e) { /* almacenamiento no disponible */ }
     try {
       const premio = await registerSession(avg, res.length);
@@ -706,12 +690,6 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
           kicker={t.hub.kickerPractice} icon="pairs" title={t.hub.pairsTitle}
           subtitle={unlocked ? t.pairs.editingOn : t.pairs.subtitlePick} />
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-          {!!toast && (
-            <View style={s.toast}>
-              <View style={s.toastCheck}><BlockIcon name="check" color="#ffffff" size={15} /></View>
-              <Text style={s.toastTxt}>{toast}</Text>
-            </View>
-          )}
           {/* La misma tira que el hub: el niño ve su nivel y su racha también
               desde la pantalla en la que se entra a practicar. */}
           <ValeriaGameStrip game={game} onPress={() => setAwardsOpen(true)} />
@@ -815,7 +793,7 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
         <ProPinModal
           open={pinOpen}
           onClose={() => setPinOpen(false)}
-          onUnlock={() => { setPinOpen(false); setUnlocked(true); notify('Modo profesional desbloqueado.'); }}
+          onUnlock={() => { setPinOpen(false); setUnlocked(true); notify(t.pro.unlockedNotify); }}
           subtitle={t.pairs.pinSubtitle}
         />
       </View>
@@ -919,6 +897,14 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
           onRepeat={() => { const s2 = trialPrompt(p, trialIdx, loc); setLivePrompt(s2); void playHomeOrFallback(p.target, () => speakToChild(s2.text)); }}
           repeatLabel={t.pairs.repeatPrompt}
         />
+
+        {(aulaPicto || aulaPoint) && (
+          <View style={s.dialectCard}>
+            <Text style={s.dialectTxt}>
+              {[aulaPicto ? t.aula.remindPicto : '', aulaPoint ? t.aula.remindPoint : ''].filter(Boolean).join(' · ')}
+            </Text>
+          </View>
+        )}
 
         <ValeriaCaregiverVoiceCard word={p.target} />
 
@@ -1047,15 +1033,17 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
         )}
 
         {/* ===== Panel del adulto · caos comunicativo (Fase 2) ===== */}
-        <ValeriaAdultChaosPanel
-          distractorOn={distractorOn}
-          onDistractorChange={setDistractorOn}
-          onLaunchPragmatic={() => setPragmaticOpen(true)}
-        />
+        {!aulaHideChaos && (
+          <ValeriaAdultChaosPanel
+            distractorOn={distractorOn}
+            onDistractorChange={setDistractorOn}
+            onLaunchPragmatic={() => setPragmaticOpen(true)}
+          />
+        )}
       </ScrollView>
 
       {/* Distractor periférico no interactivo: solo mientras el adulto lo tenga activo */}
-      {distractorOn && <ValeriaDistractorCat />}
+      {!aulaHideChaos && distractorOn && <ValeriaDistractorCat />}
 
       {/* Rotación de roles, pausa activa y quiebre (bloquean hasta completarse) */}
       {swapOpen && (

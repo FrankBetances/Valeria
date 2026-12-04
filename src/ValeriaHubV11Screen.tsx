@@ -284,9 +284,31 @@ export const ValeriaHubV11Screen: React.FC<{ navigation: any }> = ({ navigation 
               onOpenAwards={() => setAwardsOpen(true)}
               size={64}
             />
-            {!!thisWeek && (
+            {thisWeek ? (
               <View style={s.weekGap}>
-                <EstaSemanaCard data={thisWeek} onPress={() => navigation.navigate('FollowUp')} />
+                <EstaSemanaCard
+                  data={thisWeek}
+                  onPress={() => navigation.navigate('FollowUp')}
+                  onStartToday={() => navigation.navigate('HomeRoutine', { tab: 'today' })}
+                />
+              </View>
+            ) : (
+              <View style={s.weekGap}>
+                <Pressable
+                  onPress={() => navigation.navigate('HomeRoutine', { tab: 'today' })}
+                  accessibilityRole="button"
+                  accessibilityLabel={t.homeRoutine.title}
+                  style={s.academy}
+                >
+                  <View style={[s.academyIcon, { backgroundColor: V.color.primaryLight }]}>
+                    <BlockIcon name="sensory" color={V.color.primaryDark} size={22} />
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={s.academyTitle}>{t.homeRoutine.tabs.today}</Text>
+                    <Text style={s.academyMeta} numberOfLines={2}>{t.homeRoutine.subtitle}</Text>
+                  </View>
+                  <Text style={s.academyChev}>›</Text>
+                </Pressable>
               </View>
             )}
           </View>

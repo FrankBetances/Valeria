@@ -3,21 +3,23 @@
 import React, { useEffect } from 'react';
 import { ViewStyle, StyleProp } from 'react-native';
 import Animated, {
-  Easing, FadeInDown, ReduceMotion, useAnimatedProps, useAnimatedStyle, useReducedMotion,
+  Easing, FadeIn, ReduceMotion, useAnimatedProps, useAnimatedStyle, useReducedMotion,
   useSharedValue, withDelay, withRepeat, withSequence, withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
+import { useCalmMode } from '../valeriaCalmMode';
 
-/** Entrada en cascada: cada fila llega un poco después que la anterior. */
+/** Entrada en cascada: opacidad pura (sin desplazamiento vertical de layout en Android). */
 export const enterAt = (index = 0) =>
-  FadeInDown.delay(Math.min(index, 10) * 55).duration(380).reduceMotion(ReduceMotion.System);
+  FadeIn.delay(Math.min(index, 10) * 55).duration(320).reduceMotion(ReduceMotion.System);
 
 /** Respiración suave (Lúa en la cabecera): sube 3 px y vuelve, sin parar. */
 export const Breathe: React.FC<{ children: React.ReactNode; style?: StyleProp<ViewStyle> }> = ({ children, style }) => {
-  const reduced = useReducedMotion();
+  const calm = useCalmMode();
+  const reduced = useReducedMotion() || calm;
   const y = useSharedValue(0);
   useEffect(() => {
-    if (reduced) return;
+    if (reduced) { y.value = 0; return; }
     y.value = withRepeat(withSequence(
       withTiming(-3, { duration: 1400, easing: Easing.inOut(Easing.quad) }),
       withTiming(0, { duration: 1400, easing: Easing.inOut(Easing.quad) }),
@@ -33,7 +35,8 @@ const ACircle = Animated.createAnimatedComponent(Circle);
 export const ProgressRing: React.FC<{ size: number; stroke?: number; progress: number; color: string; track?: string; children?: React.ReactNode }> = ({
   size, stroke = 4, progress, color, track = 'rgba(0,0,0,0.08)', children,
 }) => {
-  const reduced = useReducedMotion();
+  const calm = useCalmMode();
+  const reduced = useReducedMotion() || calm;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const p = useSharedValue(reduced ? progress : 0);

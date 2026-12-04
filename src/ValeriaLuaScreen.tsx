@@ -44,7 +44,7 @@ export const ValeriaLuaScreen: React.FC<{ navigation: any }> = ({ navigation }) 
       <View style={[s.blob, { bottom: -50, right: -100, width: 280, height: 280, opacity: 0.08 }]} />
 
       <ScrollView
-        contentContainerStyle={[s.content, { paddingTop: insets.top + 24, paddingBottom: 108 }]}
+        contentContainerStyle={[s.content, { paddingTop: 24, paddingBottom: 108 }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={s.header}>

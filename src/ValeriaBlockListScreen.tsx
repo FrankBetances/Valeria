@@ -70,7 +70,6 @@ export const ValeriaBlockListScreen: React.FC<{ navigation: any; route: any }> =
   const [active, setActive] = useState<boolean[]>(new Array(list.length).fill(true));
   const [unlocked, setUnlocked] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-  const [toast, setToast] = useState('');
   const [usesHearingDevice, setUsesHearingDevice] = useState(false);
   const [refOpen, setRefOpen] = useState(false);
   const [game, setGame] = useState<GameState | null>(null);
@@ -108,7 +107,6 @@ export const ValeriaBlockListScreen: React.FC<{ navigation: any; route: any }> =
   const toggle = (i: number) => {
     if (!unlocked) return;
     setActive((prev) => { const n = [...prev]; n[i] = !n[i]; return n; });
-    setToast('');
   };
 
   // Solo escribe la clave de ESTE bloque.
@@ -159,13 +157,6 @@ export const ValeriaBlockListScreen: React.FC<{ navigation: any; route: any }> =
         {/* La misma tira que el hub: el niño ve su nivel y su racha también
             desde la pantalla en la que se entra a practicar. */}
         <ValeriaGameStrip game={game} onPress={() => setAwardsOpen(true)} />
-
-        {!!toast && (
-          <View style={s.toast}>
-            <View style={s.toastCheck}><BlockIcon name="check" color="#ffffff" size={15} /></View>
-            <Text style={s.toastTxt}>{toast}</Text>
-          </View>
-        )}
 
         {/* Sesión completa: encadena los prescritos del bloque en un solo plan. */}
         <View style={[s.sessionWrap, !prescribedIds.length && { opacity: 0.5 }]}>

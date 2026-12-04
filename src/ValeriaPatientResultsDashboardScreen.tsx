@@ -20,11 +20,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, Pressable, Share, StyleSheet, StatusBar } from 'react-native';
 import Svg, { Circle, Line, Polyline, Polygon, Text as SvgText } from 'react-native-svg';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { V, STORAGE_KEYS } from './valeriaTheme';
-import { readActivePatient, readSessionHistory, PatientRecord } from './valeriaPatients';
+import { readEncryptedJSON } from './valeriaCrypto';
+import {
+  readActivePatient, readPatientsList, readSessionHistory, readLingHistory, PatientRecord,
+} from './valeriaPatients';
+import { hydrateSensory, getSensorySnapshot } from './ValeriaSensory/sensoryStore';
 import { useT, UiStrings } from './i18n';
-import { loadGame, liveStreak, levelFor, levelName, levelProgress, xpToNext, BADGES, GameState } from './valeriaGamification';
+import { loadGame, liveStreak, levelFor, levelProgress, xpToNext, BADGES, GameState } from './valeriaGamification';
 import { PixelAward, streakTier } from './ValeriaPixelAwards';
 import { BlockIcon, BlockIconName } from './ValeriaBlockIcons';
 import { readArHistory, readSpeechHistory } from './valeriaTelemetry';
@@ -37,6 +40,8 @@ import { LineChart } from 'react-native-gifted-charts';
 // import logoWhite from '../../assets/valeria-logo-white.png';
 
 interface Sesion {
+  pid?: string;
+  area?: string;
   date: string;
   name: string;
   avg: number;       // 1.0 – 3.0 (estrellas)
@@ -50,6 +55,14 @@ interface Sesion {
   // único promedio las mezcla y esconde el caso más frecuente en clínica —el
   // niño entiende el par pero todavía no lo dice—, así que se guardan aparte.
   split?: { comprension: number | null; produccion: number | null };
+}
+
+interface LingRecord {
+  pid?: string;
+  date: string;
+  identificados: number;
+  detectados: number;
+  results: number[];
 }
 
 // Registro por ensayo de pares mínimos (escribe ValeriaMinimalPairsScreen).
@@ -97,9 +110,7 @@ const shortDate = (iso: string, months: string[]): string => {
 const META_SEMANAL = 5;
 
 
-// Línea de cabecera con el paciente ACTIVO (ficha de STORAGE_KEYS.registro).
-// Recibe el catálogo: la línea de paciente («Paciente sin ficha registrada»,
-// «NHC 1234») la lee el adulto, así que sigue al idioma de la interfaz.
+// Línea de cabecera con el perfil ACTIVO (ficha de STORAGE_KEYS.registro).
 const patientLineFrom = (p: PatientRecord | null, t: UiStrings): string => {
   if (!p || typeof p !== 'object') return t.results.noPatient;
   const nombre = typeof p.nombre === 'string' ? p.nombre.trim() : '';
@@ -107,13 +118,6 @@ const patientLineFrom = (p: PatientRecord | null, t: UiStrings): string => {
   if (!nombre && !nhc) return t.results.noPatient;
   return [nombre, nhc ? t.results.recordNumber(nhc) : ''].filter(Boolean).join(' · ');
 };
-
-// Historial de EJEMPLO mientras no hay sesiones reales guardadas. Las medias
-// son las de siempre; el texto sale del catálogo para que no se lea en
-// castellano con la interfaz en inglés.
-const AVGS_DEFECTO = [1.8, 2.0, 2.4, 2.5, 2.6];
-const historialDefecto = (t: UiStrings): Sesion[] =>
-  t.results.demoHistory().map((d, i) => ({ ...d, avg: AVGS_DEFECTO[i], completed: true }));
 
 /* Geometría del gráfico de línea */
 const CHART = { W: 320, H: 178, padL: 32, padR: 12, padT: 14, padB: 36, yMin: 1, yMax: 3 };
@@ -131,11 +135,14 @@ const starString = (avg: number): string => {
 
 export const ValeriaPatientResultsDashboardScreen: React.FC<{ navigation?: any }> = ({ navigation }) => {
   const t = useT();
-  const [sesiones, setSesiones] = useState<Sesion[]>(() => historialDefecto(t));
+  const [sesiones, setSesiones] = useState<Sesion[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [game, setGame] = useState<GameState | null>(null);
   const [pmSesiones, setPmSesiones] = useState<PmSession[]>([]);
   const [pmFonema, setPmFonema] = useState('');
   const [patientLine, setPatientLine] = useState('');
+  const [sensoryStats, setSensoryStats] = useState<{ sessions: number; xp: number }>({ sessions: 0, xp: 0 });
+  const [latestLing, setLatestLing] = useState<LingRecord | null>(null);
   // Realidad Aumentada: los ensayos viven en el log cifrado de telemetría, no
   // en una clave suelta de AsyncStorage. valeriaTelemetry es su única puerta.
   const [arTrials, setArTrials] = useState<ArTrial[]>([]);
@@ -149,25 +156,48 @@ export const ValeriaPatientResultsDashboardScreen: React.FC<{ navigation?: any }
 
   useEffect(() => {
     (async () => {
+      let activePid: string | undefined;
+      let isSingleProfile = true;
       try {
-        setPatientLine(patientLineFrom(await readActivePatient(), t));
+        const [active, list] = await Promise.all([readActivePatient(), readPatientsList()]);
+        activePid = typeof active?.pid === 'string' ? active.pid : undefined;
+        isSingleProfile = list.length <= 1;
+        setPatientLine(patientLineFrom(active, t));
       } catch (e) { /* ficha no disponible: queda el rótulo por defecto */ }
       try {
         const guardado = await readSessionHistory<Sesion>();
-        if (Array.isArray(guardado) && guardado.length) setSesiones(guardado);
+        if (Array.isArray(guardado) && guardado.length) {
+          const filtered = activePid
+            ? guardado.filter((s) => s.pid === activePid || (!s.pid && isSingleProfile))
+            : guardado;
+          setSesiones(filtered);
+        }
       } catch (e) {
         console.warn('Error al cargar el historial:', e);
+      } finally {
+        setLoaded(true);
       }
       try {
-        const rawPm = await AsyncStorage.getItem(STORAGE_KEYS.paresMinimos);
-        if (rawPm) {
-          const pm = JSON.parse(rawPm);
-          if (Array.isArray(pm) && pm.length) {
-            setPmSesiones(pm);
-            setPmFonema((prev) => prev || pm[pm.length - 1].phoneme); // el más reciente
-          }
+        const pm = await readEncryptedJSON<PmSession[]>(STORAGE_KEYS.paresMinimos);
+        if (Array.isArray(pm) && pm.length) {
+          setPmSesiones(pm);
+          setPmFonema((prev) => prev || pm[pm.length - 1].phoneme); // el más reciente
         }
       } catch (e) { /* registro de pares no disponible */ }
+      try {
+        await hydrateSensory();
+        const snap = getSensorySnapshot();
+        if (snap.sessionsCount > 0) setSensoryStats({ sessions: snap.sessionsCount, xp: snap.xp });
+      } catch (e) { /* sensorial no disponible */ }
+      try {
+        const lingAll = await readLingHistory<LingRecord>();
+        if (Array.isArray(lingAll) && lingAll.length) {
+          const lingFiltered = activePid
+            ? lingAll.filter((l) => l.pid === activePid || (!l.pid && isSingleProfile))
+            : lingAll;
+          if (lingFiltered.length) setLatestLing(lingFiltered[lingFiltered.length - 1]);
+        }
+      } catch (e) { /* ling no disponible */ }
       try {
         const ar = await readArHistory();
         if (ar.trials.length) {
@@ -301,20 +331,27 @@ export const ValeriaPatientResultsDashboardScreen: React.FC<{ navigation?: any }
     return { pts, line, area, trend };
   }, [pmSesiones, pmFonema]);
 
+  const writingSessions = useMemo(
+    () => sesiones.filter((s) => s.area === 'escritura' || /Pizarra|Magic Board|Pissarra/i.test(s.name)).length,
+    [sesiones],
+  );
+
   const compartir = async () => {
-    const lineas = sesiones
-      .map((s) => {
-        const resp = (s.responses ?? [])
-          .map((r) => t.results.shareResponse(r.code, r.text))
-          .join('');
-        // ES-12: en las cápsulas de contraste el promedio único mezcla dos
-        // habilidades. El informe que se comparte con el logopeda las separa.
-        const split = s.split
-          ? t.results.shareSplit(s.split.comprension?.toFixed(1) ?? '–', s.split.produccion?.toFixed(1) ?? '–')
-          : '';
-        return t.results.shareSessionLine(s.date, s.name, s.avg.toFixed(1), starString(s.avg), split, resp);
-      })
-      .join('\n');
+    const lineas = sesiones.length
+      ? sesiones
+          .map((s) => {
+            const resp = (s.responses ?? [])
+              .map((r) => t.results.shareResponse(r.code, r.text))
+              .join('');
+            // ES-12: en las cápsulas de contraste el promedio único mezcla dos
+            // habilidades. El informe que se comparte con el logopeda las separa.
+            const split = s.split
+              ? t.results.shareSplit(s.split.comprension?.toFixed(1) ?? '–', s.split.produccion?.toFixed(1) ?? '–')
+              : '';
+            return t.results.shareSessionLine(s.date, s.name, s.avg.toFixed(1), starString(s.avg), split, resp);
+          })
+          .join('\n')
+      : t.results.emptyHistoryLine;
     const pmLineas = pmFonemas
       .map((f) => {
         const ss = pmSesiones.filter((s) => s.phoneme === f);
@@ -441,7 +478,21 @@ export const ValeriaPatientResultsDashboardScreen: React.FC<{ navigation?: any }
           </Reanimated.View>
         )}
 
+        {/* ESTADO VACÍO (sin datos de demostración ficticios) */}
+        {loaded && sesiones.length === 0 && (
+          <Reanimated.View entering={enterAt(1)}>
+          <View style={st.card}>
+            <View style={st.cardHeader}>
+              <View style={st.chip}><BlockIcon name="chart" color={V.color.primaryDark} size={17} /></View>
+              <Text style={st.cardTitle}>{t.results.emptyTitle}</Text>
+            </View>
+            <Text style={[st.evoSub, { marginTop: 10, marginBottom: 0 }]}>{t.results.emptySub}</Text>
+          </View>
+          </Reanimated.View>
+        )}
+
         {/* ADHERENCIA SEMANAL */}
+        {sesiones.length > 0 && (
         <Reanimated.View entering={enterAt(1)}>
         <View style={st.card}>
           <View style={st.cardHeader}>
@@ -485,13 +536,15 @@ export const ValeriaPatientResultsDashboardScreen: React.FC<{ navigation?: any }
           </View>
         </View>
         </Reanimated.View>
+        )}
 
         {/* EVOLUCIÓN POR ESTRELLAS */}
+        {sesiones.length > 0 && (
         <Reanimated.View entering={enterAt(2)}>
         <View style={st.card}>
           <View style={st.evoHeader}>
             <View style={st.cardHeader}>
-              <View style={st.chip}><Text style={st.chipIcon}>⭐</Text></View>
+              <View style={st.chip}><BlockIcon name="level" color={V.color.primaryDark} size={17} /></View>
               <Text style={st.cardTitle}>{t.results.evolutionTitle}</Text>
             </View>
             <View style={st.trendPill}><Text style={st.trendText}>{trendLabel}</Text></View>
@@ -500,22 +553,63 @@ export const ValeriaPatientResultsDashboardScreen: React.FC<{ navigation?: any }
 
           {/* Evolución con react-native-gifted-charts (MIT): área curva, puntos con
               su valor y animación al cargar. Misma escala de 1 a 3 estrellas. */}
-          <LineChart
-            data={puntos.map((p) => ({ value: Number(p.val), label: p.date, dataPointText: p.val }))}
-            areaChart curved isAnimated animationDuration={700}
-            maxValue={3} noOfSections={3} yAxisLabelSuffix="★"
-            color={V.color.primary} thickness={3}
-            startFillColor={V.color.primary} endFillColor={V.color.primary}
-            startOpacity={0.25} endOpacity={0.02}
-            dataPointsColor={V.color.primary} dataPointsRadius={5}
-            textColor1={V.color.textPrimary} textFontSize={12} textShiftY={-8} textShiftX={-6}
-            xAxisLabelTextStyle={{ color: V.color.textSecondary, fontSize: 11 }}
-            yAxisTextStyle={{ color: V.color.textSecondary, fontSize: 11 }}
-            rulesColor={V.color.border} xAxisColor={V.color.border} yAxisColor="transparent"
-            initialSpacing={18} spacing={56} height={150} adjustToWidth
-          />
+          {puntos.length > 0 ? (
+            <LineChart
+              data={puntos.map((p) => ({ value: Number(p.val), label: p.date, dataPointText: p.val }))}
+              areaChart curved isAnimated animationDuration={700}
+              maxValue={3} noOfSections={3} yAxisLabelSuffix="★"
+              color={V.color.primary} thickness={3}
+              startFillColor={V.color.primary} endFillColor={V.color.primary}
+              startOpacity={0.25} endOpacity={0.02}
+              dataPointsColor={V.color.primary} dataPointsRadius={5}
+              textColor1={V.color.textPrimary} textFontSize={12} textShiftY={-8} textShiftX={-6}
+              xAxisLabelTextStyle={{ color: V.color.textSecondary, fontSize: 11 }}
+              yAxisTextStyle={{ color: V.color.textSecondary, fontSize: 11 }}
+              rulesColor={V.color.border} xAxisColor={V.color.border} yAxisColor="transparent"
+              initialSpacing={18} spacing={56} height={150} adjustToWidth
+            />
+          ) : null}
         </View>
         </Reanimated.View>
+        )}
+
+        {/* OTRAS ÁREAS PRACTICADAS (Sensorial, Pizarra, Test de Ling) */}
+        {(sensoryStats.sessions > 0 || writingSessions > 0 || latestLing !== null) && (
+          <Reanimated.View entering={enterAt(2)}>
+          <View style={st.card}>
+            <View style={st.cardHeader}>
+              <View style={st.chip}><BlockIcon name="sensory" color={V.color.primaryDark} size={17} /></View>
+              <Text style={st.cardTitle}>{t.results.extraModulesTitle}</Text>
+            </View>
+            <View style={st.extraList}>
+              {sensoryStats.sessions > 0 && (
+                <View style={st.extraRow}>
+                  <BlockIcon name="sensory" color={V.color.primaryDark} size={16} />
+                  <Text style={st.extraTxt}>{t.results.sensorySummary(sensoryStats.sessions, sensoryStats.xp)}</Text>
+                </View>
+              )}
+              {writingSessions > 0 && (
+                <View style={st.extraRow}>
+                  <BlockIcon name="pencil" color={V.color.primaryDark} size={16} />
+                  <Text style={st.extraTxt}>{t.results.writingSummary(writingSessions)}</Text>
+                </View>
+              )}
+              {latestLing && (
+                <View style={st.extraRow}>
+                  <BlockIcon name="hearing" color={V.color.primaryDark} size={16} />
+                  <Text style={st.extraTxt}>
+                    {t.results.lingSummary(
+                      latestLing.identificados,
+                      latestLing.detectados,
+                      shortDate(latestLing.date, t.ling.months.split(' ')) || latestLing.date.slice(0, 10),
+                    )}
+                  </Text>
+                </View>
+              )}
+            </View>
+          </View>
+          </Reanimated.View>
+        )}
 
         {/* PARES MÍNIMOS · % DE SUSTITUCIÓN POR FONEMA */}
         {pmFonemas.length > 0 && (
@@ -727,10 +821,12 @@ export const ValeriaPatientResultsDashboardScreen: React.FC<{ navigation?: any }
         )}
 
         {/* HISTORIAL DE SESIONES */}
-        <View style={st.summaryRow}>
-          <Text style={st.summaryLabel}>{t.results.historyLabel}</Text>
-          <Text style={st.summaryCount}>{t.results.historyCount(sesiones.length)}</Text>
-        </View>
+        {sesiones.length > 0 && (
+          <View style={st.summaryRow}>
+            <Text style={st.summaryLabel}>{t.results.historyLabel}</Text>
+            <Text style={st.summaryCount}>{t.results.historyCount(sesiones.length)}</Text>
+          </View>
+        )}
 
         {historial.map((s, i) => (
           <View key={`${s.date}-${i}`} style={st.histCard}>
@@ -965,6 +1061,9 @@ const st = StyleSheet.create({
   ghostText: { fontFamily: FONT.bodyBlack,color: V.color.primaryDark, fontSize: 14.5 },
 
   footNote: { fontFamily: FONT.bodyBlack,textAlign: 'center', color: V.color.textMuted, fontSize: 11.5, marginTop: 14, paddingHorizontal: 14 },
+  extraList: { marginTop: 12, gap: 9 },
+  extraRow: { flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: '#f7fafa', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: '#eef3f3' },
+  extraTxt: { fontFamily: FONT.bodyBold, fontSize: 13.5, color: V.color.textPrimary, flexShrink: 1 },
 });
 
 export default ValeriaPatientResultsDashboardScreen;

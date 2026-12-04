@@ -26,6 +26,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Animated, Easing, Switch, BackHandler } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { V, STORAGE_KEYS } from './valeriaTheme';
+import { readEncryptedJSON, writeEncryptedJSON } from './valeriaCrypto';
+import { useActiveTimeMonitor } from './valeriaActiveTimeMonitor';
 import { appendSessionHistory } from './valeriaPatients';
 import { useT, UiStrings } from './i18n';
 import { ProUnlockPill, ProPinModal } from './ValeriaProPin';
@@ -41,6 +43,7 @@ import {
   praisePhrase, almostPhrase, noHearPhrase, togetherPhrase,
 } from './valeriaVoice';
 import { SpeakButton, TurnPhaseStrip } from './ValeriaVoiceUI';
+import { createSpeakChainer } from './valeriaSpeakChainer';
 import { FichaVisual } from './ValeriaPictograms';
 import {
   DifficultyLevel,
@@ -59,6 +62,7 @@ import { ValeriaAwardsSheet } from './ValeriaAwardsSheet';
 import { loadGame, GameState } from './valeriaGamification';
 import { FONT } from './ui/fonts';
 import { notify } from './ui/notify';
+import { useActiveAulaSupports } from './ValeriaAula/aulaSession';
 
 // Un "paso" genérico: la unidad que el reproductor sabe locutar y evaluar.
 // Escenarios, progresiones y contrastes se aplanan a esta forma común.
@@ -226,30 +230,8 @@ interface StepRecord { stars: 1 | 2 | 3; heard: string; mode: 'comprension' | 'p
 // reintento y modelo lento también deben verse reflejados).
 interface LivePrompt { text: string; mode: 'child' | 'slowPhrase'; }
 
-// Combina onDone/onError del TTS en un único "continuar" con rescate temporal
-// y pausa opcional encadenada, ambos cancelables al desmontar.
-const createSpeakChainer = (timers: Set<ReturnType<typeof setTimeout>>, isMounted: () => boolean) =>
-  (fn: () => void, maxWaitMs = 15000, pauseMs = 0) => {
-    let fired = false;
-    const clear = (id: ReturnType<typeof setTimeout>) => { clearTimeout(id); timers.delete(id); };
-    const run = () => {
-      if (!isMounted()) return;
-      if (pauseMs > 0) {
-        const p = setTimeout(() => { timers.delete(p); if (isMounted()) fn(); }, pauseMs);
-        timers.add(p);
-      } else {
-        fn();
-      }
-    };
-    const timer = setTimeout(() => {
-      if (!fired) { fired = true; timers.delete(timer); if (isMounted()) fn(); }
-    }, maxWaitMs);
-    timers.add(timer);
-    const once = () => { if (!fired) { fired = true; clear(timer); run(); } };
-    return { onDone: once, onError: once };
-  };
-
 export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+  useActiveTimeMonitor(true);
   const t = useT();
   // Banco de la variedad activa (fijado al montar, como en Pares Mínimos):
   // es/gl usan el base; es-DO el dominicano (léxico local + registro caribeño).
@@ -290,6 +272,9 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
   const [setupRevisit, setSetupRevisit] = useState(false);
   // PM-04/ES-03: por defecto MANUAL — nada suena ni escucha solo.
   const [autoRecord, setAutoRecord] = useState(false);
+  const aulaSupports = useActiveAulaSupports();
+  const aulaPoint = aulaSupports.includes('respuesta_senalar');
+  const aulaPicto = aulaSupports.includes('pictogramas');
   const [howOpen, setHowOpen] = useState(false);
   const [game, setGame] = useState<GameState | null>(null);
   const [awardsOpen, setAwardsOpen] = useState(false);
@@ -301,7 +286,6 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
   const [maxLevel, setMaxLevel] = useState<DifficultyLevel>(3);
   const [unlocked, setUnlocked] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
-  const [toast, setToast] = useState('');
 
   const attemptsRef = useRef(0);
   const listeningRef = useRef(false);
@@ -381,17 +365,17 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
   }, [listening, pulse]);
 
   // ---------------------------------------------------- prescripción (PIN) --
-  const TOTAL_ACTIVITIES = bank.scenarios.length + bank.sequences.length + bank.capsules.length;
+  const TOTAL_ACTIVITIES = bank.scenarios.length + bank.categories.length + bank.sequences.length + bank.capsules.length;
   const isPrescribed = (id: string) => prescribed[id] !== false;
   const activeCount =
     bank.scenarios.filter((x) => isPrescribed(x.id)).length +
+    bank.categories.filter((x) => isPrescribed(x.id)).length +
     bank.sequences.filter((x) => isPrescribed(x.id)).length +
     bank.capsules.filter((x) => isPrescribed(x.id)).length;
 
   const togglePrescribed = (id: string) => {
     if (!unlocked) return;
     setPrescribed((prev) => ({ ...prev, [id]: !(prev[id] !== false) }));
-    setToast('');
   };
 
   const savePrescription = async () => {
@@ -436,7 +420,7 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
       }
       // Comprensión: no hay micrófono, el niño responde tocando una imagen.
       if (st.mode === 'comprension') { setPickLeftFirst(Math.random() < 0.5); setState('seleccion'); return; }
-      if (!asrSupported()) { setState('judge'); return; }
+      if (aulaPoint || !asrSupported()) { setState('judge'); return; }
       if (autoRecord) laterTimer(() => listenNow(sess, idx), 400);
       else setState('ready');
     });
@@ -617,7 +601,7 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
     setLivePrompt({ text, mode: 'child' });
     speakToChild(text, afterSpeak(() => {
       if (!mounted.current) return;
-      if (!asrSupported()) { setState('judge'); return; }
+      if (aulaPoint || !asrSupported()) { setState('judge'); return; }
       if (autoRecord) laterTimer(() => listenNow(session, stepIdx), 400);
       else setState('ready');
     }));
@@ -640,7 +624,13 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
     const avg = res.reduce((a, r) => a + r.stars, 0) / (res.length || 1);
     try {
       const d = new Date();
-      const kindLbl = sess.kind === 'scenario' ? t.semantic.kindScenario : sess.kind === 'sequence' ? t.semantic.kindSequence : t.semantic.kindContrast;
+      const kindLbl = sess.kind === 'scenario'
+        ? t.semantic.kindScenario
+        : sess.kind === 'category'
+          ? t.semantic.kindCategory
+          : sess.kind === 'sequence'
+            ? t.semantic.kindSequence
+            : t.semantic.kindContrast;
       // ES-12: en los contrastes la nota separa lo que el niño COMPRENDE de lo
       // que PRODUCE. Son dos habilidades distintas y mezclarlas en una sola
       // media oculta el caso típico: entiende el par pero aún no lo dice.
@@ -661,10 +651,10 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
         // de tener que interpretar una frase.
         ...(comp.length ? { split: { comprension: mediaNum(comp), produccion: mediaNum(prod) } } : {}),
       });
-      const rawSe = await AsyncStorage.getItem(STORAGE_KEYS.expansionSemantica);
-      const se = rawSe ? JSON.parse(rawSe) : [];
+      const seRaw = await readEncryptedJSON<any[]>(STORAGE_KEYS.expansionSemantica);
+      const se = Array.isArray(seRaw) ? seRaw : [];
       se.push({ date: d.toISOString(), kind: sess.kind, title: sess.title, steps: res });
-      await AsyncStorage.setItem(STORAGE_KEYS.expansionSemantica, JSON.stringify(se));
+      await writeEncryptedJSON(STORAGE_KEYS.expansionSemantica, se.slice(-500));
     } catch (e) { /* almacenamiento no disponible */ }
     try {
       const premio = await registerSession(avg, res.length);
@@ -736,12 +726,6 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
         </ScreenHeader>
 
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-          {!!toast && (
-            <View style={s.toast}>
-              <View style={s.toastCheck}><BlockIcon name="check" color="#ffffff" size={15} /></View>
-              <Text style={s.toastTxt}>{toast}</Text>
-            </View>
-          )}
           <ValeriaGameStrip game={game} onPress={() => setAwardsOpen(true)} />
 
           {/* Ficha del método, PLEGADA: eran ocho líneas de prosa para el
@@ -892,7 +876,7 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
         <ProPinModal
           open={pinOpen}
           onClose={() => setPinOpen(false)}
-          onUnlock={() => { setPinOpen(false); setUnlocked(true); notify('Modo profesional desbloqueado.'); }}
+          onUnlock={() => { setPinOpen(false); setUnlocked(true); notify(t.pro.unlockedNotify); }}
           subtitle={t.semantic.pinSubtitle}
         />
       </View>
@@ -1063,6 +1047,14 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
           <BlockIcon name="material" color={V.color.textSecondary} size={15} />
           <Text style={s.reviewSetupTxt}>{t.semantic.reviewSetup}</Text>
         </Pressable>
+
+        {(aulaPicto || aulaPoint) && (
+          <View style={s.autoRecordRow}>
+            <Text style={s.autoRecordSub}>
+              {[aulaPicto ? t.aula.remindPicto : '', aulaPoint ? t.aula.remindPoint : ''].filter(Boolean).join(' · ')}
+            </Text>
+          </View>
+        )}
 
         {/* ===== Estado del paso ===== */}
         {state === 'idle' && (

@@ -67,9 +67,9 @@ dislexia o TEA. Nombrar la condición sirve para encontrar el contenido; no es u
 
 El seguimiento funciona en los dos sentidos y sin servidor: del profesional a la familia va el **pase de consulta** y de la familia al profesional, el **informe de seguimiento**, ambos cifrados y firmados para un vínculo que se crea una sola vez escaneando el QR de la familia. El formato de cada código está en [docs/formato-codigos-valeria.md](docs/formato-codigos-valeria.md).
 
-- **Cartera del profesional** («Soy profesional · Cartera» en la Bienvenida, con el PIN profesional): un aparato, perfiles sin límite, de cada uno solo el alias y la edad. El profesional añade un perfil escaneando el QR de la familia (sin ficha ni perfil activo en su aparato) o lo añade sin vincular y vincula después. La lista pone primero a quien necesita atención y muestra el último informe, el porcentaje de la última semana completa y la próxima revisión; cada perfil trae la pauta, el gráfico de hecho frente a recomendado, las notas de la familia y el historial de pases.
-- **Pase de consulta** (`VALERIA-PASE1:`): un solo código con los módulos y las veces por semana, la fecha de revisión y una nota para la familia. La primera vez, la familia acepta al profesional (nombre, profesión y centro) antes de guardar nada. Con él aparece en el Hub la tarjeta **«Esta semana te toca»**.
-- **Informe de seguimiento** (`VALERIA-INFORME1:`): lo hecho frente a lo recomendado por semana y módulo, una nota de la familia y las notas leídas. El profesional lo escanea en su cartera sin elegir antes el perfil.
+- **Cartera del profesional** («Soy profesional · Cartera» en la Bienvenida, con el PIN profesional): un aparato, perfiles sin límite, de cada uno solo el alias y la edad. El profesional añade un perfil escaneando el QR de la familia (sin ficha ni perfil activo en su aparato) o lo añade sin vincular y vincula después. Incluye **5 plantillas de pauta** integradas y plantillas propias cifradas, **notas privadas de consulta** cifradas en el propio dispositivo y exportación directa de **informe HTML** desde la cartera.
+- **Pase de consulta** (`VALERIA-PASE1:`): un solo código con los módulos y las veces por semana, la fecha de revisión y una nota para la familia. La primera vez, la familia acepta al profesional (nombre, profesión y centro) antes de guardar nada. Con él aparece en el Hub la tarjeta **«Esta semana te toca»**, desde la que puede lanzarse la **rutina de hoy** (2–3 bloques pendientes seguidos) o convertirse en pasos de aula sin datos personales.
+- **Informe de seguimiento** (`VALERIA-INFORME1:`): lo hecho frente a lo recomendado por semana y módulo, resumen compacto de retos y Ling cuando cabe en el QR (máx. 950 caracteres), una nota de la familia y las notas leídas. El profesional lo escanea en su cartera sin elegir antes el perfil.
 - **Frecuencia recomendada:** el profesional fija cuántas sesiones por semana de cada una de las 12 áreas (incluidas Escritura, Aventuras con Lúa, Realidad Aumentada, Cápsulas TPR y Retos STEAM) y puede enviarlas firmadas con `VALERIA-PAUTA2:`.
 - **Hecho frente a recomendado:** cada sesión terminada se registra sola; la pantalla lo muestra esta semana y en las ocho últimas, y los recordatorios diarios enlazan directamente con las áreas pendientes.
 - **Notas y vínculo cifrados entre aparatos:** en consulta, familia y profesional se vinculan con un QR (`VALERIA-VINCULO1:`), el mismo de la cartera; las notas (`VALERIA-NOTA2:`) y acuses de lectura (`VALERIA-LEIDO2:`) viajan cifrados y firmados. Canal asíncrono, sin triaje; no es para urgencias.
@@ -77,21 +77,28 @@ El seguimiento funciona en los dos sentidos y sin servidor: del profesional a la
 - **Copia cifrada de perfil (`.valeria`):** exportación e importación local protegida por frase secreta para cambiar de dispositivo sin nube.
 - **Un PIN por profesional:** el mismo abre la edición profesional, Seguimiento y la cartera; sin PIN maestro; cada profesional entra con el suyo (con bloqueo progresivo tras intentos fallidos). En modo familia solo se ve lo recomendado.
 
+### Práctica en casa y rutinas sin pantalla
+
+- **Rutina de hoy (5–10 min):** desde «Esta semana te toca» o desde el acceso familiar del Hub se encadenan de 2 a 3 actividades pendientes con una cápsula TPR intermedia.
+- **Micro-retos cotidianos sin pantalla:** 24 tarjetas de 3 minutos para baño, merienda, paseo, cuento y juego libre (en castellano, galego, català e English), con registro cifrado local de constancia semanal (`@valeria_micro_retos_v1`).
+- **Voz de casa ampliada y fichas imprimibles A4:** el cuidador puede grabar palabras modelo también para el vocabulario del reproductor y los cuentos de Lúa, e imprimir o compartir desde el móvil fichas A4 de memorama, secuencias visuales y pautas Montessori (`b/d`, `p/q`).
+
 ### Modo aula
 
 Para maestras y maestros de educación especial (PT, AL, aula TEA o específica) que trabajan con varios alumnos en un mismo aparato. Usa los mismos ejercicios de la app y añade lo que pide un aula:
 
-- **Alumnos con alias:** sin nombre real ni datos de salud; cada uno con su avatar, su lengua de trabajo (se aplica a sus ejercicios y a la voz de Lúa) y apoyos opcionales como «sin ruido» o «pantalla simple».
-- **Plan de sesión y rutinas:** de 3 a 6 actividades, por turnos en una tableta, en pizarra proyectada o en un rincón autónomo bloqueado con el PIN del docente.
+- **Alumnos con alias y apoyos:** sin nombre real ni datos de salud; cada uno con su avatar, su lengua de trabajo (se aplica a sus ejercicios y a la voz de Lúa) y apoyos opcionales como «sin ruido», «pantalla simple», **Modo Calma** (sin estímulos sonoros bruscos ni efectos superfluos) o **Acceso Motor** (filtrado anti-rebote en las respuestas).
+- **Plan de sesión, plantillas y Cédulas Especiales:** plantillas de sesión en 1 toque (3 a 6 pasos, o importadas desde un `VALERIA-PASE1:` sin datos personales), **Cédulas Especiales de anticipación** («Primero → Después», 6 guías integradas en 4 idiomas más cédulas propias cifradas) y modos por turnos, pizarra proyectada o rincón autónomo bajo PIN del docente.
 - **Agenda visual y registro de ayudas:** tira «primero → después» con temporizador de transición, y al terminar cada actividad un registro de un toque (logrado, con ayuda o no logrado, y qué ayuda: física, modelado, gestual, verbal o visual).
 - **Seguimiento:** curva de ayudas por alumno, panel del grupo, informe con QR y una nota para la familia que el docente comparte.
 
 ## Privacidad
 
 - **No hay servidor, ni cuentas, ni SDK de terceros.** La app no hace llamadas de red propias; en Android usa la API Play Age Signals exclusivamente en memoria al arrancar para comprobar el acompañamiento adulto.
-- Perfiles, sesiones, notas, consentimientos y grabaciones opcionales de **Voz de casa** se guardan **cifrados en el aparato** (`XChaCha20-Poly1305`) y desaparecen al desinstalar (o al retirar el consentimiento en el caso de la voz del cuidador).
+- Perfiles, sesiones, notas, consentimientos, micro-retos en casa (`@valeria_micro_retos_v1`), cédulas de anticipación (`@valeria_aula_cedulas`), plantillas y notas privadas de cartera (`@valeria_cartera_plantillas_v1`, `@valeria_cartera_notas_v1`), y grabaciones opcionales de **Voz de casa** se guardan **cifrados en el aparato** (`XChaCha20-Poly1305`) y desaparecen al desinstalar (o al retirar el consentimiento en el caso de la voz del cuidador).
+- Las preferencias de accesibilidad (**Modo Calma** `@valeria_calm_mode` y **Acceso Motor** `@valeria_motor_access`) viven únicamente en el almacenamiento local del dispositivo.
 - **No se guarda ni se envía audio del niño ni imagen de cámara**: el reconocimiento de voz se procesa en el turno y se descarta; la cámara de RA solo produce números y funciona únicamente en primer plano.
-- En la **cartera del profesional** solo se guardan el alias y la edad de cada perfil (ni nombre completo, ni fecha de nacimiento, ni contacto, ni patología), más la pauta, los informes recibidos y la clave del vínculo; todo cifrado en su aparato, que se borra con «Quitar de la cartera» o al borrar los datos de la app.
+- En la **cartera del profesional** solo se guardan el alias y la edad de cada perfil (ni nombre completo, ni fecha de nacimiento, ni contacto, ni patología), más la pauta, sus plantillas, sus notas privadas de consulta, los informes recibidos y la clave del vínculo; todo cifrado en su aparato, que se borra con «Quitar de la cartera» o al borrar los datos de la app.
 - En el **modo aula** solo se guarda un alias por alumno, nunca datos de salud ni de contacto, cifrado y aparte de los perfiles de las familias; el centro educativo es el responsable de esos datos.
 - Un dato solo sale del teléfono cuando el adulto lo comparte él mismo desde el menú de compartir de Android.
 

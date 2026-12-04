@@ -501,6 +501,58 @@ async function main() {
     assert.strictEqual(cat.filtrarPorApoyos(es, ['pictogramas']).length, es.length);
   });
 
+  await check('i · Modo aula v2: apoyos por turno, plantillas, etiquetaGrupo e informe HTML/casa', async () => {
+    const sess = load('src/ValeriaAula/aulaSession.ts');
+    const store = load('src/ValeriaAula/aulaStore.ts');
+    const tpl = load('src/ValeriaAula/aulaTemplates.ts');
+    const cat = load('src/ValeriaAula/aulaCatalog.ts');
+    const seg = load('src/ValeriaAula/aulaSeguimiento.ts');
+    const ES = load('src/i18n/strings.es.ts').ES.aula;
+
+    // Apoyos por turno y limpieza al salir
+    const alConApoyos = await store.crearAlumno({
+      alias: 'LúaTest', avatar: { icon: 'star', color: '#ffd23f' }, lingua: 'es',
+      apoyos: ['respuesta_senalar', 'sin_ruido'], etiquetaGrupo: '  Aula A · Mañana  ',
+    });
+    assert.strictEqual(alConApoyos.etiquetaGrupo, 'Aula A · Mañana');
+    assert(await sess.beginStudentTurn(alConApoyos));
+    assert.deepStrictEqual([...sess.getActiveAulaSupports()], ['respuesta_senalar', 'sin_ruido']);
+    sess.setActiveAulaSupports(['pantalla_simple']);
+    assert.deepStrictEqual([...sess.getActiveAulaSupports()], ['pantalla_simple']);
+    await sess.endAulaSession();
+    assert.deepStrictEqual([...sess.getActiveAulaSupports()], []);
+
+    // Plantillas de 1 toque sobre IDs reales del catálogo
+    const esCat = cat.buildAulaCatalog('es');
+    const validIds = new Set(esCat.map((x) => x.id));
+    const noiseIds = new Set(esCat.filter((x) => x.ruido).map((x) => x.id));
+    for (const spec of tpl.AULA_TEMPLATES) {
+      const steps = tpl.buildTemplateSteps(spec.id, esCat, false);
+      assert(steps.length >= 3 && steps.length <= 6, `${spec.id} debe devolver 3-6 pasos`);
+      for (const s of steps) assert(validIds.has(s.id), `${spec.id} generó id inválido ${s.id}`);
+      const cleanSteps = tpl.buildTemplateSteps(spec.id, esCat, true);
+      assert(cleanSteps.length >= 3 && cleanSteps.every((s) => !noiseIds.has(s.id)), `${spec.id} sin ruido falló`);
+    }
+
+    // Informe HTML y propuesta para casa
+    const xssAlias = '<Sol & "Mañana">';
+    const datos = {
+      aula: 'Aula <1>', desde: 1732838400000, hasta: 1733443200000,
+      alumnos: [{
+        alias: xssAlias,
+        resumen: { sesiones: 2, actividades: 4, logrado: 3, conAyuda: 1, noLogrado: 0 },
+        ayuda: { nombre: 'Visual', n: 1 },
+        actividades: ['Pares de sonidos', 'Vocabulario <2>', 'Trazos', 'Cuento'],
+      }],
+    };
+    const html = seg.htmlInformeAula(ES, datos);
+    assert(html.startsWith('<!DOCTYPE html>') && !html.includes(xssAlias) && html.includes('&lt;Sol &amp; &quot;Mañana&quot;&gt;'));
+    assert(!/<script/i.test(html) && /@page\s*\{\s*size:\s*A4/.test(html));
+    const casa = seg.textoPropuestaCasa(ES, datos);
+    assert(casa.includes('Pares de sonidos') && casa.includes('Trazos') && !casa.includes('Cuento'), 'top 3 actividades en propuesta');
+    assert.strictEqual(seg.textoPropuestaCasa(ES, { ...datos, alumnos: [] }), ES.homeNone);
+  });
+
   console.log('check-aula');
   console.log(results.join('\n'));
   if (failed) { console.error(`\n${failed} comprobación(es) fallida(s)`); process.exit(1); }

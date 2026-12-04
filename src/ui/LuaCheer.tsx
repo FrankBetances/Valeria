@@ -14,10 +14,12 @@ import { V } from '../valeriaTheme';
 import { FONT } from './fonts';
 
 import { onLuaCheer, LuaCheer as Cheer } from '../luaCheerBus';
+import { useCalmMode } from '../valeriaCalmMode';
 
 export const LuaCheerOverlay: React.FC = () => {
   const [cheer, setCheer] = useState<Cheer | null>(null);
-  const reduced = useReducedMotion();
+  const calm = useCalmMode();
+  const reduced = useReducedMotion() || calm;
   const y = useSharedValue(0);
   const r = useSharedValue(0);
 
@@ -30,6 +32,9 @@ export const LuaCheerOverlay: React.FC = () => {
     if (!reduced) {
       if (cheer.ok) y.value = withSequence(withTiming(-8, { duration: 160 }), withSpring(0, { damping: 6 }));
       else r.value = withSequence(withTiming(-8, { duration: 90 }), withTiming(8, { duration: 120 }), withTiming(-5, { duration: 110 }), withTiming(0, { duration: 100 }));
+    } else {
+      y.value = 0;
+      r.value = 0;
     }
     const h = setTimeout(() => setCheer((cur) => (cur?.at === cheer.at ? null : cur)), 1800);
     return () => clearTimeout(h);
@@ -40,8 +45,8 @@ export const LuaCheerOverlay: React.FC = () => {
   const color = cheer.ok ? V.color.primaryDark : '#b07400';
   return (
     <View style={s.layer} pointerEvents="none">
-      <Animated.View key={cheer.at} entering={ZoomIn.springify().damping(14).reduceMotion(ReduceMotion.System)}
-        exiting={FadeOut.duration(220)} style={[s.card, { borderColor: color }]}
+      <Animated.View key={cheer.at} entering={reduced ? undefined : ZoomIn.springify().damping(14).reduceMotion(ReduceMotion.System)}
+        exiting={reduced ? undefined : FadeOut.duration(220)} style={[s.card, { borderColor: color }]}
         accessibilityLiveRegion="polite">
         <Animated.View style={cat}><CatPixel size={38} pose="head" /></Animated.View>
         <View style={[s.bubble, { backgroundColor: cheer.ok ? V.color.primaryLight : '#fff4d6' }]}>

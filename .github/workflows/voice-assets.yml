@@ -81,32 +81,11 @@ jobs:
       - name: Synthesize en (LJSpeech · piper)
         run: python3 scripts/generate-voice-assets.py --lang en --workers 4 ${{ inputs.force && '--force' || '' }}
 
-      # coqui-tts (torch CPU, ~2 GB) solo se instala si faltan assets gl o cambió paramsHash.
+      # coqui-tts (torch CPU, ~2 GB) solo se instala si faltan assets gl o hay reparación de calidad.
       - name: Check missing gl assets
         id: glcheck
         run: |
-          MISSING=$(python3 - <<'PY'
-          import json, pathlib, sys
-          sys.path.insert(0, 'scripts')
-          import importlib.util
-          spec = importlib.util.spec_from_file_location("gva", "scripts/generate-voice-assets.py")
-          gva = importlib.util.module_from_spec(spec); spec.loader.exec_module(gva)
-          h = gva.compute_params_hash(gva.VOICES['gl'], 'gl')
-          corpus = json.load(open('voice-corpus.json'))['corpus']
-          mpath = pathlib.Path('voice-assets-manifest.gl.json')
-          old = {f['id']: f for f in (json.loads(mpath.read_text()).get('files', []) if mpath.exists() else [])}
-          out = pathlib.Path('assets/voice')
-          force = "${{ inputs.force }}" == "true"
-          print(sum(1 for e in corpus if e.get('lang') == 'gl' and (
-              force or not (out / f"{e['id']}.m4a").exists()
-              or (old.get(e['id']) or {}).get('paramsHash') != h
-              or (old.get(e['id']) or {}).get('lufs') is None
-              or (old.get(e['id']) or {}).get('limiterGainReductionDb') is None
-              or (old.get(e['id']) or {}).get('compressorGainReductionDb') is None
-              or (old.get(e['id']) or {}).get('normType') != 'linear'
-          )))
-          PY
-          )
+          MISSING=$(python3 scripts/generate-voice-assets.py --lang gl --count-pending ${{ inputs.force && '--force' || '' }})
           echo "missing=$MISSING" >> "$GITHUB_OUTPUT"
           echo "Locuciones gl pendientes: $MISSING"
 
@@ -127,26 +106,7 @@ jobs:
       - name: Check missing eu assets
         id: eucheck
         run: |
-          MISSING=$(python3 - <<'PY'
-          import json, pathlib, importlib.util
-          spec = importlib.util.spec_from_file_location("gva", "scripts/generate-voice-assets.py")
-          gva = importlib.util.module_from_spec(spec); spec.loader.exec_module(gva)
-          h = gva.compute_params_hash(gva.VOICES['eu'], 'eu')
-          corpus = json.load(open('voice-corpus.json'))['corpus']
-          mpath = pathlib.Path('voice-assets-manifest.eu.json')
-          old = {f['id']: f for f in (json.loads(mpath.read_text()).get('files', []) if mpath.exists() else [])}
-          out = pathlib.Path('assets/voice')
-          force = "${{ inputs.force }}" == "true"
-          print(sum(1 for e in corpus if e.get('lang') == 'eu' and (
-              force or not (out / f"{e['id']}.m4a").exists()
-              or (old.get(e['id']) or {}).get('paramsHash') != h
-              or (old.get(e['id']) or {}).get('lufs') is None
-              or (old.get(e['id']) or {}).get('limiterGainReductionDb') is None
-              or (old.get(e['id']) or {}).get('compressorGainReductionDb') is None
-              or (old.get(e['id']) or {}).get('normType') != 'linear'
-          )))
-          PY
-          )
+          MISSING=$(python3 scripts/generate-voice-assets.py --lang eu --count-pending ${{ inputs.force && '--force' || '' }})
           echo "missing=$MISSING" >> "$GITHUB_OUTPUT"
           echo "Locuciones eu pendientes: $MISSING"
 
@@ -171,26 +131,7 @@ jobs:
       - name: Check missing ca assets
         id: cacheck
         run: |
-          MISSING=$(python3 - <<'PY'
-          import json, pathlib, importlib.util
-          spec = importlib.util.spec_from_file_location("gva", "scripts/generate-voice-assets.py")
-          gva = importlib.util.module_from_spec(spec); spec.loader.exec_module(gva)
-          h = gva.compute_params_hash(gva.VOICES['ca'], 'ca')
-          corpus = json.load(open('voice-corpus.json'))['corpus']
-          mpath = pathlib.Path('voice-assets-manifest.ca.json')
-          old = {f['id']: f for f in (json.loads(mpath.read_text()).get('files', []) if mpath.exists() else [])}
-          out = pathlib.Path('assets/voice')
-          force = "${{ inputs.force }}" == "true"
-          print(sum(1 for e in corpus if e.get('lang') == 'ca' and (
-              force or not (out / f"{e['id']}.m4a").exists()
-              or (old.get(e['id']) or {}).get('paramsHash') != h
-              or (old.get(e['id']) or {}).get('lufs') is None
-              or (old.get(e['id']) or {}).get('limiterGainReductionDb') is None
-              or (old.get(e['id']) or {}).get('compressorGainReductionDb') is None
-              or (old.get(e['id']) or {}).get('normType') != 'linear'
-          )))
-          PY
-          )
+          MISSING=$(python3 scripts/generate-voice-assets.py --lang ca --count-pending ${{ inputs.force && '--force' || '' }})
           echo "missing=$MISSING" >> "$GITHUB_OUTPUT"
           echo "Locuciones ca pendientes: $MISSING"
 

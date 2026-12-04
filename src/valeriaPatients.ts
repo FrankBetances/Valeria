@@ -253,6 +253,35 @@ export async function savePatientsList(list: PatientRecord[]): Promise<boolean> 
   return writeEncryptedJSON(STORAGE_KEYS.pacientes, list);
 }
 
+const patientQueues = new Map<string, Promise<unknown>>();
+function withPatientLock<T>(key: string, task: () => Promise<T>): Promise<T> {
+  const prev = patientQueues.get(key) ?? Promise.resolve();
+  const next = prev.catch(() => undefined).then(task);
+  const tail = next.catch(() => undefined);
+  patientQueues.set(key, tail);
+  void tail.finally(() => {
+    if (patientQueues.get(key) === tail) patientQueues.delete(key);
+  });
+  return next;
+}
+
+/**
+ * Inserta o actualiza una ficha familiar en `STORAGE_KEYS.pacientes` sin perder
+ * perfiles previos cuando se registra un segundo niño desde FichaRegistro.
+ */
+export async function upsertFamilyPatient(record: PatientRecord): Promise<boolean> {
+  if (!record || typeof record !== 'object' || record.kind === 'alumno') return false;
+  return withPatientLock(STORAGE_KEYS.pacientes, async () => {
+    const ensured = await ensurePidOnPatient(record);
+    const list = await readPatientsList();
+    const idx = list.findIndex((p) => p.pid && p.pid === ensured.record.pid);
+    const next = idx >= 0
+      ? list.map((p, i) => (i === idx ? ensured.record : p))
+      : [...list, ensured.record];
+    return savePatientsList(next);
+  });
+}
+
 /**
  * Lee el historial de sesiones (`STORAGE_KEYS.historial`), migrando JSON en claro
  * o `v1:` a `v2:`.
@@ -295,7 +324,11 @@ export async function readLingHistory<T = any>(): Promise<T[]> {
 }
 
 export async function appendLingHistory<T = any>(entry: T): Promise<boolean> {
+  const active = await readActivePatient();
+  const pid = active && typeof active.pid === 'string' ? active.pid : undefined;
+  const isObj = entry !== null && typeof entry === 'object' && !Array.isArray(entry);
+  const tagged = pid && isObj && !('pid' in (entry as object)) ? ({ ...entry, pid } as T) : entry;
   const hist = await readLingHistory<T>();
-  hist.push(entry);
+  hist.push(tagged);
   return writeEncryptedJSON(STORAGE_KEYS.ling, hist);
 }

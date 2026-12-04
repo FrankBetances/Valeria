@@ -11,7 +11,7 @@
 // ============================================================================
 import { ScreenHeader } from '../ui/ScreenHeader';
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { BackHandler, View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { V } from '../valeriaTheme';
 import { useT } from '../i18n';
 import { ACADEMY_CAPSULES, ACADEMY_PASS_THRESHOLD, trackAccentFor, capsulesForUiLang } from './academyContent';
@@ -39,10 +39,6 @@ type View4 = 'hub' | 'list' | 'read' | 'quiz';
 
 interface Accent { bg: string; fg: string; label: string }
 
-// Acento de una cápsula: color por su dominio; etiqueta con el eje temático en
-// Lenguaje (subfamilia) o el nombre del dominio en el resto. Mitos también usa
-// su eje: «¿MITO O REALIDAD?» anticipa de qué va la cápsula, mientras que
-// repetir el nombre del dominio no añade nada a la cabecera que ya lo dice.
 const accentFor = (c: AcademyCapsule): Accent => {
   const lang = getUiLang();
   const dm = domainMetaFor(c.domain, lang);
@@ -55,7 +51,6 @@ const accentFor = (c: AcademyCapsule): Accent => {
 export const ValeriaAcademyScreen: React.FC<{ navigation: any; route?: { params?: { dominio?: 'aula' } } }> = ({ navigation, route }) => {
   const t = useT();
   const summary = useAcademySummary();
-  // Modo aula (P8): `dominio: 'aula'` abre directo el dominio virtual «En el aula».
   const aulaMode = route?.params?.dominio === 'aula';
   const [view, setView] = useState<View4>(aulaMode ? 'list' : 'hub');
   const [activeDomain, setActiveDomain] = useState<AcademyDomain>('lenguaje');
@@ -65,13 +60,33 @@ export const ValeriaAcademyScreen: React.FC<{ navigation: any; route?: { params?
 
   useEffect(() => { hydrateAcademy(); }, []);
 
-  // [v11 · Sprint 3.5] Academy es a la vez una ruta del stack clásico y una
-  // PESTAÑA de la interfaz v11. Como pestaña no debe llevar botón «atrás»: no
-  // hay adónde volver, y `goBack()` haría algo distinto de lo que anuncia
-  // —con backBehavior 'firstRoute' saltaría a Terapias, y desde la ruta
-  // inicial burbujearía al stack y saldría de ExerciseSelection entera—.
-  // El navegador al que pertenece la pantalla lo dice él mismo, así que la
-  // píldora se oculta sola sin necesidad de prop ni de leer el feature flag.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (hipoOpen) {
+        setHipoOpen(false);
+        return true;
+      }
+      if (view === 'quiz') {
+        setView('read');
+        return true;
+      }
+      if (view === 'read') {
+        setView('list');
+        setCapsule(null);
+        setRefreshKey((k) => k + 1);
+        return true;
+      }
+      if (view === 'list' && !aulaMode) {
+        setView('hub');
+        setCapsule(null);
+        setRefreshKey((k) => k + 1);
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [hipoOpen, view, aulaMode]);
+
   const inTabs = navigation?.getState?.()?.type === 'tab';
 
   const results = getResults();
@@ -79,7 +94,6 @@ export const ValeriaAcademyScreen: React.FC<{ navigation: any; route?: { params?
 
   const openCapsule = (c: AcademyCapsule) => { setCapsule(c); setView('read'); };
   const backToHub = () => { setView('hub'); setCapsule(null); bump(); };
-  // En «En el aula» la lista es la raíz: su flecha vuelve al Hub del aula.
   const leaveList = aulaMode ? () => navigation.goBack() : backToHub;
   const backToList = () => { setView('list'); setCapsule(null); bump(); };
 
@@ -124,6 +138,26 @@ export const ValeriaAcademyScreen: React.FC<{ navigation: any; route?: { params?
           {ACADEMY_DOMAINS.map((d, i) => (
             <AcademyDomainCard key={d} domain={d} index={i} onPress={onPickDomain} />
           ))}
+          <View style={{ height: 6 }} />
+          <ListRow
+            index={ACADEMY_DOMAINS.length}
+            icon="autism"
+            accent="#00756f"
+            tint="#e6f9f8"
+            title={t.aula.cedulasHubTitle}
+            subtitle={t.aula.cedulasHubSub}
+            onPress={() => navigation.navigate('AulaCedulas')}
+          />
+          <View style={{ height: 8 }} />
+          <ListRow
+            index={ACADEMY_DOMAINS.length + 1}
+            icon="language"
+            accent="#00756f"
+            tint="#f0fdf9"
+            title={t.homeRoutine.academyMicroTitle}
+            subtitle={t.homeRoutine.academyMicroSub}
+            onPress={() => navigation.navigate('HomeRoutine', { tab: 'micro' })}
+          />
           <View style={{ height: 12 }} />
         </ScrollView>
 

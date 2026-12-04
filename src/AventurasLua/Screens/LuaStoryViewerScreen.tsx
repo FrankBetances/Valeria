@@ -2,7 +2,7 @@
 // Valeria+ · Aventuras con Lúa · Visualizador de Cuentos Terapéuticos
 // Lectura guiada con comprensión, vocabulario y consigna de dibujo libre.
 // ============================================================================
-import React, { useRef, useState, useCallback } from "react";
+import React, { useRef, useState, useCallback, useEffect } from "react";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import {
   View,
@@ -16,12 +16,14 @@ import { useT } from "../../i18n";
 import { BlockIcon } from "../../ValeriaBlockIcons";
 import { CatPixel } from "../../ValeriaCatPixel";
 import { FichaVisual } from "../../ValeriaPictograms";
-import { speakLuaToChild, speakLuaToChildSeq } from "../luaSpeech";
+import { speakLuaToChild } from "../luaSpeech";
 import { LUA_COLORS, LUA_RADII } from "../Theme/luaTheme";
 import { LuaStory, luaStoriesFor } from "../index";
 import { getLocale } from "../../valeriaLocale";
 import { luaCompleteActivity, useLuaActivityCleanup } from "../luaActivityReward";
 import { FONT } from '../../ui/fonts';
+import { ValeriaCaregiverVoiceCard } from '../../ValeriaCaregiverVoiceCard';
+import { playHomeOrFallback, stopCaregiverPlayback } from '../../valeriaCaregiverVoice';
 
 interface Props {
   navigation: any;
@@ -46,6 +48,9 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
   const [paragraphIndex, setParagraphIndex] = useState(0);
   const [finished, setFinished] = useState(false);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
+  const [activeVocabWord, setActiveVocabWord] = useState<string>(story?.newWords?.[0]?.word ?? '');
+
+  useEffect(() => () => { stopCaregiverPlayback(); }, []);
 
   const handleFinish = useCallback(async () => {
     setFinished(true);
@@ -65,7 +70,7 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
 
   if (!story) {
     return (
-      <View style={[s.container, { paddingTop: insets.top }]}>
+      <View style={s.container}>
         <View style={s.topBar}>
           <Pressable
             onPress={() => navigation.goBack()}
@@ -83,7 +88,7 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
   const currentParagraph = story.paragraphs[paragraphIndex];
 
   return (
-    <View style={[s.container, { paddingTop: insets.top }]}>
+    <View style={s.container}>
       {/* Barra superior */}
       <ScreenHeader onBack={() => navigation.goBack()} backLabel={t.common.back}
         kicker={t.hub.luaTitle} icon="story" title={story.title} subtitle={story.suggestedAgeText} />
@@ -143,17 +148,35 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
           <View style={s.sectionWrap}>
             <Text style={s.sectionHeaderTitle}>{t.luaHub.storyVocabTitle}</Text>
             <View style={s.vocabList}>
-              {story.newWords.map((card) => (
-                <View key={card.word} style={s.vocabCard}>
-                  {card.pic ? (
-                    <View style={s.vocabPic}>
-                      <FichaVisual word={card.word} emoji="" pic={card.pic} size={56} />
+              {story.newWords.map((card) => {
+                const selected = (activeVocabWord || story.newWords[0].word) === card.word;
+                return (
+                  <Pressable
+                    key={card.word}
+                    onPress={() => {
+                      setActiveVocabWord(card.word);
+                      void playHomeOrFallback(card.word, () => speakLuaToChild(card.word));
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={card.word} // i18n-exempt: palabra dinámica del cuento
+                    style={[s.vocabCard, selected && s.vocabCardOn]}
+                  >
+                    {card.pic ? (
+                      <View style={s.vocabPic}>
+                        <FichaVisual word={card.word} emoji="" pic={card.pic} size={56} />
+                      </View>
+                    ) : null}
+                    <View style={s.vocabHead}>
+                      <Text style={s.vocabWord}>{card.word}</Text>
+                      <BlockIcon name="speaker" color={LUA_COLORS.primary} size={18} />
                     </View>
-                  ) : null}
-                  <Text style={s.vocabWord}>{card.word}</Text>
-                  <Text style={s.vocabDef}>{card.definition}</Text>
-                </View>
-              ))}
+                    <Text style={s.vocabDef}>{card.definition}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View style={{ marginTop: 10 }}>
+              <ValeriaCaregiverVoiceCard word={activeVocabWord || story.newWords[0].word} />
             </View>
           </View>
         )}
@@ -397,6 +420,17 @@ const s = StyleSheet.create({
     borderLeftColor: LUA_COLORS.amber,
     borderWidth: 1,
     borderColor: LUA_COLORS.border,
+  },
+  vocabCardOn: {
+    borderColor: LUA_COLORS.primary,
+    backgroundColor: '#f0fdf9',
+  },
+  vocabHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 2,
   },
   vocabWord: {
     fontSize: 15,

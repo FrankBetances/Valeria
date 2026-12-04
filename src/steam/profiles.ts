@@ -3,6 +3,7 @@
 // solo ajusta cómo se presentan los mundos y cuáles se recomiendan primero.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '../valeriaTheme';
+import { isCalmModeActive } from '../valeriaCalmMode';
 import type { AdaptationProfileId, SteamWorldId } from './types';
 
 export const ADAPTATION_PROFILES: readonly AdaptationProfileId[] = ['hearing_ic', 'autism_tea', 'dyslexia', 'speech_motricity'];
@@ -28,7 +29,8 @@ const ADJUSTMENTS: Record<AdaptationProfileId, ProfileAdjustments> = {
 };
 
 export function adjustmentsFor(profile: AdaptationProfileId | null): ProfileAdjustments {
-  return profile ? ADJUSTMENTS[profile] : NONE;
+  const base = profile ? ADJUSTMENTS[profile] : NONE;
+  return isCalmModeActive() ? { ...base, calmReactions: true } : base;
 }
 
 function isProfile(value: string | null): value is AdaptationProfileId {

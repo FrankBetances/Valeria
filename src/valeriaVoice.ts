@@ -51,6 +51,7 @@ import {
 import { recordVoicePackaged, recordVoiceFallback } from './valeriaVoiceStats';
 import { prosodyFor, splitForSpeech, tightenPauses } from './valeriaSpeechProsody';
 import { trackAsrMode } from './valeriaTelemetry';
+import { tNow } from './i18n/catalog';
 
 // Metro inyecta __DEV__; React Native 0.88 ya no lo declara en sus tipos.
 declare const __DEV__: boolean;
@@ -1091,21 +1092,26 @@ const ABORT_ERROR = 'aborted';
 // si falta cobertura, si el micrófono está cogido o si el idioma no está, no hay
 // nada que hacer salvo repetir y volver a fallar. Cada mensaje dice qué pasó y
 // qué se puede intentar. El niño nunca los oye: las pantallas le hablan con su
-// propio banco de frases.
-const ENGINE_ERROR_MESSAGES: Record<string, string> = {
-  network: 'El reconocimiento se está haciendo por internet y no hay conexión. Conecta el '
-    + 'aparato a la red, o descarga el paquete de voz desde «Voz de la app» para que '
-    + 'funcione sin conexión.',
-  'audio-capture': 'Otra aplicación está usando el micrófono. Ciérrala (o corta la llamada) y probad otra vez.',
-  busy: 'El reconocedor de voz está ocupado con otra petición. Esperad un momento y probad otra vez.',
-  client: 'El reconocedor de voz del sistema no pudo atender la petición. Probad otra vez; si sigue, reiniciad el aparato.',
-  'language-not-supported': 'El reconocedor del sistema no tiene esta lengua. Descarga su paquete '
-    + 'de voz desde «Voz de la app», o cambia de variedad en esa misma tarjeta.',
-  'service-not-allowed': 'El sistema no permite a la app usar el reconocimiento de voz. Revisa los permisos en Ajustes.',
+const voiceErrs = () => {
+  try {
+    return tNow().voiceErrors;
+  } catch (e) {
+    return null;
+  }
 };
 
-const engineErrorMessage = (code: string): string =>
-  ENGINE_ERROR_MESSAGES[code] ?? `No se pudo escuchar (${code || 'motivo desconocido'}).`;
+const engineErrorMessage = (code: string): string => {
+  const v = voiceErrs();
+  const map: Record<string, string | undefined> = {
+    network: v?.network,
+    'audio-capture': v?.audioCapture,
+    busy: v?.busy,
+    client: v?.client,
+    'language-not-supported': v?.languageNotSupported,
+    'service-not-allowed': v?.serviceNotAllowed,
+  };
+  return map[code] ?? (v ? v.unknown(code) : `Could not hear (${code || 'unknown'}).`);
+};
 
 // Suscripciones activas del reconocedor. La librería devuelve objetos con
 // .remove(); hay que soltarlas al parar o se acumulan entre escuchas.
@@ -1125,7 +1131,7 @@ let listenSession = 0;
 // Inicia una escucha en la variedad activa. Devuelve false si no se pudo empezar.
 export async function startListening(cb: ListenCallbacks): Promise<boolean> {
   if (!Asr) {
-    cb.onError('El reconocimiento de voz no está disponible en este dispositivo.', false);
+    cb.onError(voiceErrs()?.asrUnavailable ?? 'Speech recognition is unavailable on this device.', false);
     return false;
   }
   const M = Asr.ExpoSpeechRecognitionModule;
@@ -1136,11 +1142,11 @@ export async function startListening(cb: ListenCallbacks): Promise<boolean> {
   try {
     const perm = await M.requestPermissionsAsync();
     if (!perm?.granted) {
-      cb.onError('Concede el permiso de micrófono para jugar con la voz.', false);
+      cb.onError(voiceErrs()?.micPermissionNeeded ?? 'Microphone permission required.', false);
       return false;
     }
   } catch (e) {
-    cb.onError('No se pudo pedir el permiso de micrófono.', false);
+    cb.onError(voiceErrs()?.micPermissionError ?? 'Could not request microphone permission.', false);
     return false;
   }
 

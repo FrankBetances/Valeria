@@ -12,7 +12,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Reanimated from 'react-native-reanimated';
 import { BarChart } from 'react-native-gifted-charts';
-import { Link2, Minus, Plus, QrCode, Share2, Trash2 } from 'lucide-react-native';
+import { BookmarkPlus, FileText, Link2, Minus, Plus, QrCode, Share2, Trash2, X } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
@@ -25,8 +25,10 @@ import { ValeriaQRCode } from '../ValeriaQRCode';
 import { FOLLOW_AREAS, FollowArea } from '../valeriaFollowUp';
 import { PASE_NOTE_MAX } from '../valeriaCarteraCodec';
 import {
-  ALIAS_MAX, CarteraEntry, EDAD_MAX, createProLinkCode, generatePase, getCarteraEntry, mergedWeeks, removeFromCartera,
-  savePauta, updatePatientIdentity,
+  ALIAS_MAX, BUILT_IN_PAUTA_TEMPLATES, BuiltInPautaTemplateId, CarteraEntry, CarteraNota, EDAD_MAX,
+  PautaTemplate, addConsultationNote, buildCarteraPatientReportHtml, createProLinkCode, deleteConsultationNote,
+  deleteCustomPautaTemplate, generatePase, getCarteraEntry, listConsultationNotes, listCustomPautaTemplates,
+  mergedWeeks, removeFromCartera, saveCustomPautaTemplate, savePauta, updatePatientIdentity,
 } from '../valeriaCartera';
 import { CHART_DONE, CHART_PLANNED, INK, Initial, TEAL, fmtIso, fmtShortYmd, fmtYmd, plusDays, ymdOf } from './carteraUi';
 
@@ -58,10 +60,21 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
   const [linkBox, setLinkBox] = useState<CodeBox | null>(null);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [askRemove, setAskRemove] = useState(false);
+  const [customTpls, setCustomTpls] = useState<PautaTemplate[]>([]);
+  const [saveTplOpen, setSaveTplOpen] = useState(false);
+  const [tplName, setTplName] = useState('');
+  const [proNotes, setProNotes] = useState<CarteraNota[]>([]);
+  const [proNoteDraft, setProNoteDraft] = useState('');
   const loadedDraft = useRef(false);
 
   const load = useCallback(async () => {
-    const e = await getCarteraEntry(id);
+    const [e, tpls, pNotes] = await Promise.all([
+      getCarteraEntry(id),
+      listCustomPautaTemplates(),
+      listConsultationNotes(id),
+    ]);
+    setCustomTpls(tpls);
+    setProNotes(pNotes);
     if (!e) { setMissing(true); return; }
     setEntry(e);
     if (!loadedDraft.current) {
@@ -144,6 +157,69 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
     else say({ kind: 'err', text: c.saveError });
   };
 
+  const applyBuiltInTpl = (tplId: BuiltInPautaTemplateId, countsMap: Partial<Record<FollowArea, number>>) => {
+    setCounts({ ...countsMap });
+    if (!note.trim()) setNote(c.templateNotes[tplId]);
+    notify(c.tplApplied(c.templateNames[tplId]));
+  };
+
+  const applyCustomTpl = (tpl: PautaTemplate) => {
+    setCounts({ ...tpl.counts });
+    if (tpl.note && !note.trim()) setNote(tpl.note);
+    notify(c.tplApplied(tpl.name));
+  };
+
+  const onSaveTemplate = async () => {
+    const res = await saveCustomPautaTemplate({ name: tplName, counts, note });
+    if (!res.ok) { say({ kind: 'err', text: c.saveTplErr }); return; }
+    setCustomTpls(res.list);
+    setTplName('');
+    setSaveTplOpen(false);
+    say({ kind: 'ok', text: c.saveTplOk });
+  };
+
+  const onDeleteTemplate = async (tplId: string) => {
+    if (await deleteCustomPautaTemplate(tplId)) {
+      setCustomTpls(await listCustomPautaTemplates());
+    }
+  };
+
+  const onShareHtml = async () => {
+    if (!entry) return;
+    const html = buildCarteraPatientReportHtml(entry, proNotes, {
+      title: c.htmlTitle(entry.alias),
+      subtitle: c.htmlSubtitle,
+      ageLabel: entry.edad ? c.patientAge(entry.edad) : '',
+      reviewLabel: entry.pauta?.r ? c.reviewOn(fmtYmd(entry.pauta.r)) : '',
+      planLabel: c.planTitle,
+      weeklyLabel: c.chartTitle,
+      doneLabel: c.legendDone,
+      plannedLabel: c.legendPlanned,
+      highlightsLabel: c.htmlHighlightsTitle,
+      lingLabel: c.htmlLingLabel,
+      familyNotesLabel: c.familyNotesTitle,
+      proNotesLabel: c.proNotesTitle,
+      emptyText: c.chartEmpty,
+      disclaimer: c.htmlDisclaimer,
+      areaLabels: f.areas,
+      weekShort: fmtShortYmd,
+    });
+    await Share.share({ title: c.htmlTitle(entry.alias), message: html });
+  };
+
+  const onAddProNote = async () => {
+    const res = await addConsultationNote(id, proNoteDraft);
+    if (!res.ok) return;
+    setProNotes(res.notes);
+    setProNoteDraft('');
+  };
+
+  const onDeleteProNote = async (noteId: string) => {
+    if (await deleteConsultationNote(id, noteId)) {
+      setProNotes(await listConsultationNotes(id));
+    }
+  };
+
   if (missing) {
     return (
       <View style={s.flex}>
@@ -170,6 +246,7 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
   const chartA11y = `${c.chartTitle}. ${sums.map((x) => c.weekA11y(fmtShortYmd(x.monday), x.done, x.planned)).join('. ')}`;
 
   const informesConNota = entry ? [...entry.informes].reverse().filter((i) => i.n) : [];
+  const latestInf = entry?.informes[entry.informes.length - 1];
   const seenIds = new Set(entry?.informes.flatMap((i) => i.l) ?? []);
   const nPlanned = Object.keys(counts).length;
 
@@ -202,10 +279,31 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
           <Text style={s.muted}>{c.identityNote}</Text>
         </Reanimated.View>
 
-        {/* 2 · Pauta, revisión, nota y pase */}
+        {/* 2 · Pauta, plantillas, revisión, nota y pase */}
         <Reanimated.View entering={enterAt(1)} style={s.card}>
           <Text style={s.cardTitle}>{c.planTitle}</Text>
           <Text style={s.muted}>{c.planSub}</Text>
+
+          <Text style={s.fieldLbl}>{c.templatesTitle}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.tplRow}>
+            {BUILT_IN_PAUTA_TEMPLATES.map((tpl) => (
+              <Pressable key={tpl.id} onPress={() => applyBuiltInTpl(tpl.id, tpl.counts)} accessibilityRole="button" style={s.chip}>
+                <Text style={s.chipTxt}>{c.templateNames[tpl.id]}</Text>
+              </Pressable>
+            ))}
+            {customTpls.map((tpl) => (
+              <View key={tpl.id} style={s.tplChipWrap}>
+                <Pressable onPress={() => applyCustomTpl(tpl)} accessibilityRole="button" style={s.tplChipBtn}>
+                  <Text style={s.chipTxtOn}>{tpl.name}</Text>
+                </Pressable>
+                <Pressable onPress={() => void onDeleteTemplate(tpl.id)} accessibilityRole="button"
+                  accessibilityLabel={c.tplDeleteA11y(tpl.name)} style={s.tplDel}>
+                  <X size={15} color="#7f1d1d" strokeWidth={2.5} />
+                </Pressable>
+              </View>
+            ))}
+          </ScrollView>
+
           {FOLLOW_AREAS.map((a) => {
             const v = counts[a] ?? 0;
             return (
@@ -255,6 +353,27 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
             multiline maxLength={PASE_NOTE_MAX} style={[s.input, s.inputMulti]} accessibilityLabel={c.noteTitle} />
           <Text style={s.count} accessibilityLiveRegion="polite">{c.noteCount(Array.from(note).length, PASE_NOTE_MAX)}</Text>
 
+          {nPlanned > 0 && !saveTplOpen && (
+            <Pressable onPress={() => setSaveTplOpen(true)} accessibilityRole="button" style={s.ghost}>
+              <BookmarkPlus size={18} color={TEAL} strokeWidth={2.4} />
+              <Text style={s.ghostTxt}>{c.saveTplBtn}</Text>
+            </Pressable>
+          )}
+          {saveTplOpen && (
+            <View style={s.tplSaveBox}>
+              <TextInput value={tplName} onChangeText={setTplName} placeholder={c.saveTplPh} placeholderTextColor="#6b7280"
+                maxLength={ALIAS_MAX} style={s.input} accessibilityLabel={c.saveTplPh} />
+              <View style={s.btnRow}>
+                <Pressable onPress={() => setSaveTplOpen(false)} accessibilityRole="button" style={[s.ghost, s.flex1]}>
+                  <Text style={s.ghostTxt}>{t.common.cancel}</Text>
+                </Pressable>
+                <Pressable onPress={() => void onSaveTemplate()} accessibilityRole="button" style={[s.ghost, s.flex1]}>
+                  <Text style={s.ghostTxt}>{c.saveIdentity}</Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
+
           <Button onPress={() => void onGenerate()} disabled={nPlanned === 0} accessibilityLabel={c.genBtn}
             className="mt-2 h-12 rounded-2xl bg-[#00c4bd]">
             <QrCode size={20} color={INK} strokeWidth={2.6} />
@@ -284,7 +403,7 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
           )}
         </Reanimated.View>
 
-        {/* 3 · Hecho frente a pautado */}
+        {/* 3 · Hecho frente a recomendado + Informe HTML */}
         <Reanimated.View entering={enterAt(2)} style={s.card}>
           <Text style={s.cardTitle}>{c.chartTitle}</Text>
           <Text style={s.muted}>{c.chartSub}</Text>
@@ -306,6 +425,27 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
               </View>
             </>
           )}
+          {(!!latestInf?.ling || !!latestInf?.top?.length) && (
+            <View style={s.hlBox}>
+              <Text style={s.fieldLbl}>{c.highlightsCardTitle}</Text>
+              {!!latestInf?.ling && <Text style={s.muted}>{c.lingLatestLabel(latestInf.ling)}</Text>}
+              {!!latestInf?.top?.length && (
+                <View style={s.chips}>
+                  {latestInf.top.map((item, idx) => (
+                    <View key={`${idx}-${item}`} style={s.hlChip}>
+                      <Text style={s.chipTxtOn}>{item}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          )}
+          {!!entry && (
+            <Pressable onPress={() => void onShareHtml()} accessibilityRole="button" style={s.ghost}>
+              <FileText size={18} color={TEAL} strokeWidth={2.4} />
+              <Text style={s.ghostTxt}>{c.htmlBtn}</Text>
+            </Pressable>
+          )}
         </Reanimated.View>
 
         {/* 4 · Notas de la familia */}
@@ -315,6 +455,33 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
             <View key={i.i} style={s.note}>
               <Text style={s.noteDate}>{c.reportOn(fmtIso(i.t))}</Text>
               <Text style={s.noteTxt}>{i.n}</Text>
+            </View>
+          ))}
+        </Reanimated.View>
+
+        {/* 4b · Notas privadas de seguimiento */}
+        <Reanimated.View entering={enterAt(4)} style={s.card}>
+          <Text style={s.cardTitle}>{c.proNotesTitle}</Text>
+          <Text style={s.muted}>{c.proNotesSub}</Text>
+          <TextInput value={proNoteDraft} onChangeText={setProNoteDraft} placeholder={c.proNotesPh} placeholderTextColor="#6b7280"
+            multiline maxLength={400} style={[s.input, s.inputMulti]} accessibilityLabel={c.proNotesTitle} />
+          <Pressable onPress={() => void onAddProNote()} disabled={!proNoteDraft.trim()} accessibilityRole="button"
+            style={[s.ghost, !proNoteDraft.trim() && s.off]}>
+            <Plus size={18} color={TEAL} strokeWidth={2.4} />
+            <Text style={s.ghostTxt}>{c.proNotesAdd}</Text>
+          </Pressable>
+          {proNotes.length === 0 ? (
+            <Text style={s.emptyTxt}>{c.proNotesNone}</Text>
+          ) : proNotes.map((pn) => (
+            <View key={pn.id} style={s.proNoteRow}>
+              <View style={s.proNoteBody}>
+                <Text style={s.noteDate}>{fmtIso(pn.at)}</Text>
+                <Text style={s.noteTxt}>{pn.text}</Text>
+              </View>
+              <Pressable onPress={() => void onDeleteProNote(pn.id)} accessibilityRole="button" accessibilityLabel={c.proNotesDelA11y}
+                style={s.tplDel}>
+                <Trash2 size={17} color="#b91c1c" strokeWidth={2.4} />
+              </Pressable>
             </View>
           ))}
         </Reanimated.View>
@@ -443,6 +610,15 @@ const s = StyleSheet.create({
   bannerErr: { backgroundColor: '#fdecec', borderColor: '#f3c1c1' },
   bannerOkTxt: { fontFamily: FONT.bodyBlack, fontSize: 14, lineHeight: 19, color: '#065f46' },
   bannerErrTxt: { fontFamily: FONT.bodyBlack, fontSize: 14, lineHeight: 19, color: '#991b1b' },
+  tplRow: { gap: 8, paddingVertical: 4 },
+  tplChipWrap: { flexDirection: 'row', alignItems: 'center', borderRadius: 22, borderWidth: 1.5, borderColor: TEAL, backgroundColor: '#e6f9f8', minHeight: 44 },
+  tplChipBtn: { paddingLeft: 14, paddingRight: 6, paddingVertical: 10, justifyContent: 'center' },
+  tplDel: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', marginRight: 4 },
+  tplSaveBox: { gap: 8, padding: 12, borderRadius: 16, backgroundColor: '#f6f9f8', borderWidth: 1, borderColor: '#dbe4e2' },
+  hlBox: { gap: 6, padding: 12, borderRadius: 14, backgroundColor: '#f6f9f8', borderWidth: 1, borderColor: '#dbe4e2' },
+  hlChip: { borderRadius: 16, borderWidth: 1, borderColor: '#9ed9d5', backgroundColor: '#e6f9f8', paddingHorizontal: 10, paddingVertical: 5 },
+  proNoteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#f6f9f8', borderRadius: 14, borderWidth: 1, borderColor: '#dbe4e2', padding: 12 },
+  proNoteBody: { flex: 1, minWidth: 0, gap: 4 },
 });
 
 export default CarteraPacienteScreen;

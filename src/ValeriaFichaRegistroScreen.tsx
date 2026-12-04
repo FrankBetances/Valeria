@@ -7,7 +7,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, TextInput, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { V } from './valeriaTheme';
-import { saveActivePatient } from './valeriaPatients';
+import { saveActivePatient, upsertFamilyPatient } from './valeriaPatients';
 import { BlockIcon, BlockIconName } from './ValeriaBlockIcons';
 import { useT } from './i18n';
 import { FONT } from './ui/fonts';
@@ -68,16 +68,30 @@ export const ValeriaFichaRegistroScreen: React.FC<{ navigation?: any }> = ({ nav
     setErr(nextErr);
     if (nextErr.nombre || nextErr.tutor || nextErr.email) { setSuccess(false); return; }
     try {
-      await saveActivePatient({
+      const saved = await saveActivePatient({
         nombre, fecha, genero, tutor, vinculo, email, tel, patologia, medico, logopeda,
       });
+      if (saved.ok) await upsertFamilyPatient(saved.record);
     } catch (e) { /* noop */ }
     setSuccess(true); setVinculoOpen(false); setPatOpen(false);
   };
 
+  const canGoBack = !!navigation?.canGoBack?.();
+
   return (
     <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={s.header}>
+        {canGoBack && (
+          <Pressable
+            onPress={() => navigation.goBack()}
+            style={s.backBtn}
+            accessibilityRole="button"
+            accessibilityLabel={t.common.back}
+            hitSlop={8}
+          >
+            <Text style={s.backTxt}>{`‹ ${t.common.back}`}</Text>
+          </Pressable>
+        )}
         {/* <Image source={logoWhite} style={s.logo} /> */}
         <Text style={s.logoFallback}>valeria+</Text>
         <Text style={s.headerTitle}>{t.ficha.title}</Text>
@@ -226,6 +240,8 @@ const Field = ({ label, required, error, errorText, hint, children }: {
 const s = StyleSheet.create({
   flex: { flex: 1, backgroundColor: V.color.pageBg },
   header: { backgroundColor: V.color.primary, paddingTop: 18, paddingHorizontal: 22, paddingBottom: 16, borderBottomLeftRadius: 26, borderBottomRightRadius: 26 },
+  backBtn: { alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.2)', marginBottom: 8 },
+  backTxt: { fontFamily: FONT.bodyBlack, color: '#fff', fontSize: 13 },
   logo: { height: 21, width: 84, resizeMode: 'contain', marginBottom: 8 },
   logoFallback: { fontFamily: FONT.bodyBlack,color: '#fff', fontSize: 13, letterSpacing: 1, marginBottom: 6 },
   headerTitle: { fontFamily: FONT.display,color: '#fff', fontSize: 24, letterSpacing: -0.4 },

@@ -129,6 +129,13 @@ export const STORAGE_KEYS = {
   aulaNombre: '@valeria_aula_nombre',          // Aula: nombre que el docente da al aula (texto libre sin datos de alumnos), cifrado
   aulaGrupo: '@valeria_aula_grupo',            // Aula: perfil de grupo único (pizarra): solo un pid aleatorio, cifrado
   aulaJuego: '@valeria_aula_juego',            // Aula: prefijo; XP e insignias por alumno en `<prefijo>_<pidHashForLink(pid)>`, cifrado
+  aventurasResumen: '@valeria_aventuras_resumen', // Resúmenes de ejercicios de Aventuras con Lúa por perfil (cifrado, máx. 100)
+  calmMode: '@valeria_calm_mode',              // Modo Calma global (preferencia local de accesibilidad visual/sonora, sin PII)
+  motorAccess: '@valeria_motor_access',        // Acceso Motor global (antirrebote y sello con un solo dedo, sin PII)
+  aulaCedulas: '@valeria_aula_cedulas',        // Cédulas visuales e historias sociales personalizadas (cifrado, sin PII)
+  carteraPlantillas: '@valeria_cartera_plantillas_v1', // Cartera: plantillas personalizadas de pauta (cifrado, sin PII)
+  carteraNotas: '@valeria_cartera_notas_v1',   // Cartera: notas privadas de seguimiento por alias (cifrado, sin PII)
+  microRetos: '@valeria_micro_retos_v1',       // Práctica en casa: registro diario de micro-retos cotidianos sin pantalla (cifrado, sin PII)
 };
 
 // Marca / mascota: la gata Lúa en píxel art. El componente reutilizable

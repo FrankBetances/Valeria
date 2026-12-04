@@ -43,6 +43,7 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
   const [avatar, setAvatar] = useState(randomAvatar);
   const [lingua, setLingua] = useState<Locale>(linguaPorDefecto);
   const [apoyos, setApoyos] = useState<Apoyo[]>([]);
+  const [etiquetaGrupo, setEtiquetaGrupo] = useState('');
   const [original, setOriginal] = useState<Alumno | null>(null);
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
@@ -54,6 +55,7 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
       const al = lista.find((x) => x.pid === pid);
       if (!al) { navigation.goBack(); return; }
       setOriginal(al); setAlias(al.alias); setAvatar(al.avatar); setLingua(al.lingua); setApoyos(al.apoyos);
+      setEtiquetaGrupo(al.etiquetaGrupo ?? '');
     });
   }, [pid, navigation]);
 
@@ -73,10 +75,19 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
     setGuardando(true);
     setError('');
     const ordenados = APOYOS.filter((x) => apoyos.includes(x));
+    const grupoLimpio = etiquetaGrupo.trim().slice(0, 24);
     let ok = false;
     try {
-      if (original) ok = await guardarAlumno({ ...original, alias: alias.trim(), avatar, lingua, apoyos: ordenados });
-      else ok = !!(await crearAlumno({ alias, avatar, lingua, apoyos: ordenados }));
+      if (original) {
+        const { etiquetaGrupo: _prev, ...rest } = original;
+        ok = await guardarAlumno({
+          ...rest,
+          alias: alias.trim(), avatar, lingua, apoyos: ordenados,
+          ...(grupoLimpio ? { etiquetaGrupo: grupoLimpio } : {}),
+        });
+      } else {
+        ok = !!(await crearAlumno({ alias, avatar, lingua, apoyos: ordenados, etiquetaGrupo: grupoLimpio }));
+      }
     } catch (e) { ok = false; }
     setGuardando(false);
     if (ok) navigation.goBack(); else setError(a.saveFail);
@@ -121,6 +132,19 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
           </View>
           {error ? <Text style={s.err} role="alert">{error}</Text> : <Text style={s.hint}>{a.aliasHint}</Text>}
         </Animated.View>
+
+        {/* Grupo o clase (opcional, sin datos personales) */}
+        <View style={[s.card, { marginTop: 12 }]}>
+          <Text style={s.label}>{a.groupLabel}</Text>
+          <TextInput
+            value={etiquetaGrupo}
+            onChangeText={setEtiquetaGrupo}
+            placeholder={a.groupPh} placeholderTextColor="#6b7280"
+            maxLength={24} autoCapitalize="words" autoCorrect={false}
+            accessibilityLabel={a.groupLabel}
+            style={[s.input, { fontSize: 17, minHeight: 48 }]}
+          />
+        </View>
 
         {/* Avatar: 12 iconos × 6 colores */}
         <SectionTitle>{a.avatarLabel}</SectionTitle>

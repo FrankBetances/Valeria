@@ -17,6 +17,7 @@ import { ScreenHeader } from './ui/ScreenHeader';
 import React, { useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { View, Text, Pressable, ScrollView, Switch, StyleSheet } from 'react-native';
+import { Hand, Sparkles } from 'lucide-react-native';
 import { V } from './valeriaTheme';
 import { BlockIcon } from './ValeriaBlockIcons';
 import {
@@ -33,6 +34,9 @@ import { ListRow } from './ui/ListRow';
 import { useT, UiStrings } from './i18n';
 import { FONT } from './ui/fonts';
 import { notify } from './ui/notify';
+import {
+  getCalmMode, getMotorAccess, hydrateAccessibilityPrefs, setCalmMode, setMotorAccess,
+} from './valeriaCalmMode';
 
 export const ValeriaSettingsScreen: React.FC = () => {
   const navigation = useNavigation<any>();
@@ -41,7 +45,8 @@ export const ValeriaSettingsScreen: React.FC = () => {
   // Se carga siempre, aunque los avisos estén apagados, para que al
   // reactivarlos se respete la última elección del adulto (GEN-01).
   const [slots, setSlots] = useState<ReminderSlot[]>(ALL_REMINDER_SLOTS);
-  const [toast, setToast] = useState('');
+  const [calmOn, setCalmOn] = useState(getCalmMode);
+  const [motorOn, setMotorOn] = useState(getMotorAccess);
   const [pinOpen, setPinOpen] = useState(false);
   const [pinTarget, setPinTarget] = useState<'export' | 'audit'>('export');
   const [exportOpen, setExportOpen] = useState(false);
@@ -50,6 +55,9 @@ export const ValeriaSettingsScreen: React.FC = () => {
   useEffect(() => {
     (async () => {
       try {
+        await hydrateAccessibilityPrefs();
+        setCalmOn(getCalmMode());
+        setMotorOn(getMotorAccess());
         setReminders(await remindersEnabled());
         setSlots(await loadReminderSlots());
       } catch (e) { /* noop */ }
@@ -92,17 +100,23 @@ export const ValeriaSettingsScreen: React.FC = () => {
       : t.hub.remindersNoSlots);
   };
 
+  const toggleCalm = async (next: boolean) => {
+    setCalmOn(next);
+    await setCalmMode(next);
+    notify(next ? t.settings.calmModeOnMsg : t.settings.calmModeOffMsg);
+  };
+
+  const toggleMotor = async (next: boolean) => {
+    setMotorOn(next);
+    await setMotorAccess(next);
+    notify(next ? t.settings.motorAccessOnMsg : t.settings.motorAccessOffMsg);
+  };
+
   return (
     <View style={s.flex}>
       <ScreenHeader backLabel={t.common.back} kicker="valeria+" icon="tabSettings" title={t.tabs.settings} />
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        {!!toast && (
-          <View style={s.toast}>
-            <View style={s.toastCheck}><BlockIcon name="check" color="#ffffff" size={14} /></View>
-            <Text style={s.toastTxt}>{toast}</Text>
-          </View>
-        )}
 
         {/* ---- Recordatorios de sesión (GEN-01) ---- */}
         <ListRow
@@ -148,6 +162,26 @@ export const ValeriaSettingsScreen: React.FC = () => {
         {/* `onLight`: el selector está estilado para la cabecera turquesa de
             Créditos (texto blanco sobre translúcido). Aquí el fondo es claro. */}
         <View style={s.pickerWrap}><ValeriaUiLangPicker onLight /></View>
+
+        {/* ---- Accesibilidad sensorial y motora (E1, E4) ---- */}
+        <View style={{ height: V.space.md }} />
+        <ListRow
+          iconNode={Sparkles} accent="#6d4ae0" tint="#f0ebff"
+          title={t.settings.calmModeTitle}
+          subtitle={t.settings.calmModeSub}
+          trailing={<Switch value={calmOn} onValueChange={toggleCalm}
+            accessibilityLabel={t.settings.calmModeTitle}
+            trackColor={{ false: '#d1d5db', true: V.color.primary }} thumbColor="#ffffff" />}
+        />
+        <View style={{ height: V.space.md }} />
+        <ListRow
+          iconNode={Hand} accent="#00756f" tint="#e6f9f8"
+          title={t.settings.motorAccessTitle}
+          subtitle={t.settings.motorAccessSub}
+          trailing={<Switch value={motorOn} onValueChange={toggleMotor}
+            accessibilityLabel={t.settings.motorAccessTitle}
+            trackColor={{ false: '#d1d5db', true: V.color.primary }} thumbColor="#ffffff" />}
+        />
 
         {/* ---- Seguimiento entre consultas: pauta, notas, otros centros, PIN ---- */}
         <View style={{ height: V.space.md }} />

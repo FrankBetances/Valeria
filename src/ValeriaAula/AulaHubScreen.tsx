@@ -6,12 +6,12 @@
 // que pide el PIN. Sin alumnos ni rutinas, el Hub explica en una frase qué es
 // el modo aula y lleva a «Añadir el primer alumno».
 // ============================================================================
-import React, { useCallback, useEffect, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { PressableScale } from 'pressto';
 import * as Haptics from 'expo-haptics';
-import { CalendarDays, ChartLine, GraduationCap, Pencil, Plus, Lock, Play, Users } from 'lucide-react-native';
+import { CalendarDays, ChartLine, GraduationCap, ListChecks, Pencil, Plus, Lock, Play, Users } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
@@ -43,14 +43,26 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
   const [cargado, setCargado] = useState(false);
   const [renombrar, setRenombrar] = useState(false);
   const [borrador, setBorrador] = useState('');
+  const loadingRef = useRef(false);
+  const recoveredRef = useRef(false);
 
   const cargar = useCallback(async () => {
-    const [al, ru, re, no] = await Promise.all([readAlumnos(), readRutinas(), readRegistros(), readAulaNombre()]);
-    setAlumnos(al); setRutinas(ru); setRegistros(re); setNombre(no); setCargado(true);
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    try {
+      if (!recoveredRef.current) {
+        recoveredRef.current = true;
+        await recoverAulaSession().catch(() => false);
+      }
+      const [al, ru, re, no] = await Promise.all([readAlumnos(), readRutinas(), readRegistros(), readAulaNombre()]);
+      setAlumnos(al); setRutinas(ru); setRegistros(re); setNombre(no); setCargado(true);
+    } finally {
+      loadingRef.current = false;
+    }
   }, []);
 
   useEffect(() => {
-    void recoverAulaSession().catch(() => false).then(cargar);
+    void cargar();
     return navigation.addListener('focus', () => { void cargar(); });
   }, [navigation, cargar]);
 
@@ -113,6 +125,11 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
       </ScreenHeader>
 
       <ScrollView style={s.flex} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+        {!cargado && (
+          <View style={{ paddingVertical: 40, alignItems: 'center' }}>
+            <ActivityIndicator size="large" color={V.color.primaryDark} />
+          </View>
+        )}
         {/* Nada se pinta hasta tener los datos (R49): antes se pintaba la sesión de hoy vacía y, al
             cargar, la tarjeta cambiaba de altura mientras las filas de abajo aún entraban animadas;
             en Android esas filas se quedaban desplazadas y «Formación» tapaba «Salir». */}
@@ -219,7 +236,12 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
           onPress={() => navigation.navigate('AulaSeguimiento')}
         />
         <ListRow
-          index={3} iconNode={GraduationCap} accent="#b4400a" tint="#fff1e6"
+          index={3} iconNode={ListChecks} accent="#0f766e" tint="#ccfbf1"
+          title={a.cedulasHubTitle} subtitle={a.cedulasHubSub}
+          onPress={() => navigation.navigate('AulaCedulas')}
+        />
+        <ListRow
+          index={4} iconNode={GraduationCap} accent="#b4400a" tint="#fff1e6"
           title={a.formacionTitle} subtitle={a.formacionSub}
           onPress={() => navigation.navigate('Academy', { dominio: 'aula' })}
         />
@@ -229,7 +251,7 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             un botón suelto debajo (Button en R46, Pressable después) quedaba tapado por «Formación».
             Como fila de la lista se mueve igual que las demás y no puede solaparse. */}
         <ListRow
-          index={4} iconNode={Lock} accent="#4b5563" tint="#eef1f0"
+          index={5} iconNode={Lock} accent="#4b5563" tint="#eef1e0"
           title={a.exitBtn}
           onPress={() => navigation.navigate('AulaPin', { para: 'salir' })}
         />
