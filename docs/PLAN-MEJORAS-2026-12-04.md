@@ -1,13 +1,14 @@
 # Plan integral de diagnóstico y mejora · Valeria+ (2026-12-04)
 
 **Estado:** borrador en el repositorio para evaluación de Frank antes de ejecutar cualquier cambio de código. Ningún fichero de `src/`, `android-native/` ni `site/` se ha tocado todavía.
+**Base auditada (R53):** último commit de código en `main` = `2dc8ee30` (arreglo R49 de «Salir» en `AulaHubScreen.tsx`); `HEAD` de `main` = `3d88b37e` (reglas R49–R54).
 **Uso previsto:** documento compartido en el repositorio para que **Frank** seleccione qué paquetes aprobar, y para que **Antigravity** o **Claude Code** (Opus dirigiendo / Sonnet ejecutando, R42) puedan ejecutar los paquetes aprobados de forma autónoma sin contradicciones ni pérdida de contexto.
 
 ---
 
 ## 0. Reglas innegociables del proyecto (para cualquier agente que ejecute este plan)
 
-1. **Leer `CLAUDE.md` y `.claude/errores-frank.md` completos** (R1–R48) antes de editar código.
+1. **Leer `CLAUDE.md` y `.claude/errores-frank.md` completos** (R1–R54) antes de editar código.
 2. **Vocabulario educativo obligatorio (R28 / `check-regulatory-vocabulary.js`):** Valeria+ es una app educativa, no un dispositivo médico. En textos visibles de `src/` y `site/` están prohibidos términos clínicos (`terapia`, `paciente`, `tratamiento` fuera de RGPD, `diagnóstico`, `prescripción`, `pautar`, `rehabilitación`, `desensibilización`, `estresor`, `evaluación clínica`, `PRT`, `TCC`, `CBT`, `SOR`, `cierre velar`, `abrazo de oso`). Toda duda de desarrollo remite al logopeda u otro profesional.
 3. **Cero backend y cero datos personales extra (`check-data-safety-declaration.js`):** cero `fetch`/`XMLHttpRequest`/`WebView`, cero SDKs de nube/analítica/crash (`Sentry`, `Firebase`, etc.), cero permisos nuevos en `app.json`. En Modo Aula solo `alias`, avatar, lengua y apoyos; en Cartera solo `alias` y `edad` (R45).
 4. **Cero dependencias nuevas por defecto (F1 / D3):** todo este plan se ejecuta con el stack ya instalado (`expo` 58, `react-native` 0.88, Reanimated 4.7, `react-native-svg`, `@shopify/react-native-skia`, `lucide-react-native`, `react-native-gifted-charts`, `react-native-qrcode-svg`, `@noble/*`, Uniwind, HeroUI, Reusables). No se añade `expo-print` ni ninguna librería nueva.
@@ -26,7 +27,7 @@
 ### 1.1 Fortalezas actuales que se conservan intactas
 - **Arquitectura privada y offline de primer nivel:** cifrado en reposo `XChaCha20-Poly1305` (`src/valeriaCrypto.ts`), firmas `Ed25519`, `PBKDF2-SHA256` (100 000 iteraciones) con bloqueo progresivo, `PinPad` único (`src/ui/PinPad.tsx`), intercambio bidireccional offline `VALERIA-PASE1:` / `VALERIA-INFORME1:` en Cartera (`src/ValeriaCartera/`) y `VALERIA-EXPORT1:` (`.valeria`).
 - **Modo Aula v1 probado en Android:** 6 pantallas (`src/ValeriaAula/`), registro docente con PIN de 4 cifras (R46/R48), modos Turnos / Pizarra / Rincón autónomo, registro de ayudas en 1 toque y aislamiento real del historial familiar (`scripts/check-aula.js`).
-- **46 gates automáticos en CI (`android.yml`) + 28 comprobaciones de regresión (`scripts/check-frank-errors.js`):** todos en verde en `main` (medido el 4/12/2026).
+- **46 gates automáticos en CI (`android.yml`) + 29 comprobaciones de regresión (`scripts/check-frank-errors.js`, incl. R49):** todos en verde en `main` (`3d88b37e`, medido el 4/12/2026).
 - **Activos propios sólidos:** 140 mallas 3D reales de los 11 sets + Lúa V5 (`android-native/valeria-ar/src/main/assets/sets`), 66 pictogramas vóxel propios (`src/ValeriaPixelArt.ts`), abecedario LSE en SVG (`src/ValeriaAcademy/AcademySignosSvg.tsx`) y 4 944 audios neuronales pregenerados.
 
 ### 1.2 Defectos reales detectados en la auditoría (criterio R37)
@@ -42,6 +43,7 @@
 | **B7** | **Aventuras con Lúa: juegos sin validación real y doble margen superior:** `src/AventurasLua/Screens/LuaGamePlayerScreen.tsx:92-100` voltea cartas de memorama sin comprobar parejas ni voltear al fallar; `odd_one_out`/`sorting`/`sequence` no validan; `LuaAssessmentPlayerScreen` descarta respuestas al pulsar siguiente; 4 pantallas de Aventuras + `ValeriaLuaScreen` duplican `paddingTop: insets.top` sobre `SafeFrame`. | Leído en código | El memorama y las secuencias se perciben incompletos; exceso de espacio muerto arriba en pantallas con notch. | Medio (completar lógica de parejas/validación no punitiva, quitar `paddingTop` duplicado, guardar resumen de cuestionario). | Los juegos siguen funcionando solo como tablero pasivo guiado 100 % por voz del adulto. |
 | **B8** | **9 fallos abiertos en calidad de manifiestos de voz + 2 gates fuera de `android.yml`:** ejecutado `node scripts/check-voice-assets-quality.js` (4/12/2026): `ca` mediana −19,5 LUFS (objetivo −17) y 58 audios < −21 LUFS; `es` y `gl` dispersión 1,6 LU (> 1,5); audios aislados < −21 LUFS en `en`/`eu`/`gl`. Ni `check-voice-assets-quality.js` ni `check-frank-errors.js` corren aún en `android.yml`. | Medido ejecutando el script | En catalán la voz suena más baja respecto al ruido de fondo que en castellano/inglés (desbalance R33/R39). | Bajo en código; la recalibración corre en GitHub Actions (`voice-assets.yml`), coste cero en local. | Catalán mantiene menor relación señal/ruido y un agente podría saltarse `check-frank-errors.js` en CI. |
 | **B9** | **Higiene de React, memoria, accesibilidad y deriva legal:** `SensoryExerciseScreen.tsx:181-189` dispara efectos dentro de `setElapsedSec`; `Animated.loop` sin `.stop()` en `Welcome`/`Credits`; sin `BackHandler` interno en `ValeriaAcademyScreen`; `ValeriaExercisePlayerScreen.tsx:435` deja `adultOpen = true` contra su propio comentario; `site/index.html:26` aún menciona «cuenta profesional»; `docs/play-console-seguridad-datos.md` no documenta Modo Aula ni Cartera; falta ESLint (`exhaustive-deps`) y tests unitarios de lógica pura (`valeriaVoice` matchers, gamificación, cartera). | Leído en código | Fugas menores de animación, incoherencia legal en `site/index.html`, riesgo de regresiones al refactorizar pantallas grandes (`ValeriaExercisePlayerScreen` tiene 2 059 LOC). | Bajo-medio (arreglos limpios + tests con `node --test` nativo de Node 22 sin dependencias nuevas). | Acumulación de deuda técnica y posible fricción en revisión de Play Console. |
+| **B10** | **Causa raíz del bug R49 (`2dc8ee30`): `FadeInDown` en `src/ui/motion.tsx:12-13` y 6 pantallas con el mismo riesgo en Android Fabric:** `2dc8ee30` mitiga bien el solape en `AulaHubScreen.tsx` (esperar a `cargado` + «Salir» como `ListRow`), pero la causa raíz sigue activa: `enterAt(index)` usa `FadeInDown` (Layout Entering Animation que anima `originY`/`translateY` nativo) y se recrea en cada render dentro de `ListRow.tsx:63-65`. El mismo patrón con carga asíncrona que cambia alturas sobre `enterAt()` existe en `ValeriaPatientResultsDashboardScreen.tsx:393-581`, `ValeriaFollowUpScreen.tsx:478-834`, `CarteraPacienteScreen.tsx:191-334`, `CarteraScreen.tsx:178,266`, `ValeriaHubV11Screen.tsx:287-291` (`EstaSemanaCard` sobre `ValeriaBlockTile`) y `AulaSeguimientoScreen.tsx:183-317`. Además, `AulaHubScreen.tsx:52-55` dispara `cargar()` dos veces al montar (`focus` + `recoverAulaSession().then(cargar)`) y deja el cuerpo en blanco sin indicador mientras `!cargado`. | Leído en `2dc8ee30` y `src/` | Puede provocar solapes o desplazamientos visuales similares en otras pantallas de Android (R52) si cambian datos/alturas durante los 380–600 ms de `FadeInDown`. | Muy bajo (cambiar `enterAt` en `src/ui/motion.tsx` a `FadeIn` de opacidad pura —sin desplazamiento `Y` de layout— + deduplicar `cargar()` y poner indicador mientras `!cargado` en `AulaHubScreen`). Mantiene R8 y R49 en verde. | El arreglo de `2dc8ee30` cubre el primer montaje de `AulaHubScreen`, pero el riesgo de solape persiste en el resto de pantallas con carga asíncrona. |
 
 ---
 
@@ -102,26 +104,29 @@ Todas las propuestas respetan **cero backend**, **vocabulario educativo (R28)**,
 
 Frank puede aprobar el plan completo o elegir un subconjunto (recomendación mínima de mayor retorno: **Tanda 1 = P1–P3** correcciones críticas y calidad; **Tanda 2 = P4–P6** docentes y aulas/cédulas especiales; **Tanda 3 = P7–P9** logopedas y práctica en casa; **P10** cierre documental y publicación).
 
-## P1 · Correcciones críticas de datos, privacidad e idioma (B1, B2, B4, B5, B6)
+## P1 · Correcciones críticas de datos, privacidad, idioma y blindaje de solapes Android (B1, B2, B4, B5, B6, B10)
 
-**Dónde corre:** contenedor local (edición de código y gates); compilación APK/AAB solo en **GitHub Actions** (`android.yml`).
+**Dónde corre:** contenedor local (edición de código, gates y capturas web); compilación APK/AAB solo en **GitHub Actions** (`android.yml`).
 
-1. **Multi-perfil (`src/ValeriaFichaRegistroScreen.tsx`, `src/valeriaPatients.ts`):**
+1. **Blindaje de raíz del bug R49 (`src/ui/motion.tsx`, `src/ValeriaAula/AulaHubScreen.tsx`):**
+   - Conservar el arreglo de `2dc8ee30` (`{cargado && (<> ... </>)}` y «Salir» como `ListRow`), deduplicar la doble llamada inicial a `cargar()` en `AulaHubScreen.tsx:52-55` y mostrar un indicador breve mientras `!cargado`.
+   - Cambiar `enterAt(index)` en `src/ui/motion.tsx:12-13` de `FadeInDown` (layout animation con desplazamiento `Y` nativo) a `FadeIn` (opacidad pura en cascada, respetando `ReduceMotion.System`), eliminando de raíz el solape en Android Fabric en las 7 pantallas con carga asíncrona (`AulaHubScreen`, `ValeriaPatientResultsDashboardScreen`, `ValeriaFollowUpScreen`, `CarteraPacienteScreen`, `CarteraScreen`, `ValeriaHubV11Screen` y `AulaSeguimientoScreen`) sin romper R8 ni R49.
+2. **Multi-perfil (`src/ValeriaFichaRegistroScreen.tsx`, `src/valeriaPatients.ts`):**
    - Al guardar en `ValeriaFichaRegistroScreen.tsx`, añadir/actualizar el perfil también en `STORAGE_KEYS.pacientes` (`upsertPatient` con `withLock`) para que registrar un 2.º niño nunca se pierda al cambiar en `ValeriaPatientSelectScreen`.
    - Añadir botón atrás consistente (`ScreenHeader` o cabecera compacta con `navigation.goBack()`).
-2. **Gallego acoplado (`src/valeriaUiLang.ts:123`):**
+3. **Gallego acoplado (`src/valeriaUiLang.ts:123`):**
    - Añadir `gl: 'gl'` a `LOCALE_OF_UI_LANG` y comprobar la transición `es ↔ gl ↔ en ↔ ca` con `scripts/check-voice-locale-sync.js`.
-3. **Cifrado y tope de logs clínicos (`src/ValeriaMinimalPairsScreen.tsx`, `src/ValeriaSemanticExpansionScreen.tsx`):**
+4. **Cifrado y tope de logs clínicos (`src/ValeriaMinimalPairsScreen.tsx`, `src/ValeriaSemanticExpansionScreen.tsx`):**
    - Migrar `STORAGE_KEYS.paresMinimos` y `STORAGE_KEYS.expansionSemantica` a `readEncryptedJSON` / `writeEncryptedJSON` (migración transparente desde texto plano si existen) y limitar ambos historiales a las últimas 500 entradas.
-4. **Bugs en Expansión Semántica y cadenas hardcoded:**
+5. **Bugs en Expansión Semántica y cadenas hardcoded:**
    - Incluir `bank.categories` en `TOTAL_ACTIVITIES` y `activeCount` (`ValeriaSemanticExpansionScreen.tsx:384-389`).
    - Corregir `kindLbl` (`l. 643`) para `'category'`.
    - Añadir `useActiveTimeMonitor(true)` en `ValeriaSemanticExpansionScreen` y `SensoryExerciseScreen`.
    - Mover al catálogo i18n (`es/gl/en/ca`) los literales hardcoded de `ValeriaMinimalPairsScreen.tsx:818`, `ValeriaSemanticExpansionScreen.tsx:895`, `ValeriaQRCode.tsx:19` y `valeriaVoice.ts:1095-1143`.
-5. **Resultados por perfil sin datos ficticios (`src/ValeriaPatientResultsDashboardScreen.tsx`):**
+6. **Resultados por perfil sin datos ficticios (`src/ValeriaPatientResultsDashboardScreen.tsx`):**
    - Filtrar `sesiones` por el `pid` del perfil activo (manteniendo visibles las entradas legadas sin `pid` cuando solo hay un perfil).
    - Sustituir `historialDefecto` (5 sesiones inventadas) por un estado vacío claro con botón para abrir la primera actividad; añadir tarjetas resumen de Sensorial, Escritura y último Test de Ling.
-6. **Validación:** añadir comprobaciones en `scripts/check-crypto.js` y tests unitarios en `scripts/test-core-logic.js` usando `node --test`.
+7. **Validación:** añadir comprobaciones en `scripts/check-crypto.js`, `scripts/check-frank-errors.js` y tests unitarios en `scripts/test-core-logic.js` usando `node --test`, más capturas a 320 y 390 px de todo el flujo tocado (R52).
 
 ## P2 · Pizarra Mágica direccional y juegos completos en Aventuras con Lúa (B3, B7)
 
