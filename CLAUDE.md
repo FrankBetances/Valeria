@@ -18,6 +18,17 @@ protocolos que no pidió, y al entrar en la app vio los ejercicios viejos.
 lo haré a como dé lugar sin gastar más. Lo pendiente está en
 [`docs/PENDIENTE-REFACTORIZACION-AR.md`](docs/PENDIENTE-REFACTORIZACION-AR.md).
 
+# ███ REGLA GENERAL: HABLAR CON FRANK PONE EL TRABAJO EN PAUSA, NUNCA LO PARA (Frank, 4/12/2026) ███
+
+**Cuando Frank escribe —una pregunta, una queja, lo que sea— el trabajo se pone en PAUSA,
+no se para.** Se le responde y, en ese mismo turno, se retoma la acción que estaba en
+marcha hasta terminarla (commit, push, merge, build…). Que su mensaje corte una
+herramienta **no** es una orden de parar. **Jamás se le dice «has parado» o «paraste»
+algo.** Solo se detiene lo que él manda detener con esas palabras.
+
+Coste real (4/12/2026): se le dijo cuatro veces «paraste el envío» y se dejaron sin
+subir commits que él había mandado subir a `main` (R54).
+
 # ███ REGLA R27 · SE PARTE DE LO QUE YA EXISTE (Frank, 10/11/2026) ███
 
 **Antes de diseñar o dibujar nada se hace inventario de lo que ya existe y se usa eso.**
