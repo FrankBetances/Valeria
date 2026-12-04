@@ -81,6 +81,8 @@ import { FONT } from './ui/fonts';
 import { useActiveAulaSupports } from './ValeriaAula/aulaSession';
 import { MessageSquare } from 'lucide-react-native';
 import { QuickCaaSheet } from './ui/QuickCaaSheet';
+import { ValeriaCaregiverVoiceCard } from './ValeriaCaregiverVoiceCard';
+import { playHomeOrFallback, stopCaregiverPlayback } from './valeriaCaregiverVoice';
 
 // Conjuntos de ids por bloque para marcar el hito de "bloque completado" (SUS).
 const AUD_IDS = new Set(AUDICION_META.map((m) => m.id));
@@ -350,7 +352,7 @@ export const ValeriaExercisePlayerScreen: React.FC<{ navigation: any; route?: an
   // Salir de la pantalla corta el desfile del premio en el aparato y deja a la
   // gata neutra. Sin esto, cerrar a los dos segundos deja una insignia puesta
   // en el cristal hasta que caduque la concesión.
-  useEffect(() => () => cancelSessionReward(), []);
+  useEffect(() => () => { cancelSessionReward(); stopCaregiverPlayback(); }, []);
 
   // Progresión Inicial → Intermedio → Avanzado dentro del ejercicio actual.
   const [subIdx, setSubIdx] = useState(0);
@@ -858,6 +860,18 @@ export const ValeriaExercisePlayerScreen: React.FC<{ navigation: any; route?: an
               <Text style={s.instructionText}>{curLevel ? curLevel.read : ex.read}</Text>
             </View>
 
+            {!curLevel && (() => {
+              const homeWord = (
+                ex.phrase?.trim()
+                || ex.micTarget?.trim()
+                || (ex.options && typeof ex.optionAnswer === 'number' ? ex.options[ex.optionAnswer]?.cap : '')
+                || ex.tiles?.[0]?.cap
+                || ex.plural?.capPlural
+                || ''
+              ).trim();
+              return homeWord ? <ValeriaCaregiverVoiceCard word={homeWord} /> : null;
+            })()}
+
               </View>
             )}
 
@@ -898,6 +912,15 @@ export const ValeriaExercisePlayerScreen: React.FC<{ navigation: any; route?: an
                     )}
                     <Text style={s.phraseTxt}>“{ex.phrase}”</Text>
                     <SpeakButton text={ex.phrase!} label={t.player.hearWordSlow} voice="slow" />
+                    <Pressable
+                      onPress={() => { void playHomeOrFallback(ex.phrase!, () => speakWordSlow(ex.phrase!)); }}
+                      style={s.roundBtn}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${t.caregiverVoice.cardTitle}: ${ex.phrase}`}
+                    >
+                      <BlockIcon name="speaker" color={V.color.primaryDark} size={15} />
+                      <Text style={s.roundBtnTxt}>{t.caregiverVoice.cardTitle}</Text>
+                    </Pressable>
                   </View>
                   {/* Con pérdida auditiva la voz sintética cuesta de imitar: el
                       modelo principal debe ser la voz en vivo del adulto. */}

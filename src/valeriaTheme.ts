@@ -135,6 +135,7 @@ export const STORAGE_KEYS = {
   aulaCedulas: '@valeria_aula_cedulas',        // Cédulas visuales e historias sociales personalizadas (cifrado, sin PII)
   carteraPlantillas: '@valeria_cartera_plantillas_v1', // Cartera: plantillas personalizadas de pauta (cifrado, sin PII)
   carteraNotas: '@valeria_cartera_notas_v1',   // Cartera: notas privadas de seguimiento por alias (cifrado, sin PII)
+  microRetos: '@valeria_micro_retos_v1',       // Práctica en casa: registro diario de micro-retos cotidianos sin pantalla (cifrado, sin PII)
 };
 
 // Marca / mascota: la gata Lúa en píxel art. El componente reutilizable

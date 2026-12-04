@@ -148,6 +148,16 @@ export const ValeriaAcademyScreen: React.FC<{ navigation: any; route?: { params?
             subtitle={t.aula.cedulasHubSub}
             onPress={() => navigation.navigate('AulaCedulas')}
           />
+          <View style={{ height: 8 }} />
+          <ListRow
+            index={ACADEMY_DOMAINS.length + 1}
+            icon="language"
+            accent="#00756f"
+            tint="#f0fdf9"
+            title={t.homeRoutine.academyMicroTitle}
+            subtitle={t.homeRoutine.academyMicroSub}
+            onPress={() => navigation.navigate('HomeRoutine', { tab: 'micro' })}
+          />
           <View style={{ height: 12 }} />
         </ScrollView>
 
