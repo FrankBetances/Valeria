@@ -36,6 +36,7 @@ import { initNotifications, refreshDailyReminders, registerPlanProgressProvider 
 import { setFollowPlanChangeListener, loadActivePlanProgress } from './valeriaFollowUp';
 import { tNow } from './i18n/catalog';
 import { subscribeUiLang } from './valeriaUiLang';
+import { hydrateAccessibilityPrefs } from './valeriaCalmMode';
 import { V } from './valeriaTheme';
 import { noteScreen } from './valeriaTelemetry';
 import { ValeriaMisclickBoundary } from './ValeriaMisclickBoundary';
@@ -264,6 +265,7 @@ export const ValeriaApp: React.FC = () => {
     registerPlanProgressProvider(() => loadActivePlanProgress(tNow().followUp.areas));
     setFollowPlanChangeListener(() => { void refreshDailyReminders(); });
     initNotifications();
+    void hydrateAccessibilityPrefs();
     void refreshDailyReminders();
     return () => { setFollowPlanChangeListener(null); };
   }, []);

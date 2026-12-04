@@ -12,10 +12,11 @@ export type Apoyo =
   | 'espera_larga'
   | 'sin_ruido'
   | 'respuesta_senalar'
-  | 'pantalla_simple';
+  | 'pantalla_simple'
+  | 'acceso_motor';
 
 export const APOYOS: readonly Apoyo[] = [
-  'pictogramas', 'espera_larga', 'sin_ruido', 'respuesta_senalar', 'pantalla_simple',
+  'pictogramas', 'espera_larga', 'sin_ruido', 'respuesta_senalar', 'pantalla_simple', 'acceso_motor',
 ];
 
 export interface Alumno {

@@ -68,6 +68,7 @@ import { loadGame, GameState } from './valeriaGamification';
 import { FONT } from './ui/fonts';
 import { notify } from './ui/notify';
 import { useActiveAulaSupports } from './ValeriaAula/aulaSession';
+import { useMotorAccess } from './valeriaCalmMode';
 
 const TOTAL_TRIALS = 10;
 const SWAP_TRIALS = [3, 7];   // antes de estos ensayos (0-index): ¡Ahora mandas tú!
@@ -140,6 +141,7 @@ const createSpeakChainer = (timers: Set<ReturnType<typeof setTimeout>>, isMounte
 // ----------------------------------------------------------------------------
 const DoubleSeal: React.FC<{ label: string; onUnlock: () => void }> = ({ label, onUnlock }) => {
   const t = useT();
+  const motor = useMotorAccess();
   const [touchCount, setTouchCount] = useState(0);
   const fired = useRef(false);
   const unlock = () => { if (!fired.current) { fired.current = true; onUnlock(); } };
@@ -154,8 +156,9 @@ const DoubleSeal: React.FC<{ label: string; onUnlock: () => void }> = ({ label, 
 
   const seal = (who: string) => (
     <Pressable
+      onPress={() => { if (motor) unlock(); }}
       onLongPress={unlock}
-      delayLongPress={2000}
+      delayLongPress={motor ? 700 : 2000}
       accessibilityRole="button"
       accessibilityLabel={t.pairs.sealA11y(who)}
       style={({ pressed }) => [s.sealBtn, (pressed || touchCount >= 2) && s.sealBtnOn]}
@@ -184,7 +187,7 @@ const DoubleSeal: React.FC<{ label: string; onUnlock: () => void }> = ({ label, 
         <Text style={s.sealPlus}>{t.pairs.sealPlus}</Text>
         {seal(t.pairs.sealChild)}
       </View>
-      <Text style={s.sealHint}>{t.pairs.sealHint}</Text>
+      <Text style={s.sealHint}>{motor ? t.pairs.sealMotorHint : t.pairs.sealHint}</Text>
     </View>
   );
 };

@@ -37,6 +37,8 @@ const STUBS = {
   'react': {
     createContext: () => ({ Provider: () => null, Consumer: () => null }),
     useSyncExternalStore: (sub, snap) => snap(),
+    useCallback: (fn) => fn,
+    useRef: (init) => ({ current: init }),
   },
   'react-native': {
     Platform: { OS: 'android' },
@@ -107,6 +109,9 @@ const valeriaCrypto = loadTs(path.join(ROOT, 'src/valeriaCrypto.ts'));
 const valeriaWritingGeometry = loadTs(path.join(ROOT, 'src/valeriaWritingGeometry.ts'));
 const valeriaWritingBank = loadTs(path.join(ROOT, 'src/valeriaWritingBank.ts'));
 const luaGameLogic = loadTs(path.join(ROOT, 'src/AventurasLua/luaGameLogic.ts'));
+const valeriaCalmMode = loadTs(path.join(ROOT, 'src/valeriaCalmMode.ts'));
+const aulaSession = loadTs(path.join(ROOT, 'src/ValeriaAula/aulaSession.ts'));
+const steamProfiles = loadTs(path.join(ROOT, 'src/steam/profiles.ts'));
 
 test('B1 · upsertFamilyPatient conserva 2 perfiles distintos al registrar un segundo hijo', async () => {
   clearMockStorage();
@@ -284,3 +289,38 @@ test('B7 · Memorama y secuencia determinista en Aventuras con Lúa', () => {
   const seq = luaGameLogic.sequenceDeck(items);
   assert.deepEqual(seq.map((s) => s.expectedPos).sort((a, b) => a - b), [0, 1, 2]);
 });
+
+test('P5 · Modo Calma y Acceso Motor: preferencias persistentes + apoyos de Aula + Steam', async () => {
+  clearMockStorage();
+  aulaSession.setActiveAulaSupports(null);
+  await valeriaCalmMode.setCalmMode(false);
+  await valeriaCalmMode.setMotorAccess(false);
+
+  assert.equal(valeriaCalmMode.isCalmModeActive(), false);
+  assert.equal(valeriaCalmMode.isMotorAccessActive(), false);
+  assert.equal(valeriaCalmMode.getMotorDebounceMs(), 0);
+  assert.equal(steamProfiles.adjustmentsFor('hearing_ic').calmReactions, false);
+
+  // Herencia desde apoyos del turno en Aula
+  aulaSession.setActiveAulaSupports(['sin_ruido', 'acceso_motor']);
+  assert.equal(valeriaCalmMode.isCalmModeActive(), true);
+  assert.equal(valeriaCalmMode.isMotorAccessActive(), true);
+  assert.equal(valeriaCalmMode.getMotorDebounceMs(), valeriaCalmMode.MOTOR_DEBOUNCE_MS);
+  assert.equal(steamProfiles.adjustmentsFor('hearing_ic').calmReactions, true);
+
+  aulaSession.setActiveAulaSupports(null);
+  assert.equal(valeriaCalmMode.isCalmModeActive(), false);
+  assert.equal(valeriaCalmMode.isMotorAccessActive(), false);
+
+  // Preferencias globales persistentes en AsyncStorage e hidratación
+  await valeriaCalmMode.setCalmMode(true);
+  await valeriaCalmMode.setMotorAccess(true);
+  await valeriaCalmMode.hydrateAccessibilityPrefs();
+  assert.equal(valeriaCalmMode.getCalmMode(), true);
+  assert.equal(valeriaCalmMode.getMotorAccess(), true);
+  assert.equal(valeriaCalmMode.getMotorDebounceMs(), valeriaCalmMode.MOTOR_DEBOUNCE_MS);
+
+  await valeriaCalmMode.setCalmMode(false);
+  await valeriaCalmMode.setMotorAccess(false);
+});
+

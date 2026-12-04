@@ -9,6 +9,7 @@ import Animated, {
   withRepeat, withSequence, withSpring, withTiming,
 } from 'react-native-reanimated';
 import { Check, Star } from 'lucide-react-native';
+import { useCalmMode } from '../valeriaCalmMode';
 
 const OK = '#12a36b';
 const WARN = '#e08a00';
@@ -17,12 +18,13 @@ export const ReactiveTile: React.FC<{
   index: number; ok: boolean; bad: boolean; hint?: boolean;
   style?: StyleProp<ViewStyle>; children: React.ReactNode;
 }> = ({ index, ok, bad, hint = false, style, children }) => {
-  const reduced = useReducedMotion();
+  const calm = useCalmMode();
+  const reduced = useReducedMotion() || calm;
   const scale = useSharedValue(1);
   const shake = useSharedValue(0);
   const halo = useSharedValue(0);
   useEffect(() => {
-    scale.value = ok && !reduced ? withSequence(withSpring(1.1, { damping: 6 }), withSpring(1.03)) : withSpring(1);
+    scale.value = ok && !reduced ? withSequence(withSpring(1.1, { damping: 6 }), withSpring(1.03)) : (ok ? 1 : withSpring(1));
   }, [ok, reduced, scale]);
   useEffect(() => {
     if (bad && !reduced) shake.value = withSequence(withTiming(-10, { duration: 60 }), withTiming(10, { duration: 80 }), withTiming(-6, { duration: 70 }), withTiming(0, { duration: 60 }));
@@ -35,12 +37,12 @@ export const ReactiveTile: React.FC<{
   const body = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }, { translateX: shake.value }] }));
   const ring = useAnimatedStyle(() => ({ opacity: halo.value }));
   return (
-    <Animated.View entering={ZoomIn.delay(Math.min(index, 8) * 70).springify().damping(13).reduceMotion(ReduceMotion.System)} style={style}>
+    <Animated.View entering={calm ? undefined : ZoomIn.delay(Math.min(index, 8) * 70).springify().damping(13).reduceMotion(ReduceMotion.System)} style={style}>
       <Animated.View pointerEvents="none" style={[s.halo, ring]} />
       <Animated.View style={[body, ok && s.okWrap, bad && s.badWrap]}>
         {children}
         {ok && (
-          <Animated.View entering={ZoomIn.springify().damping(9).reduceMotion(ReduceMotion.System)} style={[s.badge, { backgroundColor: OK }]}>
+          <Animated.View entering={calm ? undefined : ZoomIn.springify().damping(9).reduceMotion(ReduceMotion.System)} style={[s.badge, { backgroundColor: OK }]}>
             <Check size={16} color="#ffffff" strokeWidth={3.5} />
           </Animated.View>
         )}
@@ -48,7 +50,7 @@ export const ReactiveTile: React.FC<{
       {ok && (
         <View style={s.stars} pointerEvents="none">
           {[0, 1, 2].map((i) => (
-            <Animated.View key={i} entering={FadeInUp.delay(100 + i * 100).springify().reduceMotion(ReduceMotion.System)}>
+            <Animated.View key={i} entering={calm ? undefined : FadeInUp.delay(100 + i * 100).springify().reduceMotion(ReduceMotion.System)}>
               <Star size={20} color="#f5b301" fill="#ffd23f" strokeWidth={2} />
             </Animated.View>
           ))}

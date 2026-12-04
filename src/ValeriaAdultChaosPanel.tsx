@@ -31,6 +31,7 @@ import { BlockIcon } from './ValeriaBlockIcons';
 import { AR_THRESHOLD_RANGES } from './valeriaArSettings';
 import type { ArThresholds } from './valeriaArBridge';
 import { FONT } from './ui/fonts';
+import { useCalmMode } from './valeriaCalmMode';
 
 // Ajuste por pasos en lugar de deslizador: un umbral clínico se fija con una
 // cifra deliberada, no arrastrando el dedo. Además queda legible en el registro.
@@ -70,6 +71,7 @@ export const ValeriaAdultChaosPanel: React.FC<{
   onArThresholdsChange?: (t: ArThresholds) => void;
 }> = ({ distractorOn, onDistractorChange, onLaunchPragmatic, arThresholds, onArThresholdsChange }) => {
   const t = useT();
+  const calm = useCalmMode();
   const [open, setOpen] = useState(false);
   const showAr = !!arThresholds && !!onArThresholdsChange;
   const patchAr = (patch: Partial<ArThresholds>) => {
@@ -89,24 +91,30 @@ export const ValeriaAdultChaosPanel: React.FC<{
       </Pressable>
       {open && (
         <>
-          <Text style={s.hint}>{t.adult.hint}</Text>
-          <ValeriaManualNoiseSlider />
-          <View style={s.dualRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={s.dualTitle}>{t.adult.distractorTitle}</Text>
-              <Text style={s.dualSub}>{t.adult.distractorSub}</Text>
-            </View>
-            <Switch
-              value={distractorOn}
-              onValueChange={onDistractorChange}
-              trackColor={{ false: '#d1d5db', true: V.color.primary }}
-              thumbColor="#ffffff"
-            />
-          </View>
-          <Pressable onPress={onLaunchPragmatic} style={s.pragBtn} accessibilityRole="button">
-            <BlockIcon name="warn" color="#9a5b13" size={17} />
-            <Text style={s.pragBtnTxt}>{t.adult.launchPragmatic}</Text>
-          </Pressable>
+          {calm ? (
+            <Text style={s.hint}>{t.adult.calmNotice}</Text>
+          ) : (
+            <>
+              <Text style={s.hint}>{t.adult.hint}</Text>
+              <ValeriaManualNoiseSlider />
+              <View style={s.dualRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.dualTitle}>{t.adult.distractorTitle}</Text>
+                  <Text style={s.dualSub}>{t.adult.distractorSub}</Text>
+                </View>
+                <Switch
+                  value={distractorOn}
+                  onValueChange={onDistractorChange}
+                  trackColor={{ false: '#d1d5db', true: V.color.primary }}
+                  thumbColor="#ffffff"
+                />
+              </View>
+              <Pressable onPress={onLaunchPragmatic} style={s.pragBtn} accessibilityRole="button">
+                <BlockIcon name="warn" color="#9a5b13" size={17} />
+                <Text style={s.pragBtnTxt}>{t.adult.launchPragmatic}</Text>
+              </Pressable>
+            </>
+          )}
 
           {/* [RA] Umbrales del bloque de Realidad Aumentada. Se fijan aquí y
               quedan CONSTANTES durante toda la sesión: la app no los toca. */}

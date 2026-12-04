@@ -20,10 +20,11 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { ArrowDown, ArrowUp, Play, Settings2, SkipForward, Volume2, VolumeX, LogOut, Info } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, Play, Settings2, SkipForward, Volume2, VolumeX, LogOut, Info, MessageSquare } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
+import { QuickCaaSheet } from '../ui/QuickCaaSheet';
 import { enterAt } from '../ui/motion';
 import { CatPixel } from '../ValeriaCatPixel';
 import { Button } from '../components/ui/button';
@@ -90,6 +91,7 @@ export const AulaSesionScreen: React.FC<{ navigation: any; route?: { params?: Pa
   const [disparo, setDisparo] = useState(0);
   const [voz, setVoz] = useState(true);
   const [docente, setDocente] = useState(false);
+  const [caaOpen, setCaaOpen] = useState(false);
   const [desbloqueado, setDesbloqueado] = useState(false);
   const [enfocada, setEnfocada] = useState(true);
   const [aviso, setAviso] = useState('');
@@ -388,6 +390,15 @@ export const AulaSesionScreen: React.FC<{ navigation: any; route?: { params?: Pa
         <Play size={Math.round(24 * k)} color={INK} fill={INK} strokeWidth={2} />
         <Text style={[s.goTxt, { fontSize: 22 * k }]} numberOfLines={1}>{a.turnStart}</Text>
       </Pressable>
+      <Pressable
+        onPress={() => setCaaOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={t.caa.openA11y}
+        style={s.caaBtn}
+      >
+        <MessageSquare size={18} color="#005f5b" strokeWidth={2.4} />
+        <Text style={s.caaTxt}>{t.caa.openBtn}</Text>
+      </Pressable>
     </View>
   );
 
@@ -534,6 +545,7 @@ export const AulaSesionScreen: React.FC<{ navigation: any; route?: { params?: Pa
           <Text style={s.dCloseTxt}>{a.teacherClose}</Text>
         </Pressable>
       </Sheet>
+      <QuickCaaSheet visible={caaOpen} onClose={() => setCaaOpen(false)} />
     </View>
   );
 };
@@ -595,6 +607,11 @@ const s = StyleSheet.create({
     borderRadius: 32, backgroundColor: '#ffd23f', borderBottomWidth: 6, borderBottomColor: '#e0a800',
   },
   goTxt: { flexShrink: 1, fontFamily: FONT.display, fontSize: 22, color: INK, textAlign: 'center' },
+  caaBtn: {
+    alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, marginTop: 10, paddingHorizontal: 18,
+    borderRadius: 24, backgroundColor: '#ffffff', borderWidth: 1.5, borderColor: '#00756f',
+  },
+  caaTxt: { fontFamily: FONT.bodyBlack, fontSize: 15, color: '#005f5b' },
   holdBar: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14, backgroundColor: V.color.pageBg, borderTopWidth: 1, borderTopColor: '#ece5d8' },
 
   finHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 6 },

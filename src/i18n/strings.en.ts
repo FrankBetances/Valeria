@@ -627,6 +627,7 @@ export const EN: UiStrings = {
     sealChild: 'ME',
     sealPlus: 'together',
     sealHint: 'Whoever is with the child. Only one hand free? Press and hold one hand for 2 seconds.',
+    sealMotorHint: 'Motor access on: a gentle tap on either button unlocks.',
   },
 
   // Scenarios, categories, words, spoken prompts and physical actions come from
@@ -970,6 +971,7 @@ export const EN: UiStrings = {
     pointerNose: 'Nose',
     pointerIrisA11y: 'Iris-based pointer',
     pointerNoseA11y: 'Nose-based pointer',
+    calmNotice: 'Calm Mode on: background noise and distractors stay paused.',
   },
 
   pragmatic: {
@@ -1436,6 +1438,32 @@ export const EN: UiStrings = {
     uiLangEn: 'English',
     uiLangCa: 'Catalan',
     uiLangGl: 'Galego',
+    calmModeTitle: 'Calm Mode',
+    calmModeSub: 'No confetti, strong haptics or peripheral distractors.',
+    calmModeOnMsg: 'Calm Mode enabled.',
+    calmModeOffMsg: 'Calm Mode disabled.',
+    motorAccessTitle: 'Motor Access',
+    motorAccessSub: 'Touch bounce filter and single-finger unlock.',
+    motorAccessOnMsg: 'Motor Access enabled.',
+    motorAccessOffMsg: 'Motor Access disabled.',
+  },
+
+  caa: {
+    openBtn: 'AAC',
+    openA11y: 'Open quick communication board',
+    title: 'Quick communication',
+    sub: 'Tap a pictogram to say it out loud.',
+    tileA11y: (word: string): string => `Say ${word}`,
+    words: {
+      yo: 'Me',
+      ayuda: 'Help',
+      mas: 'More',
+      parar: 'Stop',
+      repetir: 'Again',
+      bien: 'Good',
+      cansado: 'Tired',
+      descanso: 'Break',
+    },
   },
 
 
@@ -2484,6 +2512,7 @@ export const EN: UiStrings = {
       sin_ruido: { label: 'No background noise', desc: 'Activities with background noise are hidden.' },
       respuesta_senalar: { label: 'Answers by pointing', desc: 'At the start of their turn, a reminder to the teacher: accept answers given by pointing.' },
       pantalla_simple: { label: 'Simple screen', desc: 'The session shows one step at a time.' },
+      acceso_motor: { label: 'Motor access', desc: 'Touch bounce filter and single-finger unlock.' },
     },
     dataNotice: "Don't write real names or health data. The school is responsible for this data.",
     saveAlumno: 'Save student',

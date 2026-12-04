@@ -79,6 +79,8 @@ import { Tile, Exercise, DEFAULT_SESSION, dbFor, variantsFor, emoForLocale, sess
 import { getLocale } from './valeriaLocale';
 import { FONT } from './ui/fonts';
 import { useActiveAulaSupports } from './ValeriaAula/aulaSession';
+import { MessageSquare } from 'lucide-react-native';
+import { QuickCaaSheet } from './ui/QuickCaaSheet';
 
 // Conjuntos de ids por bloque para marcar el hito de "bloque completado" (SUS).
 const AUD_IDS = new Set(AUDICION_META.map((m) => m.id));
@@ -401,6 +403,7 @@ export const ValeriaExercisePlayerScreen: React.FC<{ navigation: any; route?: an
   const [round, setRound] = useState(0);
   // nombre real del paciente activo para la cabecera
   const [patientName, setPatientName] = useState('');
+  const [caaOpen, setCaaOpen] = useState(false);
   const aulaSupports = useActiveAulaSupports();
   const aulaHideChaos = aulaSupports.includes('pantalla_simple') || aulaSupports.includes('sin_ruido');
   const aulaPicto = aulaSupports.includes('pictogramas');
@@ -803,6 +806,11 @@ export const ValeriaExercisePlayerScreen: React.FC<{ navigation: any; route?: an
                 sigue pudiendo oír con el botón grande, sin abrir nada. */}
             <View style={s.adultRow}>
               <SpeakButton text={curLevel ? curLevel.read : ex.read} label={t.player.listenPrompt} />
+              <Pressable onPress={() => setCaaOpen(true)} style={s.adultToggle}
+                accessibilityRole="button" accessibilityLabel={t.caa.openA11y}>
+                <MessageSquare size={18} color={V.color.primaryDark} strokeWidth={2.4} />
+                <Text style={s.adultToggleTxt}>{t.caa.openBtn}</Text>
+              </Pressable>
               <Pressable onPress={() => setAdultOpen((v) => !v)} style={s.adultToggle}
                 accessibilityRole="button" accessibilityState={{ expanded: adultOpen }} accessibilityLabel={t.player.step1Kicker}>
                 <BlockIcon name="info" color={V.color.textPrimary} size={18} />
@@ -1768,6 +1776,8 @@ export const ValeriaExercisePlayerScreen: React.FC<{ navigation: any; route?: an
 
       {/* ===== Quiebre pragmático lanzado desde el panel del adulto ===== */}
       {pragmaticOpen && <ValeriaPragmaticBreakOverlay onClose={() => setPragmaticOpen(false)} />}
+
+      <QuickCaaSheet visible={caaOpen} onClose={() => setCaaOpen(false)} />
     </View>
   );
 };

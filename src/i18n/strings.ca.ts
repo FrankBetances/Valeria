@@ -607,6 +607,7 @@ export const CA: UiStrings = {
     sealChild: 'JO',
     sealPlus: 'alhora',
     sealHint: 'Qui acompanyi l\'infant. Només teniu una mà lliure? Mantén premuda una mà 2 segons.',
+    sealMotorHint: 'Accés motor actiu: un toc suau a qualsevol dels dos botons desbloqueja.',
   },
 
   semantic: {
@@ -933,6 +934,7 @@ export const CA: UiStrings = {
     pointerNose: 'Nas',
     pointerIrisA11y: 'Punter per iris',
     pointerNoseA11y: 'Punter per nas',
+    calmNotice: 'Mode Calma actiu: el panell de soroll i distractors queda en repòs.',
   },
 
   pragmatic: {
@@ -1399,6 +1401,32 @@ export const CA: UiStrings = {
     uiLangEn: 'English',
     uiLangCa: 'Català',
     uiLangGl: 'Galego',
+    calmModeTitle: 'Mode Calma',
+    calmModeSub: 'Sense confeti, vibracions intenses ni distractors.',
+    calmModeOnMsg: 'Mode Calma activat.',
+    calmModeOffMsg: 'Mode Calma desactivat.',
+    motorAccessTitle: 'Accés Motor',
+    motorAccessSub: 'Filtre antirebot i desbloqueig amb un sol dit.',
+    motorAccessOnMsg: 'Accés Motor activat.',
+    motorAccessOffMsg: 'Accés Motor desactivat.',
+  },
+
+  caa: {
+    openBtn: 'CAA',
+    openA11y: 'Obrir el tauler ràpid de comunicació',
+    title: 'Comunicació ràpida',
+    sub: 'Toca un pictograma per dir-lo en veu alta.',
+    tileA11y: (word: string): string => `Dir ${word}`,
+    words: {
+      yo: 'Jo',
+      ayuda: 'Ajuda',
+      mas: 'Més',
+      parar: 'Parar',
+      repetir: 'Repetir',
+      bien: 'Bé',
+      cansado: 'Cansat',
+      descanso: 'Descans',
+    },
   },
 
   ar: {
@@ -2442,6 +2470,7 @@ export const CA: UiStrings = {
       sin_ruido: { label: 'Sense soroll de fons', desc: 'S\'amaguen les activitats amb soroll de fons.' },
       respuesta_senalar: { label: 'Respon assenyalant', desc: "En començar el seu torn, un recordatori al docent: acceptar la resposta assenyalant." },
       pantalla_simple: { label: 'Pantalla simple', desc: 'La sessió mostra un pas cada vegada.' },
+      acceso_motor: { label: 'Accés motor', desc: 'Filtre antirebot i desbloqueig amb un sol dit.' },
     },
     dataNotice: "No escriguis noms reals ni dades de salut. El centre és responsable d'aquestes dades.",
     saveAlumno: "Desar l'alumne",

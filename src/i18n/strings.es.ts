@@ -635,6 +635,7 @@ export const ES = {
     sealChild: 'YO',
     sealPlus: 'a la vez',
     sealHint: 'Quien acompañe al niño. ¿Una sola mano libre? Mantén pulsada una mano 2 segundos.',
+    sealMotorHint: 'Acceso motor activo: un toque suave en cualquiera de los dos botones desbloquea.',
   },
 
   // Expansión Semántica. Del banco de la VARIEDAD salen los escenarios, las
@@ -978,6 +979,7 @@ export const ES = {
     pointerNose: 'Nariz',
     pointerIrisA11y: 'Puntero por iris',
     pointerNoseA11y: 'Puntero por nariz',
+    calmNotice: 'Modo Calma activo: el panel de ruido y distractores queda en reposo.',
   },
 
   pragmatic: {
@@ -1491,6 +1493,32 @@ export const ES = {
     uiLangEn: 'English',
     uiLangCa: 'Català',
     uiLangGl: 'Galego',
+    calmModeTitle: 'Modo Calma',
+    calmModeSub: 'Sin confeti, vibraciones fuertes ni estímulos distractores.',
+    calmModeOnMsg: 'Modo Calma activado.',
+    calmModeOffMsg: 'Modo Calma desactivado.',
+    motorAccessTitle: 'Acceso Motor',
+    motorAccessSub: 'Antirrebote al tocar y desbloqueo con un solo dedo.',
+    motorAccessOnMsg: 'Acceso Motor activado.',
+    motorAccessOffMsg: 'Acceso Motor desactivado.',
+  },
+
+  caa: {
+    openBtn: 'CAA',
+    openA11y: 'Abrir tablero rápido de comunicación',
+    title: 'Comunicación rápida',
+    sub: 'Toca un pictograma para decirlo en voz alta.',
+    tileA11y: (word: string): string => `Decir ${word}`,
+    words: {
+      yo: 'Yo',
+      ayuda: 'Ayuda',
+      mas: 'Más',
+      parar: 'Parar',
+      repetir: 'Repetir',
+      bien: 'Bien',
+      cansado: 'Cansado',
+      descanso: 'Descanso',
+    },
   },
 
 
@@ -2558,6 +2586,7 @@ export const ES = {
       sin_ruido: { label: 'Sin ruido de fondo', desc: 'Se ocultan las actividades con ruido de fondo.' },
       respuesta_senalar: { label: 'Responde señalando', desc: 'Al empezar su turno, un recordatorio al docente: aceptar la respuesta por señalamiento.' },
       pantalla_simple: { label: 'Pantalla simple', desc: 'La sesión muestra un paso cada vez.' },
+      acceso_motor: { label: 'Acceso motor', desc: 'Antirrebote al tocar y desbloqueo con un solo dedo.' },
     },
     dataNotice: 'No escribas nombres reales ni datos de salud. El centro es responsable de estos datos.',
     saveAlumno: 'Guardar alumno',
