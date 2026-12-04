@@ -78,6 +78,7 @@ import { getUiLang } from './valeriaUiLang';
 import { Tile, Exercise, DEFAULT_SESSION, dbFor, variantsFor, emoForLocale, sessionDoneLeadFor, pluralHintFor, touchImageHintFor, emotionQuestionFor, emotionPromptFor, pluralOneLabelFor, pluralManyLabelFor } from './valeriaExerciseBank';
 import { getLocale } from './valeriaLocale';
 import { FONT } from './ui/fonts';
+import { useActiveAulaSupports } from './ValeriaAula/aulaSession';
 
 // Conjuntos de ids por bloque para marcar el hito de "bloque completado" (SUS).
 const AUD_IDS = new Set(AUDICION_META.map((m) => m.id));
@@ -400,6 +401,10 @@ export const ValeriaExercisePlayerScreen: React.FC<{ navigation: any; route?: an
   const [round, setRound] = useState(0);
   // nombre real del paciente activo para la cabecera
   const [patientName, setPatientName] = useState('');
+  const aulaSupports = useActiveAulaSupports();
+  const aulaHideChaos = aulaSupports.includes('pantalla_simple') || aulaSupports.includes('sin_ruido');
+  const aulaPicto = aulaSupports.includes('pictogramas');
+  const aulaPoint = aulaSupports.includes('respuesta_senalar');
 
   const baseEx = db[sessionIds[idx]] ?? db.ff1;
   // Siguiente ejercicio de la sesión (undefined en el último): lo consume la
@@ -851,6 +856,11 @@ export const ValeriaExercisePlayerScreen: React.FC<{ navigation: any; route?: an
             {/* ===== Stage / mini-juego ===== */}
             <View style={s.stageCard}>
               <Text style={s.stageLabel}>{t.player.step2(curLevel ? t.player.levelLabel(curLevel.label) : (ex.stageLabel ?? t.player.guidedActivity).toUpperCase())}</Text>
+              {(aulaPicto || aulaPoint) && (
+                <View style={s.roundRow}>
+                  <Text style={s.roundLbl}>{[aulaPicto ? t.aula.remindPicto : '', aulaPoint ? t.aula.remindPoint : ''].filter(Boolean).join(' · ')}</Text>
+                </View>
+              )}
 
               {/* Selector de ronda: contenido nuevo sin salir del ejercicio */}
               {!curLevel && totalRounds > 1 && (
@@ -1652,11 +1662,13 @@ export const ValeriaExercisePlayerScreen: React.FC<{ navigation: any; route?: an
             )}
 
             {/* ===== Panel del adulto · caos comunicativo (Fase 2) ===== */}
-            <ValeriaAdultChaosPanel
-              distractorOn={distractorOn}
-              onDistractorChange={setDistractorOn}
-              onLaunchPragmatic={() => setPragmaticOpen(true)}
-            />
+            {!aulaHideChaos && (
+              <ValeriaAdultChaosPanel
+                distractorOn={distractorOn}
+                onDistractorChange={setDistractorOn}
+                onLaunchPragmatic={() => setPragmaticOpen(true)}
+              />
+            )}
           </>
         ) : (
           /* ===== Completado ===== */
@@ -1743,7 +1755,7 @@ export const ValeriaExercisePlayerScreen: React.FC<{ navigation: any; route?: an
       <ZoomModal emoji={zoom?.emoji ?? ''} cap={zoom?.cap ?? ''} visible={!!zoom} onClose={() => setZoom(null)} />
 
       {/* ===== Distractor periférico (doble tarea): solo si el adulto lo activó ===== */}
-      {distractorOn && !finished && <ValeriaDistractorCat />}
+      {!aulaHideChaos && distractorOn && !finished && <ValeriaDistractorCat />}
 
       {/* ===== Pausa activa entre ejercicios: cápsula TPR o Ruta de Rutina ===== */}
       {activeBreak && !finished && (

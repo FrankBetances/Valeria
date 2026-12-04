@@ -14,7 +14,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { ArrowDown, ArrowUp, CalendarDays, Check, Play, Plus, Search, Trash2, X } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, CalendarDays, Check, Copy, Play, Plus, Search, Trash2, X } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
@@ -28,6 +28,7 @@ import { useT } from '../i18n';
 import { getUiLang } from '../valeriaUiLang';
 import type { Actividad, Alumno, DiaSemana, ModoSesion, Rutina } from './aulaTypes';
 import { buildAulaCatalog, filtrarPorApoyos, type ActividadAula, type AulaArea } from './aulaCatalog';
+import { AULA_TEMPLATES, buildTemplateSteps, type AulaTemplateId } from './aulaTemplates';
 import { eliminarRutina, guardarRutina, newPid, readAlumnos, readRutinas } from './aulaStore';
 import { ActIcon, Avatar, Chip, SectionTitle } from './aulaUi';
 
@@ -67,6 +68,7 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
 
   const [busca, setBusca] = useState('');
   const [area, setArea] = useState<AulaArea | 'todas'>('todas');
+  const [grupoFiltro, setGrupoFiltro] = useState<string | null>(null);
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -93,6 +95,17 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
     });
     return navigation.addListener('focus', () => { void cargar(); });
   }, [navigation, cargar, cargarRutina, params?.rutinaId]);
+
+  const gruposDisponibles = useMemo(() => {
+    const set = new Set<string>();
+    for (const al of alumnos) if (al.etiquetaGrupo?.trim()) set.add(al.etiquetaGrupo.trim());
+    return [...set].sort((x, y) => x.localeCompare(y));
+  }, [alumnos]);
+
+  const alumnosVisibles = useMemo(
+    () => (grupoFiltro ? alumnos.filter((al) => al.etiquetaGrupo?.trim() === grupoFiltro) : alumnos),
+    [alumnos, grupoFiltro],
+  );
 
   const alumnosSel = useMemo(() => alumnos.filter((al) => sel.includes(al.pid)), [alumnos, sel]);
   const sinRuido = useMemo(() => alumnosSel.filter((al) => al.apoyos.includes('sin_ruido')), [alumnosSel]);
@@ -135,8 +148,41 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
     if (modo === 'autonomo') { setSel((prev) => (prev.includes(pid) ? [] : [pid])); return; }
     setSel((prev) => (prev.includes(pid) ? prev.filter((x) => x !== pid) : [...prev, pid]));
   };
-  const todos = alumnos.length > 0 && sel.length === alumnos.length;
-  const alternarTodos = () => { void Haptics.selectionAsync(); setSel(todos ? [] : alumnos.map((al) => al.pid)); };
+  const visiblesPids = useMemo(() => alumnosVisibles.map((al) => al.pid), [alumnosVisibles]);
+  const todos = alumnosVisibles.length > 0 && visiblesPids.every((id) => sel.includes(id));
+  const alternarTodos = () => {
+    void Haptics.selectionAsync();
+    setAvisoAuto('');
+    if (todos) {
+      setSel((prev) => prev.filter((id) => !visiblesPids.includes(id)));
+    } else {
+      setSel((prev) => [...new Set([...prev, ...visiblesPids])]);
+    }
+  };
+  const marcarPresentesHoy = () => {
+    void Haptics.selectionAsync();
+    if (modo === 'autonomo') {
+      const first = visiblesPids[0];
+      if (first) setSel([first]);
+      return;
+    }
+    setSel((prev) => [...new Set([...prev, ...visiblesPids])]);
+  };
+  const limpiarSeleccion = () => {
+    void Haptics.selectionAsync();
+    setSel([]);
+    setAvisoAuto('');
+  };
+
+  const aplicarPlantilla = (tplId: AulaTemplateId) => {
+    const spec = AULA_TEMPLATES.find((x) => x.id === tplId);
+    if (!spec) return;
+    void Haptics.selectionAsync();
+    const steps = buildTemplateSteps(tplId, catalogo, sinRuido.length > 0);
+    setPasos(steps);
+    elegirModo(spec.modo);
+    if (!titulo.trim()) setTitulo(a.templateTitles[tplId]);
+  };
 
   const anadir = (x: ActividadAula) => {
     if (pasos.length >= MAX_PASOS || pasos.some((p) => p.id === x.id)) return;
@@ -157,7 +203,15 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
 
   const nueva = () => {
     setRutinaId(null); setTitulo(''); setPasos([]); setSel([]); setModo('turnos'); setDia(undefined);
-    setIntento(false); setGuardada(false); setTab('nueva'); setVista('editor');
+    setIntento(false); setGuardada(false); setAvisoAuto(''); setTab('nueva'); setVista('editor');
+  };
+
+  const duplicar = () => {
+    void Haptics.selectionAsync();
+    setRutinaId(null);
+    setDia(undefined);
+    setGuardada(false);
+    setAvisoAuto(a.duplicatedHint);
   };
 
   const guardar = async () => {
@@ -299,8 +353,22 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
       ) : (
         <>
           <ScrollView style={s.flex} contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            {/* Plantillas de 1 toque (D2) */}
+            <SectionTitle hint={a.templatesSub}>{a.templatesTitle}</SectionTitle>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.tplRow}>
+              {AULA_TEMPLATES.map((tpl) => (
+                <Chip
+                  key={tpl.id}
+                  role="button"
+                  label={a.templateTitles[tpl.id]}
+                  on={false}
+                  onPress={() => aplicarPlantilla(tpl.id)}
+                />
+              ))}
+            </ScrollView>
+
             {/* Título */}
-            <Animated.View entering={enterAt(0)} style={s.card}>
+            <Animated.View entering={enterAt(0)} style={[s.card, { marginTop: 14 }]}>
               <Text style={s.label}>{a.nameLabel}</Text>
               <TextInput
                 value={titulo} onChangeText={setTitulo} placeholder={a.namePh} placeholderTextColor="#6b7280"
@@ -308,7 +376,7 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
               />
             </Animated.View>
 
-            {/* Alumnos */}
+            {/* Alumnos · filtro por grupo y «Presentes hoy» */}
             <SectionTitle>{a.alumnosLabel}</SectionTitle>
             {alumnos.length === 0 ? (
               <View style={s.card}>
@@ -321,18 +389,36 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
                 </View>
               </View>
             ) : (
-              <View style={s.wrap}>
-                {modo !== 'autonomo' && <Chip label={a.alumnosAll} on={todos} onPress={alternarTodos} />}
-                {alumnos.map((al) => (
-                  <Chip
-                    key={al.pid} label={al.alias} on={sel.includes(al.pid)} onPress={() => alternarAlumno(al.pid)}
-                    leading={<Avatar avatar={al.avatar} size={26} />}
-                  />
-                ))}
-              </View>
+              <>
+                {gruposDisponibles.length > 0 && (
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.groupRow}>
+                    <Chip role="radio" label={a.groupFilterAll} on={!grupoFiltro} onPress={() => setGrupoFiltro(null)} />
+                    {gruposDisponibles.map((g) => (
+                      <Chip key={g} role="radio" label={g} on={grupoFiltro === g} onPress={() => setGrupoFiltro(g)} />
+                    ))}
+                  </ScrollView>
+                )}
+                <View style={s.attendRow}>
+                  <Chip role="button" label={a.presentTodayBtn} on={todos} onPress={marcarPresentesHoy} />
+                  {sel.length > 0 && (
+                    <Chip role="button" label={a.presentClearBtn} on={false} onPress={limpiarSeleccion} />
+                  )}
+                </View>
+                <View style={s.wrap}>
+                  {modo !== 'autonomo' && <Chip label={a.alumnosAll} on={todos} onPress={alternarTodos} />}
+                  {alumnosVisibles.map((al) => (
+                    <Chip
+                      key={al.pid} label={al.alias} on={sel.includes(al.pid)} onPress={() => alternarAlumno(al.pid)}
+                      leading={<Avatar avatar={al.avatar} size={26} />}
+                    />
+                  ))}
+                </View>
+              </>
             )}
-            {modo === 'autonomo' && alumnos.length > 0 && (
+            {(modo === 'autonomo' && alumnos.length > 0) ? (
               <Text style={s.autoLine} role="status">{avisoAuto || a.autoOneHint}</Text>
+            ) : !!avisoAuto && (
+              <Text style={s.autoLine} role="status">{avisoAuto}</Text>
             )}
             {alumnosSel.some((al) => al.apoyos.length > 0) && (
               <View style={[s.card, s.apoyosBox]}>
@@ -419,6 +505,10 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
 
             {rutinaId && (
               <View style={s.gapBig}>
+                <Button variant="outline" onPress={duplicar} accessibilityLabel={a.duplicateBtn} className="mb-3 h-12 rounded-2xl border-[#00756f] bg-white">
+                  <Copy size={18} color="#005f5b" strokeWidth={2.2} />
+                  <UiText className="text-base text-[#005f5b]" style={{ fontFamily: FONT.bodyBlack }}>{a.duplicateBtn}</UiText>
+                </Button>
                 <Button variant="outline" onPress={() => setBorrar(true)} accessibilityLabel={a.deleteRutina} className="h-12 rounded-2xl border-[#e5b4b4] bg-white">
                   <Trash2 size={18} color="#b91c1c" strokeWidth={2.2} />
                   <UiText className="text-base text-[#b91c1c]" style={{ fontFamily: FONT.bodyBlack }}>{a.deleteRutina}</UiText>
@@ -488,6 +578,9 @@ const s = StyleSheet.create({
     fontFamily: FONT.display, fontSize: 20, color: V.color.textPrimary, backgroundColor: '#ffffff',
   },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  tplRow: { gap: 8, paddingRight: 8, paddingBottom: 2 },
+  groupRow: { gap: 8, paddingRight: 8, marginBottom: 8 },
+  attendRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
   gap: { marginTop: 12 },
   gapBig: { marginTop: 26 },
   apoyosBox: { marginTop: 12, backgroundColor: '#f6f9f8' },

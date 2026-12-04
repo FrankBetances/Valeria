@@ -26,6 +26,8 @@ export interface Alumno {
   avatar: { icon: string; color: string };
   lingua: Locale;
   apoyos: Apoyo[];
+  /** Etiqueta opcional de grupo/clase (sin datos personales). */
+  etiquetaGrupo?: string;
   /** ISO 8601 de creación. */
   creado: string;
   /** Solo el perfil de grupo de la pizarra (`readAulaGrupo`): nunca sale en la rejilla de alumnos. */

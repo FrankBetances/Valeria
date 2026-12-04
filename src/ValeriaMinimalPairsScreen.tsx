@@ -67,6 +67,7 @@ import { ValeriaAwardsSheet } from './ValeriaAwardsSheet';
 import { loadGame, GameState } from './valeriaGamification';
 import { FONT } from './ui/fonts';
 import { notify } from './ui/notify';
+import { useActiveAulaSupports } from './ValeriaAula/aulaSession';
 
 const TOTAL_TRIALS = 10;
 const SWAP_TRIALS = [3, 7];   // antes de estos ensayos (0-index): ¡Ahora mandas tú!
@@ -354,6 +355,10 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
   const [pinOpen, setPinOpen] = useState(false);
   // PM-04: por defecto MANUAL — el micro no arranca solo tras la consigna.
   const [autoRecord, setAutoRecord] = useState(false);
+  const aulaSupports = useActiveAulaSupports();
+  const aulaPoint = aulaSupports.includes('respuesta_senalar');
+  const aulaHideChaos = aulaSupports.includes('pantalla_simple') || aulaSupports.includes('sin_ruido');
+  const aulaPicto = aulaSupports.includes('pictogramas');
   const [howOpen, setHowOpen] = useState(false);
   const [game, setGame] = useState<GameState | null>(null);
   const [awardsOpen, setAwardsOpen] = useState(false);
@@ -472,7 +477,7 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
     setLivePrompt(spec);
     const cbs = afterSpeak(() => {
       if (!mounted.current) return;
-      if (!asrSupported()) { setStep('judge'); return; }
+      if (aulaPoint || !asrSupported()) { setStep('judge'); return; }
       if (autoRecord) laterTimer(() => listenNow(p), 400);
       else setStep('ready');
     });
@@ -578,7 +583,7 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
     setLivePrompt({ text, mode: 'child' });
     speakToChild(text, afterSpeak(() => {
       if (!mounted.current) return;
-      if (!asrSupported()) { setStep('judge'); return; }
+      if (aulaPoint || !asrSupported()) { setStep('judge'); return; }
       if (autoRecord) laterTimer(() => listenNow(p), 400);
       else setStep('ready');
     }));
@@ -913,6 +918,14 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
           repeatLabel={t.pairs.repeatPrompt}
         />
 
+        {(aulaPicto || aulaPoint) && (
+          <View style={s.dialectCard}>
+            <Text style={s.dialectTxt}>
+              {[aulaPicto ? t.aula.remindPicto : '', aulaPoint ? t.aula.remindPoint : ''].filter(Boolean).join(' · ')}
+            </Text>
+          </View>
+        )}
+
         <ValeriaCaregiverVoiceCard word={p.target} />
 
         {/* ===== Estado del ensayo ===== */}
@@ -1040,15 +1053,17 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
         )}
 
         {/* ===== Panel del adulto · caos comunicativo (Fase 2) ===== */}
-        <ValeriaAdultChaosPanel
-          distractorOn={distractorOn}
-          onDistractorChange={setDistractorOn}
-          onLaunchPragmatic={() => setPragmaticOpen(true)}
-        />
+        {!aulaHideChaos && (
+          <ValeriaAdultChaosPanel
+            distractorOn={distractorOn}
+            onDistractorChange={setDistractorOn}
+            onLaunchPragmatic={() => setPragmaticOpen(true)}
+          />
+        )}
       </ScrollView>
 
       {/* Distractor periférico no interactivo: solo mientras el adulto lo tenga activo */}
-      {distractorOn && <ValeriaDistractorCat />}
+      {!aulaHideChaos && distractorOn && <ValeriaDistractorCat />}
 
       {/* Rotación de roles, pausa activa y quiebre (bloquean hasta completarse) */}
       {swapOpen && (

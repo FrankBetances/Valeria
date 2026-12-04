@@ -61,6 +61,7 @@ import { ValeriaAwardsSheet } from './ValeriaAwardsSheet';
 import { loadGame, GameState } from './valeriaGamification';
 import { FONT } from './ui/fonts';
 import { notify } from './ui/notify';
+import { useActiveAulaSupports } from './ValeriaAula/aulaSession';
 
 // Un "paso" genérico: la unidad que el reproductor sabe locutar y evaluar.
 // Escenarios, progresiones y contrastes se aplanan a esta forma común.
@@ -293,6 +294,9 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
   const [setupRevisit, setSetupRevisit] = useState(false);
   // PM-04/ES-03: por defecto MANUAL — nada suena ni escucha solo.
   const [autoRecord, setAutoRecord] = useState(false);
+  const aulaSupports = useActiveAulaSupports();
+  const aulaPoint = aulaSupports.includes('respuesta_senalar');
+  const aulaPicto = aulaSupports.includes('pictogramas');
   const [howOpen, setHowOpen] = useState(false);
   const [game, setGame] = useState<GameState | null>(null);
   const [awardsOpen, setAwardsOpen] = useState(false);
@@ -438,7 +442,7 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
       }
       // Comprensión: no hay micrófono, el niño responde tocando una imagen.
       if (st.mode === 'comprension') { setPickLeftFirst(Math.random() < 0.5); setState('seleccion'); return; }
-      if (!asrSupported()) { setState('judge'); return; }
+      if (aulaPoint || !asrSupported()) { setState('judge'); return; }
       if (autoRecord) laterTimer(() => listenNow(sess, idx), 400);
       else setState('ready');
     });
@@ -619,7 +623,7 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
     setLivePrompt({ text, mode: 'child' });
     speakToChild(text, afterSpeak(() => {
       if (!mounted.current) return;
-      if (!asrSupported()) { setState('judge'); return; }
+      if (aulaPoint || !asrSupported()) { setState('judge'); return; }
       if (autoRecord) laterTimer(() => listenNow(session, stepIdx), 400);
       else setState('ready');
     }));
@@ -1065,6 +1069,14 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
           <BlockIcon name="material" color={V.color.textSecondary} size={15} />
           <Text style={s.reviewSetupTxt}>{t.semantic.reviewSetup}</Text>
         </Pressable>
+
+        {(aulaPicto || aulaPoint) && (
+          <View style={s.autoRecordRow}>
+            <Text style={s.autoRecordSub}>
+              {[aulaPicto ? t.aula.remindPicto : '', aulaPoint ? t.aula.remindPoint : ''].filter(Boolean).join(' · ')}
+            </Text>
+          </View>
+        )}
 
         {/* ===== Estado del paso ===== */}
         {state === 'idle' && (

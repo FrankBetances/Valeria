@@ -39,18 +39,21 @@ export interface NuevoAlumno {
   avatar: Alumno['avatar'];
   lingua: Alumno['lingua'];
   apoyos?: Alumno['apoyos'];
+  etiquetaGrupo?: string;
 }
 
 /** Alta de un alumno nuevo: `pid` aleatorio y fecha de creación. */
 export function crearAlumno(d: NuevoAlumno): Promise<Alumno> {
   return withLock(STORAGE_KEYS.aulaAlumnos, async () => {
     const lista = await readAlumnos();
+    const grupo = typeof d.etiquetaGrupo === 'string' ? d.etiquetaGrupo.trim().slice(0, 24) : '';
     const alumno: Alumno = {
       pid: newPid(),
       alias: d.alias.trim(),
       avatar: d.avatar,
       lingua: d.lingua,
       apoyos: d.apoyos ? [...d.apoyos] : [],
+      ...(grupo ? { etiquetaGrupo: grupo } : {}),
       creado: new Date().toISOString(),
     };
     lista.push(alumno);
