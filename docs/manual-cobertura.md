@@ -26,6 +26,8 @@ Inventario completo de pantallas registradas en [`src/AppNavigator.tsx`](../src/
 | `Writing` | `ValeriaWritingExerciseScreen` | Cap. 4 · La Pizarra Mágica | `40-pizarra-magica.png`, `40b-pizarra-lazo.png`, `40-ancla-visual-sugerencia.png`, `41-ancla-visual-en-curso.png` |
 | `Results` | `ValeriaResultsScreen` | Cap. 3 · Ver cómo va | `20-resultados.png`, `21-resultados-fonema.png` |
 | `FollowUp` | `ValeriaFollowUpScreen` | Cap. 5b · Seguimiento entre consultas | `63-seguimiento-resumen.png`, `65-seguimiento-otros-centros.png`, `66-seguimiento-profesional.png`, `67-seguimiento-frecuencia-pro.png`, `68-seguimiento-pin-propio.png`, `69-seguimiento-vinculo-pauta2.png` |
+| `Cartera` | `ValeriaCartera/CarteraScreen` | Cap. 5b · Cartera del profesional | `66-seguimiento-profesional.png` |
+| `CarteraPaciente` | `ValeriaCartera/CarteraPacienteScreen` | Cap. 5b · Ficha de seguimiento y pase | `67-seguimiento-frecuencia-pro.png`, `69-seguimiento-vinculo-pauta2.png` |
 | `AventurasLuaHub` | `AventurasLua/Screens/LuaHubScreen` | Cap. 2 y Cap. 4 · Aventuras con Lúa | `42-aventuras-lua-hub.png` |
 | `LuaAssessmentPlayer` | `AventurasLua/Screens/LuaAssessmentScreen` | Cap. 4 · Aventuras con Lúa | `43-aventuras-lua-ficha.png`, `44-aventuras-lua-registro-adulto.png` |
 | `LuaStoryViewer` | `AventurasLua/Screens/LuaStoryScreen` | Cap. 4 · Aventuras con Lúa (cuento ilustrado) | `50-aventuras-lua-cuento-ilustrado.png` |

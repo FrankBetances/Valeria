@@ -8,7 +8,7 @@
 // ============================================================================
 import React, { useEffect, useRef } from 'react';
 import { Breathe } from './ui/motion';
-import { View, Text, Pressable, ScrollView, StyleSheet, Animated, Easing, StatusBar } from 'react-native';
+import { AccessibilityInfo, View, Text, Pressable, ScrollView, StyleSheet, Animated, Easing, StatusBar } from 'react-native';
 import { V } from './valeriaTheme';
 import { CatPixel } from './ValeriaCatPixel';
 import { ValeriaBetancesCrest } from './ValeriaBetancesCrest';
@@ -45,29 +45,43 @@ export const ValeriaCreditsScreen: React.FC<{ navigation?: any }> = ({ navigatio
   const sections = useRef(Array.from({ length: SECTIONS }, () => new Animated.Value(0))).current;
 
   useEffect(() => {
-    // Entrada escalonada de cada bloque.
-    Animated.stagger(
+    let active = true;
+    const handles: Animated.CompositeAnimation[] = [];
+
+    const staggerAnim = Animated.stagger(
       130,
       sections.map((a) =>
         Animated.timing(a, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
       ),
-    ).start();
+    );
+    handles.push(staggerAnim);
+    staggerAnim.start();
 
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(float, { toValue: 1, duration: 2000, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(float, { toValue: 0, duration: 2000, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      ]),
-    ).start();
+    AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
+      if (!active || reduced) return;
 
-    // Pulso tipo latido para el avatar clínico.
-    Animated.loop(
-      Animated.sequence([
-        Animated.delay(1200),
-        Animated.timing(pulse, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0, duration: 340, easing: Easing.in(Easing.quad), useNativeDriver: true }),
-      ]),
-    ).start();
+      const floatLoop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(float, { toValue: 1, duration: 2000, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+          Animated.timing(float, { toValue: 0, duration: 2000, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        ]),
+      );
+      const pulseLoop = Animated.loop(
+        Animated.sequence([
+          Animated.delay(1200),
+          Animated.timing(pulse, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(pulse, { toValue: 0, duration: 340, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+        ]),
+      );
+      handles.push(floatLoop, pulseLoop);
+      floatLoop.start();
+      pulseLoop.start();
+    }).catch(() => {});
+
+    return () => {
+      active = false;
+      handles.forEach((h) => h.stop());
+    };
   }, [float, pulse, sections]);
 
   const translateY = float.interpolate({ inputRange: [0, 1], outputRange: [0, -6] });

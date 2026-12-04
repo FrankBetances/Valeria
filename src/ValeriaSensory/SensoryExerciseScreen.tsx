@@ -180,20 +180,19 @@ export const SensoryExerciseScreen: React.FC<{ navigation: any; route: any }> = 
     let interval: NodeJS.Timeout;
     if (step === 'EXPLORING' && isStimulusActive) {
       interval = setInterval(() => {
-        setElapsedSec((prev) => {
-          const next = prev + 1;
-          if (next >= targetDuration) {
-            stopStimulus();
-            setIsStimulusActive(false);
-            setStep('CLOSING');
-            return targetDuration;
-          }
-          return next;
-        });
+        setElapsedSec((prev) => Math.min(prev + 1, targetDuration));
       }, 1000);
     }
     return () => clearInterval(interval);
   }, [step, isStimulusActive, targetDuration]);
+
+  useEffect(() => {
+    if (step === 'EXPLORING' && isStimulusActive && elapsedSec >= targetDuration) {
+      stopStimulus();
+      setIsStimulusActive(false);
+      setStep('CLOSING');
+    }
+  }, [step, isStimulusActive, elapsedSec, targetDuration]);
 
   // Animar progreso
   useEffect(() => {

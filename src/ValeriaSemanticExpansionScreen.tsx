@@ -304,7 +304,6 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
   const [maxLevel, setMaxLevel] = useState<DifficultyLevel>(3);
   const [unlocked, setUnlocked] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
-  const [toast, setToast] = useState('');
 
   const attemptsRef = useRef(0);
   const listeningRef = useRef(false);
@@ -395,7 +394,6 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
   const togglePrescribed = (id: string) => {
     if (!unlocked) return;
     setPrescribed((prev) => ({ ...prev, [id]: !(prev[id] !== false) }));
-    setToast('');
   };
 
   const savePrescription = async () => {
@@ -746,12 +744,6 @@ export const ValeriaSemanticExpansionScreen: React.FC<{ navigation: any }> = ({ 
         </ScreenHeader>
 
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-          {!!toast && (
-            <View style={s.toast}>
-              <View style={s.toastCheck}><BlockIcon name="check" color="#ffffff" size={15} /></View>
-              <Text style={s.toastTxt}>{toast}</Text>
-            </View>
-          )}
           <ValeriaGameStrip game={game} onPress={() => setAwardsOpen(true)} />
 
           {/* Ficha del método, PLEGADA: eran ocho líneas de prosa para el

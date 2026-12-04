@@ -43,7 +43,6 @@ export const SensoryBlockListScreen: React.FC<{ navigation: any }> = ({ navigati
   const [prescribed, setPrescribed] = useState<Record<string, boolean>>({});
   const [unlocked, setUnlocked] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
-  const [toast, setToast] = useState('');
 
   useEffect(() => {
     (async () => {
@@ -64,7 +63,6 @@ export const SensoryBlockListScreen: React.FC<{ navigation: any }> = ({ navigati
 
   const togglePrescribed = (id: string) => {
     setPrescribed((prev) => ({ ...prev, [id]: !(prev[id] !== false) }));
-    setToast('');
   };
 
   const savePrescription = async () => {
@@ -100,12 +98,6 @@ export const SensoryBlockListScreen: React.FC<{ navigation: any }> = ({ navigati
       </ScreenHeader>
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        {!!toast && (
-          <View style={s.toast}>
-            <View style={s.toastCheck}><BlockIcon name="check" color="#ffffff" size={15} /></View>
-            <Text style={s.toastTxt}>{toast}</Text>
-          </View>
-        )}
 
         <View style={s.listHead}>
           <Text style={s.listLabel}>{t.sensory.activitiesHeader}</Text>

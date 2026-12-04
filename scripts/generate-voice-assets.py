@@ -268,19 +268,21 @@ def master_to_m4a(
     tmp_dir: Path | None = None,
     target_lufs: float = TARGET_LUFS,
 ) -> tuple[float, float, str, float, float, float | None]:
-    """Masteriza en /tmp: atempo, fundido 10 ms, compresor suave (2:1, attack>=15 ms, release 120 ms), limitador (<= 3 dB GR o lineal con menos ganancia), loudnorm lineal y AAC 64 kbps."""
+    """Masteriza en /tmp: highpass 75 Hz, atempo, fundido 10 ms, compresor suave / fallback de cresta, limitador (<= 3 dB GR o lineal con menos ganancia), loudnorm lineal, microajuste post-AAC y AAC 64 kbps."""
     work_root = tmp_dir or wav_s16.parent
     pre_wav = work_root / f"_pre_ln_{wav_s16.stem}.wav"
     comp_wav = work_root / f"_cmp_ln_{wav_s16.stem}.wav"
+    dyn_wav = work_root / f"_dyn_ln_{wav_s16.stem}.wav"
     tmp_wav = work_root / f"_lim_ln_{wav_s16.stem}.wav"
     tmp_m4a = work_root / f"_out_{m4a.stem}.m4a"
+    tmp_m4a_adj = work_root / f"_adj_{m4a.stem}.m4a"
     with wave.open(str(wav_s16), "rb") as r:
         sr = r.getframerate()
         dur = r.getnframes() / sr
     eff_dur = dur / atempo if (atempo and abs(atempo - 1.0) > 1e-3) else dur
     fade_s = FADE_MS / 1000.0
     fade_out_st = max(0.0, eff_dur - fade_s)
-    filters = []
+    filters = ["highpass=f=75"]
     if atempo and abs(atempo - 1.0) > 1e-3:
         filters.append(f"atempo={atempo:.4f}")
     filters.append(f"afade=t=in:st=0:d={fade_s:.4f}")
@@ -323,11 +325,7 @@ def master_to_m4a(
         comp_gr_db = 0.0
 
         if gr_raw_needed > MAX_GAIN_REDUCTION_DB:
-            # Cresta alta: compresor con attack >= 15 ms (respeta la explosión de /p/t/k/)
-            # y release 120 ms. Se empieza suave (2:1) y solo se sube la relación (3:1, 4:1)
-            # si con la anterior el audio no llega al objetivo con <= 3 dB de limitador.
-            # Bajar el volumen del audio NO es una salida: deja la voz más cerca del ruido
-            # de fondo que en los demás idiomas (R33; el 27/11 el catalán quedó a -20,8).
+            # Cresta alta: compresor con attack >= 15 ms (respeta /p/t/k/) y release 120 ms.
             for ratio in COMP_RATIOS:
                 thresh_db = max(-30.0, min(-6.0, raw_tp - 9.0 - 3.0 * (ratio - 2)))
                 thresh_lin = 10 ** (thresh_db / 20.0)
@@ -345,6 +343,30 @@ def master_to_m4a(
                 if still <= MAX_GAIN_REDUCTION_DB:
                     break
 
+            still_after_comp = max(0.0, (target_lufs - float(base_stats["input_i"])) - ((TARGET_TP - 0.2) - float(base_stats["input_tp"])))
+            if still_after_comp > MAX_GAIN_REDUCTION_DB:
+                for dyn_af in (
+                    "dynaudnorm=f=50:g=15:p=0.90:m=5:r=0.9:s=0,acompressor=threshold=0.08:ratio=6:attack=15:release=120:knee=4:makeup=1",
+                    "dynaudnorm=f=25:g=9:p=0.85:m=8:r=0.9:s=0,acompressor=threshold=0.10:ratio=6:attack=15:release=120:knee=4:makeup=1",
+                ):
+                    subprocess.run(
+                        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(pre_wav),
+                         "-af", dyn_af, "-ar", str(p_sr), "-ac", "1", "-sample_fmt", "s16", str(dyn_wav)],
+                        check=True,
+                    )
+                    dyn_stats = pass1_stats(dyn_wav, target_lufs)
+                    dyn_still = max(0.0, (target_lufs - float(dyn_stats["input_i"])) - ((TARGET_TP - 0.2) - float(dyn_stats["input_tp"])))
+                    cur_max_i = float(base_stats["input_i"]) + ((TARGET_TP - 0.2) - float(base_stats["input_tp"]))
+                    dyn_max_i = float(dyn_stats["input_i"]) + ((TARGET_TP - 0.2) - float(dyn_stats["input_tp"]))
+                    if dyn_still < still_after_comp or dyn_max_i > cur_max_i:
+                        shutil.copy2(dyn_wav, comp_wav)
+                        base_wav = comp_wav
+                        base_stats = dyn_stats
+                        comp_gr_db = round(max(0.0, raw_tp - float(dyn_stats["input_tp"])), 2)
+                        still_after_comp = dyn_still
+                    if still_after_comp <= MAX_GAIN_REDUCTION_DB and dyn_max_i >= target_lufs - 2.5:
+                        break
+
         base_i = float(base_stats["input_i"])
         base_tp = float(base_stats["input_tp"])
         need_gain = target_lufs - base_i
@@ -358,8 +380,8 @@ def master_to_m4a(
         reduced_linear_target: float | None = None
 
         if 0.0 < gr_needed <= MAX_GAIN_REDUCTION_DB:
-            # Limitador posterior con tope estricto de 3.0 dB de reducción.
-            limit_lin = 10 ** (-2.5 / 20.0)
+            # Limitador posterior con tope estricto de 3.0 dB de reducción y techo completo en TARGET_TP - 0.2.
+            limit_lin = 10 ** ((TARGET_TP - 0.2) / 20.0)
             af_lim = (
                 f"volume={need_gain:.2f}dB,"
                 f"alimiter=level_in=1:level_out=1:limit={limit_lin:.4f}:attack=5:release=50:level=disabled"
@@ -426,8 +448,6 @@ def master_to_m4a(
                 if mr2:
                     norm_type = json.loads(mr2.group(0)).get("normalization_type", norm_type)
         if norm_type != "linear":
-            # Último recurso, lineal por construcción: una sola ganancia fija calculada
-            # con la medida del propio audio (sin loudnorm), con el pico real a raya.
             gain = min(eff_target - float(stats["input_i"]), (TARGET_TP - 0.2) - float(stats["input_tp"]))
             subprocess.run(
                 ["ffmpeg", "-y", "-loglevel", "error", "-i", str(work_wav),
@@ -437,13 +457,34 @@ def master_to_m4a(
             )
             norm_type = "linear"
         final_sec, lufs = measure_lufs(tmp_m4a)
+        err = round(eff_target - lufs, 2)
+        if abs(err) > 0.45:
+            w_i = float(stats["input_i"])
+            w_tp = float(stats["input_tp"])
+            nominal_gain = eff_target - w_i
+            max_headroom_gain = (TARGET_TP - 0.15) - w_tp
+            desired_gain = nominal_gain + err
+            direct_gain = min(desired_gain, max_headroom_gain) if err > 0 else desired_gain
+            if abs(direct_gain - nominal_gain) >= 0.15:
+                subprocess.run(
+                    ["ffmpeg", "-y", "-loglevel", "error", "-i", str(work_wav),
+                     "-af", f"volume={direct_gain:.2f}dB", "-ar", str(p_sr), "-ac", "1", "-c:a", "aac", "-b:a", AAC_BITRATE,
+                     "-movflags", "+faststart", "-f", "mp4", str(tmp_m4a_adj)],
+                    check=True,
+                )
+                adj_sec, adj_lufs = measure_lufs(tmp_m4a_adj)
+                if abs(adj_lufs - eff_target) < abs(lufs - eff_target):
+                    shutil.copy2(tmp_m4a_adj, tmp_m4a)
+                    final_sec, lufs, norm_type = adj_sec, adj_lufs, "linear"
         shutil.copy2(tmp_m4a, m4a)
         return final_sec, lufs, norm_type, comp_gr_db, lim_gr_db, reduced_linear_target
     finally:
         pre_wav.unlink(missing_ok=True)
         comp_wav.unlink(missing_ok=True)
+        dyn_wav.unlink(missing_ok=True)
         tmp_wav.unlink(missing_ok=True)
         tmp_m4a.unlink(missing_ok=True)
+        tmp_m4a_adj.unlink(missing_ok=True)
 
 
 def get_engine_versions() -> dict[str, str]:
@@ -1084,6 +1125,54 @@ ENGINES = {
 }
 
 
+def compute_pending_entries(
+    entries: list[dict],
+    old: dict[str, dict],
+    params_hash: str,
+    lang_target_lufs: float,
+    force: bool = False,
+) -> list[dict]:
+    active_lufs = sorted(
+        f["lufs"]
+        for f in old.values()
+        if not f.get("keptPrevious") and isinstance(f.get("lufs"), (int, float))
+    )
+    lang_median_low = bool(active_lufs) and active_lufs[len(active_lufs) // 2] < (lang_target_lufs - 0.8)
+
+    pending = []
+    for e in entries:
+        m4a_exists = (OUT_DIR / f"{e['id']}.m4a").exists()
+        prev = old.get(e["id"])
+        if not force and prev is not None and prev.get("keptPrevious") and m4a_exists:
+            continue
+        up_to_date = (
+            not force
+            and m4a_exists
+            and prev is not None
+            and isinstance(prev.get("lufs"), (int, float))
+            and isinstance(prev.get("compressorGainReductionDb"), (int, float))
+            and isinstance(prev.get("limiterGainReductionDb"), (int, float))
+            and float(prev["limiterGainReductionDb"]) <= MAX_GAIN_REDUCTION_DB
+            and prev.get("normType") == "linear"
+            and prev.get("paramsHash") == params_hash
+        )
+        if not up_to_date:
+            pending.append(e)
+            continue
+
+        red_t = prev.get("reducedLinearTarget")
+        local_target = float(red_t) if isinstance(red_t, (int, float)) else lang_target_lufs
+        lufs = float(prev["lufs"])
+        needs_quality_repair = (
+            lufs < (lang_target_lufs - 3.9)
+            or abs(lufs - local_target) > 0.60
+            or (lang_median_low and isinstance(red_t, (int, float)))
+        )
+        if needs_quality_repair:
+            pending.append(e)
+    return pending
+
+
 # -------------------------------------------------------------------- main
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
@@ -1096,9 +1185,8 @@ def main() -> None:
                     help="Tope opcional de locuciones a sintetizar en esta pasada (0 = todas)")
     ap.add_argument("--workers", type=int, default=2,
                     help="Hilos paralelos para masterización ffmpeg")
-    # EN-0.2: escuchar candidatas con las consignas REALES de la app, que es la
-    # única forma honesta de elegir una voz. Solo aplica a motores piper (las
-    # demás voces no viven en rhasspy/piper-voices).
+    ap.add_argument("--count-pending", action="store_true",
+                    help="Solo imprime el número de locuciones pendientes/a reparar sin sintetizar")
     ap.add_argument("--voice", default=None, metavar="es_ES-sharvard-medium",
                     help="Voz alternativa: en piper, un nombre de rhasspy/piper-voices; "
                          "en matxa (ca), el ÍNDICE del hablante/acento (p. ej. --voice 2)")
@@ -1108,18 +1196,17 @@ def main() -> None:
         if voice["engine"] == "piper":
             voice.update(name=args.voice, label=f"{args.voice} · rhasspy/piper-voices",
                          urls=piper_urls(args.voice))
-            print(f"⚠ Voz sobrescrita a mano: {args.voice}. Verifica su MODEL_CARD "
-                  "antes de publicar: las licencias de piper-voices NO son uniformes.")
+            if not args.count_pending:
+                print(f"⚠ Voz sobrescrita a mano: {args.voice}. Verifica su MODEL_CARD "
+                      "antes de publicar: las licencias de piper-voices NO son uniformes.")
         elif voice["engine"] == "matxa":
-            # Matxa es multiacento: el «cambio de voz» aquí es elegir otro
-            # hablante del MISMO modelo, no otro modelo. El log del motor
-            # imprime la lista que expone el ONNX para poder elegir con criterio.
             if not args.voice.isdigit():
                 die("En catalán --voice es el índice del hablante/acento de Matxa "
                     "(un número). El motor imprime la lista disponible en el log.")
             voice["speaker"] = int(args.voice)
-            print(f"⚠ Hablante de Matxa sobrescrito a mano: índice {args.voice}. "
-                  "El banco clínico catalán está escrito para el CENTRAL.")
+            if not args.count_pending:
+                print(f"⚠ Hablante de Matxa sobrescrito a mano: índice {args.voice}. "
+                      "El banco clínico catalán está escrito para el CENTRAL.")
         else:
             die(f"--voice no aplica al motor {voice['engine']} ('{args.lang}').")
     if not voice.get("name"):
@@ -1139,26 +1226,11 @@ def main() -> None:
     old_manifest = json.loads(mpath.read_text()) if mpath.exists() else {}
     old = {} if args.force else {f["id"]: f for f in old_manifest.get("files", [])}
 
-    # --force NO borra nada antes de sintetizar: cada audio se sustituye solo cuando
-    # su versión nueva está escrita. Borrar primero dejó el 27/11/2026 el gallego sin
-    # ni un audio cuando el motor falló al importar (torchcodec).
+    missing = compute_pending_entries(entries, old, params_hash, lang_target_lufs, force=args.force)
 
-    missing = []
-    for e in entries:
-        m4a_exists = (OUT_DIR / f"{e['id']}.m4a").exists()
-        prev = old.get(e["id"])
-        up_to_date = (
-            not args.force
-            and m4a_exists
-            and prev is not None
-            and isinstance(prev.get("lufs"), (int, float))
-            and isinstance(prev.get("compressorGainReductionDb"), (int, float))
-            and isinstance(prev.get("limiterGainReductionDb"), (int, float))
-            and prev.get("normType") == "linear"
-            and prev.get("paramsHash") == params_hash
-        )
-        if not up_to_date:
-            missing.append(e)
+    if args.count_pending:
+        print(len(missing))
+        return
 
     if args.max_items and args.max_items > 0:
         missing = missing[:args.max_items]

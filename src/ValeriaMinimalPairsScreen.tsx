@@ -352,7 +352,6 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
   const [prescribed, setPrescribed] = useState<Record<string, boolean>>({});
   const [unlocked, setUnlocked] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
-  const [toast, setToast] = useState('');
   // PM-04: por defecto MANUAL — el micro no arranca solo tras la consigna.
   const [autoRecord, setAutoRecord] = useState(false);
   const [howOpen, setHowOpen] = useState(false);
@@ -449,7 +448,6 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
   const togglePrescribed = (id: string) => {
     if (!unlocked) return;
     setPrescribed((prev) => ({ ...prev, [id]: !(prev[id] !== false) }));
-    setToast('');
   };
 
   const savePrescription = async () => {
@@ -707,12 +705,6 @@ export const ValeriaMinimalPairsScreen: React.FC<{ navigation: any }> = ({ navig
           kicker={t.hub.kickerPractice} icon="pairs" title={t.hub.pairsTitle}
           subtitle={unlocked ? t.pairs.editingOn : t.pairs.subtitlePick} />
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-          {!!toast && (
-            <View style={s.toast}>
-              <View style={s.toastCheck}><BlockIcon name="check" color="#ffffff" size={15} /></View>
-              <Text style={s.toastTxt}>{toast}</Text>
-            </View>
-          )}
           {/* La misma tira que el hub: el niño ve su nivel y su racha también
               desde la pantalla en la que se entra a practicar. */}
           <ValeriaGameStrip game={game} onPress={() => setAwardsOpen(true)} />

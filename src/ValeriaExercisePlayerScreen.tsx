@@ -47,7 +47,7 @@ import { ReactiveTile } from './ui/ReactiveTile';
 import { ScreenHeader } from './ui/ScreenHeader';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View, Text, Pressable, ScrollView, Modal, StyleSheet, Animated, Easing, Dimensions,
+  View, Text, Pressable, ScrollView, Modal, StyleSheet, Animated, Easing, useWindowDimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { V, STORAGE_KEYS } from './valeriaTheme';
@@ -258,13 +258,13 @@ const AdultOnlyPrompt: React.FC<{ word: string }> = ({ word }) => {
 // además los dibuja la app y no el fabricante del teléfono (regla 5).
 // ----------------------------------------------------------------------------
 const CONFETTI = ['#00c4be', '#d9a520', '#7c4fd0', '#ef6c2e', '#00a39e', '#f4a9b6'];
-const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 
 const ConfettiBurst: React.FC = () => {
+  const { width: screenW, height: screenH } = useWindowDimensions();
   const pieces = useRef(
     Array.from({ length: 14 }).map((_, i) => ({
       anim: new Animated.Value(0),
-      x: Math.random() * (SCREEN_W - 40),
+      xFrac: Math.random(),
       delay: i * 130,
       color: CONFETTI[i % CONFETTI.length],
       size: 9 + (i % 3) * 3,
@@ -273,12 +273,14 @@ const ConfettiBurst: React.FC = () => {
   ).current;
 
   useEffect(() => {
-    pieces.forEach((p) => {
+    const anims = pieces.map((p) =>
       Animated.timing(p.anim, {
         toValue: 1, duration: 2400, delay: p.delay,
         easing: Easing.in(Easing.quad), useNativeDriver: true,
-      }).start();
-    });
+      }),
+    );
+    anims.forEach((a) => a.start());
+    return () => anims.forEach((a) => a.stop());
   }, [pieces]);
 
   return (
@@ -287,11 +289,11 @@ const ConfettiBurst: React.FC = () => {
         <Animated.View
           key={i}
           style={{
-            position: 'absolute', left: p.x, top: -40,
+            position: 'absolute', left: p.xFrac * Math.max(200, screenW - 40), top: -40,
             width: p.size, height: p.size, backgroundColor: p.color, borderRadius: 2,
             opacity: p.anim.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }),
             transform: [
-              { translateY: p.anim.interpolate({ inputRange: [0, 1], outputRange: [0, SCREEN_H * 0.85] }) },
+              { translateY: p.anim.interpolate({ inputRange: [0, 1], outputRange: [0, screenH * 0.85] }) },
               { rotate: p.anim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', p.spin] }) },
             ],
           }}
@@ -432,7 +434,7 @@ export const ValeriaExercisePlayerScreen: React.FC<{ navigation: any; route?: an
   // final de la página, y sin este reset el siguiente ejercicio aparecía ya
   // desplazado al fondo — parecía que la sesión no avanzaba.
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const [adultOpen, setAdultOpen] = useState(true);
+  const [adultOpen, setAdultOpen] = useState(false);
   useEffect(() => { scrollRef.current?.scrollTo({ y: 0, animated: false }); }, [idx, subIdx, finished]);
 
   const resetEphemeral = () => {

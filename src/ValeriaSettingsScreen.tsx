@@ -41,7 +41,6 @@ export const ValeriaSettingsScreen: React.FC = () => {
   // Se carga siempre, aunque los avisos estén apagados, para que al
   // reactivarlos se respete la última elección del adulto (GEN-01).
   const [slots, setSlots] = useState<ReminderSlot[]>(ALL_REMINDER_SLOTS);
-  const [toast, setToast] = useState('');
   const [pinOpen, setPinOpen] = useState(false);
   const [pinTarget, setPinTarget] = useState<'export' | 'audit'>('export');
   const [exportOpen, setExportOpen] = useState(false);
@@ -97,12 +96,6 @@ export const ValeriaSettingsScreen: React.FC = () => {
       <ScreenHeader backLabel={t.common.back} kicker="valeria+" icon="tabSettings" title={t.tabs.settings} />
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        {!!toast && (
-          <View style={s.toast}>
-            <View style={s.toastCheck}><BlockIcon name="check" color="#ffffff" size={14} /></View>
-            <Text style={s.toastTxt}>{toast}</Text>
-          </View>
-        )}
 
         {/* ---- Recordatorios de sesión (GEN-01) ---- */}
         <ListRow

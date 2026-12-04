@@ -189,6 +189,12 @@ Con consentimiento explícito y revocable del adulto, `src/valeriaCaregiverVoice
   La primera vez que el revisor abre «Modo Profesional», la app le pide crear un
   profesional y elegir su propio PIN personal de 4 dígitos (con PBKDF2-SHA256 y bloqueo
   progresivo tras intentos fallidos). Ningún PIN fijo aparece en el repositorio.
+- **Modo Aula y Cartera del Profesional (sin backend ni PII extra).** El Modo Aula
+  almacena de forma cifrada únicamente `alias`, avatar, lengua y apoyos pedagógicos en
+  claves locales aisladas del historial familiar (`check-aula.js`). La Cartera del
+  Profesional almacena cifrados únicamente `alias` y `edad` (sin nombre legal, teléfono
+  ni correo del menor), e intercambia pases e informes sin conexión mediante códigos QR
+  firmados con Ed25519 y cifrados con XChaCha20-Poly1305 (`check-cartera.js`).
 
 ---
 
