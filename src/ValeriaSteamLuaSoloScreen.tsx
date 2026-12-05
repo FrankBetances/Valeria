@@ -5,13 +5,14 @@
 // guía del adulto, debajo.
 import React from 'react';
 import { ListRow } from './ui/ListRow';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useT } from './i18n';
 import { ScreenHeader } from './ui/ScreenHeader';
 import { PlayButton } from './ui/PlayButton';
 import { V } from './valeriaTheme';
 import { getUiLang } from './valeriaUiLang';
 import { isLuaLinked } from './valeriaLuaSession';
+import { isArAvailable } from './valeriaArBridge';
 import { BlockIcon } from './ValeriaBlockIcons';
 import { steamScreenStyles as base } from './ValeriaSteamWorldScreen';
 import { LUA_SOLO_ACTIVITIES } from './steam/luaSolo';
@@ -21,6 +22,7 @@ export const ValeriaSteamLuaSoloScreen: React.FC<{ navigation: any }> = ({ navig
   const t = useT();
   const lang = getUiLang();
   const linked = isLuaLinked();
+  const canLaunchCameraAr = Platform.OS !== 'ios' || isArAvailable();
 
   return (
     <View style={base.root}>
@@ -28,7 +30,7 @@ export const ValeriaSteamLuaSoloScreen: React.FC<{ navigation: any }> = ({ navig
         kicker={t.steam.hubTileTitle} icon="lua" title={t.steam.luaSoloTile} subtitle={t.steam.luaSoloNote} />
 
       <ScrollView contentContainerStyle={base.scroll} showsVerticalScrollIndicator={false}>
-        {LUA_SOLO_ACTIVITIES.map((act, i) => (
+        {canLaunchCameraAr && LUA_SOLO_ACTIVITIES.map((act, i) => (
           <ListRow key={act.id} index={i} icon="lua"
             title={act.title[lang]}
             subtitle={`${act.summary[lang]}\n${t.steam.luaSoloAges(act.ages)}`}
