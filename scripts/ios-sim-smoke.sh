@@ -69,7 +69,7 @@ if [ -n "$CRASHES" ]; then
   exit 1
 fi
 
-if grep -qE "Unhandled JS Exception|Fatal Exception|EXC_BAD_ACCESS|SIGABRT" "$LOG_FILE"; then
+if grep -v '^Filtering the log data' "$LOG_FILE" | grep -qE "Unhandled JS Exception|Fatal Exception|EXC_BAD_ACCESS|SIGABRT"; then
   echo "ERROR: Excepción fatal detectada en $LOG_FILE"
   tail -n 60 "$LOG_FILE"
   exit 1

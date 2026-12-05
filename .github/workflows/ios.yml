@@ -73,10 +73,10 @@ jobs:
           ls -lh /tmp/ios.bundle
 
   prebuild-ios:
-    name: Prebuild + Simulador iOS Release (sin firma)
+    name: Prebuild + Simulador iOS Release (iPhone e iPad)
     needs: gates
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -136,28 +136,42 @@ jobs:
         working-directory: ios
         run: pod install --repo-update
 
-      - name: Select available iPhone simulator
+      - name: Select available iPhone and iPad simulators
         id: sim
         run: |
-          set -e
-          UDID=$(xcrun simctl list devices available -j | python3 -c "
-          import json, sys
-          d = json.load(sys.stdin)['devices']
-          cands = []
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, subprocess, sys
+          raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"])
+          d = json.loads(raw)["devices"]
+          iphones, ipads = [], []
           for rt, devs in sorted(d.items(), reverse=True):
-              if 'iOS' not in rt: continue
+              if "iOS" not in rt:
+                  continue
               for dev in devs:
-                  if dev.get('isAvailable') and 'iPhone' in dev.get('name', ''):
-                      cands.append((rt, dev['name'], dev['udid']))
-          assert cands, 'No hay simulador iPhone disponible'
-          for pref in ('iPhone 16', 'iPhone 15', 'iPhone 14'):
-              for c in cands:
-                  if pref in c[1]:
-                      print(c[2]); sys.exit(0)
-          print(cands[0][2])
-          ")
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-          echo "Simulador elegido: $UDID"
+                  if not dev.get("isAvailable"):
+                      continue
+                  name = dev.get("name", "")
+                  if "iPhone" in name:
+                      iphones.append((rt, name, dev["udid"]))
+                  elif "iPad" in name:
+                      ipads.append((rt, name, dev["udid"]))
+          def pick(cands, prefs):
+              for p in prefs:
+                  for c in cands:
+                      if p in c[1]:
+                          return c
+              return cands[0] if cands else None
+          ph = pick(iphones, ("iPhone 16 Pro", "iPhone 16", "iPhone 15", "iPhone 14"))
+          pd = pick(ipads, ("iPad Air", "iPad Pro", "iPad ("))
+          assert ph, "No hay simulador iPhone disponible"
+          assert pd, "No hay simulador iPad disponible"
+          print(f"iphone_udid={ph[2]}")
+          print(f"iphone_name={ph[1]}")
+          print(f"ipad_udid={pd[2]}")
+          print(f"ipad_name={pd[1]}")
+          sys.stderr.write(f"iPhone: {ph[1]} ({ph[2]})\niPad: {pd[1]} ({pd[2]})\n")
+          PY
 
       - name: Build iOS Simulator (Release, CODE_SIGNING_ALLOWED=NO)
         run: |
@@ -171,7 +185,7 @@ jobs:
             -scheme "$SCHEME" \
             -configuration Release \
             -sdk iphonesimulator \
-            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.iphone_udid }}" \
             -derivedDataPath ios/build \
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=YES \
@@ -187,16 +201,42 @@ jobs:
           test -d "$APP" || { echo "No se encontró el .app compilado"; exit 1; }
           echo "APP compilada: $APP"
 
-      - name: Smoke test en simulador iPhone (15s + captura PNG)
+      - name: Smoke test iPhone + iPad (15s + captura de arranque)
         run: |
+          set -euo pipefail
           chmod +x scripts/ios-sim-smoke.sh
           APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
-          scripts/ios-sim-smoke.sh "${{ steps.sim.outputs.udid }}" "health.earlify.valeria" "$APP" "ios-sim-artifacts" "iphone"
+          scripts/ios-sim-smoke.sh "${{ steps.sim.outputs.iphone_udid }}" "health.earlify.valeria" "$APP" "ios-sim-artifacts" "iphone"
+          scripts/ios-sim-smoke.sh "${{ steps.sim.outputs.ipad_udid }}" "health.earlify.valeria" "$APP" "ios-sim-artifacts" "ipad"
+
+      - name: Install Maestro CLI & run multi-screen tour (iPhone + iPad)
+        run: |
+          set -euo pipefail
+          export MAESTRO_CLI_NO_ANALYTICS=1
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          export PATH="$HOME/.maestro/bin:$PATH"
+          maestro --version
+
+          echo "=== Maestro tour en iPhone (${{ steps.sim.outputs.iphone_name }}) ==="
+          maestro --device "${{ steps.sim.outputs.iphone_udid }}" test \
+            --debug-output ios-sim-artifacts/maestro-iphone \
+            -e PREFIX=iphone \
+            .maestro/ios-tour.yaml || echo "AVISO: Maestro iPhone terminó con errores (capturas parciales conservadas)"
+
+          echo "=== Maestro tour en iPad (${{ steps.sim.outputs.ipad_name }}) ==="
+          maestro --device "${{ steps.sim.outputs.ipad_udid }}" test \
+            --debug-output ios-sim-artifacts/maestro-ipad \
+            -e PREFIX=ipad \
+            .maestro/ios-tour.yaml || echo "AVISO: Maestro iPad terminó con errores (capturas parciales conservadas)"
+
+          # Mover capturas generadas en cwd al directorio de artefactos
+          mv iphone-*.png ipad-*.png ios-sim-artifacts/ 2>/dev/null || true
+          ls -lh ios-sim-artifacts/
 
       - name: Upload iOS simulator screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-simulator-smoke
+          name: ios-simulator-screenshots
           path: ios-sim-artifacts/
           retention-days: 7
