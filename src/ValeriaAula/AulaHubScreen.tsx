@@ -66,6 +66,11 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     return navigation.addListener('focus', () => { void cargar(); });
   }, [navigation, cargar]);
 
+  // iOS: impide salir del Modo Aula por gesto swipe-back sin PIN (A6; refuerza AppNavigator.tsx).
+  useEffect(() => {
+    navigation.setOptions?.({ gestureEnabled: false, headerBackVisible: false });
+  }, [navigation]);
+
   // El botón físico atrás (Android) no sale a la Bienvenida sin PIN: pide el PIN, igual que «Salir del modo aula».
   // Solo mientras el Hub tiene el foco: encima (alumno, plan, PIN) cada pantalla decide su atrás.
   useEffect(() => {
