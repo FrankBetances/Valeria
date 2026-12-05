@@ -209,3 +209,5 @@ Por verificar en T5 qué idiomas tienen modelo local en iOS.
 
 **Decisiones que necesitan a Frank antes de T10:** D3 (bundle ID, irreversible
 una vez creado en App Store Connect), D7 (primer TestFlight sin RA) y D8.
+
+**Frank, 5/12/2026:** D3 = `health.earlify.valeria`; D7 = sí, sin RA en el primer TestFlight; D8 = sí, ASR solo en el aparato. Abiertas: D2 y D4. Si B acepta A1-A8, T1 pasa a HECHA y arranca la Ola 1.

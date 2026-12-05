@@ -82,7 +82,7 @@ Plan detallado en [`docs/PLAN-IOS.md`](./PLAN-IOS.md). Formato de cada fila:
 | T7 | Workflow `ios.yml` completo: 48 gates + `typecheck` + `export:embed` + T2 + T3 con `paths-ignore` y `concurrency` | A | LIBRE | GitHub Actions `macos-*` | Ola 3 · Depende de T2, T3, T5, T6 · Android no se toca |
 | T8 | Ficha de privacidad de App Store (`docs/app-store-privacidad.md`) y dictamen de cifrado (`ITSAppUsesNonExemptEncryption`) | B | LIBRE | Local | Ola 1 · En paralelo con T2 y T4 |
 | T9 | Revisión visual de capturas de simulador iPhone e iPad (`supportsTablet: true`) + fixes de layout/SafeArea | B | LIBRE | GitHub Actions `macos-*` + Local | Ola 3 · Depende de T7 |
-| T10 | Alta Apple Developer / App Store Connect, `extra.eas.projectId`, `eas.json` (`submit.production`) y secretos fuera del repo | A (+ Frank) | BLOQUEADA | EAS / App Store Connect / Local | Bloqueado por cuenta Apple Developer + D2/D3/D4 |
+| T10 | Alta Apple Developer / App Store Connect, `extra.eas.projectId`, `eas.json` (`submit.production`) y secretos fuera del repo | A (+ Frank) | BLOQUEADA | EAS / App Store Connect / Local | Bloqueado por cuenta Apple Developer + D2/D4 (D3 decidida) |
 | T11 | Build firmado `ios-preview` (Release) y validación funcional en iPhone e iPad reales | B (+ Frank) | BLOQUEADA | EAS + iPhone/iPad real | Depende de T10 y T9 · Único punto para «visto en iOS» |
 | T12 | Build `production`, `eas submit` a TestFlight, carga de privacidad (T8) e instalación por Frank | A (+ Frank) | BLOQUEADA | EAS + TestFlight | Depende de T11 en verde + T8 |
 | T13 | *(Post-TestFlight)* Puente nativo ARKit/RealityKit + modelos USDZ en iOS | — | BLOQUEADA | GitHub Actions `macos-*` / EAS | Fuera del hito TestFlight; requiere «sí» de Frank |
@@ -95,6 +95,7 @@ Estados: `LIBRE` · `RECLAMADA` · `EN CURSO` · `PAUSADA` · `EN REVISIÓN` · 
 - 2026-12-05 · [A] D1 decidida (Expo/EAS) y tareas T2-T8 que no necesitan cuenta Apple.
 - 2026-12-05 · [B] T1 · Creado `docs/PLAN-IOS.md` (revisión de coordinación, reparto paralelo A/B T2-T13 y decisiones D2-D7); T1 pasa a `EN REVISIÓN` por A.
 - 2026-12-05 · [A] T1 revisado: cambios A1-A8 y D8 en `docs/PLAN-IOS.md` §6. Pendiente: D3, D7, D8 de Frank.
+- 2026-12-05 · [A] Frank decide D3 (`health.earlify.valeria`), D7 (TestFlight sin RA) y D8 (ASR solo en aparato). Quedan abiertas D2 y D4.
 
 ## 7. Plan de trabajo
 
@@ -112,7 +113,8 @@ El plan completo hasta TestFlight vive en [`docs/PLAN-IOS.md`](./PLAN-IOS.md) (e
   forma parte de este trabajo.
 - **D2. Dónde se compila**: runner `macos-*` de GitHub Actions o EAS Build.
   Recomendación en [`docs/PLAN-IOS.md`](./PLAN-IOS.md) §5: híbrido (`macos-*` para CI sin firma; EAS para builds firmados y TestFlight).
-- **D3–D7.** Bundle ID definitivo (`health.earlify.valeria` vs `eu.futureforkids.valeria`), `ITSAppUsesNonExemptEncryption` por `@noble/ciphers`, idiomas `gl`/`eu`/`ca` en `InfoPlist.strings`, validación iPad (`supportsTablet: true`) y TestFlight sin RA. Detalle y recomendaciones en [`docs/PLAN-IOS.md`](./PLAN-IOS.md) §5.
+- **DECIDIDAS (Frank, 5/12/2026):** D3 → bundle ID `health.earlify.valeria` (se queda el de `app.json`); D7 → primer TestFlight sin RA; D8 → reconocimiento de voz solo en el aparato (`requiresOnDeviceRecognition`), y sin modelo local el ejercicio sigue sin ASR.
+- **D3–D7 (contexto).** Bundle ID definitivo (`health.earlify.valeria` vs `eu.futureforkids.valeria`), `ITSAppUsesNonExemptEncryption` por `@noble/ciphers`, idiomas `gl`/`eu`/`ca` en `InfoPlist.strings`, validación iPad (`supportsTablet: true`) y TestFlight sin RA. Detalle y recomendaciones en [`docs/PLAN-IOS.md`](./PLAN-IOS.md) §5.
 
 ## 9. Reglas del repositorio que también aplican al lado B
 
