@@ -73,10 +73,10 @@ jobs:
           ls -lh /tmp/ios.bundle
 
   prebuild-ios:
-    name: Prebuild iOS + CocoaPods (sin firma)
+    name: Prebuild + Simulador iOS Release (sin firma)
     needs: gates
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -118,3 +118,59 @@ jobs:
       - name: CocoaPods install
         working-directory: ios
         run: pod install --repo-update
+
+      - name: Select available iPhone simulator
+        id: sim
+        run: |
+          set -e
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          cands = []
+          for rt, devs in sorted(d.items(), reverse=True):
+              if 'iOS' not in rt: continue
+              for dev in devs:
+                  if dev.get('isAvailable') and 'iPhone' in dev.get('name', ''):
+                      cands.append((rt, dev['name'], dev['udid']))
+          assert cands, 'No hay simulador iPhone disponible'
+          for pref in ('iPhone 16', 'iPhone 15', 'iPhone 14'):
+              for c in cands:
+                  if pref in c[1]:
+                      print(c[2]); sys.exit(0)
+          print(cands[0][2])
+          ")
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "Simulador elegido: $UDID"
+
+      - name: Build iOS Simulator (Release, CODE_SIGNING_ALLOWED=NO)
+        run: |
+          set -euo pipefail
+          WS=$(find ios -maxdepth 1 -name '*.xcworkspace' | head -n 1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          echo "Workspace: $WS · Scheme: $SCHEME"
+          xcodebuild \
+            -workspace "$WS" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tail -n 120
+          APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
+          test -d "$APP" || { echo "No se encontró el .app compilado"; exit 1; }
+          echo "APP compilada: $APP"
+
+      - name: Smoke test en simulador iPhone (15s + captura PNG)
+        run: |
+          chmod +x scripts/ios-sim-smoke.sh
+          APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
+          scripts/ios-sim-smoke.sh "${{ steps.sim.outputs.udid }}" "health.earlify.valeria" "$APP" "ios-sim-artifacts" "iphone"
+
+      - name: Upload iOS simulator screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-smoke
+          path: ios-sim-artifacts/
+          retention-days: 7
