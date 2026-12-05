@@ -102,7 +102,8 @@ jobs:
           cat "$PLIST"
           echo "=== Comprobación UIBackgroundModes ==="
           if grep -q "UIBackgroundModes" "$PLIST"; then
-            echo "AVISO: UIBackgroundModes presente en Info.plist (revisar expo-audio)"
+            echo "ERROR: UIBackgroundModes presente en Info.plist (revisar expo-audio)"
+            exit 1
           else
             echo "OK: UIBackgroundModes NO está presente en Info.plist"
           fi
