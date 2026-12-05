@@ -90,11 +90,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Select newest Xcode (Swift 6.2+ required by Expo 58)
+      - name: Select Xcode 26.2 (Swift 6.2 required by Expo 58)
         run: |
           set -euo pipefail
           ls -d /Applications/Xcode*.app
-          BEST=$(ls -d /Applications/Xcode_26*.app /Applications/Xcode_2*.app /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -d /Applications/Xcode_26.2.app ]; then
+            BEST="/Applications/Xcode_26.2.app"
+          else
+            BEST=$(ls -d /Applications/Xcode_26.2*.app /Applications/Xcode_26.1*.app /Applications/Xcode_26.0*.app /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
+          fi
           echo "Selecting Xcode: $BEST"
           sudo xcode-select -s "$BEST/Contents/Developer"
           xcodebuild -version
