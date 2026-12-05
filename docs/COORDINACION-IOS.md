@@ -74,12 +74,21 @@ Lo rellena el plan de Gemini Neon (§7). Formato de cada fila:
 | --- | --- | --- | --- | --- | --- |
 | T0 | Rama común y este documento | A | HECHA | — | Creado el 5/12/2026 |
 | T1 | Plan de trabajo integral | B (Neon) | LIBRE | — | Pendiente de revisión por A |
+| T2 | Prebuild iOS sin firma: `expo prebuild -p ios` + `pod install` | — | LIBRE | GitHub Actions `macos-*` (repo público: minutos gratis) | Saca los fallos de pods y de plugins |
+| T3 | Build de simulador sin firma (`xcodebuild -sdk iphonesimulator`, `CODE_SIGNING_ALLOWED=NO`) y arranque en simulador con captura | — | LIBRE | GitHub Actions `macos-*` | Primera prueba de que la app abre en iOS |
+| T4 | Auditar las bifurcaciones `Platform.OS` de `src/` y decidir qué hace cada una en iOS | — | LIBRE | Local | Sin Mac; lectura de código |
+| T5 | Voz en iOS: qué pasa con gallego y euskera (Celtia, ILENIA) y con el reconocimiento de voz | — | LIBRE | Local + simulador (T3) | `valeriaVoice.ts` tiene rutas solo Android |
+| T6 | RA en iOS: modo sin RA digno ya; puente ARKit como tarea aparte | — | LIBRE | Local | `valeriaArBridge.ts` hoy solo tiene host Android |
+| T7 | Workflow `ios.yml`: gates + T2 + T3 en cada cambio de `ios/comun` | — | LIBRE | GitHub Actions | Android no se toca |
+| T8 | Ficha de privacidad de App Store a partir de `site/` y de lo declarado en Play | — | LIBRE | Local | Mismo contenido que la ficha de Play |
+| — | **Bloqueado hasta la cuenta Apple Developer**: firma, build en iPhone real, TestFlight, `eas submit`, ficha en App Store Connect | — | BLOQUEADA | EAS | Lo desbloquea Frank |
 
 Estados: `LIBRE` · `RECLAMADA` · `EN CURSO` · `PAUSADA` · `EN REVISIÓN` · `HECHA`.
 
 ## 6. Bitácora (una línea por push, la más reciente abajo)
 
 - 2026-12-05 · [A] T0 · Rama `ios/comun` y documento de coordinación.
+- 2026-12-05 · [A] D1 decidida (Expo/EAS) y tareas T2-T8 que no necesitan cuenta Apple.
 
 ## 7. Plan de trabajo
 
@@ -95,11 +104,8 @@ plan sirva a ambos lados:
 
 ## 8. Decisiones abiertas
 
-- **D1. Qué vía es «la versión funcional»**: Expo/EAS (toda la app actual,
-  un solo código) o el port SwiftUI de `ios-native/` (esqueleto con datos de
-  muestra). Recomendación del lado A: **Expo/EAS**, porque reutiliza la app
-  completa que ya está en Android; el port SwiftUI obligaría a reescribir cada
-  módulo. Decide Frank tras el plan.
+- **D1. DECIDIDA (Frank, 5/12/2026): la vía es Expo/EAS.** `ios-native/` no
+  forma parte de este trabajo.
 - **D2. Dónde se compila**: runner `macos-*` de GitHub Actions o EAS Build.
   Depende de qué credenciales aporte Frank (Apple Developer, `EXPO_TOKEN`).
 
