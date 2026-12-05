@@ -90,6 +90,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Select newest Xcode (Swift 6.2+ required by Expo 58)
+        run: |
+          set -euo pipefail
+          ls -d /Applications/Xcode*.app
+          BEST=$(ls -d /Applications/Xcode_26*.app /Applications/Xcode_2*.app /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)
+          echo "Selecting Xcode: $BEST"
+          sudo xcode-select -s "$BEST/Contents/Developer"
+          xcodebuild -version
+          swift --version
+
       - name: Expo prebuild iOS (clean, without pod install)
         run: npx expo prebuild -p ios --clean --no-install
 
@@ -156,6 +166,8 @@ jobs:
             -sdk iphonesimulator \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath ios/build \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO \
             build > ios-sim-artifacts/xcodebuild.log 2>&1; then
             echo "=== XCODEBUILD ERRORS ==="
