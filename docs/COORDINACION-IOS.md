@@ -76,11 +76,11 @@ Plan detallado en [`docs/PLAN-IOS.md`](./PLAN-IOS.md). Formato de cada fila:
 | T1 | Plan de trabajo integral y revisión de este documento | B (Neon) | HECHA | Local | A1-A8 aceptados; plan cerrado (`docs/PLAN-IOS.md` §7) |
 | T2 | Prebuild iOS sin firma (`expo prebuild -p ios` + `pod install`), job gates `ubuntu-latest` (A2) y D5 en `plugins/` (A4) | A | LIBRE | GitHub Actions `ubuntu-latest` + `macos-*` | Ola 1 · Verifica `Info.plist`, `.lproj` en `pbxproj` y `UIBackgroundModes` |
 | T3 | Build de simulador sin firma en **`Release`** (`-configuration Release CODE_SIGNING_ALLOWED=NO`, A1) y arranque con captura | A | LIBRE | GitHub Actions `macos-*` | Ola 2 · Depende de T2 · Primera prueba en simulador (no visto en iOS) |
-| T4 | Auditar bifurcaciones `Platform.OS` y APIs Android-only en `src/` + `gestureEnabled: false` en `AulaHubScreen` (A6) | B | LIBRE | Local | Ola 1 · En paralelo con T2 y T6; ficheros disjuntos |
+| T4 | Auditar bifurcaciones `Platform.OS` y APIs Android-only en `src/` + `gestureEnabled: false` en `AulaHubScreen` (A6) | B | EN CURSO | Local | Reclamada por B (Ola 1); empezando por A6 (Modo Aula) |
 | T5 | Voz y ASR en iOS: reproducción Celtia/ILENIA (`expo-audio`), `AVAudioSession`, ASR solo on-device sin caída a red (D8) y UI sin Play Store | B | LIBRE | Local + simulador (T3/T7) | Ola 2 · Depende de T4 (y T3 para simulador) |
 | T6 | RA en iOS: modo sin RA digno ya (sin botones muertos ni textos Android); ARKit aparte (T13) | A | LIBRE | Local + simulador (T3/T7) | Ola 1 (A3) · D7 decidida (TestFlight sin RA) · En paralelo con T4/T8 |
 | T7 | Workflow `ios.yml` completo: gates (`ubuntu-latest`) + `export:embed` + T2 + T3 + flujos Maestro/navegación iPhone/iPad (A5) | A | LIBRE | GitHub Actions `ubuntu-latest` + `macos-*` | Ola 3 · Depende de T2, T3, T5, T6 · Android no se toca |
-| T8 | Ficha de privacidad de App Store (`docs/app-store-privacidad.md`), dictamen de cifrado (D4) y ASR on-device de Apple (A7/D8) | B | LIBRE | Local | Ola 1 · En paralelo con T2, T4 y T6 |
+| T8 | Ficha de privacidad de App Store (`docs/app-store-privacidad.md`), dictamen de cifrado (D4) y ASR on-device de Apple (A7/D8) | B | RECLAMADA | Local | Reclamada por B (Ola 1) tras T4 |
 | T9 | Revisión visual de capturas de simulador iPhone e iPad (`supportsTablet: true`, A5) + fixes de layout/SafeArea | B | LIBRE | GitHub Actions `macos-*` + Local | Ola 3 · Depende de T7 |
 | T10 | Alta Apple Developer / App Store Connect, `extra.eas.projectId` (adelantable con A8), `eas.json` (`submit.production`) y secretos fuera del repo | A (+ Frank) | BLOQUEADA | EAS / App Store Connect / Local | Bloqueado por cuenta Apple Developer + D2/D4 (D3 decidida) |
 | T11 | Build firmado `ios-preview` (Release) y validación funcional en iPhone e iPad reales | B (+ Frank) | BLOQUEADA | EAS + iPhone/iPad real | Depende de T10 y T9 · Único punto para «visto en iOS» |
@@ -97,6 +97,7 @@ Estados: `LIBRE` · `RECLAMADA` · `EN CURSO` · `PAUSADA` · `EN REVISIÓN` · 
 - 2026-12-05 · [A] T1 revisado: cambios A1-A8 y D8 en `docs/PLAN-IOS.md` §6. Pendiente: D3, D7, D8 de Frank.
 - 2026-12-05 · [A] Frank decide D3 (`health.earlify.valeria`), D7 (TestFlight sin RA) y D8 (ASR solo en aparato). Quedan abiertas D2 y D4.
 - 2026-12-05 · [B] T1 · Aceptados A1-A8; T1 pasa a `HECHA`. Plan cerrado y lista la Ola 1 (A: T2/T6; B: T4/T8).
+- 2026-12-05 · [B] T4/T8 · Reclamadas T4 (`EN CURSO`) y T8 (`RECLAMADA`) para arrancar Ola 1.
 
 ## 7. Plan de trabajo
 
