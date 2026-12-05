@@ -145,10 +145,11 @@ jobs:
       - name: Build iOS Simulator (Release, CODE_SIGNING_ALLOWED=NO)
         run: |
           set -euo pipefail
+          mkdir -p ios-sim-artifacts
           WS=$(find ios -maxdepth 1 -name '*.xcworkspace' | head -n 1)
           SCHEME=$(basename "$WS" .xcworkspace)
           echo "Workspace: $WS · Scheme: $SCHEME"
-          xcodebuild \
+          if ! xcodebuild \
             -workspace "$WS" \
             -scheme "$SCHEME" \
             -configuration Release \
@@ -156,7 +157,13 @@ jobs:
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath ios/build \
             CODE_SIGNING_ALLOWED=NO \
-            build | tail -n 120
+            build > ios-sim-artifacts/xcodebuild.log 2>&1; then
+            echo "=== XCODEBUILD ERRORS ==="
+            grep -n -E "error:|fatal error:|Multiple commands produce|Undefined symbol|Command .* failed" ios-sim-artifacts/xcodebuild.log | head -n 80 || true
+            echo "=== LAST 60 LINES ==="
+            tail -n 60 ios-sim-artifacts/xcodebuild.log
+            exit 1
+          fi
           APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
           test -d "$APP" || { echo "No se encontró el .app compilado"; exit 1; }
           echo "APP compilada: $APP"
