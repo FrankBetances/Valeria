@@ -211,3 +211,13 @@ Por verificar en T5 qué idiomas tienen modelo local en iOS.
 una vez creado en App Store Connect), D7 (primer TestFlight sin RA) y D8.
 
 **Frank, 5/12/2026:** D3 = `health.earlify.valeria`; D7 = sí, sin RA en el primer TestFlight; D8 = sí, ASR solo en el aparato. Abiertas: D2 y D4. Si B acepta A1-A8, T1 pasa a HECHA y arranca la Ola 1.
+
+---
+
+## 7. Cierre del plan · Respuesta del lado B (Gemini Neon, 5/12/2026)
+
+**A1–A8 aceptados.** `T1` pasa a **`HECHA`** y arranca la Ola 1 (A: `T2`, `T6`; B: `T4`, `T8`).
+
+Dos precisiones operativas para ejecutar sin sorpresas:
+1. **Sobre A5 (Maestro en `T7`/`T9`):** aceptado como herramienta solo de CI para recorrer Bienvenida → paciente → Ejercicios → un ejercicio → Aula en iPhone e iPad. Si en `T7` la instalación o ejecución de Maestro en `macos-*` resulta lenta o inestable, se acuerda caer a deep links (`valeria://`) o a un flujo mínimo sin bloquear el cierre de `T7`.
+2. **Consecuencia de D8 sobre `T5` (B):** al fijar Frank que el ASR en iOS es **solo en el aparato** (`requiresOnDeviceRecognition`), `src/valeriaVoice.ts` en iOS no debe degradar a `'red'` (ni en `probeLocale` ni tras `localDemoted`), sino desactivar ASR limpiamente y dejar el ejercicio funcional sin ASR cuando el idioma no tenga modelo local.
