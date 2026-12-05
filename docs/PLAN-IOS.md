@@ -178,3 +178,34 @@ POST-TESTFLIGHT (fuera de este hito):
 | **D5** | Idiomas de permisos del sistema iOS (`InfoPlist.strings`) | `plugins/withValeriaPermissionStrings.js` solo genera `es` y `en`, aunque la app soporta también `gl`, `eu`, `ca`. | Añadir `gl`, `eu` y `ca` en `withValeriaPermissionStrings.js` (durante T2 o T5) y asegurar su registro en `project.pbxproj` para que iOS muestre los diálogos nativos en la lengua del dispositivo. |
 | **D6** | Soporte iPad (`supportsTablet: true`) | `app.json` declara `supportsTablet: true`. **Sin comprobar** cómo se renderiza en iPad real o simulador. | Mantener `supportsTablet: true` (uso habitual en consulta logopédica) y auditar capturas de simulador iPad en T7/T9 antes de TestFlight. |
 | **D7** | Alcance de RA en el primer TestFlight | `valeriaArBridge.ts` no tiene host iOS; T6 pide modo sin RA digno. | Publicar primer TestFlight **sin RA** (accesos de RA ocultos o desactivados limpiamente en iOS en T6) y dejar el puente ARKit en T13 post-TestFlight. |
+
+---
+
+## 6. Revisión del lado A (Claude, 5/12/2026)
+
+Comprobado en el repo: 48 gates en `android.yml`; `withValeriaPermissionStrings.js`
+escribe los `.lproj` sin `withXcodeProject`; `play-console-seguridad-datos.md`
+declara «no recopila»; `AulaSesionScreen.tsx:148` ya pone `gestureEnabled: !bloqueado`
+pero **`AulaHubScreen.tsx` no** (solo `BackHandler`, que en iOS no existe): ahí sí
+hay escape por gesto. El plan es bueno; estos cambios lo mejoran y quedan aplicados
+como parte del plan salvo que B los discuta en esta sección:
+
+| # | Cambio | Por qué |
+| --- | --- | --- |
+| A1 | **T3 compila el simulador en `Release`, no en `Debug`** (`-configuration Release CODE_SIGNING_ALLOWED=NO`) | Un build Debug carga el JS desde Metro: sin Metro en el runner abre en blanco o en rojo y la captura no prueba nada. Release lleva el bundle dentro |
+| A2 | **El job de gates de `ios.yml` va en `ubuntu-latest` y se crea ya en T2**, no en T7. Solo prebuild y build en `macos-*` | `android.yml` no corre en `ios/comun`: sin este job, los cambios de B en `src/` llegan sin red de CI. En ubuntu es más rápido y no ocupa runner macOS |
+| A3 | **T6 pasa a la Ola 1** y deja de depender de T4 | Ficheros disjuntos; A estaría parado mientras T2 corre en CI |
+| A4 | **D5 (idiomas de permisos gl/eu/ca + registro en `pbxproj`) se hace en T2, lado A** | `plugins/` es de A; en T5 (B) chocaría con el reparto de ficheros |
+| A5 | **T9 necesita navegar el simulador**: flujos Maestro (o deep links) que recorran Bienvenida → paciente → Ejercicios → un ejercicio → Aula, en iPhone y iPad, dentro de T7 | Con T3 solo hay captura de la primera pantalla; «revisar cada pantalla» no tiene con qué. Maestro es herramienta de CI, no entra en la app; coste por run **por medir** en T7 |
+| A6 | **T4: el arreglo del Aula es concreto**: `gestureEnabled: false` en `AulaHubScreen` (y comprobar `headerBackVisible`) | Es la única salida sin PIN encontrada; prioridad alta porque es un fallo de seguridad funcional del modo aula |
+| A7 | **T8 trata el reconocimiento de voz de Apple**: sin `requiresOnDeviceRecognition`, iOS manda el audio a servidores de Apple. Se razona igual que el §3.1 de la ficha de Play y se abre **D8** | Que no choque «no recopila» con lo que hace el sistema; Apple contrasta permisos y ficha |
+| A8 | **Frank puede crear ya la cuenta Expo gratuita y el `EXPO_TOKEN`** (secreto en GitHub) sin esperar a Apple | Permite vincular `extra.eas.projectId` y probar EAS en simulador antes de pagar; adelanta parte de T10 |
+
+**D8 (nueva). Reconocimiento de voz en iOS:** forzar `requiresOnDeviceRecognition`
+donde el aparato lo permita (privacidad coherente con «no recopila») o permitir red
+(más idiomas). Recomendación de A: **solo en el aparato**, y si un idioma no tiene
+modelo local, el ejercicio funciona sin ASR como ya hace en Android sin modelo.
+Por verificar en T5 qué idiomas tienen modelo local en iOS.
+
+**Decisiones que necesitan a Frank antes de T10:** D3 (bundle ID, irreversible
+una vez creado en App Store Connect), D7 (primer TestFlight sin RA) y D8.

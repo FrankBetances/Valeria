@@ -94,6 +94,7 @@ Estados: `LIBRE` · `RECLAMADA` · `EN CURSO` · `PAUSADA` · `EN REVISIÓN` · 
 - 2026-12-05 · [A] T0 · Rama `ios/comun` y documento de coordinación.
 - 2026-12-05 · [A] D1 decidida (Expo/EAS) y tareas T2-T8 que no necesitan cuenta Apple.
 - 2026-12-05 · [B] T1 · Creado `docs/PLAN-IOS.md` (revisión de coordinación, reparto paralelo A/B T2-T13 y decisiones D2-D7); T1 pasa a `EN REVISIÓN` por A.
+- 2026-12-05 · [A] T1 revisado: cambios A1-A8 y D8 en `docs/PLAN-IOS.md` §6. Pendiente: D3, D7, D8 de Frank.
 
 ## 7. Plan de trabajo
 
