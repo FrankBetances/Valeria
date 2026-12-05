@@ -75,13 +75,13 @@ Plan detallado en [`docs/PLAN-IOS.md`](./PLAN-IOS.md). Formato de cada fila:
 | T0 | Rama común y este documento | A | HECHA | — | Creado el 5/12/2026 |
 | T1 | Plan de trabajo integral y revisión de este documento | B (Neon) | HECHA | Local | A1-A8 aceptados; plan cerrado (`docs/PLAN-IOS.md` §7) |
 | T2 | Prebuild iOS sin firma (`expo prebuild -p ios` + `pod install`), job gates `ubuntu-latest` (A2) y D5 en `plugins/` (A4) | B | HECHA | GitHub Actions `ubuntu-latest` + `macos-*` | Run `47518506799` verde: 48 gates + bundle iOS + prebuild + 127 pods + 5 `.lproj` en `pbxproj` + sin `UIBackgroundModes` (no visto en iOS) |
-| T3 | Build de simulador sin firma en **`Release`** (`-configuration Release CODE_SIGNING_ALLOWED=NO`, A1) y arranque con captura | A | LIBRE | GitHub Actions `macos-*` | Ola 2 · Depende de T2 (desbloqueada) · Primera prueba en simulador (no visto en iOS) |
+| T3 | Build de simulador sin firma en **`Release`** (`-configuration Release CODE_SIGNING_ALLOWED=NO`, A1) y arranque con captura | B | EN CURSO | GitHub Actions `macos-*` | Reclamada por B (relevo de A): preparando build Release + smoke simulador iPhone |
 | T4 | Auditar bifurcaciones `Platform.OS` y APIs Android-only en `src/` + `gestureEnabled: false` en `AulaHubScreen` (A6) | B | HECHA | Local | `AulaHubScreen` bloqueado en iOS + `docs/auditoria-platform-ios.md`; 48 gates + typecheck OK (no visto en iOS) |
-| T5 | Voz y ASR en iOS: reproducción Celtia/ILENIA (`expo-audio`), `AVAudioSession`, ASR solo on-device sin caída a red (D8) y UI sin Play Store | B | LIBRE | Local + simulador (T3/T7) | Ola 2 · Depende de T4 (desbloqueada para código; T3 para simulador) |
+| T5 | Voz y ASR en iOS: reproducción Celtia/ILENIA (`expo-audio`), `AVAudioSession`, ASR solo on-device sin caída a red (D8) y UI sin Play Store | B | RECLAMADA | Local + simulador (T3/T7) | Reclamada por B (tras T3) |
 | T6 | RA en iOS: modo sin RA digno ya (sin botones muertos ni textos Android); ARKit aparte (T13) | B | HECHA | Local + simulador (T3/T7) | Ocultada cámara AR en iOS sin host (`ValeriaArSceneLaunch`, `ValeriaSteamLuaSoloScreen`); 48 gates + typecheck OK (no visto en iOS) |
-| T7 | Workflow `ios.yml` completo: gates (`ubuntu-latest`) + `export:embed` + T2 + T3 + flujos Maestro/navegación iPhone/iPad (A5) | A | LIBRE | GitHub Actions `ubuntu-latest` + `macos-*` | Ola 3 · Depende de T2, T3, T5, T6 · Android no se toca |
+| T7 | Workflow `ios.yml` completo: gates (`ubuntu-latest`) + `export:embed` + T2 + T3 + flujos Maestro/navegación iPhone/iPad (A5) | B | RECLAMADA | GitHub Actions `ubuntu-latest` + `macos-*` | Reclamada por B (relevo de A; tras T3 y T5) |
 | T8 | Ficha de privacidad de App Store (`docs/app-store-privacidad.md`), dictamen de cifrado (D4) y ASR on-device de Apple (A7/D8) | B | HECHA | Local | Creado `docs/app-store-privacidad.md` (D8 + D4 + revisión); gates legales OK (no visto en iOS) |
-| T9 | Revisión visual de capturas de simulador iPhone e iPad (`supportsTablet: true`, A5) + fixes de layout/SafeArea | B | LIBRE | GitHub Actions `macos-*` + Local | Ola 3 · Depende de T7 |
+| T9 | Revisión visual de capturas de simulador iPhone e iPad (`supportsTablet: true`, A5) + fixes de layout/SafeArea | B | RECLAMADA | GitHub Actions `macos-*` + Local | Reclamada por B (tras T7) |
 | T10 | Alta Apple Developer / App Store Connect, `extra.eas.projectId` (adelantable con A8), `eas.json` (`submit.production`) y secretos fuera del repo | A (+ Frank) | BLOQUEADA | EAS / App Store Connect / Local | Bloqueado por cuenta Apple Developer + D2/D4 (D3 decidida) |
 | T11 | Build firmado `ios-preview` (Release) y validación funcional en iPhone e iPad reales | B (+ Frank) | BLOQUEADA | EAS + iPhone/iPad real | Depende de T10 y T9 · Único punto para «visto en iOS» |
 | T12 | Build `production`, `eas submit` a TestFlight, carga de privacidad (T8) e instalación por Frank | A (+ Frank) | BLOQUEADA | EAS + TestFlight | Depende de T11 en verde + T8 |
@@ -104,6 +104,7 @@ Estados: `LIBRE` · `RECLAMADA` · `EN CURSO` · `PAUSADA` · `EN REVISIÓN` · 
 - 2026-12-05 · [B] T6 · Modo sin RA limpio en iOS (`ValeriaArSceneLaunch.tsx` y `ValeriaSteamLuaSoloScreen.tsx` ocultan lanzadores de cámara sin host ARKit; actividades de botón intactas); 48 gates + typecheck OK (no visto en iOS). T6 `HECHA`.
 - 2026-12-05 · [B] T2 · Creado `.github/workflows/ios.yml` (gates en `ubuntu-latest` + `prebuild-ios` en `macos-15`) y actualizado `plugins/withValeriaPermissionStrings.js` (`es/en/gl/eu/ca`, QR en cámara y registro en `pbxproj`); 48 gates + typecheck OK. T2 `EN CURSO` a espera de run verde en GitHub Actions.
 - 2026-12-05 · [B] T2 · Retirado `UIBackgroundModes: ["audio"]` en iOS (`app.json` + `plugins/withValeriaNoBackgroundAudio.js`) y verificado en verde en run `47518506799` (48 gates + bundle iOS + prebuild + 127 pods + 5 `.lproj` en `pbxproj` + sin `UIBackgroundModes`). T2 `HECHA` — **Ola 1 completa** (desbloqueadas T3 y T5).
+- 2026-12-05 · [B] T3/T5/T7/T9 · Reclamadas Olas 2 y 3 en relevo de A (`T3` `EN CURSO`; `T5`, `T7`, `T9` `RECLAMADA`).
 
 ## 7. Plan de trabajo
 
