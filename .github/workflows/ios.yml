@@ -201,20 +201,28 @@ jobs:
           test -d "$APP" || { echo "No se encontró el .app compilado"; exit 1; }
           echo "APP compilada: $APP"
 
-      - name: Smoke test iPhone + iPad (15s + captura de arranque)
+      - name: Install AXe (iOS Simulator UI tap CLI)
         run: |
           set -euo pipefail
-          chmod +x scripts/ios-sim-smoke.sh
+          brew install cameroncooke/axe/axe
+          axe --version || true
+
+      - name: Smoke + 5-screen tour on iPhone
+        run: |
+          set -euo pipefail
+          chmod +x scripts/ios-sim-smoke.sh scripts/ios-sim-tour.sh
           APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
           scripts/ios-sim-smoke.sh "${{ steps.sim.outputs.iphone_udid }}" "health.earlify.valeria" "$APP" "ios-sim-artifacts" "iphone"
-          scripts/ios-sim-smoke.sh "${{ steps.sim.outputs.ipad_udid }}" "health.earlify.valeria" "$APP" "ios-sim-artifacts" "ipad"
+          scripts/ios-sim-tour.sh "${{ steps.sim.outputs.iphone_udid }}" "ios-sim-artifacts" "iphone"
+          xcrun simctl shutdown "${{ steps.sim.outputs.iphone_udid }}" || true
 
-      - name: Multi-screen deep-link tour (iPhone + iPad, 5 pantallas)
+      - name: Smoke + 5-screen tour on iPad
         run: |
           set -euo pipefail
-          chmod +x scripts/ios-sim-tour.sh
-          scripts/ios-sim-tour.sh "${{ steps.sim.outputs.iphone_udid }}" "ios-sim-artifacts" "iphone"
+          APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
+          scripts/ios-sim-smoke.sh "${{ steps.sim.outputs.ipad_udid }}" "health.earlify.valeria" "$APP" "ios-sim-artifacts" "ipad"
           scripts/ios-sim-tour.sh "${{ steps.sim.outputs.ipad_udid }}" "ios-sim-artifacts" "ipad"
+          xcrun simctl shutdown "${{ steps.sim.outputs.ipad_udid }}" || true
           ls -lh ios-sim-artifacts/
 
       - name: Upload iOS simulator screenshots and logs
