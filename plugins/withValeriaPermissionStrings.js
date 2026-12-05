@@ -26,60 +26,83 @@
 // bundler. Si cambian, hay que cambiarlos en los dos sitios — está anotado en
 // el plan (EN-2.5).
 // ============================================================================
-const fs = require('fs');
 const path = require('path');
-const { withInfoPlist, withDangerousMod } = require('@expo/config-plugins');
+const { withInfoPlist, withXcodeProject, IOSConfig } = require('expo/config-plugins');
 
-const LOCALIZATIONS = ['es', 'en'];
+const LOCALIZATIONS = ['es', 'en', 'gl', 'eu', 'ca'];
 
-// Clave de Info.plist → texto por idioma.
-const USAGE_STRINGS = {
-  NSMicrophoneUsageDescription: {
-    es: 'Valeria+ usa el micrófono para los juegos de voz de los ejercicios.',
-    en: 'Valeria+ uses the microphone for the voice games in the exercises.',
+// Idioma → { Clave de Info.plist: texto localizado }
+// Nota D7/T8: NSCameraUsageDescription menciona explícitamente el escaneo de
+// códigos QR porque en el primer TestFlight de iOS la RA de cámara está oculta.
+const LOCALES_MAP = {
+  es: {
+    NSMicrophoneUsageDescription:
+      'Valeria+ usa el micrófono para los juegos de voz de los ejercicios.',
+    NSSpeechRecognitionUsageDescription:
+      'Valeria+ usa el reconocimiento de voz en el dispositivo para valorar las palabras que dice el niño.',
+    NSCameraUsageDescription:
+      'Valeria+ usa la cámara para escanear códigos QR de seguimiento y para los ejercicios de Realidad Aumentada. No se graba ni se envía ningún vídeo.',
   },
-  NSSpeechRecognitionUsageDescription: {
-    es: 'Valeria+ usa el reconocimiento de voz para valorar las palabras que dice el niño.',
-    en: 'Valeria+ uses speech recognition to score the words your child says.',
+  en: {
+    NSMicrophoneUsageDescription:
+      'Valeria+ uses the microphone for the voice games in the exercises.',
+    NSSpeechRecognitionUsageDescription:
+      'Valeria+ uses on-device speech recognition to score the words your child says.',
+    NSCameraUsageDescription:
+      'Valeria+ uses the camera to scan follow-up QR codes and for Augmented Reality exercises. No video is recorded or sent anywhere.',
   },
-  NSCameraUsageDescription: {
-    es: 'Valeria+ usa la cámara para los ejercicios de Realidad Aumentada. No se graba ni se envía ningún vídeo.',
-    en: 'Valeria+ uses the camera for the Augmented Reality exercises. No video is recorded or sent anywhere.',
+  gl: {
+    NSMicrophoneUsageDescription:
+      'Valeria+ usa o micrófono para os xogos de voz dos exercicios.',
+    NSSpeechRecognitionUsageDescription:
+      'Valeria+ usa o recoñecemento de voz no dispositivo para valorar as palabras que di o neno.',
+    NSCameraUsageDescription:
+      'Valeria+ usa a cámara para escanear códigos QR de seguimento e para os exercicios de Realidade Aumentada. Non se grava nin se envía ningún vídeo.',
+  },
+  eu: {
+    NSMicrophoneUsageDescription:
+      'Valeria+-k mikrofonoa erabiltzen du ariketetako ahots-jokoetarako.',
+    NSSpeechRecognitionUsageDescription:
+      'Valeria+-k gailuko ahots-ezagutza erabiltzen du haurrak esaten dituen hitzak baloratzeko.',
+    NSCameraUsageDescription:
+      'Valeria+-k kamera erabiltzen du jarraipeneko QR kodeak eskaneatzeko eta Errealitate Areagotuko ariketetarako. Ez da bideorik grabatzen ezta bidaltzen ere.',
+  },
+  ca: {
+    NSMicrophoneUsageDescription:
+      'Valeria+ fa servir el micròfon per als jocs de veu dels exercicis.',
+    NSSpeechRecognitionUsageDescription:
+      'Valeria+ fa servir el reconeixement de veu al dispositiu per valorar les paraules que diu l’infant.',
+    NSCameraUsageDescription:
+      'Valeria+ fa servir la càmera per escanejar codis QR de seguiment i per als exercicis de Realitat Augmentada. No es grava ni s’envia cap vídeo.',
   },
 };
 
-// Escapa comillas y saltos: el formato .strings es sensible a ambos.
-const escape = (v) => v.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
-
-const stringsFileFor = (lang) =>
-  Object.entries(USAGE_STRINGS)
-    .map(([key, byLang]) => `"${key}" = "${escape(byLang[lang])}";`)
-    .join('\n') + '\n';
-
 const withValeriaPermissionStrings = (config) => {
-  // 1) Declarar los idiomas soportados. Sin esta clave iOS no mira los .lproj.
+  // 1) Declarar los 5 idiomas soportados. Sin esta clave iOS no mira los .lproj.
   config = withInfoPlist(config, (cfg) => {
     cfg.modResults.CFBundleLocalizations = LOCALIZATIONS;
-    // El castellano sigue siendo el idioma base: es lo que ve un dispositivo
-    // configurado en una lengua que no cubrimos.
     cfg.modResults.CFBundleDevelopmentRegion = 'es';
     return cfg;
   });
 
-  // 2) Escribir un InfoPlist.strings por idioma dentro del proyecto iOS.
-  config = withDangerousMod(config, [
-    'ios',
-    (cfg) => {
-      const projectName = cfg.modRequest.projectName;
-      const iosRoot = cfg.modRequest.platformProjectRoot;
-      for (const lang of LOCALIZATIONS) {
-        const dir = path.join(iosRoot, projectName, `${lang}.lproj`);
-        fs.mkdirSync(dir, { recursive: true });
-        fs.writeFileSync(path.join(dir, 'InfoPlist.strings'), stringsFileFor(lang), 'utf8');
-      }
-      return cfg;
-    },
-  ]);
+  // 2) Escribir {es,en,gl,eu,ca}.lproj/InfoPlist.strings Y registrarlos en
+  //    project.pbxproj (PBXVariantGroup / Resources) para que Xcode los empaquete.
+  config = withXcodeProject(config, async (cfg) => {
+    const projectName = cfg.modRequest.projectName;
+    const supportingDirectory = path.join(
+      cfg.modRequest.platformProjectRoot,
+      projectName,
+      'Supporting',
+    );
+    cfg.modResults = await IOSConfig.Locales.writeStringsFile({
+      localesMap: LOCALES_MAP,
+      supportingDirectory,
+      fileName: 'InfoPlist.strings',
+      projectName,
+      project: cfg.modResults,
+    });
+    return cfg;
+  });
 
   return config;
 };

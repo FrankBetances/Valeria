@@ -102,6 +102,7 @@ Estados: `LIBRE` · `RECLAMADA` · `EN CURSO` · `PAUSADA` · `EN REVISIÓN` · 
 - 2026-12-05 · [B] T8 · Creada ficha de privacidad `docs/app-store-privacidad.md` (coherente con Play, D8 ASR on-device, dictamen D4 cifrado, sin tocar `site/`); gates legales OK. T8 `HECHA`.
 - 2026-12-05 · [B] T6/T2 · Reclamadas T6 (`EN CURSO`) y T2 (`RECLAMADA`) en relevo de A para completar Ola 1.
 - 2026-12-05 · [B] T6 · Modo sin RA limpio en iOS (`ValeriaArSceneLaunch.tsx` y `ValeriaSteamLuaSoloScreen.tsx` ocultan lanzadores de cámara sin host ARKit; actividades de botón intactas); 48 gates + typecheck OK (no visto en iOS). T6 `HECHA`.
+- 2026-12-05 · [B] T2 · Creado `.github/workflows/ios.yml` (gates en `ubuntu-latest` + `prebuild-ios` en `macos-15`) y actualizado `plugins/withValeriaPermissionStrings.js` (`es/en/gl/eu/ca`, QR en cámara y registro en `pbxproj`); 48 gates + typecheck OK. T2 `EN CURSO` a espera de run verde en GitHub Actions.
 
 ## 7. Plan de trabajo
 

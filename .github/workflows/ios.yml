@@ -1,0 +1,119 @@
+name: iOS CI (Prebuild & Gates)
+
+# Workflow de iOS para la rama ios/comun (T2 / A2).
+# No toca android.yml ni la rama main.
+# - Job `gates` (ubuntu-latest): los 48 gates de android.yml + typecheck + bundle JS iOS.
+# - Job `prebuild-ios` (macos-15): `expo prebuild -p ios --clean` + auditoría de
+#   Info.plist / .lproj / UIBackgroundModes + `pod install` (sin firma).
+
+on:
+  push:
+    branches:
+      - ios/comun
+    paths-ignore:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+      - '.github/workflows/cleanup-actions-storage.yml'
+      - 'README.md'
+      - 'CLAUDE.md'
+      - 'CONTRIBUTING.md'
+      - 'SECURITY.md'
+      - 'LICENSE'
+      - 'docs/**.md'
+      - 'docs/**.pdf'
+      - 'docs/**.docx'
+      - 'docs/**.html'
+      - 'docs/screenshots/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    name: Gates (Android + Typecheck + Bundle iOS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run all gates from android.yml
+        run: |
+          set -e
+          COUNT=0
+          while read -r cmd; do
+            COUNT=$((COUNT + 1))
+            echo "[$COUNT] $cmd"
+            $cmd
+          done < <(grep -oP '(?<=run: )node scripts/\S+(?: --\S+)?' .github/workflows/android.yml)
+          echo "Total gates OK: $COUNT"
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Verify iOS JS bundle (expo export:embed)
+        run: |
+          npx expo export:embed \
+            --platform ios \
+            --dev false \
+            --entry-file node_modules/expo/AppEntry.js \
+            --bundle-output /tmp/ios.bundle \
+            --assets-dest /tmp/ios-assets
+          ls -lh /tmp/ios.bundle
+
+  prebuild-ios:
+    name: Prebuild iOS + CocoaPods (sin firma)
+    needs: gates
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Expo prebuild iOS (clean, without pod install)
+        run: npx expo prebuild -p ios --clean --no-install
+
+      - name: Audit generated Info.plist, .lproj in pbxproj, and UIBackgroundModes
+        run: |
+          set -e
+          PLIST=$(find ios -maxdepth 2 -name Info.plist | head -n 1)
+          PBX=$(find ios -maxdepth 2 -name project.pbxproj | head -n 1)
+          echo "=== Info.plist: $PLIST ==="
+          cat "$PLIST"
+          echo "=== Comprobación UIBackgroundModes ==="
+          if grep -q "UIBackgroundModes" "$PLIST"; then
+            echo "AVISO: UIBackgroundModes presente en Info.plist (revisar expo-audio)"
+          else
+            echo "OK: UIBackgroundModes NO está presente en Info.plist"
+          fi
+          echo "=== Comprobación InfoPlist.strings en disco y project.pbxproj ==="
+          for lang in es en gl eu ca; do
+            FILE=$(find ios -path "*/${lang}.lproj/InfoPlist.strings" | head -n 1)
+            test -n "$FILE" || { echo "FALTA ${lang}.lproj/InfoPlist.strings en disco"; exit 1; }
+            grep -q "${lang}.lproj/InfoPlist.strings" "$PBX" || { echo "FALTA ${lang}.lproj/InfoPlist.strings en $PBX"; exit 1; }
+            echo "OK: $FILE registrado en pbxproj"
+          done
+
+      - name: CocoaPods install
+        working-directory: ios
+        run: pod install --repo-update
