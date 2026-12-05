@@ -104,6 +104,9 @@ jobs:
           xcodebuild -version
           swift --version
 
+      - name: Apply ExpoModulesJSI Xcode 26.2+ workaround (expo/expo#52754)
+        run: node scripts/patch-expo-modules-jsi-ios.js
+
       - name: Expo prebuild iOS (clean, without pod install)
         run: npx expo prebuild -p ios --clean --no-install
 
