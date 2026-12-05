@@ -177,7 +177,7 @@ const s = StyleSheet.create({
   logoFallback: { color: '#0b1220', fontFamily: FONT.display, fontSize: 44, letterSpacing: 0.5, marginTop: 28, textAlign: 'center' },
   tagline: { fontSize: 20, fontFamily: FONT.displaySemi, color: '#0b1220', textAlign: 'center', marginTop: 14, lineHeight: 23, maxWidth: 280, alignSelf: 'center' },
   sub: { fontSize: 15, fontFamily: FONT.bodyBold, color: '#0b1220', textAlign: 'center', marginTop: 10, lineHeight: 20, maxWidth: 270, alignSelf: 'center' },
-  actions: { paddingHorizontal: 28, paddingBottom: 28 },
+  actions: { paddingHorizontal: 28, paddingBottom: 28, width: '100%', maxWidth: 460, alignSelf: 'center' },
   primaryBtn: {
     backgroundColor: '#fff', borderRadius: 16, paddingVertical: 17, alignItems: 'center',
     shadowColor: 'rgba(11,18,32,.18)', shadowOffset: { width: 0, height: 12 }, shadowOpacity: 1, shadowRadius: 26, elevation: 6,

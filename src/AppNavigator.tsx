@@ -224,11 +224,11 @@ export const ValeriaNavigator: React.FC = () => (
 // dibuja bajo las barras del sistema. Este marco reserva la zona de la barra de
 // estado en turquesa (color de las cabeceras) y la de la barra de gestos en el
 // color de página, para que ningún botón quede debajo.
-const SafeFrame: React.FC = () => {
+const SafeFrame: React.FC<{ bottomBg: string }> = ({ bottomBg }) => {
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: V.color.primary, paddingTop: insets.top }}>
-      <View style={{ flex: 1, backgroundColor: V.color.pageBg, paddingBottom: insets.bottom }}>
+      <View style={{ flex: 1, backgroundColor: bottomBg, paddingBottom: insets.bottom }}>
         {/* La telemetría envuelve todo: cuenta como misclick cualquier toque en
             zonas muertas (ningún elemento interactivo lo reclama) sin bloquear. */}
         <ValeriaMisclickBoundary>
@@ -242,6 +242,21 @@ const SafeFrame: React.FC = () => {
       </View>
     </View>
   );
+};
+
+// Rutas deep-link estándar (`valeria://...`) para navegación y capturas CI (T7 / A5).
+// `valeria://nota` sigue gestionado por `openNoteLink`.
+const LINKING = {
+  prefixes: ['valeria://'],
+  config: {
+    screens: {
+      Welcome: 'welcome',
+      AulaPin: 'aula',
+      FichaRegistro: 'ficha',
+      ExerciseSelection: 'ejercicios',
+      LingTest: 'ejercicio',
+    },
+  },
 };
 
 // Si tu app YA tiene un NavigationContainer, importa solo <ValeriaNavigator />
@@ -312,13 +327,19 @@ export const ValeriaApp: React.FC = () => {
   }, []);
 
   const lastRoute = useRef<string | null>(null);
+  const [activeRoute, setActiveRoute] = useState<string>('Welcome');
   // Cierra el tramo de la pantalla anterior y abre el nuevo en cada cambio de
   // ruta. Solo hace aritmética de timestamps → no bloquea el hilo principal.
   const handleRoute = () => {
     const name = navigationRef.isReady() ? navigationRef.getCurrentRoute()?.name : undefined;
-    if (name && name !== lastRoute.current) { lastRoute.current = name; noteScreen(name); }
+    if (name && name !== lastRoute.current) {
+      lastRoute.current = name;
+      setActiveRoute(name);
+      noteScreen(name);
+    }
   };
   if (!fontsReady) return null;
+  const bottomBg = activeRoute === 'Welcome' ? V.color.primary : V.color.pageBg;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
     <HeroUINativeProvider>
@@ -336,13 +357,14 @@ export const ValeriaApp: React.FC = () => {
         ) : (
           <NavigationContainer
             ref={navigationRef}
+            linking={LINKING}
             onReady={() => {
               handleRoute();
               void Linking.getInitialURL().then(openNoteLink).catch(() => {});
             }}
             onStateChange={handleRoute}
           >
-            <SafeFrame />
+            <SafeFrame bottomBg={bottomBg} />
           </NavigationContainer>
         )}
       </ValeriaErrorBoundary>

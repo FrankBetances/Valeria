@@ -209,28 +209,12 @@ jobs:
           scripts/ios-sim-smoke.sh "${{ steps.sim.outputs.iphone_udid }}" "health.earlify.valeria" "$APP" "ios-sim-artifacts" "iphone"
           scripts/ios-sim-smoke.sh "${{ steps.sim.outputs.ipad_udid }}" "health.earlify.valeria" "$APP" "ios-sim-artifacts" "ipad"
 
-      - name: Install Maestro CLI & run multi-screen tour (iPhone + iPad)
+      - name: Multi-screen deep-link tour (iPhone + iPad, 5 pantallas)
         run: |
           set -euo pipefail
-          export MAESTRO_CLI_NO_ANALYTICS=1
-          curl -Ls "https://get.maestro.mobile.dev" | bash
-          export PATH="$HOME/.maestro/bin:$PATH"
-          maestro --version
-
-          echo "=== Maestro tour en iPhone (${{ steps.sim.outputs.iphone_name }}) ==="
-          maestro --device "${{ steps.sim.outputs.iphone_udid }}" test \
-            --debug-output ios-sim-artifacts/maestro-iphone \
-            -e PREFIX=iphone \
-            .maestro/ios-tour.yaml || echo "AVISO: Maestro iPhone terminó con errores (capturas parciales conservadas)"
-
-          echo "=== Maestro tour en iPad (${{ steps.sim.outputs.ipad_name }}) ==="
-          maestro --device "${{ steps.sim.outputs.ipad_udid }}" test \
-            --debug-output ios-sim-artifacts/maestro-ipad \
-            -e PREFIX=ipad \
-            .maestro/ios-tour.yaml || echo "AVISO: Maestro iPad terminó con errores (capturas parciales conservadas)"
-
-          # Mover capturas generadas en cwd al directorio de artefactos
-          mv iphone-*.png ipad-*.png ios-sim-artifacts/ 2>/dev/null || true
+          chmod +x scripts/ios-sim-tour.sh
+          scripts/ios-sim-tour.sh "${{ steps.sim.outputs.iphone_udid }}" "ios-sim-artifacts" "iphone"
+          scripts/ios-sim-tour.sh "${{ steps.sim.outputs.ipad_udid }}" "ios-sim-artifacts" "ipad"
           ls -lh ios-sim-artifacts/
 
       - name: Upload iOS simulator screenshots and logs
