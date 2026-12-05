@@ -158,6 +158,7 @@ mainwt/
 android-native/valeria-ar/.gradle/
 
 
-# Andamiaje de agentes: proceso, no producto.
-.agents/
+# Andamiaje de agentes: proceso, no producto (salvo configuración de entorno compartida).
+.agents/*
+!.agents/environment.json
 .claude/.turno-error.json
