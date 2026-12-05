@@ -68,46 +68,50 @@ de Frank (certificados y perfiles fuera del repo, como secretos).
 
 ## 5. Estado de tareas
 
-Lo rellena el plan de Gemini Neon (§7). Formato de cada fila:
+Plan detallado en [`docs/PLAN-IOS.md`](./PLAN-IOS.md). Formato de cada fila:
 
 | Id | Tarea | Lado | Estado | Dónde corre | Última nota |
 | --- | --- | --- | --- | --- | --- |
 | T0 | Rama común y este documento | A | HECHA | — | Creado el 5/12/2026 |
-| T1 | Plan de trabajo integral | B (Neon) | LIBRE | — | Pendiente de revisión por A |
-| T2 | Prebuild iOS sin firma: `expo prebuild -p ios` + `pod install` | — | LIBRE | GitHub Actions `macos-*` (repo público: minutos gratis) | Saca los fallos de pods y de plugins |
-| T3 | Build de simulador sin firma (`xcodebuild -sdk iphonesimulator`, `CODE_SIGNING_ALLOWED=NO`) y arranque en simulador con captura | — | LIBRE | GitHub Actions `macos-*` | Primera prueba de que la app abre en iOS |
-| T4 | Auditar las bifurcaciones `Platform.OS` de `src/` y decidir qué hace cada una en iOS | — | LIBRE | Local | Sin Mac; lectura de código |
-| T5 | Voz en iOS: qué pasa con gallego y euskera (Celtia, ILENIA) y con el reconocimiento de voz | — | LIBRE | Local + simulador (T3) | `valeriaVoice.ts` tiene rutas solo Android |
-| T6 | RA en iOS: modo sin RA digno ya; puente ARKit como tarea aparte | — | LIBRE | Local | `valeriaArBridge.ts` hoy solo tiene host Android |
-| T7 | Workflow `ios.yml`: gates + T2 + T3 en cada cambio de `ios/comun` | — | LIBRE | GitHub Actions | Android no se toca |
-| T8 | Ficha de privacidad de App Store a partir de `site/` y de lo declarado en Play | — | LIBRE | Local | Mismo contenido que la ficha de Play |
-| — | **Bloqueado hasta la cuenta Apple Developer**: firma, build en iPhone real, TestFlight, `eas submit`, ficha en App Store Connect | — | BLOQUEADA | EAS | Lo desbloquea Frank |
+| T1 | Plan de trabajo integral y revisión de este documento | B (Neon) | EN REVISIÓN | Local | Escrito `docs/PLAN-IOS.md`; pendiente de revisión por A |
+| T2 | Prebuild iOS sin firma (`expo prebuild -p ios` + `pod install`) y auditoría de plugins | A | LIBRE | GitHub Actions `macos-*` | Ola 1 · Verifica `Info.plist`, `.lproj` en `pbxproj` y `UIBackgroundModes` |
+| T3 | Build de simulador sin firma (`xcodebuild -sdk iphonesimulator`, `CODE_SIGNING_ALLOWED=NO`) y arranque con captura | A | LIBRE | GitHub Actions `macos-*` | Ola 2 · Depende de T2 · Primera prueba en simulador (no visto en iOS) |
+| T4 | Auditar bifurcaciones `Platform.OS` y APIs Android-only (`BackHandler`/Aula, notificaciones, `Share`) en `src/` | B | LIBRE | Local | Ola 1 · En paralelo con T2; ficheros disjuntos |
+| T5 | Voz y ASR en iOS: reproducción Celtia/ILENIA (`expo-audio`), `AVAudioSession`, `expo-speech-recognition` y UI sin Play Store | B | LIBRE | Local + simulador (T3/T7) | Ola 2 · Depende de T4 (y T3 para simulador) |
+| T6 | RA en iOS: modo sin RA digno ya (sin botones muertos ni textos Android); ARKit aparte (T13) | A | LIBRE | Local + simulador (T3/T7) | Ola 2 · Depende de T4 · En paralelo con T5 |
+| T7 | Workflow `ios.yml` completo: 48 gates + `typecheck` + `export:embed` + T2 + T3 con `paths-ignore` y `concurrency` | A | LIBRE | GitHub Actions `macos-*` | Ola 3 · Depende de T2, T3, T5, T6 · Android no se toca |
+| T8 | Ficha de privacidad de App Store (`docs/app-store-privacidad.md`) y dictamen de cifrado (`ITSAppUsesNonExemptEncryption`) | B | LIBRE | Local | Ola 1 · En paralelo con T2 y T4 |
+| T9 | Revisión visual de capturas de simulador iPhone e iPad (`supportsTablet: true`) + fixes de layout/SafeArea | B | LIBRE | GitHub Actions `macos-*` + Local | Ola 3 · Depende de T7 |
+| T10 | Alta Apple Developer / App Store Connect, `extra.eas.projectId`, `eas.json` (`submit.production`) y secretos fuera del repo | A (+ Frank) | BLOQUEADA | EAS / App Store Connect / Local | Bloqueado por cuenta Apple Developer + D2/D3/D4 |
+| T11 | Build firmado `ios-preview` (Release) y validación funcional en iPhone e iPad reales | B (+ Frank) | BLOQUEADA | EAS + iPhone/iPad real | Depende de T10 y T9 · Único punto para «visto en iOS» |
+| T12 | Build `production`, `eas submit` a TestFlight, carga de privacidad (T8) e instalación por Frank | A (+ Frank) | BLOQUEADA | EAS + TestFlight | Depende de T11 en verde + T8 |
+| T13 | *(Post-TestFlight)* Puente nativo ARKit/RealityKit + modelos USDZ en iOS | — | BLOQUEADA | GitHub Actions `macos-*` / EAS | Fuera del hito TestFlight; requiere «sí» de Frank |
 
-Estados: `LIBRE` · `RECLAMADA` · `EN CURSO` · `PAUSADA` · `EN REVISIÓN` · `HECHA`.
+Estados: `LIBRE` · `RECLAMADA` · `EN CURSO` · `PAUSADA` · `EN REVISIÓN` · `HECHA` · `BLOQUEADA`.
 
 ## 6. Bitácora (una línea por push, la más reciente abajo)
 
 - 2026-12-05 · [A] T0 · Rama `ios/comun` y documento de coordinación.
 - 2026-12-05 · [A] D1 decidida (Expo/EAS) y tareas T2-T8 que no necesitan cuenta Apple.
+- 2026-12-05 · [B] T1 · Creado `docs/PLAN-IOS.md` (revisión de coordinación, reparto paralelo A/B T2-T13 y decisiones D2-D7); T1 pasa a `EN REVISIÓN` por A.
 
 ## 7. Plan de trabajo
 
-Lo escribe Gemini Neon aquí (o en `docs/PLAN-IOS.md`, enlazado desde aquí).
-Después lo revisa el lado A y se mejora entre los dos. Requisitos para que el
-plan sirva a ambos lados:
+El plan completo hasta TestFlight vive en [`docs/PLAN-IOS.md`](./PLAN-IOS.md) (escrito por Gemini Neon en T1, pendiente de revisión y mejora conjunta con el lado A). Requisitos que cumple:
 
 - Tareas cerradas y autónomas, cada una con su **«Dónde corre»** (local,
-  GitHub Actions `macos-*`, EAS) y su criterio de terminada comprobable.
+  GitHub Actions `macos-*`, EAS), ficheros disjuntos por ola y criterio de terminada comprobable.
 - Sin puntos de parada con decisiones que Frank ya tomó.
-- Builds y procesos pesados, solo en CI, nunca en local.
-- Las decisiones abiertas, numeradas y con recomendación (ver §8).
+- Builds y procesos pesados, solo en CI/EAS, nunca en local.
+- Las decisiones abiertas, numeradas y con recomendación (ver §8 y [`docs/PLAN-IOS.md`](./PLAN-IOS.md) §5).
 
 ## 8. Decisiones abiertas
 
 - **D1. DECIDIDA (Frank, 5/12/2026): la vía es Expo/EAS.** `ios-native/` no
   forma parte de este trabajo.
 - **D2. Dónde se compila**: runner `macos-*` de GitHub Actions o EAS Build.
-  Depende de qué credenciales aporte Frank (Apple Developer, `EXPO_TOKEN`).
+  Recomendación en [`docs/PLAN-IOS.md`](./PLAN-IOS.md) §5: híbrido (`macos-*` para CI sin firma; EAS para builds firmados y TestFlight).
+- **D3–D7.** Bundle ID definitivo (`health.earlify.valeria` vs `eu.futureforkids.valeria`), `ITSAppUsesNonExemptEncryption` por `@noble/ciphers`, idiomas `gl`/`eu`/`ca` en `InfoPlist.strings`, validación iPad (`supportsTablet: true`) y TestFlight sin RA. Detalle y recomendaciones en [`docs/PLAN-IOS.md`](./PLAN-IOS.md) §5.
 
 ## 9. Reglas del repositorio que también aplican al lado B
 
