@@ -43,7 +43,7 @@ import {
 } from './valeriaContentCa';
 import { voiceCorpusId, VoiceStyle, VoiceLang } from './valeriaVoiceCorpus';
 import { voiceAsset, voiceAssetDuration } from './valeriaVoiceAssets';
-import { playVoiceAsset, stopVoiceAsset } from './valeriaVoicePlayback';
+import { playVoiceAsset, stopVoiceAsset, resetVoiceAudioMode } from './valeriaVoicePlayback';
 import {
   getLocale, Locale, isSeseo, assetLang, speechLocale, prefersLatinVoice, contentLocale,
   onLocaleChange, localeReady,
@@ -829,15 +829,29 @@ async function probeLocale(locale: string): Promise<AsrLocaleStatus> {
     const deviceCapable = M.supportsOnDeviceRecognition() === true;
 
     if (Platform.OS !== 'android') {
-      // En iOS el reparto de modelos lo gestiona el sistema: si el reconocedor
-      // dice que soporta on-device, se pide y punto. No hay descarga que ofrecer.
+      // En iOS el reparto de modelos lo gestiona el sistema (sin descarga manual).
+      // D8 (Frank, 5/12/2026): ASR estrictamente en el aparato; si getSupportedLocales
+      // devuelve `installedLocales`, comprobamos si esta variedad tiene modelo local.
+      let localeInstalled = deviceCapable;
+      if (deviceCapable && typeof M.getSupportedLocales === 'function') {
+        const res = await withTimeout(
+          M.getSupportedLocales({}),
+          LOCALE_PROBE_TIMEOUT_MS,
+          { installedLocales: [] as string[] },
+        );
+        const installed = (res?.installedLocales ?? []).map(localeKey);
+        if (installed.length > 0) {
+          localeInstalled = installed.includes(key)
+            || installed.some((l: string) => l.split('-')[0] === key.split('-')[0]);
+        }
+      }
       st = {
         locale,
-        mode: deviceCapable ? 'local' : 'red',
+        mode: deviceCapable && localeInstalled ? 'local' : 'red',
         deviceCapable,
         serviceAvailable: deviceCapable,
         serviceName: '',
-        localeInstalled: deviceCapable,
+        localeInstalled,
         canOfferDownload: false,
         localFailed: false,
       };
@@ -1157,6 +1171,15 @@ export async function startListening(cb: ListenCallbacks): Promise<boolean> {
   let onDevice = !localDemoted.has(localeKey(locale))
     && (await probeLocale(locale)).mode === 'local';
 
+  // D8 (Frank, 5/12/2026): en iOS el ASR es estrictamente en el aparato.
+  // Si no hay modelo local disponible para esta variedad, NO se envía audio a
+  // servidores de Apple: el ejercicio continúa sin ASR.
+  if (Platform.OS === 'ios' && !onDevice) {
+    lastAsrMode = 'desconocido';
+    cb.onError(voiceErrs()?.asrUnavailable ?? 'Speech recognition is unavailable on this device.', false);
+    return false;
+  }
+
   // La telemetría particiona la tasa de noMatch por modo: sin eso, la cifra
   // agregada mezcla escuchas locales y de red y no permite decidir la fase. Si
   // hay degradación a mitad de turno se anota DOS veces (el intento local que
@@ -1299,6 +1322,12 @@ export async function startListening(cb: ListenCallbacks): Promise<boolean> {
       // reintento no le cuesta al niño repetir una palabra que ya dijo.
       if (onDevice && !ready && !settled && ENGINE_START_FAILURES.has(code)) {
         localDemoted.add(localeKey(locale));
+        // D8 (Frank, 5/12/2026): en iOS nunca se degrada a red (servidores de Apple).
+        if (Platform.OS === 'ios') {
+          resetVoiceAudioMode();
+          fail(voiceErrs()?.asrUnavailable ?? 'Speech recognition is unavailable on this device.', false);
+          return;
+        }
         onDevice = false;
         noteMode(); // el Panel del Adulto tiene que decir «red», que es la verdad
         swallowEnds += 1;
@@ -1311,6 +1340,7 @@ export async function startListening(cb: ListenCallbacks): Promise<boolean> {
     sub('end', () => {
       if (!mine()) return;
       if (swallowEnds > 0) { swallowEnds -= 1; return; }
+      if (Platform.OS === 'ios') resetVoiceAudioMode();
       cb.onEnd?.();
     });
 
@@ -1338,6 +1368,7 @@ export async function startListening(cb: ListenCallbacks): Promise<boolean> {
 export async function stopListening(): Promise<void> {
   if (!Asr) return;
   try { Asr.ExpoSpeechRecognitionModule.stop(); } catch (e) { /* noop */ }
+  if (Platform.OS === 'ios') resetVoiceAudioMode();
 }
 
 // Libera el reconocedor y sus listeners (llamar al desmontar la pantalla).
@@ -1348,6 +1379,7 @@ export async function releaseListening(): Promise<void> {
   listenSession += 1;
   try { Asr.ExpoSpeechRecognitionModule.abort(); } catch (e) { /* noop */ }
   clearAsrSubs();
+  if (Platform.OS === 'ios') resetVoiceAudioMode();
 }
 
 // ----------------------------------------------------------------------------

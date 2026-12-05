@@ -548,7 +548,7 @@ export const SpeechPrivacyBlock: React.FC<{ locale: Locale }> = ({ locale }) => 
           párrafo de debajo ya dice, con todas sus letras, dónde se procesa la
           voz del niño y si puede salir del teléfono. */}
       <View style={s.privHead}>
-        <BlockIcon name={local ? 'lock' : 'cloud'} color={V.color.textSecondary} size={13} />
+        <BlockIcon name={local || Platform.OS === 'ios' ? 'lock' : 'cloud'} color={V.color.textSecondary} size={13} />
         <Text style={s.privKicker}>{t.voice.privKicker}</Text>
       </View>
 
