@@ -80,7 +80,7 @@ Plan detallado en [`docs/PLAN-IOS.md`](./PLAN-IOS.md). Formato de cada fila:
 | T5 | Voz y ASR en iOS: reproducción Celtia/ILENIA (`expo-audio`), `AVAudioSession`, ASR solo on-device sin caída a red (D8) y UI sin Play Store | B | LIBRE | Local + simulador (T3/T7) | Ola 2 · Depende de T4 (y T3 para simulador) |
 | T6 | RA en iOS: modo sin RA digno ya (sin botones muertos ni textos Android); ARKit aparte (T13) | A | LIBRE | Local + simulador (T3/T7) | Ola 1 (A3) · D7 decidida (TestFlight sin RA) · En paralelo con T4/T8 |
 | T7 | Workflow `ios.yml` completo: gates (`ubuntu-latest`) + `export:embed` + T2 + T3 + flujos Maestro/navegación iPhone/iPad (A5) | A | LIBRE | GitHub Actions `ubuntu-latest` + `macos-*` | Ola 3 · Depende de T2, T3, T5, T6 · Android no se toca |
-| T8 | Ficha de privacidad de App Store (`docs/app-store-privacidad.md`), dictamen de cifrado (D4) y ASR on-device de Apple (A7/D8) | B | EN CURSO | Local | En curso por B (Ola 1) |
+| T8 | Ficha de privacidad de App Store (`docs/app-store-privacidad.md`), dictamen de cifrado (D4) y ASR on-device de Apple (A7/D8) | B | HECHA | Local | Creado `docs/app-store-privacidad.md` (D8 + D4 + revisión); gates legales OK (no visto en iOS) |
 | T9 | Revisión visual de capturas de simulador iPhone e iPad (`supportsTablet: true`, A5) + fixes de layout/SafeArea | B | LIBRE | GitHub Actions `macos-*` + Local | Ola 3 · Depende de T7 |
 | T10 | Alta Apple Developer / App Store Connect, `extra.eas.projectId` (adelantable con A8), `eas.json` (`submit.production`) y secretos fuera del repo | A (+ Frank) | BLOQUEADA | EAS / App Store Connect / Local | Bloqueado por cuenta Apple Developer + D2/D4 (D3 decidida) |
 | T11 | Build firmado `ios-preview` (Release) y validación funcional en iPhone e iPad reales | B (+ Frank) | BLOQUEADA | EAS + iPhone/iPad real | Depende de T10 y T9 · Único punto para «visto en iOS» |
@@ -99,6 +99,7 @@ Estados: `LIBRE` · `RECLAMADA` · `EN CURSO` · `PAUSADA` · `EN REVISIÓN` · 
 - 2026-12-05 · [B] T1 · Aceptados A1-A8; T1 pasa a `HECHA`. Plan cerrado y lista la Ola 1 (A: T2/T6; B: T4/T8).
 - 2026-12-05 · [B] T4/T8 · Reclamadas T4 (`EN CURSO`) y T8 (`RECLAMADA`) para arrancar Ola 1.
 - 2026-12-05 · [B] T4 · Bloqueo iOS `gestureEnabled: false`/`headerBackVisible: false` en `AulaHubScreen.tsx` (A6) + auditoría completa `docs/auditoria-platform-ios.md`; 48 gates + typecheck OK (no visto en iOS). T4 `HECHA`.
+- 2026-12-05 · [B] T8 · Creada ficha de privacidad `docs/app-store-privacidad.md` (coherente con Play, D8 ASR on-device, dictamen D4 cifrado, sin tocar `site/`); gates legales OK. T8 `HECHA`.
 
 ## 7. Plan de trabajo
 
