@@ -25,6 +25,12 @@ on:
       - 'docs/**.html'
       - 'docs/screenshots/**'
   workflow_dispatch:
+    inputs:
+      eas_check_only:
+        description: 'Solo comprobar EXPO_TOKEN y projectId de EAS (omite simulador macOS)'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -72,9 +78,27 @@ jobs:
             --assets-dest /tmp/ios-assets
           ls -lh /tmp/ios.bundle
 
+      - name: Verify EAS auth and projectId (workflow_dispatch only)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPO_TOKEN" || { echo "ERROR: falta el secreto EXPO_TOKEN"; exit 1; }
+          echo "=== eas whoami ==="
+          npx --yes eas-cli whoami
+          echo "=== eas project:info ==="
+          INFO=$(npx --yes eas-cli project:info)
+          echo "$INFO"
+          echo "$INFO" | grep -q "96f1174b-785a-4771-af05-8a838ea4f8c0" || {
+            echo "ERROR: project:info no devolvió el projectId esperado (96f1174b-785a-4771-af05-8a838ea4f8c0)"
+            exit 1
+          }
+
   prebuild-ios:
     name: Prebuild + Simulador iOS Release (iPhone e iPad)
     needs: gates
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.eas_check_only == true) }}
     runs-on: macos-15
     timeout-minutes: 55
     steps:
