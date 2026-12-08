@@ -72,7 +72,10 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "health.earlify.valeria"
+      "bundleIdentifier": "health.earlify.valeria",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": true
+      }
     },
     "android": {
       "package": "eu.futureforkids.valeria",

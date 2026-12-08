@@ -31,6 +31,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_testflight:
+        description: 'Lanzar build iOS production en EAS y subir a TestFlight (--auto-submit)'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -98,7 +103,7 @@ jobs:
   prebuild-ios:
     name: Prebuild + Simulador iOS Release (iPhone e iPad)
     needs: gates
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.eas_check_only == true) }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.eas_check_only == true || inputs.run_testflight == true)) }}
     runs-on: macos-15
     timeout-minutes: 55
     steps:
@@ -256,3 +261,48 @@ jobs:
           name: ios-simulator-screenshots
           path: ios-sim-artifacts/
           retention-days: 7
+
+  testflight:
+    name: EAS Build iOS Production + Auto-Submit TestFlight
+    needs: gates
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_testflight == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build iOS production and auto-submit to TestFlight (EAS)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_APPLE_TEAM_ID: ${{ secrets.EXPO_APPLE_TEAM_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.EXPO_ASC_ISSUER_ID }}
+          EXPO_ASC_KEY_ID: ${{ secrets.EXPO_ASC_KEY_ID }}
+          EXPO_ASC_API_KEY_P8: ${{ secrets.EXPO_ASC_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          for var in EXPO_TOKEN EXPO_APPLE_TEAM_ID EXPO_ASC_ISSUER_ID EXPO_ASC_KEY_ID EXPO_ASC_API_KEY_P8; do
+            if [ -z "${!var:-}" ]; then
+              echo "ERROR: falta el secreto $var en GitHub Actions"
+              exit 1
+            fi
+          done
+
+          KEY_PATH="${RUNNER_TEMP}/asc_api_key.p8"
+          trap 'rm -f "$KEY_PATH"' EXIT
+          umask 077
+          printf '%s\n' "$EXPO_ASC_API_KEY_P8" > "$KEY_PATH"
+          unset EXPO_ASC_API_KEY_P8
+
+          export EXPO_ASC_API_KEY_PATH="$KEY_PATH"
+          npx --yes eas-cli build -p ios --profile production --non-interactive --auto-submit
+

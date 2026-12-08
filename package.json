@@ -15,6 +15,7 @@
     "prebuild:ios:clean": "expo prebuild -p ios --clean",
     "ios:device": "expo run:ios --device --configuration Debug",
     "ios:release": "expo run:ios --device --configuration Release",
+    "eas-build-post-install": "node scripts/patch-expo-modules-jsi-ios.js",
     "typecheck": "tsc --noEmit",
     "build:ar-models": "node scripts/build-ar-models.js",
     "fetch:ar-model": "node scripts/fetch-ar-model.js",
