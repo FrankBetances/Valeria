@@ -110,6 +110,7 @@ Estados: `LIBRE` · `RECLAMADA` · `EN CURSO` · `PAUSADA` · `EN REVISIÓN` · 
 - 2026-12-05 · [B] T7/T9 · `ios.yml` definitivo en verde en run `47544495939` (~37 min: Gates `6m47s` + `macos-15` `30m01s`) con 10 capturas reales distintas (5 iPhone + 5 iPad vía deep links `valeria://` + `AXe`, tras descartar Maestro por timeout XCTest en iOS 26.2). Revisadas las 10 capturas en `docs/revision-simulador-ios.md`, verificados los arreglos de Safe Area inferior e iPad en `Welcome` (`81991649`). T7 y T9 `HECHA` (no visto en iOS). Fin de Olas 2 y 3; T10–T12 esperan cuenta Apple Developer de Frank.
 - 2026-12-06 · [A] `extra.eas.projectId` (cuenta Expo de Frank) en `app.json`; falta el secreto `EXPO_TOKEN` en GitHub (lo pone Frank). Arreglado `check-cartera.js`, que fallaba los domingos (hoy +8 días saltaba una semana; ahora +7).
 - 2026-12-06 · [B] T10 (parte) · Añadido paso `workflow_dispatch` en `ios.yml` (`eas-cli whoami` + `project:info` con `EXPO_TOKEN`, sin `eas build`) y alineado `expo.slug` a `valeria` en `app.json` (detectado en run `47616658019`). Verificado en verde en run `47617682661` (`Valeria (robot)` / `earlify-health-team` Admin, `@earlify-health-team/valeria`, ID `96f1174b-785a-4771-af05-8a838ea4f8c0`); 48 gates + typecheck OK (no visto en iOS).
+- 2026-12-08 · [A] Frank: cuenta Apple Developer activa; app creada en App Store Connect con bundle `health.earlify.valeria`; **ascAppId (ID de Apple) = 6844595958** (no es secreto). Plan: directo a TestFlight (T12 antes que T11).
 
 ## 7. Plan de trabajo
 
