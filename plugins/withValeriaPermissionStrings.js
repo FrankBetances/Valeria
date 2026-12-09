@@ -42,6 +42,8 @@ const LOCALES_MAP = {
       'Valeria+ usa el reconocimiento de voz en el dispositivo para valorar las palabras que dice el niño.',
     NSCameraUsageDescription:
       'Valeria+ usa la cámara para escanear códigos QR de seguimiento y para los ejercicios de Realidad Aumentada. No se graba ni se envía ningún vídeo.',
+    NSPhotoLibraryUsageDescription:
+      'Valeria+ no accede a tus fotos. Este permiso solo se pediría si eligieras adjuntar una imagen desde la fototeca.',
   },
   en: {
     NSMicrophoneUsageDescription:
@@ -50,6 +52,8 @@ const LOCALES_MAP = {
       'Valeria+ uses on-device speech recognition to score the words your child says.',
     NSCameraUsageDescription:
       'Valeria+ uses the camera to scan follow-up QR codes and for Augmented Reality exercises. No video is recorded or sent anywhere.',
+    NSPhotoLibraryUsageDescription:
+      'Valeria+ does not access your photos. This permission would only be requested if you chose to attach an image from your photo library.',
   },
   gl: {
     NSMicrophoneUsageDescription:
@@ -58,6 +62,8 @@ const LOCALES_MAP = {
       'Valeria+ usa o recoñecemento de voz no dispositivo para valorar as palabras que di o neno.',
     NSCameraUsageDescription:
       'Valeria+ usa a cámara para escanear códigos QR de seguimento e para os exercicios de Realidade Aumentada. Non se grava nin se envía ningún vídeo.',
+    NSPhotoLibraryUsageDescription:
+      'Valeria+ non accede ás túas fotos. Este permiso só se pediría se escolleses achegar unha imaxe desde a fototeca.',
   },
   eu: {
     NSMicrophoneUsageDescription:
@@ -66,6 +72,8 @@ const LOCALES_MAP = {
       'Valeria+-k gailuko ahots-ezagutza erabiltzen du haurrak esaten dituen hitzak baloratzeko.',
     NSCameraUsageDescription:
       'Valeria+-k kamera erabiltzen du jarraipeneko QR kodeak eskaneatzeko eta Errealitate Areagotuko ariketetarako. Ez da bideorik grabatzen ezta bidaltzen ere.',
+    NSPhotoLibraryUsageDescription:
+      'Valeria+-k ez ditu zure argazkiak erabiltzen. Baimen hau argazki-liburutegitik irudi bat eranstea aukeratuko bazenu bakarrik eskatuko litzateke.',
   },
   ca: {
     NSMicrophoneUsageDescription:
@@ -74,6 +82,8 @@ const LOCALES_MAP = {
       'Valeria+ fa servir el reconeixement de veu al dispositiu per valorar les paraules que diu l’infant.',
     NSCameraUsageDescription:
       'Valeria+ fa servir la càmera per escanejar codis QR de seguiment i per als exercicis de Realitat Augmentada. No es grava ni s’envia cap vídeo.',
+    NSPhotoLibraryUsageDescription:
+      'Valeria+ no accedeix a les teves fotos. Aquest permís només es demanaria si triessis adjuntar una imatge des de la fototeca.',
   },
 };
 
@@ -82,6 +92,9 @@ const withValeriaPermissionStrings = (config) => {
   config = withInfoPlist(config, (cfg) => {
     cfg.modResults.CFBundleLocalizations = LOCALIZATIONS;
     cfg.modResults.CFBundleDevelopmentRegion = 'es';
+    // ITMS-90683 (build 4): expo-file-system referencia PHPhotoLibrary, así que
+    // Apple exige el texto aunque la app nunca pida acceso a la fototeca.
+    cfg.modResults.NSPhotoLibraryUsageDescription = LOCALES_MAP.es.NSPhotoLibraryUsageDescription;
     return cfg;
   });
 

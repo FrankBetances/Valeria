@@ -166,6 +166,11 @@ jobs:
             grep -q "${lang}.lproj/InfoPlist.strings" "$PBX" || { echo "FALTA ${lang}.lproj/InfoPlist.strings en $PBX"; exit 1; }
             echo "OK: $FILE registrado en pbxproj"
           done
+          echo "=== Textos de permiso que Apple exige (ITMS-90683) ==="
+          for key in NSCameraUsageDescription NSMicrophoneUsageDescription NSSpeechRecognitionUsageDescription NSPhotoLibraryUsageDescription NSFaceIDUsageDescription; do
+            grep -q "<key>${key}</key>" "$PLIST" || { echo "FALTA ${key} en Info.plist"; exit 1; }
+            echo "OK: ${key}"
+          done
 
       - name: CocoaPods install
         working-directory: ios
