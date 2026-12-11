@@ -1,11 +1,10 @@
 # Plan para Antigravity · iOS al día y RA en iOS (11/12/2026)
 
-**Orden de Frank (11/12/2026): el único objeto de este trabajo es iOS.** No hay paquete de Android
-ni build de Android.
-
-Lo escribe Claude, que dirige y revisa. Lo ejecuta Antigravity, entero, en la rama
-`ios/comun`, la rama compartida con Claude. No hay puntos de parada y no se le pregunta nada a Frank (R36).
-Si algo bloquea una parte, se apunta en la primera línea del informe y se sigue con lo demás.
+**Objetivo, por orden de Frank (11/12/2026): la app de iOS tiene que ser IGUAL que la de Google Play
+(`main` en `4bad9051`, la última actualización publicada), con todo lo mismo y funcionando igual,
+incluida la RA con lo pendiente arreglado.** Cada pantalla, módulo y función de Android existe y
+funciona igual en iOS. Lo pendiente de RA (paquete B) es código común y entra. No se lanza ningún
+build de Android desde esta rama.
 
 ## 0. Punto de partida
 
@@ -82,7 +81,10 @@ Dónde corre: en el Mac, solo compilación y simulador.
    Se buscan solapes, textos cortados y zona segura. Lo que se arregla se arregla en `src/`, con la
    regla de `flex` de CLAUDE.md §1c.
 
-### B. (Quitado por orden de Frank: solo iOS)
+### B. Lo pendiente de RA, código común (sin build de Android)
+
+Aplicar las decisiones ya escritas en `docs/PENDIENTE-REFACTORIZACION-AR.md` y
+`docs/banco-d2/PROTOCOLO-BANCO-D2.md` (por ejemplo, retirar `K-LOMO-G`). Lo no decidido va al informe.
 
 ### C. RA en iOS
 
