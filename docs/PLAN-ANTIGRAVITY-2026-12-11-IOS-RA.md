@@ -3,8 +3,10 @@
 **Objetivo, por orden de Frank (11/12/2026): la app de iOS tiene que ser IGUAL que la de Google Play
 (`main` en `4bad9051`, la última actualización publicada), con todo lo mismo y funcionando igual,
 incluida la RA con lo pendiente arreglado.** Cada pantalla, módulo y función de Android existe y
-funciona igual en iOS. Lo pendiente de RA (paquete B) es código común y entra. No se lanza ningún
-build de Android desde esta rama.
+funciona igual en iOS. Lo pendiente de RA (paquete B) es código común y entra en las dos plataformas.
+Antigravity no lanza builds de Android: Claude lanza UNA vez, al final y sobre el commit revisado,
+el build de Android (APK) y el de iOS (TestFlight), para que Frank pruebe las dos y, con su sí,
+se publique en Google Play la misma versión.
 
 ## 0. Punto de partida
 
@@ -137,5 +139,5 @@ Informe en `docs/ENTREGA-ANTIGRAVITY-2026-12-IOS-RA.md`, con este orden:
 6. Cada desviación del plan, con su motivo.
 
 Después, Claude revisa la rama con `scripts/revisar-rama.sh ios/comun` y el
-diff, corrige y sube a esta misma rama. Luego lanza la subida a TestFlight
+diff, corrige y sube a esta misma rama. Luego lanza el build de Android (APK) y la subida a TestFlight
 desde el commit revisado. El merge a `main` se hace solo con el sí de Frank.
