@@ -1,7 +1,7 @@
 # Plan para Antigravity · iOS al día y RA completa (11/12/2026)
 
 Lo escribe Claude, que dirige y revisa. Lo ejecuta Antigravity, entero, en la rama
-`antigravity/ios-ra-2026-12`. No hay puntos de parada y no se le pregunta nada a Frank (R36).
+`ios/comun`, la rama compartida con Claude. No hay puntos de parada y no se le pregunta nada a Frank (R36).
 Si algo bloquea una parte, se apunta en la primera línea del informe y se sigue con lo demás.
 
 ## 0. Punto de partida
@@ -142,6 +142,6 @@ Informe en `docs/ENTREGA-ANTIGRAVITY-2026-12-IOS-RA.md`, con este orden:
 5. La lista de pantallas tocadas.
 6. Cada desviación del plan, con su motivo.
 
-Después, Claude revisa la rama con `scripts/revisar-rama.sh antigravity/ios-ra-2026-12` y el
+Después, Claude revisa la rama con `scripts/revisar-rama.sh ios/comun` y el
 diff, corrige y sube a esta misma rama. Luego lanza el build de Android y la subida a TestFlight
 desde el commit revisado. El merge a `main` se hace solo con el sí de Frank.
