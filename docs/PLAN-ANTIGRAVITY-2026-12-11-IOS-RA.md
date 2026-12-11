@@ -1,4 +1,7 @@
-# Plan para Antigravity · iOS al día y RA completa (11/12/2026)
+# Plan para Antigravity · iOS al día y RA en iOS (11/12/2026)
+
+**Orden de Frank (11/12/2026): el único objeto de este trabajo es iOS.** No hay paquete de Android
+ni build de Android.
 
 Lo escribe Claude, que dirige y revisa. Lo ejecuta Antigravity, entero, en la rama
 `ios/comun`, la rama compartida con Claude. No hay puntos de parada y no se le pregunta nada a Frank (R36).
@@ -25,8 +28,7 @@ Lo que no se toca en todo el plan:
 ## 1. Reglas (cada una nace de un error ya cometido, ver `.claude/errores-frank.md`)
 
 1. **Cada paquete dice «Dónde corre».**
-   - El build de Android corre solo en GitHub Actions: `android.yml` lanzado a mano con
-     `workflow_dispatch` sobre esta rama.
+   - No se lanza ningún build de Android.
    - Los audios de voz no se regeneran nunca en local (R34, R38). Si cambia un texto que la app
      locuta, se corre `node scripts/export-voice-corpus.js` en el mismo commit, y la síntesis la
      hace `voice-assets.yml` en GitHub.
@@ -80,16 +82,7 @@ Dónde corre: en el Mac, solo compilación y simulador.
    Se buscan solapes, textos cortados y zona segura. Lo que se arregla se arregla en `src/`, con la
    regla de `flex` de CLAUDE.md §1c.
 
-### B. RA en Android: cerrar lo pendiente
-
-Dónde corre: código en la rama, verificación en GitHub Actions.
-
-1. Leer `docs/PENDIENTE-REFACTORIZACION-AR.md` y aplicar las decisiones ya escritas en
-   `docs/banco-d2/PROTOCOLO-BANCO-D2.md`. Por ejemplo, `K-LOMO-G` (id 9) ya no se imprime con
-   Lúa V5.
-2. Lo que no esté decidido en esos dos documentos no se inventa y va a la lista del informe:
-   - renumerar los IDs si gana AprilTag;
-   - `tracked_object` en S3.
+### B. (Quitado por orden de Frank: solo iOS)
 
 ### C. RA en iOS
 
@@ -136,12 +129,11 @@ Informe en `docs/ENTREGA-ANTIGRAVITY-2026-12-IOS-RA.md`, con este orden:
 
 1. Lo que no se ha hecho y por qué, con D en la primera línea.
 2. El hash del último commit.
-3. El número del run de `workflow_dispatch` de Android en verde, con sus artefactos `android-apk`
-   y `android-aab`.
+3. (Sin build de Android.)
 4. El resultado de la compilación de iOS, con el tiempo de build antes y después de C.
 5. La lista de pantallas tocadas.
 6. Cada desviación del plan, con su motivo.
 
 Después, Claude revisa la rama con `scripts/revisar-rama.sh ios/comun` y el
-diff, corrige y sube a esta misma rama. Luego lanza el build de Android y la subida a TestFlight
+diff, corrige y sube a esta misma rama. Luego lanza la subida a TestFlight
 desde el commit revisado. El merge a `main` se hace solo con el sí de Frank.
