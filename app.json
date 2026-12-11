@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Valeria+",
-    "slug": "valeria-app",
+    "slug": "valeria",
     "scheme": "valeria",
     "version": "3.0.0",
     "orientation": "portrait",
@@ -57,9 +57,15 @@
       "./plugins/withValeriaAR",
       "./plugins/withValeriaAgeSignals",
       "./plugins/withValeriaPermissionStrings",
-      "./plugins/withValeriaNoBackgroundAudio",
       "expo-asset",
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ],
+      "./plugins/withValeriaNoBackgroundAudio",
       "expo-status-bar",
       "expo-font",
       "expo-secure-store"
@@ -81,6 +87,11 @@
     },
     "web": {
       "bundler": "metro"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "96f1174b-785a-4771-af05-8a838ea4f8c0"
+      }
     }
   }
 }

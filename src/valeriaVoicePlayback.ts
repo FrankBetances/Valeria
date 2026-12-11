@@ -71,6 +71,11 @@ function cleanup(): void {
 // Detiene la locución en curso (si la hay) y libera ambos reproductores.
 export const stopVoiceAsset = (): void => cleanup();
 
+// En iOS, expo-speech-recognition cambia la categoría de AVAudioSession al
+// abrir el micrófono; resetear esta bandera obliga a reaplicar
+// `playsInSilentMode: true` en la siguiente reproducción (T5).
+export const resetVoiceAudioMode = (): void => { modeSet = false; };
+
 function loadSourceInto(existing: any, source: number): any {
   if (existing && typeof existing.replace === 'function') {
     existing.replace(source);

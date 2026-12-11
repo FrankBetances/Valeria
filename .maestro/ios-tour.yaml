@@ -1,0 +1,88 @@
+appId: health.earlify.valeria
+---
+# Recorrido de pantallas iOS en simulador (T7 / A5):
+# Bienvenida → Modo Aula → Ficha paciente → Ejercicios → Un ejercicio.
+# Se ejecuta en iPhone y en iPad pasando `-e PREFIX=iphone` o `-e PREFIX=ipad`.
+
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Comenzar"
+    timeout: 20000
+- takeScreenshot: "${PREFIX}-01-welcome"
+
+# 1) Modo Aula (pantalla de PIN)
+- tapOn: "Soy docente · Modo aula"
+- extendedWaitUntil:
+    visible: ".*PIN.*|.*aula.*|.*Aula.*"
+    timeout: 10000
+- takeScreenshot: "${PREFIX}-02-modo-aula"
+- tapOn:
+    text: ".*Volver.*"
+    optional: true
+- extendedWaitUntil:
+    visible: "Comenzar"
+    timeout: 10000
+
+# 2) Bienvenida → Créditos → Lúa → Ficha de paciente
+- tapOn: "Comenzar"
+- extendedWaitUntil:
+    visible: "Continuar"
+    timeout: 10000
+- tapOn: "Continuar"
+- extendedWaitUntil:
+    visible: "Perfil nuevo"
+    timeout: 10000
+- tapOn: "Perfil nuevo"
+- extendedWaitUntil:
+    visible: "Nombre del niño"
+    timeout: 10000
+- takeScreenshot: "${PREFIX}-03-paciente"
+
+# 3) Rellenar los 3 campos obligatorios y guardar ficha
+- tapOn: "Nombre del niño"
+- inputText: "Valeria"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Nombre del tutor"
+    direction: DOWN
+- tapOn: "Nombre del tutor"
+- inputText: "Tutor"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "tutor@correo.com"
+    direction: DOWN
+- tapOn: "tutor@correo.com"
+- inputText: "tutor@ejemplo.com"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Guardar ficha"
+    direction: DOWN
+- tapOn: "Guardar ficha"
+- extendedWaitUntil:
+    visible: "Empezar por la formación.*"
+    timeout: 10000
+- tapOn: "Empezar por la formación.*"
+
+# 4) Pestaña Ejercicios (Hub)
+- extendedWaitUntil:
+    visible: "Ejercicios"
+    timeout: 15000
+- tapOn: "Ejercicios"
+- extendedWaitUntil:
+    visible: ".*Aventuras.*|.*Audición.*|.*Pares.*"
+    timeout: 10000
+- takeScreenshot: "${PREFIX}-04-ejercicios"
+
+# 5) Abrir un bloque y un ejercicio concreto
+- scrollUntilVisible:
+    element: "Audición"
+    direction: DOWN
+- tapOn: "Audición"
+- extendedWaitUntil:
+    visible: ".*Ling.*|.*sonidos.*|.*Detección.*"
+    timeout: 10000
+- tapOn:
+    text: ".*Ling.*"
+    optional: true
+- takeScreenshot: "${PREFIX}-05-ejercicio"

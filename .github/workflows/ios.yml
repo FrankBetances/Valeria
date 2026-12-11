@@ -1,0 +1,366 @@
+name: iOS CI (Prebuild & Gates)
+
+# Workflow de iOS para la rama ios/comun (T2 / A2).
+# No toca android.yml ni la rama main.
+# - Job `gates` (ubuntu-latest): los 48 gates de android.yml + typecheck + bundle JS iOS.
+# - Job `prebuild-ios` (macos-15): `expo prebuild -p ios --clean` + auditoría de
+#   Info.plist / .lproj / UIBackgroundModes + `pod install` (sin firma).
+
+on:
+  push:
+    branches:
+      - ios/comun
+    paths-ignore:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+      - '.github/workflows/cleanup-actions-storage.yml'
+      - 'README.md'
+      - 'CLAUDE.md'
+      - 'CONTRIBUTING.md'
+      - 'SECURITY.md'
+      - 'LICENSE'
+      - 'docs/**.md'
+      - 'docs/**.pdf'
+      - 'docs/**.docx'
+      - 'docs/**.html'
+      - 'docs/screenshots/**'
+  workflow_dispatch:
+    inputs:
+      eas_check_only:
+        description: 'Solo comprobar EXPO_TOKEN y projectId de EAS (omite simulador macOS)'
+        required: false
+        type: boolean
+        default: false
+      run_testflight:
+        description: 'Lanzar build iOS production en EAS y subir a TestFlight (--auto-submit)'
+        required: false
+        type: boolean
+        default: false
+      run_submit_latest:
+        description: 'Subir a TestFlight el último build iOS production de EAS sin recompilar (--latest)'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    name: Gates (Android + Typecheck + Bundle iOS)
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.run_submit_latest == true) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run all gates from android.yml
+        run: |
+          set -e
+          COUNT=0
+          while read -r cmd; do
+            COUNT=$((COUNT + 1))
+            echo "[$COUNT] $cmd"
+            $cmd
+          done < <(grep -oP '(?<=run: )node scripts/\S+(?: --\S+)?' .github/workflows/android.yml)
+          echo "Total gates OK: $COUNT"
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Verify iOS JS bundle (expo export:embed)
+        run: |
+          npx expo export:embed \
+            --platform ios \
+            --dev false \
+            --entry-file node_modules/expo/AppEntry.js \
+            --bundle-output /tmp/ios.bundle \
+            --assets-dest /tmp/ios-assets
+          ls -lh /tmp/ios.bundle
+
+      - name: Verify EAS auth and projectId (workflow_dispatch only)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPO_TOKEN" || { echo "ERROR: falta el secreto EXPO_TOKEN"; exit 1; }
+          echo "=== eas whoami ==="
+          npx --yes eas-cli whoami
+          echo "=== eas project:info ==="
+          INFO=$(npx --yes eas-cli project:info)
+          echo "$INFO"
+          echo "$INFO" | grep -q "96f1174b-785a-4771-af05-8a838ea4f8c0" || {
+            echo "ERROR: project:info no devolvió el projectId esperado (96f1174b-785a-4771-af05-8a838ea4f8c0)"
+            exit 1
+          }
+
+  prebuild-ios:
+    name: Prebuild + Simulador iOS Release (iPhone e iPad)
+    needs: gates
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.eas_check_only == true || inputs.run_testflight == true || inputs.run_submit_latest == true)) }}
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Select Xcode 26.2 (Swift 6.2 required by Expo 58)
+        run: |
+          set -euo pipefail
+          ls -d /Applications/Xcode*.app
+          if [ -d /Applications/Xcode_26.2.app ]; then
+            BEST="/Applications/Xcode_26.2.app"
+          else
+            BEST=$(ls -d /Applications/Xcode_26.2*.app /Applications/Xcode_26.1*.app /Applications/Xcode_26.0*.app /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
+          fi
+          echo "Selecting Xcode: $BEST"
+          sudo xcode-select -s "$BEST/Contents/Developer"
+          xcodebuild -version
+          swift --version
+
+      - name: Apply ExpoModulesJSI Xcode 26.2+ workaround (expo/expo#52754)
+        run: node scripts/patch-expo-modules-jsi-ios.js
+
+      - name: Expo prebuild iOS (clean, without pod install)
+        run: npx expo prebuild -p ios --clean --no-install
+
+      - name: Audit generated Info.plist, .lproj in pbxproj, and UIBackgroundModes
+        run: |
+          set -e
+          PLIST=$(find ios -maxdepth 2 -name Info.plist | head -n 1)
+          PBX=$(find ios -maxdepth 2 -name project.pbxproj | head -n 1)
+          echo "=== Info.plist: $PLIST ==="
+          cat "$PLIST"
+          echo "=== Comprobación UIBackgroundModes ==="
+          if grep -q "UIBackgroundModes" "$PLIST"; then
+            echo "ERROR: UIBackgroundModes presente en Info.plist (revisar expo-audio)"
+            exit 1
+          else
+            echo "OK: UIBackgroundModes NO está presente en Info.plist"
+          fi
+          echo "=== Comprobación InfoPlist.strings en disco y project.pbxproj ==="
+          for lang in es en gl eu ca; do
+            FILE=$(find ios -path "*/${lang}.lproj/InfoPlist.strings" | head -n 1)
+            test -n "$FILE" || { echo "FALTA ${lang}.lproj/InfoPlist.strings en disco"; exit 1; }
+            grep -q "${lang}.lproj/InfoPlist.strings" "$PBX" || { echo "FALTA ${lang}.lproj/InfoPlist.strings en $PBX"; exit 1; }
+            echo "OK: $FILE registrado en pbxproj"
+          done
+          echo "=== Textos de permiso que Apple exige (ITMS-90683) ==="
+          for key in NSCameraUsageDescription NSMicrophoneUsageDescription NSSpeechRecognitionUsageDescription NSPhotoLibraryUsageDescription NSFaceIDUsageDescription; do
+            grep -q "<key>${key}</key>" "$PLIST" || { echo "FALTA ${key} en Info.plist"; exit 1; }
+            echo "OK: ${key}"
+          done
+
+      - name: CocoaPods install
+        working-directory: ios
+        run: pod install --repo-update
+
+      - name: Select available iPhone and iPad simulators
+        id: sim
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, subprocess, sys
+          raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"])
+          d = json.loads(raw)["devices"]
+          iphones, ipads = [], []
+          for rt, devs in sorted(d.items(), reverse=True):
+              if "iOS" not in rt:
+                  continue
+              for dev in devs:
+                  if not dev.get("isAvailable"):
+                      continue
+                  name = dev.get("name", "")
+                  if "iPhone" in name:
+                      iphones.append((rt, name, dev["udid"]))
+                  elif "iPad" in name:
+                      ipads.append((rt, name, dev["udid"]))
+          def pick(cands, prefs):
+              for p in prefs:
+                  for c in cands:
+                      if p in c[1]:
+                          return c
+              return cands[0] if cands else None
+          ph = pick(iphones, ("iPhone 16 Pro", "iPhone 16", "iPhone 15", "iPhone 14"))
+          pd = pick(ipads, ("iPad Air", "iPad Pro", "iPad ("))
+          assert ph, "No hay simulador iPhone disponible"
+          assert pd, "No hay simulador iPad disponible"
+          print(f"iphone_udid={ph[2]}")
+          print(f"iphone_name={ph[1]}")
+          print(f"ipad_udid={pd[2]}")
+          print(f"ipad_name={pd[1]}")
+          sys.stderr.write(f"iPhone: {ph[1]} ({ph[2]})\niPad: {pd[1]} ({pd[2]})\n")
+          PY
+
+      - name: Build iOS Simulator (Release, CODE_SIGNING_ALLOWED=NO)
+        run: |
+          set -euo pipefail
+          mkdir -p ios-sim-artifacts
+          WS=$(find ios -maxdepth 1 -name '*.xcworkspace' | head -n 1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          echo "Workspace: $WS · Scheme: $SCHEME"
+          if ! xcodebuild \
+            -workspace "$WS" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.iphone_udid }}" \
+            -derivedDataPath ios/build \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO \
+            build > ios-sim-artifacts/xcodebuild.log 2>&1; then
+            echo "=== XCODEBUILD ERRORS ==="
+            grep -n -E "error:|fatal error:|Multiple commands produce|Undefined symbol|Command .* failed" ios-sim-artifacts/xcodebuild.log | head -n 80 || true
+            echo "=== LAST 60 LINES ==="
+            tail -n 60 ios-sim-artifacts/xcodebuild.log
+            exit 1
+          fi
+          APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
+          test -d "$APP" || { echo "No se encontró el .app compilado"; exit 1; }
+          echo "APP compilada: $APP"
+
+      - name: Install AXe (iOS Simulator UI tap CLI)
+        run: |
+          set -euo pipefail
+          brew install cameroncooke/axe/axe
+          axe --version || true
+
+      - name: Smoke + 5-screen tour on iPhone
+        run: |
+          set -euo pipefail
+          chmod +x scripts/ios-sim-smoke.sh scripts/ios-sim-tour.sh
+          APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
+          scripts/ios-sim-smoke.sh "${{ steps.sim.outputs.iphone_udid }}" "health.earlify.valeria" "$APP" "ios-sim-artifacts" "iphone"
+          scripts/ios-sim-tour.sh "${{ steps.sim.outputs.iphone_udid }}" "ios-sim-artifacts" "iphone"
+          xcrun simctl shutdown "${{ steps.sim.outputs.iphone_udid }}" || true
+
+      - name: Smoke + 5-screen tour on iPad
+        run: |
+          set -euo pipefail
+          APP=$(find ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
+          scripts/ios-sim-smoke.sh "${{ steps.sim.outputs.ipad_udid }}" "health.earlify.valeria" "$APP" "ios-sim-artifacts" "ipad"
+          scripts/ios-sim-tour.sh "${{ steps.sim.outputs.ipad_udid }}" "ios-sim-artifacts" "ipad"
+          xcrun simctl shutdown "${{ steps.sim.outputs.ipad_udid }}" || true
+          ls -lh ios-sim-artifacts/
+
+      - name: Upload iOS simulator screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-screenshots
+          path: ios-sim-artifacts/
+          retention-days: 7
+
+  testflight:
+    name: EAS Build iOS Production + Auto-Submit TestFlight
+    needs: gates
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_testflight == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build iOS production and auto-submit to TestFlight (EAS)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_APPLE_TEAM_ID: ${{ secrets.EXPO_APPLE_TEAM_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.EXPO_ASC_ISSUER_ID }}
+          EXPO_ASC_KEY_ID: ${{ secrets.EXPO_ASC_KEY_ID }}
+          EXPO_ASC_API_KEY_P8: ${{ secrets.EXPO_ASC_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          for var in EXPO_TOKEN EXPO_APPLE_TEAM_ID EXPO_ASC_ISSUER_ID EXPO_ASC_KEY_ID EXPO_ASC_API_KEY_P8; do
+            if [ -z "${!var:-}" ]; then
+              echo "ERROR: falta el secreto $var en GitHub Actions"
+              exit 1
+            fi
+          done
+
+          KEY_PATH="${RUNNER_TEMP}/asc_api_key.p8"
+          trap 'rm -f "$KEY_PATH"' EXIT
+          umask 077
+          printf '%s\n' "$EXPO_ASC_API_KEY_P8" > "$KEY_PATH"
+          unset EXPO_ASC_API_KEY_P8
+
+          export EXPO_ASC_API_KEY_PATH="$KEY_PATH"
+          npx --yes eas-cli build -p ios --profile production --non-interactive --auto-submit
+
+  submit-testflight:
+    name: EAS Submit Latest iOS Build to TestFlight
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_submit_latest == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Submit latest iOS production build to TestFlight (EAS)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_APPLE_TEAM_ID: ${{ secrets.EXPO_APPLE_TEAM_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.EXPO_ASC_ISSUER_ID }}
+          EXPO_ASC_KEY_ID: ${{ secrets.EXPO_ASC_KEY_ID }}
+          EXPO_ASC_API_KEY_P8: ${{ secrets.EXPO_ASC_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          for var in EXPO_TOKEN EXPO_APPLE_TEAM_ID EXPO_ASC_ISSUER_ID EXPO_ASC_KEY_ID EXPO_ASC_API_KEY_P8; do
+            if [ -z "${!var:-}" ]; then
+              echo "ERROR: falta el secreto $var en GitHub Actions"
+              exit 1
+            fi
+          done
+
+          KEY_PATH="${RUNNER_TEMP}/asc_api_key.p8"
+          trap 'rm -f "$KEY_PATH"' EXIT
+          umask 077
+          printf '%s\n' "$EXPO_ASC_API_KEY_P8" > "$KEY_PATH"
+          unset EXPO_ASC_API_KEY_P8
+
+          export EXPO_ASC_API_KEY_PATH="$KEY_PATH"
+          echo "=== Último build iOS en EAS ==="
+          npx --yes eas-cli build:list --platform ios --limit 1 --non-interactive || true
+          echo "=== Submit a TestFlight (--latest) ==="
+          npx --yes eas-cli submit -p ios --profile production --latest --non-interactive
+
+
