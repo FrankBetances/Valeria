@@ -13,6 +13,12 @@ import {
   FOLLOW_AREAS, FollowArea, openPase, parseEnvelope, PASE_PREFIX, verifyEnvelope, verifyPayload,
 } from '../valeriaCarteraCodec';
 import { LINK_SK_PREFIX, PAUTA2_PREFIX } from '../valeriaFollowUp';
+import {
+  APOYOS_PREFIX,
+  AmbitoPractica,
+  PortableSupports,
+  decodeApoyosCode,
+} from '../valeriaApoyosCodec';
 
 export type AulaTemplateId = 'lenguaje' | 'lectura' | 'calma_tea' | 'pizarra_steam';
 
@@ -121,20 +127,35 @@ const FOLLOW_TO_AULA_AREA: Partial<Record<FollowArea, AulaArea>> = {
 
 /**
  * Convierte un mapa `{ area: veces/semana }` del logopeda en 3–6 pasos de aula
- * ordenados por prioridad, respetando `hideNoise` y sin ningún dato personal.
+ * ordenados por prioridad, respetando `hideNoise` y ámbitos (`C` / `A` / `CA`)
+ * sin ningún dato personal.
  */
 export function paseAreasToAulaSteps(
   counts: Partial<Record<FollowArea, number>>,
   catalog: readonly ActividadAula[],
   hideNoise = false,
+  ambitos?: Partial<Record<FollowArea, AmbitoPractica>>,
 ): Actividad[] {
   if (catalog.length === 0) return [];
   const pool = hideNoise ? catalog.filter((x) => !x.ruido) : catalog;
   if (pool.length === 0) return [];
 
+  const hasAulaScoped = Boolean(
+    ambitos && FOLLOW_AREAS.some((a) => (counts[a] ?? 0) > 0 && ambitos[a] !== 'C' && FOLLOW_TO_AULA_AREA[a]),
+  );
+
   const rankedAreas = FOLLOW_AREAS
-    .filter((a) => (counts[a] ?? 0) > 0 && FOLLOW_TO_AULA_AREA[a])
-    .sort((a, b) => (counts[b] ?? 0) - (counts[a] ?? 0));
+    .filter((a) => {
+      if ((counts[a] ?? 0) <= 0 || !FOLLOW_TO_AULA_AREA[a]) return false;
+      if (hasAulaScoped && ambitos?.[a] === 'C') return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const pa = ambitos?.[a] === 'A' ? 1 : 0;
+      const pb = ambitos?.[b] === 'A' ? 1 : 0;
+      if (pa !== pb) return pb - pa;
+      return (counts[b] ?? 0) - (counts[a] ?? 0);
+    });
 
   if (rankedAreas.length === 0) return [];
 
@@ -162,14 +183,22 @@ export function paseAreasToAulaSteps(
   return picked;
 }
 
+export type ImportAulaCodeResult =
+  | {
+      ok: true;
+      pasos: Actividad[];
+      areas: FollowArea[];
+      apoyos?: PortableSupports;
+      ambitos?: Partial<Record<FollowArea, AmbitoPractica>>;
+      soloApoyos?: boolean;
+    }
+  | { ok: false; reason: 'bad_format' | 'no_link' | 'unverified' | 'empty' };
+
 export async function importPaseCodeToAulaSteps(
   rawInput: string,
   catalog: readonly ActividadAula[],
   hideNoise = false,
-): Promise<
-  | { ok: true; pasos: Actividad[]; areas: FollowArea[] }
-  | { ok: false; reason: 'bad_format' | 'no_link' | 'unverified' | 'empty' }
-> {
+): Promise<ImportAulaCodeResult> {
   let clean = rawInput.trim();
   const cIdx = clean.indexOf('?c=');
   if (clean.startsWith('valeria://') && cIdx >= 0) {
@@ -177,7 +206,21 @@ export async function importPaseCodeToAulaSteps(
   }
   clean = clean.replace(/\s+/g, '');
 
+  if (clean.startsWith(APOYOS_PREFIX)) {
+    const decoded = decodeApoyosCode(clean);
+    if (!decoded) return { ok: false, reason: 'bad_format' };
+    return {
+      ok: true,
+      pasos: [],
+      areas: [],
+      apoyos: decoded.supports,
+      soloApoyos: true,
+    };
+  }
+
   let counts: Partial<Record<FollowArea, number>> | null = null;
+  let ambitos: Partial<Record<FollowArea, AmbitoPractica>> | undefined;
+  let apoyos: PortableSupports | undefined;
 
   if (clean.startsWith(PASE_PREFIX)) {
     const env = parseEnvelope('PASE1', clean);
@@ -190,8 +233,10 @@ export async function importPaseCodeToAulaSteps(
     if (!inner || !verifyEnvelope('PASE1', env, inner.pubKey)) {
       return { ok: false, reason: 'unverified' };
     }
-    // Se descartan nombre, centro, notas y pidHash: el aula solo hereda las áreas.
+    // Se descartan nombre, centro, notas y pidHash: el aula solo hereda áreas, ámbitos y apoyos.
     counts = { ...inner.counts };
+    ambitos = inner.ambitos;
+    apoyos = inner.apoyos;
   } else if (clean.startsWith(PAUTA2_PREFIX)) {
     let env: any;
     try {
@@ -227,8 +272,15 @@ export async function importPaseCodeToAulaSteps(
     return { ok: false, reason: 'bad_format' };
   }
 
+  const effectiveHideNoise = hideNoise || Boolean(apoyos?.apoyos.includes('sin_ruido'));
   const areas = FOLLOW_AREAS.filter((a) => (counts?.[a] ?? 0) > 0);
-  const pasos = paseAreasToAulaSteps(counts ?? {}, catalog, hideNoise);
+  const pasos = paseAreasToAulaSteps(counts ?? {}, catalog, effectiveHideNoise, ambitos);
   if (pasos.length === 0) return { ok: false, reason: 'empty' };
-  return { ok: true, pasos, areas };
+  return {
+    ok: true,
+    pasos,
+    areas,
+    ...(ambitos ? { ambitos } : {}),
+    ...(apoyos ? { apoyos } : {}),
+  };
 }

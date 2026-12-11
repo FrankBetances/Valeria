@@ -61,7 +61,7 @@ export const getMotorAccess = (): boolean => motorPref;
 
 export const isCalmModeActive = (): boolean => {
   const aula = getActiveAulaSupports();
-  return calmPref || aula.includes('pantalla_simple') || aula.includes('sin_ruido');
+  return calmPref || aula.includes('pantalla_simple') || aula.includes('sin_ruido') || aula.includes('modo_calma');
 };
 
 export const isMotorAccessActive = (): boolean => {

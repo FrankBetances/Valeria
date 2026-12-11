@@ -15,7 +15,7 @@ import { Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensio
 import Animated from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { BarChart } from 'react-native-gifted-charts';
-import { FileText, Plus, Send } from 'lucide-react-native';
+import { FileText, Plus, QrCode, Send, Share2 } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
@@ -23,9 +23,18 @@ import { enterAt } from '../ui/motion';
 import { CatPixel } from '../ValeriaCatPixel';
 import { Button } from '../components/ui/button';
 import { Text as UiText } from '../components/ui/text';
+import { ValeriaQRCode } from '../ValeriaQRCode';
 import { useT } from '../i18n';
 import { getUiLang } from '../valeriaUiLang';
 import { levelFor, loadStudentGame } from '../valeriaGamification';
+import { apoyosToBitmask } from '../valeriaApoyosCodec';
+import {
+  AULA_ENTORNOS,
+  type AulaEntorno,
+  type AulaReturnPeriod,
+  encodeAulaReturnCode,
+  mapTendenciaToWire,
+} from '../valeriaAulaReturnCodec';
 import type { Alumno, Registro } from './aulaTypes';
 import { buildAulaCatalog } from './aulaCatalog';
 import { readAlumnos, readRegistros } from './aulaStore';
@@ -57,6 +66,10 @@ export const AulaSeguimientoScreen: React.FC<{ navigation: any; route?: { params
   const [juego, setJuego] = useState<{ nivel: number; xp: number } | null>(null);
   const [aviso, setAviso] = useState('');
   const [ahora, setAhora] = useState(() => Date.now());
+  const [retPeriod, setRetPeriod] = useState<AulaReturnPeriod>('4w');
+  const [retEntorno, setRetEntorno] = useState<AulaEntorno | undefined>(undefined);
+  const [retBox, setRetBox] = useState<{ code: string; qrOk: boolean } | null>(null);
+  const [retErr, setRetErr] = useState('');
 
   const catalogo = useMemo(() => buildAulaCatalog(getUiLang()), [t]);
   const porId = useMemo(() => new Map(catalogo.map((x) => [x.id, x])), [catalogo]);
@@ -126,10 +139,12 @@ export const AulaSeguimientoScreen: React.FC<{ navigation: any; route?: { params
 
   // ── Datos de la pestaña «Por alumno» ──────────────────────────────────────
   const desde8 = desdeCurva(ahora);
+  const desde4 = masSemanas(inicioSemana(ahora), -3);
   const hasta = masSemanas(inicioSemana(ahora), 1);
   const propios = regs.filter((r) => r.pid === pid);
   const curva = curvaAyudas(regs, pid, ahora);
   const res8 = resumen(regs, pid, desde8, hasta);
+  const res4 = resumen(regs, pid, desde4, hasta);
   const ayuda = ayudaPrincipal(regs, pid, desde8, hasta);
   const tend = tendenciaAyuda(regs, pid, ahora);
   const estaSemana = actividadesTrabajadas(regs, pid, inicioSemana(ahora), hasta);
@@ -164,6 +179,34 @@ export const AulaSeguimientoScreen: React.FC<{ navigation: any; route?: { params
 
   const frase = tend.tendencia === 'menos' ? a.trendLess : tend.tendencia === 'mas' ? a.trendMore
     : tend.tendencia === 'igual' ? a.trendSame : a.trendFew;
+
+  const generarCodigoAula = () => {
+    setRetErr('');
+    if (!alumno) return;
+    const inicio = retPeriod === '8w' ? desde8 : desde4;
+    const resSel = retPeriod === '8w' ? res8 : res4;
+    if (resSel.actividades === 0) {
+      setRetBox(null);
+      setRetErr(a.returnNoData);
+      return;
+    }
+    const aySel = ayudaPrincipal(regs, pid, inicio, hasta);
+    const hoyStr = new Date(ahora).toISOString().slice(0, 10);
+    const enc = encodeAulaReturnCode({
+      cutoff: hoyStr,
+      period: retPeriod,
+      sesiones: resSel.sesiones,
+      actividades: resSel.actividades,
+      logrado: resSel.logrado,
+      conAyuda: resSel.conAyuda,
+      noLogrado: resSel.noLogrado,
+      ayuda: aySel?.ayuda ?? 'none',
+      tendencia: mapTendenciaToWire(tend.tendencia),
+      apoyosMask: apoyosToBitmask(alumno.apoyos),
+      ...(retEntorno ? { entorno: retEntorno } : {}),
+    });
+    setRetBox({ code: enc.code, qrOk: enc.qrOk });
+  };
 
   const compartirNota = async () => {
     if (!alumno || estaSemana.length === 0) return;
@@ -275,6 +318,43 @@ export const AulaSeguimientoScreen: React.FC<{ navigation: any; route?: { params
             )}
             {!!aviso && <Text style={s.aviso} role="alert">{aviso}</Text>}
           </Animated.View>
+
+          <Animated.View entering={enterAt(4)} style={[s.card, s.gapCard]}>
+            <View style={s.rowHead}>
+              <QrCode size={20} color={COLOR_LOGRADO} strokeWidth={2.4} />
+              <Text style={s.cardTitle}>{a.returnCardTitle}</Text>
+            </View>
+            <Text style={s.cardSub}>{a.returnCardSub}</Text>
+            <View style={[s.wrap, s.gap]}>
+              <Chip role="radio" label={a.returnPeriod4w} on={retPeriod === '4w'} onPress={() => { setRetPeriod('4w'); setRetBox(null); }} />
+              <Chip role="radio" label={a.returnPeriod8w} on={retPeriod === '8w'} onPress={() => { setRetPeriod('8w'); setRetBox(null); }} />
+            </View>
+            <Text style={[s.cardSub, { marginTop: 10 }]}>{a.returnEnvLabel}</Text>
+            <View style={[s.wrap, { marginTop: 6 }]}>
+              <Chip role="radio" label={a.returnEnvNone} on={!retEntorno} onPress={() => { setRetEntorno(undefined); setRetBox(null); }} />
+              {AULA_ENTORNOS.map((env) => (
+                <Chip key={env} role="radio" label={a.returnEnvs[env]} on={retEntorno === env} onPress={() => { setRetEntorno(env); setRetBox(null); }} />
+              ))}
+            </View>
+            <View style={s.gap}>
+              <Button variant="outline" onPress={generarCodigoAula} accessibilityLabel={a.returnGenBtn} className="h-12 rounded-2xl border-[#00756f] bg-white">
+                <QrCode size={18} color="#00756f" strokeWidth={2.4} />
+                <UiText className="text-base text-[#005f5b]" style={{ fontFamily: FONT.bodyBlack }}>{a.returnGenBtn}</UiText>
+              </Button>
+            </View>
+            {!!retErr && <Text style={s.aviso} role="alert">{retErr}</Text>}
+            {retBox && (
+              <View style={s.retBox}>
+                {retBox.qrOk && <View style={s.retQr}><ValeriaQRCode value={retBox.code} size={210} /></View>}
+                {!retBox.qrOk && <Text style={s.aviso}>{a.returnTooLong}</Text>}
+                <Button onPress={() => void Share.share({ title: a.returnCardTitle, message: retBox.code })} accessibilityLabel={a.returnShareBtn} className="h-12 rounded-2xl bg-[#00c4bd]">
+                  <Share2 size={18} color={INK} strokeWidth={2.4} />
+                  <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.display }}>{a.returnShareBtn}</UiText>
+                </Button>
+              </View>
+            )}
+            <Text style={s.zeroPii}>{a.returnZeroPiiNote}</Text>
+          </Animated.View>
         </>
       )}
 
@@ -384,6 +464,9 @@ const s = StyleSheet.create({
     fontFamily: FONT.body, fontSize: 14, lineHeight: 20, color: V.color.textPrimary, marginTop: 10,
     backgroundColor: '#f6f9f8', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#dbe4e2',
   },
+  retBox: { marginTop: 12, backgroundColor: '#f6f9f8', borderRadius: 16, borderWidth: 1, borderColor: '#dbe4e2', padding: 12, gap: 10 },
+  retQr: { alignItems: 'center' },
+  zeroPii: { fontFamily: FONT.bodyBold, fontSize: 12.5, lineHeight: 17, color: '#5b7574', marginTop: 10 },
 
   stats: { flexDirection: 'row', gap: 10, marginTop: 16 },
   stat: {

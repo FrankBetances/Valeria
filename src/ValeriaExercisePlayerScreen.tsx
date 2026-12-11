@@ -187,7 +187,7 @@ export const ValeriaExercisePlayerScreen: React.FC<{ navigation: any; route?: an
   const [patientName, setPatientName] = useState('');
   const [caaOpen, setCaaOpen] = useState(false);
   const aulaSupports = useActiveAulaSupports();
-  const aulaHideChaos = aulaSupports.includes('pantalla_simple') || aulaSupports.includes('sin_ruido');
+  const aulaHideChaos = aulaSupports.includes('pantalla_simple') || aulaSupports.includes('sin_ruido') || aulaSupports.includes('modo_calma');
   const aulaPicto = aulaSupports.includes('pictogramas');
   const aulaPoint = aulaSupports.includes('respuesta_senalar');
 

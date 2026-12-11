@@ -436,5 +436,753 @@ test('P9 · createSpeakChainer dispara una sola vez y cancela tras desmontar; sh
   assert.equal(hash, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
 
+test('Fase 2 · Round-trip VALERIA-PASE1 extendido, VALERIA-APOYOS1, VALERIA-AULA1 y VALERIA-INFORME1', async () => {
+  clearMockStorage();
+  valeriaCrypto.__resetMasterKeyCache?.();
+  const apoyosCodec = loadTs(path.join(ROOT, 'src/valeriaApoyosCodec.ts'));
+  const aulaReturnCodec = loadTs(path.join(ROOT, 'src/valeriaAulaReturnCodec.ts'));
+  const { xchacha20poly1305 } = require('@noble/ciphers/chacha.js');
+
+  const sk = valeriaCrypto.bytesToB64Url(valeriaCrypto.randomBytes(32));
+  const pub = valeriaCrypto.bytesToB64Url(valeriaCrypto.ed25519.getPublicKey(valeriaCrypto.b64UrlToBytes(sk)));
+  const famSk = valeriaCrypto.bytesToB64Url(valeriaCrypto.randomBytes(32));
+  const famPub = valeriaCrypto.bytesToB64Url(valeriaCrypto.ed25519.getPublicKey(valeriaCrypto.b64UrlToBytes(famSk)));
+  const pidHash = valeriaCrypto.bytesToB64Url(valeriaCrypto.randomBytes(16));
+  const linkKey = valeriaCrypto.randomBytes(32);
+
+  const supports = {
+    apoyos: ['pictogramas', 'espera_larga', 'sin_ruido', 'respuesta_senalar', 'pantalla_simple', 'modo_calma', 'acceso_motor'],
+    andamiajePrioritario: ['visual', 'modelado'],
+    calmaId: 'classroom_ambience',
+    cedulasIds: ['cambio_actividad', 'pedir_ayuda'],
+  };
+
+  // 1) PASE1 extendido (apoyos + ámbitos)
+  const pase = valeriaCarteraCodec.buildPase({
+    pidHash,
+    linkKey,
+    skB64: sk,
+    pubKey: pub,
+    counts: { audicion: 4, lenguaje: 3, sensorial: 2 },
+    ambitos: { audicion: 'C', lenguaje: 'CA', sensorial: 'A' },
+    apoyos: supports,
+    review: '2026-12-20',
+    note: 'Coordinar casa y aula',
+    name: 'Laura Gómez',
+    role: 'logopeda',
+    centre: 'CDIAT Norte',
+  });
+  assert.ok(pase.qrOk && pase.code.length <= 950, `PASE1 extendido debe caber en QR (${pase.code.length})`);
+  const env = valeriaCarteraCodec.parseEnvelope('PASE1', pase.code);
+  assert.ok(env && valeriaCarteraCodec.verifyEnvelope('PASE1', env, pub));
+  const decodedPase = valeriaCarteraCodec.openPase(env, linkKey);
+  assert.ok(decodedPase);
+  assert.equal(decodedPase.ambitos?.audicion, 'C');
+  assert.equal(decodedPase.ambitos?.sensorial, 'A');
+  assert.equal(decodedPase.ambitos?.lenguaje, undefined);
+  assert.deepEqual(decodedPase.apoyos, supports);
+  const badEnv = { ...env, sig: (env.sig[0] === 'A' ? 'B' : 'A') + env.sig.slice(1) };
+  assert.equal(valeriaCarteraCodec.verifyEnvelope('PASE1', badEnv, pub), false);
+
+  // 2) VALERIA-APOYOS1
+  const apRes = apoyosCodec.encodeApoyosCode(supports, { origin: 'profesional' });
+  assert.equal(apRes.ok, true);
+  assert.ok(apRes.qrOk && apRes.code.length <= 950, `APOYOS1 debe caber en QR (${apRes.code.length})`);
+  const apDec = apoyosCodec.decodeApoyosCode(apRes.code);
+  assert.ok(apDec);
+  assert.equal(apDec.origin, 'profesional');
+  assert.deepEqual(apDec.supports, supports);
+  assert.equal(apoyosCodec.decodeApoyosCode(apRes.code.slice(0, -1) + (apRes.code.endsWith('A') ? 'B' : 'A')), null);
+
+  // 3) VALERIA-AULA1
+  const auRes = aulaReturnCodec.encodeAulaReturnCode({
+    cutoff: '2026-12-10',
+    period: '8w',
+    sesiones: 14,
+    logrado: 22,
+    conAyuda: 9,
+    noLogrado: 3,
+    ayuda: 'visual',
+    tendencia: 'menos_ayuda',
+    apoyosMask: apoyosCodec.apoyosToBitmask(supports.apoyos),
+    entorno: 'aula_tea',
+  });
+  assert.ok(auRes.qrOk && auRes.code.length <= 950, `AULA1 debe caber en QR (${auRes.code.length})`);
+  const auDec = aulaReturnCodec.decodeAulaReturnCode(auRes.code);
+  assert.ok(auDec);
+  assert.equal(auDec.actividades, 34);
+  assert.equal(auDec.sesiones, 14);
+  assert.equal(auDec.logrado, 22);
+  assert.equal(auDec.conAyuda, 9);
+  assert.equal(auDec.noLogrado, 3);
+  assert.equal(auDec.ayuda, 'visual');
+  assert.equal(auDec.tendencia, 'menos_ayuda');
+  assert.equal(auDec.apoyosMask, 127);
+  assert.equal(auDec.entorno, 'aula_tea');
+  assert.equal(aulaReturnCodec.decodeAulaReturnCode(auRes.code.slice(0, -1) + (auRes.code.endsWith('A') ? 'B' : 'A')), null);
+
+  // 4) VALERIA-INFORME1 con resumen de aula incrustado
+  const infRes = valeriaCarteraCodec.buildInforme({
+    pidHash,
+    linkKey,
+    skB64: famSk,
+    pubKey: famPub,
+    since: '2026-11-16',
+    weeks: [
+      { monday: '2026-11-30', areas: { audicion: [3, 4], lenguaje: [2, 3] } },
+      { monday: '2026-12-07', areas: { audicion: [4, 4], lenguaje: [3, 3] } },
+    ],
+    note: 'Buena semana en casa',
+    top: ['audicion 4/4'],
+    ling: 'Ling 6/6',
+    aula: {
+      cutoff: auDec.cutoff,
+      period: auDec.period,
+      sesiones: auDec.sesiones,
+      actividades: auDec.actividades,
+      logrado: auDec.logrado,
+      conAyuda: auDec.conAyuda,
+      noLogrado: auDec.noLogrado,
+      ayuda: auDec.ayuda,
+      tendencia: auDec.tendencia,
+      apoyosMask: auDec.apoyosMask,
+      entorno: auDec.entorno,
+    },
+  });
+  assert.ok(infRes.qrOk && infRes.code.length <= 950 && !infRes.aulaOmitted);
+  const infEnv = valeriaCarteraCodec.parseEnvelope('INFORME1', infRes.code);
+  assert.ok(infEnv && valeriaCarteraCodec.verifyEnvelope('INFORME1', infEnv, famPub));
+  const infOpen = valeriaCarteraCodec.openInforme(infEnv, linkKey);
+  assert.ok(infOpen && infOpen.aula);
+  assert.equal(infOpen.aula.cutoff, '2026-12-10');
+  assert.equal(infOpen.aula.sesiones, 14);
+  assert.equal(infOpen.aula.actividades, 34);
+  assert.equal(infOpen.aula.entorno, 'aula_tea');
+  void xchacha20poly1305;
+});
+
+test('Fase 2 · Retrocompatibilidad: PASE1, INFORME1, PatientRecord y copia .valeria sin campos nuevos', async () => {
+  clearMockStorage();
+  valeriaCrypto.__resetMasterKeyCache?.();
+  const valeriaFollowUp = loadTs(path.join(ROOT, 'src/valeriaFollowUp.ts'));
+  const { xchacha20poly1305 } = require('@noble/ciphers/chacha.js');
+
+  const sk = valeriaCrypto.bytesToB64Url(valeriaCrypto.randomBytes(32));
+  const pub = valeriaCrypto.bytesToB64Url(valeriaCrypto.ed25519.getPublicKey(valeriaCrypto.b64UrlToBytes(sk)));
+  const pidHash = valeriaCrypto.bytesToB64Url(valeriaCrypto.randomBytes(16));
+  const linkKey = valeriaCrypto.randomBytes(32);
+
+  // Legacy PASE1 sin p ni z
+  const sealRaw = (kind, inner) => {
+    const nonce = valeriaCrypto.randomBytes(24);
+    const ct = xchacha20poly1305(linkKey, nonce).encrypt(valeriaCrypto.utf8ToBytes(JSON.stringify(inner)));
+    const nonceB64 = valeriaCrypto.bytesToB64Url(nonce);
+    const ctB64 = valeriaCrypto.bytesToB64Url(ct);
+    const sig = valeriaCarteraCodec.signPayload(sk, `${kind}|${pidHash}|${nonceB64}|${ctB64}`);
+    return `VALERIA-${kind}:${pidHash}.${nonceB64}.${ctB64}.${sig}`;
+  };
+
+  const legPaseCode = sealRaw('PASE1', {
+    i: 'leg_pase_1',
+    c: [3, 2],
+    b: 'Laura',
+    o: 'logopeda',
+    t: 1700000000,
+    k: pub,
+  });
+  const legPaseEnv = valeriaCarteraCodec.parseEnvelope('PASE1', legPaseCode);
+  const legPase = legPaseEnv && valeriaCarteraCodec.openPase(legPaseEnv, linkKey);
+  assert.ok(legPase);
+  assert.equal(legPase.counts.audicion, 3);
+  assert.equal(legPase.counts.lenguaje, 2);
+  assert.equal(legPase.ambitos, undefined);
+  assert.equal(legPase.apoyos, undefined);
+
+  // Legacy INFORME1 sin u, x ni g
+  const legInfCode = sealRaw('INFORME1', {
+    i: 'leg_inf_1',
+    d: 20000,
+    a: [[0, 3]],
+    w: [[20000, [2]]],
+    t: 1700000000,
+    k: pub,
+  });
+  const legInfEnv = valeriaCarteraCodec.parseEnvelope('INFORME1', legInfCode);
+  const legInf = legInfEnv && valeriaCarteraCodec.openInforme(legInfEnv, linkKey);
+  assert.ok(legInf);
+  assert.equal(legInf.weeks[0].areas.audicion[0], 2);
+  assert.equal(legInf.aula, undefined);
+
+  // Legacy bundle .valeria y PatientRecord sin lenguaAula/apoyosPerfil/aulaReturns
+  const legacyPatient = {
+    pid: '00112233445566778899aabbccddeeff',
+    nombre: 'Sofía Legacy',
+    fecha: '2022-04-05',
+    lingua: 'es',
+  };
+  const legacyBundle = {
+    v: 1,
+    exportedAt: '2025-11-01T10:00:00.000Z',
+    patient: legacyPatient,
+    historial: [],
+    ling: [],
+    plan: { audicion: { perWeek: 3, by: 'Laura', role: 'logopeda', at: '2025-11-01T10:00:00.000Z' } },
+    stimulation: [],
+    notes: [],
+    consent: { granted: false, at: '', log: [] },
+    linksPublic: [],
+  };
+  const sealedBundle = await valeriaCrypto.sealWithPassphrase(legacyBundle, 'secreto123');
+  const imp = await valeriaFollowUp.importPatientBundle(sealedBundle, 'secreto123');
+  assert.equal(imp.ok, true);
+  const loadedPatient = await valeriaPatients.readActivePatient();
+  assert.equal(loadedPatient?.lenguaAula, undefined);
+  assert.deepEqual((await valeriaFollowUp.loadProfileSupports()).apoyos, []);
+  assert.deepEqual(await valeriaFollowUp.loadAulaReturns(), []);
+});
+
+test('Fase 2 · Anti-PII estricto en VALERIA-APOYOS1 y VALERIA-AULA1', async () => {
+  const apoyosCodec = loadTs(path.join(ROOT, 'src/valeriaApoyosCodec.ts'));
+  const aulaReturnCodec = loadTs(path.join(ROOT, 'src/valeriaAulaReturnCodec.ts'));
+  const { sha256 } = require('@noble/hashes/sha2.js');
+
+  const FORBIDDEN = ['nombre', 'apellidos', 'email', 'telefono', 'fechaNacimiento', 'patologia', 'diagnostico'];
+
+  const apDirty = {
+    apoyos: ['pictogramas', 'sin_ruido'],
+    nombre: 'Hugo García',
+    apellidos: 'García Pérez',
+    email: 'familia@example.com',
+    telefono: '600123456',
+    fechaNacimiento: '2022-01-01',
+    patologia: 'Hipoacusia',
+    diagnostico: 'TEA nivel 1',
+  };
+  const apEnc = apoyosCodec.encodeApoyosCode(apDirty, { origin: 'familia' });
+  assert.equal(apEnc.ok, true);
+  const apWireB64 = apEnc.code.slice(apoyosCodec.APOYOS_PREFIX.length).split('.')[0];
+  const apWireJson = valeriaCrypto.bytesToUtf8(valeriaCrypto.b64UrlToBytes(apWireB64));
+  const apWireObj = JSON.parse(apWireJson);
+  for (const key of FORBIDDEN) {
+    assert.equal(Object.prototype.hasOwnProperty.call(apWireObj, key), false);
+    assert.equal(apWireJson.includes(key), false);
+  }
+  assert.equal(apWireJson.includes('Hugo'), false);
+  assert.equal(apWireJson.includes('familia@example.com'), false);
+
+  const auEnc = aulaReturnCodec.encodeAulaReturnCode({
+    cutoff: '2026-12-10',
+    period: '4w',
+    sesiones: 8,
+    logrado: 12,
+    conAyuda: 4,
+    noLogrado: 0,
+    ayuda: 'visual',
+    tendencia: 'estable',
+    apoyosMask: 3,
+    entorno: 'aula_pt_al',
+  });
+  const auWireB64 = auEnc.code.slice(aulaReturnCodec.AULA_RETURN_PREFIX.length).split('.')[0];
+  const auWireJson = valeriaCrypto.bytesToUtf8(valeriaCrypto.b64UrlToBytes(auWireB64));
+  const auWireObj = JSON.parse(auWireJson);
+  for (const key of FORBIDDEN) {
+    assert.equal(Object.prototype.hasOwnProperty.call(auWireObj, key), false);
+    assert.equal(auWireJson.includes(key), false);
+  }
+
+  // Rechazo estricto aunque alguien forje un checksum SHA-256 válido con campos prohibidos
+  for (const badKey of FORBIDDEN) {
+    const forgedApB64 = valeriaCrypto.bytesToB64Url(valeriaCrypto.utf8ToBytes(JSON.stringify({ v: 1, m: 3, [badKey]: 'valor' })));
+    const forgedApChk = valeriaCrypto.bytesToB64Url(sha256(valeriaCrypto.utf8ToBytes(`VALERIA-APOYOS1|${forgedApB64}`)).slice(0, 8));
+    assert.equal(apoyosCodec.decodeApoyosCode(`${apoyosCodec.APOYOS_PREFIX}${forgedApB64}.${forgedApChk}`), null);
+
+    const forgedAuB64 = valeriaCrypto.bytesToB64Url(valeriaCrypto.utf8ToBytes(JSON.stringify({
+      v: 1, f: '2026-12-10', p: '4w', s: 4, a: 4, r: [4, 0, 0], h: 'visual', t: 'estable', m: 1, [badKey]: 'valor',
+    })));
+    const forgedAuChk = valeriaCrypto.bytesToB64Url(sha256(valeriaCrypto.utf8ToBytes(`VALERIA-AULA1|${forgedAuB64}`)).slice(0, 8));
+    assert.equal(aulaReturnCodec.decodeAulaReturnCode(`${aulaReturnCodec.AULA_RETURN_PREFIX}${forgedAuB64}.${forgedAuChk}`), null);
+  }
+});
+
+test('Fase 2 · Límite QR (<= 950) y degradación automática de tamaño', () => {
+  const sk = valeriaCrypto.bytesToB64Url(valeriaCrypto.randomBytes(32));
+  const pub = valeriaCrypto.bytesToB64Url(valeriaCrypto.ed25519.getPublicKey(valeriaCrypto.b64UrlToBytes(sk)));
+  const pidHash = valeriaCrypto.bytesToB64Url(valeriaCrypto.randomBytes(16));
+  const linkKey = valeriaCrypto.randomBytes(32);
+
+  // PASE1 sobredimensionado activa qrOk = false sin romper
+  const bigPase = valeriaCarteraCodec.buildPase({
+    pidHash,
+    linkKey,
+    skB64: sk,
+    pubKey: pub,
+    counts: Object.fromEntries(valeriaCarteraCodec.FOLLOW_AREAS.map((a) => [a, 5])),
+    ambitos: Object.fromEntries(valeriaCarteraCodec.FOLLOW_AREAS.map((a, idx) => [a, idx % 2 === 0 ? 'C' : 'A'])),
+    apoyos: {
+      apoyos: ['pictogramas', 'espera_larga', 'sin_ruido', 'respuesta_senalar', 'pantalla_simple', 'modo_calma', 'acceso_motor'],
+      andamiajePrioritario: ['visual', 'modelado'],
+      calmaId: 'classroom_ambience',
+      cedulasIds: ['cambio_actividad', 'pedir_ayuda'],
+    },
+    note: 'á'.repeat(300),
+    name: 'Profesional Coordinación Muy Largo',
+    role: 'logopeda',
+    centre: 'Centro Atención Temprana Integrado',
+  });
+  assert.ok(bigPase.code.length > 950, `Se esperaba >950 chars, obtenido ${bigPase.code.length}`);
+  assert.equal(bigPase.qrOk, false);
+
+  // INFORME1 sobredimensionado con aula omite aula automáticamente y queda <= 950
+  const bigInf = valeriaCarteraCodec.buildInforme({
+    pidHash,
+    linkKey,
+    skB64: sk,
+    pubKey: pub,
+    since: '2026-10-19',
+    weeks: [
+      { monday: '2026-11-02', areas: { audicion: [2, 3], lenguaje: [1, 3], tea: [2, 2], dislexia: [1, 2] } },
+      { monday: '2026-11-09', areas: { audicion: [3, 3], lenguaje: [2, 3], tea: [2, 2], dislexia: [2, 2] } },
+      { monday: '2026-11-16', areas: { audicion: [3, 3], lenguaje: [2, 3], tea: [2, 2], dislexia: [2, 2] } },
+      { monday: '2026-11-23', areas: { audicion: [3, 3], lenguaje: [2, 3], tea: [2, 2], dislexia: [2, 2] } },
+      { monday: '2026-11-30', areas: { audicion: [3, 3], lenguaje: [2, 3], tea: [2, 2], dislexia: [2, 2] } },
+      { monday: '2026-12-07', areas: { audicion: [3, 3], lenguaje: [2, 3], tea: [2, 2], dislexia: [2, 2] } },
+    ],
+    note: 'n'.repeat(195),
+    read: ['aaaaaaaaaaaa', 'bbbbbbbbbbbb', 'cccccccccccc', 'dddddddddddd'],
+    top: ['bloque contraste numero 1', 'bloque contraste numero 2', 'bloque contraste numero 3'],
+    ling: 'Ling 6/6 completo hoy!',
+    aula: {
+      cutoff: '2026-12-07',
+      period: '8w',
+      sesiones: 16,
+      actividades: 40,
+      logrado: 25,
+      conAyuda: 10,
+      noLogrado: 5,
+      ayuda: 'modelado',
+      tendencia: 'menos_ayuda',
+      apoyosMask: 63,
+      entorno: 'aula_pt_al',
+    },
+  });
+  assert.equal(bigInf.aulaOmitted, true);
+  assert.ok(bigInf.code.length <= 950 && bigInf.qrOk, `INFORME1 tras omitir aula debe quedar <=950 (${bigInf.code.length})`);
+});
+
+test('Fase 2 · Idempotencia al importar VALERIA-AULA1 y resolución multi-profesional Casa vs Aula', async () => {
+  clearMockStorage();
+  valeriaCrypto.__resetMasterKeyCache?.();
+  const valeriaFollowUp = loadTs(path.join(ROOT, 'src/valeriaFollowUp.ts'));
+  const aulaReturnCodec = loadTs(path.join(ROOT, 'src/valeriaAulaReturnCodec.ts'));
+  const aulaTemplates = loadTs(path.join(ROOT, 'src/ValeriaAula/aulaTemplates.ts'));
+
+  const child = await valeriaPatients.saveActivePatient({ nombre: 'Mateo', fecha: '2022-02-14' });
+  assert.equal(child.ok, true);
+  await valeriaPatients.upsertFamilyPatient(child.record);
+
+  // Idempotencia de VALERIA-AULA1
+  const auCode = aulaReturnCodec.encodeAulaReturnCode({
+    cutoff: '2026-12-09',
+    period: '4w',
+    sesiones: 6,
+    logrado: 10,
+    conAyuda: 4,
+    noLogrado: 1,
+    ayuda: 'gestual',
+    tendencia: 'menos_ayuda',
+    apoyosMask: 5,
+    entorno: 'escuela_infantil',
+  }).code;
+  const r1 = await valeriaFollowUp.importAulaReturnCode(auCode);
+  const r2 = await valeriaFollowUp.importAulaReturnCode(auCode);
+  assert.equal(r1.ok && !r1.duplicate, true);
+  assert.equal(r2.ok && r2.duplicate, true);
+  const list = await valeriaFollowUp.loadAulaReturns();
+  assert.equal(list.length, 1);
+  const prefix = valeriaPatients.followKeyPrefixForPid(child.record.pid);
+  const storedBlob = mockStorage[`@valeria_aula_retorno_${prefix}`];
+  assert.ok(typeof storedBlob === 'string' && storedBlob.startsWith('v2:'));
+
+  // Multi-profesional Casa ('C') vs Aula ('A') sobre el mismo paciente sin pisarse
+  const linkRes = await valeriaFollowUp.createLinkPayload({ asFamily: true });
+  assert.equal(linkRes.ok, true);
+  const pidHash = valeriaPatients.pidHashForLink(child.record.pid);
+  const linkKey = valeriaCrypto.b64UrlToBytes(secureStore[`valeria_link_key_${pidHash}`]);
+
+  const skProA = valeriaCrypto.bytesToB64Url(valeriaCrypto.randomBytes(32));
+  const pubProA = valeriaCrypto.bytesToB64Url(valeriaCrypto.ed25519.getPublicKey(valeriaCrypto.b64UrlToBytes(skProA)));
+  const skProB = valeriaCrypto.bytesToB64Url(valeriaCrypto.randomBytes(32));
+  const pubProB = valeriaCrypto.bytesToB64Url(valeriaCrypto.ed25519.getPublicKey(valeriaCrypto.b64UrlToBytes(skProB)));
+
+  const paseCasa = valeriaCarteraCodec.buildPase({
+    pidHash,
+    linkKey,
+    skB64: skProA,
+    pubKey: pubProA,
+    counts: { audicion: 4, sensorial: 2 },
+    ambitos: { audicion: 'C', sensorial: 'C' },
+    name: 'Dra. Elena (AT)',
+    role: 'logopeda',
+    centre: 'CDIAT',
+    at: '2026-12-08T10:00:00.000Z',
+  });
+  const paseAula = valeriaCarteraCodec.buildPase({
+    pidHash,
+    linkKey,
+    skB64: skProB,
+    pubKey: pubProB,
+    counts: { audicion: 2, lenguaje: 3 },
+    ambitos: { audicion: 'A', lenguaje: 'A' },
+    name: 'Profe Clara (PT)',
+    role: 'docente',
+    centre: 'CEIP Sol',
+    at: '2026-12-09T10:00:00.000Z',
+  });
+
+  const impA = await valeriaFollowUp.importNoteCodeDetailed(paseCasa.code, { acceptNewSigner: true });
+  const impB = await valeriaFollowUp.importNoteCodeDetailed(paseAula.code, { acceptNewSigner: true });
+  assert.equal(impA.ok && impB.ok, true);
+
+  const plan = await valeriaFollowUp.loadPlan();
+  assert.ok(plan.sensorial && plan.sensorial.perWeek === 2 && plan.sensorial.ambito === 'C');
+  assert.ok(plan.lenguaje && plan.lenguaje.perWeek === 3 && plan.lenguaje.ambito === 'A');
+  assert.ok(plan.audicion && plan.audicion.byScope);
+  assert.equal(plan.audicion.byScope.C?.perWeek, 4);
+  assert.equal(plan.audicion.byScope.C?.by, 'Dra. Elena (AT)');
+  assert.equal(plan.audicion.byScope.A?.perWeek, 2);
+  assert.equal(plan.audicion.byScope.A?.by, 'Profe Clara (PT)');
+
+  // paseAreasToAulaSteps prioriza ámbito Aula ('A'/'CA') frente a Casa ('C')
+  const catalog = [
+    { id: 'c_aud', tipo: 'bloque', ref: 'au1', titulo: 'Audición calma', icono: 'ear', area: 'audicion', ruido: false },
+    { id: 'c_dx', tipo: 'bloque', ref: 'dx1', titulo: 'Lectura clara', icono: 'book', area: 'dislexia', ruido: false },
+    { id: 'c_noise', tipo: 'bloque', ref: 'au2', titulo: 'Ruido fondo', icono: 'ear', area: 'dislexia', ruido: true },
+  ];
+  const steps = aulaTemplates.paseAreasToAulaSteps(
+    { audicion: 6, dislexia: 2 },
+    catalog,
+    true,
+    { audicion: 'C', dislexia: 'A' },
+  );
+  assert.equal(steps[0].id, 'c_dx');
+  assert.ok(steps.every((x) => x.id !== 'c_noise'));
+});
+
+test('Fase 2 · Hoja imprimible A4 Transición: consentimiento obligatorio y privacidad de notas', async () => {
+  clearMockStorage();
+  valeriaCrypto.__resetMasterKeyCache?.();
+  const valeriaFollowUp = loadTs(path.join(ROOT, 'src/valeriaFollowUp.ts'));
+  const transitionSheet = loadTs(path.join(ROOT, 'src/valeriaTransitionSheet.ts'));
+  const { ES } = loadTs(path.join(ROOT, 'src/i18n/strings.es.ts'));
+
+  const child = await valeriaPatients.saveActivePatient({ nombre: 'Lucía', fecha: '2023-03-10' });
+  assert.equal(child.ok, true);
+  await valeriaPatients.updateActivePatientSchoolLanguage('gl');
+  await valeriaFollowUp.saveProfileSupports({
+    apoyos: ['sin_ruido', 'modo_calma'],
+    andamiajePrioritario: ['visual'],
+    calmaId: 'vacuum',
+    cedulasIds: ['cambio_actividad'],
+  });
+  await valeriaFollowUp.addNote({ from: 'family', author: 'Mamá', text: 'Nota íntima solo familia' });
+
+  const f = ES.followUp;
+  const labels = {
+    title: f.transitionSheetTitle,
+    issuedLabel: f.transitionSheetIssued,
+    disclaimer: f.transitionSheetDisclaimer,
+    profileLabel: f.transitionSheetProfileFallback,
+    sectionLangTitle: f.transitionSheetLangSection,
+    homeLangLabel: f.transitionSheetHomeLang,
+    schoolLangLabel: f.transitionSheetSchoolLang,
+    sameLangFallback: f.schoolLangSame,
+    lingReminderTitle: f.transitionSheetLingTitle,
+    lingReminderText: f.transitionSheetLingText,
+    sectionSupportsTitle: f.transitionSheetSupportsSection,
+    supportsActiveLabel: f.transitionSheetSupportsActive,
+    noSupportsLabel: f.transitionSheetSupportsNone,
+    scaffoldingLabel: f.transitionSheetScaffolding,
+    calmStrategyLabel: f.transitionSheetCalm,
+    sectionPracticeTitle: f.transitionSheetPracticeSection,
+    homePracticeLabel: f.transitionSheetHomePractice,
+    aulaPracticeLabel: f.transitionSheetAulaPractice,
+    aulaDetails: (au) => `${f.aulaCardSub(au.cutoff, au.period)} · ${f.aulaStats(au.sesiones, au.actividades)}`,
+    noDataLabel: f.transitionSheetNoData,
+    familyNotesTitle: f.transitionSheetNotesTitle,
+    cutoutTitle: f.transitionSheetCutoutTitle,
+    cutoutHint: f.transitionSheetCutoutHint,
+    cutoutLine: f.transitionSheetCutoutLine,
+    languageNames: {
+      es: ES.voice.localeEs,
+      gl: ES.voice.localeGl,
+      ca: ES.voice.localeCa,
+      'en-US': ES.voice.localeEnUS,
+      'es-DO': ES.voice.localeEsDO,
+      eu: ES.voice.localeEu,
+    },
+    apoyoLabels: Object.fromEntries(
+      Object.entries(ES.aula.apoyos).map(([k, v]) => [k, v.label]),
+    ),
+    andamiajeLabels: ES.aula.ayudas,
+    areasLabels: f.areas,
+  };
+
+  // Sin consentimiento activo no genera salida
+  const denied = await transitionSheet.buildTransitionSupportsHtml(labels, false, 'es');
+  assert.equal(denied.ok, false);
+  assert.equal(denied.reason, 'no_consent');
+  assert.equal(denied.html, undefined);
+
+  // Con consentimiento activo y includeFamilyNotes = false: HTML A4 válido y SIN nota familiar
+  await valeriaFollowUp.setConsent(true);
+  const okNoNotes = await transitionSheet.buildTransitionSupportsHtml(labels, false, 'es');
+  assert.equal(okNoNotes.ok, true);
+  assert.ok(okNoNotes.html && okNoNotes.html.includes('@media print') && okNoNotes.html.includes('@page'));
+  assert.ok(okNoNotes.html.includes(f.transitionSheetDisclaimer));
+  assert.ok(okNoNotes.html.includes(ES.voice.localeGl));
+  assert.equal(okNoNotes.html.includes('Nota íntima solo familia'), false);
+
+  // Con includeFamilyNotes = true: incluye nota familiar
+  const okWithNotes = await transitionSheet.buildTransitionSupportsHtml(labels, true, 'es');
+  assert.equal(okWithNotes.ok, true);
+  assert.ok(okWithNotes.html.includes('Nota íntima solo familia'));
+});
+
+test('Fase 2 · Entregable 3: 5 plantillas AT–Educación, 12 micro-retos de aula y lengua dual', async () => {
+  clearMockStorage();
+  valeriaCrypto.__resetMasterKeyCache?.();
+  const valeriaCartera = loadTs(path.join(ROOT, 'src/valeriaCartera.ts'));
+  const aulaMicroRetos = loadTs(path.join(ROOT, 'src/ValeriaAula/aulaMicroRetos.ts'));
+
+  assert.equal(valeriaCartera.BUILT_IN_PAUTA_TEMPLATES.length, 5);
+  assert.equal(valeriaCartera.AT_EDU_PAUTA_TEMPLATES.length, 5);
+  for (const tpl of valeriaCartera.AT_EDU_PAUTA_TEMPLATES) {
+    assert.ok(Object.keys(tpl.counts).length > 0);
+    assert.ok(Object.keys(tpl.ambitos).length > 0);
+  }
+
+  assert.equal(aulaMicroRetos.TOTAL_AULA_MICRO_RETOS, 12);
+  for (const lang of ['es', 'en', 'ca', 'gl']) {
+    const cards = aulaMicroRetos.getAulaMicroRetos(lang);
+    assert.equal(cards.length, 12);
+    assert.ok(cards.every((c) => c.titulo.trim() && c.objetivo.trim() && c.queHacer.trim() && c.queEvitar.trim()));
+  }
+  const rutinas = new Set(aulaMicroRetos.getAulaMicroRetos('es').map((c) => c.rutina));
+  assert.equal(rutinas.size, 6);
+
+  const day = new Date(2026, 11, 10, 9, 30, 0);
+  const r1 = await aulaMicroRetos.markAulaMicroRetoDone('aula_mr_llegada_1', day);
+  const rDup = await aulaMicroRetos.markAulaMicroRetoDone('aula_mr_llegada_1', day);
+  assert.equal(r1.ok, true);
+  assert.equal(r1.log.length, 1);
+  assert.equal(rDup.log.length, 1);
+  const rawLog = mockStorage['@valeria_aula_micro_retos_v1'];
+  assert.ok(typeof rawLog === 'string' && rawLog.startsWith('v2:') && !rawLog.includes('aula_mr_llegada_1'));
+
+  await valeriaLocale.setLocale('es');
+  const patient = await valeriaPatients.saveActivePatient({ nombre: 'Noa', fecha: '2022-01-02' });
+  assert.equal(patient.ok, true);
+  const langOk = await valeriaPatients.updateActivePatientSchoolLanguage('en-US');
+  assert.equal(langOk, true);
+  const updated = await valeriaPatients.readActivePatient();
+  assert.equal(updated?.lenguaAula, 'en-US');
+  assert.equal(valeriaLocale.getLocale(), 'es');
+});
+
+test('Bloque 1.1 · Bitmask de 7 bits alineado 1:1 con APOYOS del aula y valeriaCalmMode', () => {
+  const apoyosCodec = loadTs(path.join(ROOT, 'src/valeriaApoyosCodec.ts'));
+  const aulaTypes = loadTs(path.join(ROOT, 'src/ValeriaAula/aulaTypes.ts'));
+  const aulaSessionLocal = loadTs(path.join(ROOT, 'src/ValeriaAula/aulaSession.ts'));
+  const calmLocal = loadTs(path.join(ROOT, 'src/valeriaCalmMode.ts'));
+
+  assert.deepEqual([...apoyosCodec.APOYOS_BITS], [...aulaTypes.APOYOS]);
+  assert.equal(apoyosCodec.APOYOS_BITS.length, 7);
+
+  for (let i = 0; i < apoyosCodec.APOYOS_BITS.length; i++) {
+    const flag = apoyosCodec.APOYOS_BITS[i];
+    const mask = apoyosCodec.apoyosToBitmask([flag]);
+    assert.equal(mask, 1 << i);
+    assert.deepEqual(apoyosCodec.bitmaskToApoyos(mask), [flag]);
+  }
+  assert.deepEqual(apoyosCodec.bitmaskToApoyos(127), [...apoyosCodec.APOYOS_BITS]);
+
+  aulaSessionLocal.setActiveAulaSupports(['modo_calma']);
+  assert.equal(calmLocal.isCalmModeActive(), true);
+  assert.equal(calmLocal.isMotorAccessActive(), false);
+
+  aulaSessionLocal.setActiveAulaSupports(['acceso_motor']);
+  assert.equal(calmLocal.isMotorAccessActive(), true);
+  assert.equal(calmLocal.isCalmModeActive(), false);
+
+  aulaSessionLocal.setActiveAulaSupports(null);
+});
+
+test('Bloque 1.2 · Dispositivos sin vínculo: VALERIA-PASE1 devuelve no_link y VALERIA-APOYOS1 funciona directo', async () => {
+  clearMockStorage();
+  valeriaCrypto.__resetMasterKeyCache?.();
+  const apoyosCodec = loadTs(path.join(ROOT, 'src/valeriaApoyosCodec.ts'));
+  const aulaTemplates = loadTs(path.join(ROOT, 'src/ValeriaAula/aulaTemplates.ts'));
+
+  const sk = valeriaCrypto.bytesToB64Url(valeriaCrypto.randomBytes(32));
+  const pub = valeriaCrypto.bytesToB64Url(valeriaCrypto.ed25519.getPublicKey(valeriaCrypto.b64UrlToBytes(sk)));
+  const pidHash = valeriaCrypto.bytesToB64Url(valeriaCrypto.randomBytes(16));
+  const linkKey = valeriaCrypto.randomBytes(32);
+
+  const supports = {
+    apoyos: ['pictogramas', 'sin_ruido', 'modo_calma'],
+    andamiajePrioritario: ['visual', 'modelado'],
+  };
+  const pase = valeriaCarteraCodec.buildPase({
+    pidHash,
+    linkKey,
+    skB64: sk,
+    pubKey: pub,
+    counts: { audicion: 3, tea: 2 },
+    ambitos: { audicion: 'C', tea: 'A' },
+    apoyos: supports,
+    name: 'Laura Gómez',
+    role: 'logopeda',
+    centre: 'CDIAT',
+  });
+  const apRes = apoyosCodec.encodeApoyosCode(supports, { origin: 'profesional' });
+  assert.equal(apRes.ok, true);
+
+  // Tableta de Aula sin clave de vínculo previa: PASE1 rechaza con no_link; APOYOS1 funciona sin vínculo
+  const resPase = await aulaTemplates.importPaseCodeToAulaSteps(pase.code, [], false);
+  assert.equal(resPase.ok, false);
+  assert.equal(resPase.reason, 'no_link');
+
+  const resApoyos = await aulaTemplates.importPaseCodeToAulaSteps(apRes.code, [], false);
+  assert.equal(resApoyos.ok, true);
+  assert.equal(resApoyos.soloApoyos, true);
+  assert.deepEqual(resApoyos.apoyos, supports);
+});
+
+test('Bloque 1.4 · Escape HTML (XSS) en hoja imprimible A4 Transición y Apoyos', async () => {
+  clearMockStorage();
+  valeriaCrypto.__resetMasterKeyCache?.();
+  const valeriaFollowUp = loadTs(path.join(ROOT, 'src/valeriaFollowUp.ts'));
+  const transitionSheet = loadTs(path.join(ROOT, 'src/valeriaTransitionSheet.ts'));
+  const { ES } = loadTs(path.join(ROOT, 'src/i18n/strings.es.ts'));
+
+  const payloadXss = '<script>alert(1)</script>"\'&';
+  const child = await valeriaPatients.saveActivePatient({ nombre: `Lucía ${payloadXss}`, fecha: '2022-05-05' });
+  assert.equal(child.ok, true);
+  await valeriaPatients.appendLingHistory({ identificados: 5, date: `2026-12-10 ${payloadXss}` });
+  await valeriaFollowUp.saveProfileSupports({ apoyos: ['sin_ruido'] });
+  await valeriaFollowUp.addNote({ from: 'family', author: 'Mamá', text: `Nota ${payloadXss}` });
+  await valeriaFollowUp.setConsent(true);
+
+  const f = ES.followUp;
+  const labels = {
+    title: f.transitionSheetTitle,
+    issuedLabel: f.transitionSheetIssued,
+    disclaimer: f.transitionSheetDisclaimer,
+    profileLabel: f.transitionSheetProfileFallback,
+    sectionLangTitle: f.transitionSheetLangSection,
+    homeLangLabel: f.transitionSheetHomeLang,
+    schoolLangLabel: f.transitionSheetSchoolLang,
+    sameLangFallback: f.schoolLangSame,
+    lingReminderTitle: f.transitionSheetLingTitle,
+    lingReminderText: f.transitionSheetLingText,
+    sectionSupportsTitle: f.transitionSheetSupportsSection,
+    supportsActiveLabel: f.transitionSheetSupportsActive,
+    noSupportsLabel: f.transitionSheetSupportsNone,
+    scaffoldingLabel: f.transitionSheetScaffolding,
+    calmStrategyLabel: f.transitionSheetCalm,
+    sectionPracticeTitle: f.transitionSheetPracticeSection,
+    homePracticeLabel: f.transitionSheetHomePractice,
+    aulaPracticeLabel: f.transitionSheetAulaPractice,
+    aulaDetails: (au) => `${f.aulaCardSub(au.cutoff, au.period)}`,
+    noDataLabel: f.transitionSheetNoData,
+    familyNotesTitle: f.transitionSheetNotesTitle,
+    cutoutTitle: f.transitionSheetCutoutTitle,
+    cutoutHint: f.transitionSheetCutoutHint,
+    cutoutLine: f.transitionSheetCutoutLine,
+    languageNames: {
+      es: ES.voice.localeEs, gl: ES.voice.localeGl, ca: ES.voice.localeCa,
+      'en-US': ES.voice.localeEnUS, 'es-DO': ES.voice.localeEsDO, eu: ES.voice.localeEu,
+    },
+    apoyoLabels: Object.fromEntries(Object.entries(ES.aula.apoyos).map(([k, v]) => [k, v.label])),
+    andamiajeLabels: ES.aula.ayudas,
+    areasLabels: f.areas,
+  };
+
+  const withoutNotes = await transitionSheet.buildTransitionSupportsHtml(labels, false, 'es');
+  assert.equal(withoutNotes.ok, true);
+  assert.equal(withoutNotes.html.includes('<script>'), false);
+  assert.equal(withoutNotes.html.includes('alert(1)'), true);
+  assert.equal(withoutNotes.html.includes('&lt;script&gt;alert(1)&lt;/script&gt;&quot;&#39;&amp;'), true);
+  assert.equal(withoutNotes.html.includes('Nota &lt;script&gt;'), false);
+
+  const withNotes = await transitionSheet.buildTransitionSupportsHtml(labels, true, 'es');
+  assert.equal(withNotes.ok, true);
+  assert.equal(withNotes.html.includes('<script>'), false);
+  assert.equal(withNotes.html.includes('Nota &lt;script&gt;alert(1)&lt;/script&gt;&quot;&#39;&amp;'), true);
+});
+
+test('Bloque 1.5 · Copia .valeria conserva lenguaAula y deleteFamilyPatient borra apoyosPerfil/aulaRetorno sin tocar otros perfiles', async () => {
+  clearMockStorage();
+  valeriaCrypto.__resetMasterKeyCache?.();
+  const valeriaFollowUp = loadTs(path.join(ROOT, 'src/valeriaFollowUp.ts'));
+  const aulaReturnCodec = loadTs(path.join(ROOT, 'src/valeriaAulaReturnCodec.ts'));
+
+  // Perfil 1 con lenguaAula, apoyos, retorno de aula, pauta y vínculo
+  const c1 = await valeriaPatients.saveActivePatient({ nombre: 'Hugo', fecha: '2022-03-01' });
+  await valeriaPatients.upsertFamilyPatient(c1.record);
+  await valeriaPatients.updateActivePatientSchoolLanguage('ca');
+  await valeriaFollowUp.createLinkPayload({ asFamily: true });
+  await valeriaFollowUp.saveProfileSupports({
+    apoyos: ['pictogramas', 'modo_calma'],
+    andamiajePrioritario: ['visual'],
+  }, 'familia');
+  const au1 = aulaReturnCodec.encodeAulaReturnCode({
+    cutoff: '2026-12-10', period: '4w', sesiones: 5, logrado: 8, conAyuda: 3, noLogrado: 1,
+    ayuda: 'visual', tendencia: 'menos_ayuda', apoyosMask: 1, entorno: 'aula_pt_al',
+  }).code;
+  await valeriaFollowUp.importAulaReturnCode(au1);
+  await valeriaPatients.appendSessionHistory({ name: 'Juego 1', avg: 100 });
+
+  // Round-trip de copia cifrada .valeria
+  const exported = await valeriaFollowUp.exportPatientBundle('clave-segura-2026');
+  assert.equal(exported.ok, true);
+  clearMockStorage();
+  valeriaCrypto.__resetMasterKeyCache?.();
+  const restored = await valeriaFollowUp.importPatientBundle(exported.data, 'clave-segura-2026');
+  assert.equal(restored.ok, true);
+  const loadedAfter = await valeriaPatients.readActivePatient();
+  assert.equal(loadedAfter?.lenguaAula, 'ca');
+  assert.deepEqual((await valeriaFollowUp.loadProfileSupports()).apoyos, ['pictogramas', 'modo_calma']);
+  assert.equal((await valeriaFollowUp.loadAulaReturns()).length, 1);
+
+  // Añadir perfil 2 y comprobar borrado aislado del perfil 1
+  const c2 = await valeriaPatients.saveActivePatient({ nombre: 'Vera', fecha: '2023-07-07' });
+  await valeriaPatients.upsertFamilyPatient(c2.record);
+  await valeriaFollowUp.saveProfileSupports({ apoyos: ['sin_ruido'] }, 'familia');
+  await valeriaPatients.appendSessionHistory({ name: 'Juego 2', avg: 90 });
+
+  const prefix1 = valeriaPatients.followKeyPrefixForPid(loadedAfter.pid);
+  const prefix2 = valeriaPatients.followKeyPrefixForPid(c2.record.pid);
+  const hash1 = valeriaPatients.pidHashForLink(loadedAfter.pid);
+  assert.ok(mockStorage[`@valeria_apoyos_perfil_${prefix1}`]);
+  assert.ok(mockStorage[`@valeria_aula_retorno_${prefix1}`]);
+  assert.ok(mockStorage[`@valeria_apoyos_perfil_${prefix2}`]);
+
+  const delOk = await valeriaPatients.deleteFamilyPatient(loadedAfter.pid);
+  assert.equal(delOk, true);
+  assert.equal(mockStorage[`@valeria_apoyos_perfil_${prefix1}`], undefined);
+  assert.equal(mockStorage[`@valeria_aula_retorno_${prefix1}`], undefined);
+  assert.equal(mockStorage[`@valeria_patient_links_${prefix1}`], undefined);
+  assert.equal(secureStore[`valeria_link_key_${hash1}`], undefined);
+  assert.ok(mockStorage[`@valeria_apoyos_perfil_${prefix2}`]);
+  const listLeft = await valeriaPatients.readPatientsList();
+  assert.equal(listLeft.length, 1);
+  assert.equal(listLeft[0].pid, c2.record.pid);
+  const histLeft = await valeriaPatients.readSessionHistory();
+  assert.equal(histLeft.length, 1);
+  assert.equal(histLeft[0].pid, c2.record.pid);
+});
+
+
 
 

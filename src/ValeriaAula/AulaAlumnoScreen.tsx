@@ -7,10 +7,10 @@
 // salud (lo vigila `scripts/check-aula.js`).
 // ============================================================================
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { Check, Trash2 } from 'lucide-react-native';
+import { Check, FileDown, QrCode, Share2, Trash2 } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
@@ -18,9 +18,17 @@ import { enterAt } from '../ui/motion';
 import { Button } from '../components/ui/button';
 import { Text as UiText } from '../components/ui/text';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../components/ui/dialog';
+import { ValeriaQRCode } from '../ValeriaQRCode';
+import { ValeriaQrScanModal } from '../ValeriaQrScanModal';
 import { useT } from '../i18n';
 import { getUiLang } from '../valeriaUiLang';
 import type { Locale } from '../valeriaLocale';
+import {
+  CALMA_IDS, STANDARD_CEDULA_IDS, decodeApoyosCode, encodeApoyosCode, type AndamiajeTipo,
+  type CalmaStrategyId, type PortableSupports, type StandardCedulaId,
+} from '../valeriaApoyosCodec';
+import { buildAulaCatalog } from './aulaCatalog';
+import { importPaseCodeToAulaSteps } from './aulaTemplates';
 import { APOYOS, type Alumno, type Apoyo } from './aulaTypes';
 import { crearAlumno, eliminarAlumno, guardarAlumno, readAlumnos } from './aulaStore';
 import {
@@ -43,11 +51,20 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
   const [avatar, setAvatar] = useState(randomAvatar);
   const [lingua, setLingua] = useState<Locale>(linguaPorDefecto);
   const [apoyos, setApoyos] = useState<Apoyo[]>([]);
+  const [andamiaje, setAndamiaje] = useState<AndamiajeTipo[]>([]);
+  const [calmaId, setCalmaId] = useState<CalmaStrategyId | undefined>(undefined);
+  const [cedulasIds, setCedulasIds] = useState<StandardCedulaId[]>([]);
   const [etiquetaGrupo, setEtiquetaGrupo] = useState('');
   const [original, setOriginal] = useState<Alumno | null>(null);
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [borrar, setBorrar] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [importRaw, setImportRaw] = useState('');
+  const [importErr, setImportErr] = useState('');
+  const [pendingApoyos, setPendingApoyos] = useState<PortableSupports | null>(null);
+  const [shareBox, setShareBox] = useState<{ code: string; qrOk: boolean } | null>(null);
 
   useEffect(() => {
     if (!pid) return;
@@ -55,6 +72,9 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
       const al = lista.find((x) => x.pid === pid);
       if (!al) { navigation.goBack(); return; }
       setOriginal(al); setAlias(al.alias); setAvatar(al.avatar); setLingua(al.lingua); setApoyos(al.apoyos);
+      setAndamiaje(al.andamiaje ?? []);
+      setCalmaId(al.calmaId && (CALMA_IDS as readonly string[]).includes(al.calmaId) ? (al.calmaId as CalmaStrategyId) : undefined);
+      setCedulasIds((al.cedulasIds ?? []).filter((id): id is StandardCedulaId => (STANDARD_CEDULA_IDS as readonly string[]).includes(id)));
       setEtiquetaGrupo(al.etiquetaGrupo ?? '');
     });
   }, [pid, navigation]);
@@ -66,7 +86,62 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
 
   const alternar = (ap: Apoyo) => {
     void Haptics.selectionAsync();
+    setShareBox(null);
     setApoyos((prev) => (prev.includes(ap) ? prev.filter((x) => x !== ap) : [...prev, ap]));
+  };
+
+  const procesarCodigoApoyos = async (raw: string) => {
+    setImportErr('');
+    const decodedOnly = decodeApoyosCode(raw);
+    if (decodedOnly) {
+      setPendingApoyos(decodedOnly.supports);
+      return;
+    }
+    const res = await importPaseCodeToAulaSteps(raw, buildAulaCatalog(getUiLang()), false);
+    if (!res.ok) {
+      setImportErr(
+        res.reason === 'no_link' ? a.importPlanErrNoLink
+          : res.reason === 'unverified' ? a.importPlanErrUnverified
+            : res.reason === 'empty' ? a.importPlanErrEmpty
+              : a.importPlanErrBad,
+      );
+      return;
+    }
+    if (!res.apoyos) {
+      setImportErr(a.importPlanErrEmpty);
+      return;
+    }
+    setPendingApoyos(res.apoyos);
+  };
+
+  const confirmarApoyosImportados = () => {
+    if (!pendingApoyos) return;
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setApoyos([...pendingApoyos.apoyos]);
+    setAndamiaje(pendingApoyos.andamiajePrioritario ?? []);
+    setCalmaId(pendingApoyos.calmaId);
+    setCedulasIds(pendingApoyos.cedulasIds ?? []);
+    setPendingApoyos(null);
+    setImportRaw('');
+    setImportOpen(false);
+    setShareBox(null);
+  };
+
+  const compartirSoloApoyos = () => {
+    setError('');
+    const ordenados = APOYOS.filter((x) => apoyos.includes(x));
+    const enc = encodeApoyosCode({
+      apoyos: ordenados,
+      ...(andamiaje.length ? { andamiajePrioritario: andamiaje } : {}),
+      ...(calmaId ? { calmaId } : {}),
+      ...(cedulasIds.length ? { cedulasIds } : {}),
+    }, { origin: 'aula' });
+    if (!enc.ok) {
+      setShareBox(null);
+      setError(a.apoyosShareEmpty);
+      return;
+    }
+    setShareBox({ code: enc.code, qrOk: enc.qrOk });
   };
 
   const guardar = async () => {
@@ -79,14 +154,27 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
     let ok = false;
     try {
       if (original) {
-        const { etiquetaGrupo: _prev, ...rest } = original;
+        const { etiquetaGrupo: _prev, andamiaje: _a, calmaId: _c, cedulasIds: _d, ...rest } = original;
         ok = await guardarAlumno({
           ...rest,
           alias: alias.trim(), avatar, lingua, apoyos: ordenados,
+          ...(andamiaje.length ? { andamiaje } : {}),
+          ...(calmaId ? { calmaId } : {}),
+          ...(cedulasIds.length ? { cedulasIds } : {}),
           ...(grupoLimpio ? { etiquetaGrupo: grupoLimpio } : {}),
         });
       } else {
-        ok = !!(await crearAlumno({ alias, avatar, lingua, apoyos: ordenados, etiquetaGrupo: grupoLimpio }));
+        const creado = await crearAlumno({ alias, avatar, lingua, apoyos: ordenados, etiquetaGrupo: grupoLimpio });
+        if (creado && (andamiaje.length || calmaId || cedulasIds.length)) {
+          ok = await guardarAlumno({
+            ...creado,
+            ...(andamiaje.length ? { andamiaje } : {}),
+            ...(calmaId ? { calmaId } : {}),
+            ...(cedulasIds.length ? { cedulasIds } : {}),
+          });
+        } else {
+          ok = !!creado;
+        }
       }
     } catch (e) { ok = false; }
     setGuardando(false);
@@ -190,8 +278,74 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
           ))}
         </View>
 
-        {/* Cómo le ayuda trabajar (opcional) */}
+        {/* Cómo le ayuda trabajar (7 apoyos + importación/exportación portable) */}
         <SectionTitle hint={a.apoyosSub}>{a.apoyosTitle}</SectionTitle>
+        <View style={s.portRow}>
+          <Pressable
+            onPress={() => { setImportErr(''); setPendingApoyos(null); setImportOpen(true); }}
+            accessibilityRole="button"
+            style={s.portBtn}
+          >
+            <FileDown size={17} color="#005f5b" strokeWidth={2.4} />
+            <Text style={s.portBtnTxt}>{a.apoyosImportBtn}</Text>
+          </Pressable>
+          <Pressable
+            onPress={compartirSoloApoyos}
+            accessibilityRole="button"
+            style={s.portBtn}
+          >
+            <QrCode size={17} color="#005f5b" strokeWidth={2.4} />
+            <Text style={s.portBtnTxt}>{a.apoyosShareBtn}</Text>
+          </Pressable>
+        </View>
+
+        {shareBox && (
+          <View style={s.qrBox}>
+            <Text style={s.apoyoLabel}>{a.apoyosShareTitle}</Text>
+            <Text style={s.apoyoDesc}>{a.apoyosShareHint}</Text>
+            {shareBox.qrOk && <View style={s.qrWrap}><ValeriaQRCode value={shareBox.code} size={210} /></View>}
+            {!shareBox.qrOk && <Text style={s.err}>{a.apoyosCodeTooLong}</Text>}
+            <Pressable
+              onPress={() => void Share.share({ title: a.apoyosShareTitle, message: shareBox.code })}
+              accessibilityRole="button"
+              style={s.portBtn}
+            >
+              <Share2 size={17} color="#005f5b" strokeWidth={2.4} />
+              <Text style={s.portBtnTxt}>{a.apoyosShareBtn}</Text>
+            </Pressable>
+          </View>
+        )}
+
+        {(andamiaje.length > 0 || !!calmaId || cedulasIds.length > 0) && (
+          <View style={s.metaCard}>
+            {andamiaje.length > 0 && (
+              <Text style={s.apoyoDesc}>
+                <Text style={s.metaBold}>{`${a.apoyosAndamiajeLabel} `}</Text>
+                {andamiaje.map((x) => a.ayudas[x]).join(' → ')}
+              </Text>
+            )}
+            {!!calmaId && (
+              <Text style={s.apoyoDesc}>
+                <Text style={s.metaBold}>{`${a.apoyosCalmaLabel} `}</Text>
+                {calmaId}
+              </Text>
+            )}
+            {cedulasIds.length > 0 && (
+              <Text style={s.apoyoDesc}>
+                <Text style={s.metaBold}>{`${a.apoyosCedulasLabel} `}</Text>
+                {cedulasIds.join(', ')}
+              </Text>
+            )}
+            <Pressable
+              onPress={() => { setAndamiaje([]); setCalmaId(undefined); setCedulasIds([]); setShareBox(null); }}
+              accessibilityRole="button"
+              style={s.clearMetaBtn}
+            >
+              <Text style={s.clearMetaTxt}>{a.apoyosClearMeta}</Text>
+            </Pressable>
+          </View>
+        )}
+
         <View style={s.apoyos}>
           {APOYOS.map((ap) => {
             const on = apoyos.includes(ap);
@@ -245,6 +399,65 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
           </Button>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={importOpen} onOpenChange={(o) => { setImportOpen(o); if (!o) setPendingApoyos(null); }}>
+        <DialogContent closeLabel={t.common.close}>
+          <DialogHeader>
+            <DialogTitle className="text-xl font-extrabold">
+              {pendingApoyos ? a.apoyosConfirmTitle(alias.trim() || original?.alias || a.alumnoNewTitle) : a.apoyosImportBtn}
+            </DialogTitle>
+            <DialogDescription className="text-sm font-semibold leading-5">
+              {pendingApoyos ? a.apoyosConfirmBody : a.apoyosImportHint}
+            </DialogDescription>
+          </DialogHeader>
+          {pendingApoyos ? (
+            <>
+              <View style={s.wrap}>
+                {pendingApoyos.apoyos.map((flag) => (
+                  <Chip key={flag} role="button" label={a.apoyos[flag].label} on onPress={() => {}} />
+                ))}
+              </View>
+              <Button onPress={confirmarApoyosImportados} accessibilityLabel={a.apoyosConfirmApply} className="h-12 rounded-2xl bg-[#00c4bd]">
+                <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.display }}>{a.apoyosConfirmApply}</UiText>
+              </Button>
+              <Button variant="outline" onPress={() => setPendingApoyos(null)} accessibilityLabel={t.common.cancel} className="h-12 rounded-2xl bg-white">
+                <UiText className="text-base text-[#1f2937]" style={{ fontFamily: FONT.bodyBlack }}>{t.common.cancel}</UiText>
+              </Button>
+            </>
+          ) : (
+            <>
+              <TextInput
+                value={importRaw}
+                onChangeText={setImportRaw}
+                placeholder={a.importPlanPh}
+                placeholderTextColor="#6b7280"
+                multiline
+                autoCapitalize="none"
+                style={s.importInput}
+                accessibilityLabel={a.apoyosImportBtn}
+              />
+              {!!importErr && <Text style={s.err} role="alert">{importErr}</Text>}
+              <Button onPress={() => void procesarCodigoApoyos(importRaw)} disabled={!importRaw.trim()} accessibilityLabel={a.apoyosConfirmApply} className="h-12 rounded-2xl bg-[#00c4bd]">
+                <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.display }}>{a.apoyosImportBtn}</UiText>
+              </Button>
+              <Button variant="outline" onPress={() => setScanOpen(true)} accessibilityLabel={a.planImportScanBtn} className="h-12 rounded-2xl border-[#00756f] bg-white">
+                <QrCode size={18} color="#005f5b" strokeWidth={2.4} />
+                <UiText className="text-base text-[#005f5b]" style={{ fontFamily: FONT.bodyBlack }}>{a.planImportScanBtn}</UiText>
+              </Button>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <ValeriaQrScanModal
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        onScanned={(code) => {
+          setScanOpen(false);
+          setImportRaw(code);
+          void procesarCodigoApoyos(code);
+        }}
+      />
     </View>
   );
 };
@@ -260,6 +473,10 @@ const s = StyleSheet.create({
     borderWidth: 1.5, borderColor: '#cfd8d6', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, minHeight: 52,
     fontFamily: FONT.display, fontSize: 22, color: V.color.textPrimary, backgroundColor: '#ffffff',
   },
+  importInput: {
+    borderWidth: 1.5, borderColor: '#cfd8d6', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10,
+    minHeight: 84, textAlignVertical: 'top', fontFamily: FONT.bodyBold, fontSize: 14, color: V.color.textPrimary, backgroundColor: '#ffffff',
+  },
   inputErr: { borderColor: '#b91c1c' },
   hint: { fontFamily: FONT.bodyBold, fontSize: 13.5, color: V.color.textSecondary, marginTop: 10 },
   err: { fontFamily: FONT.bodyBlack, fontSize: 14, color: '#b91c1c', marginTop: 10 },
@@ -271,6 +488,18 @@ const s = StyleSheet.create({
   },
   colorBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(0,0,0,0.12)' },
   colorOn: { borderColor: AVATAR_INK, borderWidth: 3 },
+  portRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
+  portBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, paddingHorizontal: 12,
+    borderRadius: 16, borderWidth: 1.5, borderColor: '#9ed9d5', backgroundColor: '#ffffff',
+  },
+  portBtnTxt: { fontFamily: FONT.bodyBlack, fontSize: 13.5, color: '#005f5b' },
+  qrBox: { backgroundColor: '#f6f9f8', borderRadius: 16, borderWidth: 1, borderColor: '#dbe4e2', padding: 14, marginBottom: 12, gap: 8, alignItems: 'center' },
+  qrWrap: { alignItems: 'center', paddingVertical: 4 },
+  metaCard: { backgroundColor: '#e6f9f8', borderRadius: 16, borderWidth: 1, borderColor: '#9ed9d5', padding: 12, marginBottom: 12, gap: 4 },
+  metaBold: { fontFamily: FONT.bodyBlack, color: '#005f5b' },
+  clearMetaBtn: { alignSelf: 'flex-start', paddingTop: 4 },
+  clearMetaTxt: { fontFamily: FONT.bodyBlack, fontSize: 13, color: '#005f5b', textDecorationLine: 'underline' },
   apoyos: { gap: 10 },
   apoyo: {
     flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, padding: 14, borderRadius: 18,

@@ -13,10 +13,11 @@ export type Apoyo =
   | 'sin_ruido'
   | 'respuesta_senalar'
   | 'pantalla_simple'
+  | 'modo_calma'
   | 'acceso_motor';
 
 export const APOYOS: readonly Apoyo[] = [
-  'pictogramas', 'espera_larga', 'sin_ruido', 'respuesta_senalar', 'pantalla_simple', 'acceso_motor',
+  'pictogramas', 'espera_larga', 'sin_ruido', 'respuesta_senalar', 'pantalla_simple', 'modo_calma', 'acceso_motor',
 ];
 
 export interface Alumno {
@@ -27,6 +28,12 @@ export interface Alumno {
   avatar: { icon: string; color: string };
   lingua: Locale;
   apoyos: Apoyo[];
+  /** Hasta 2 ayudas prioritarias sugeridas para la sesión (sin PII). */
+  andamiaje?: Ayuda[];
+  /** Estrategia de calma sensorial sugerida (id del catálogo sensorial, sin PII). */
+  calmaId?: string;
+  /** Hasta 2 IDs de cédulas estándar «Primero → Después» (sin PII). */
+  cedulasIds?: string[];
   /** Etiqueta opcional de grupo/clase (sin datos personales). */
   etiquetaGrupo?: string;
   /** ISO 8601 de creación. */

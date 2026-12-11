@@ -46,15 +46,34 @@ import {
   pidHashForLink,
   PatientRecord,
 } from './valeriaPatients';
+import { isLocale } from './valeriaLocale';
 import { xchacha20poly1305 } from '@noble/ciphers/chacha.js';
 import {
   FOLLOW_AREAS, FollowArea, PASE_PREFIX, INFORME_NOTE_MAX, MAX_WEEKS_PER_REPORT,
   signPayload, verifyPayload, parseEnvelope, verifyEnvelope, openPase, buildInforme,
   InformeWeek,
 } from './valeriaCarteraCodec';
+import {
+  APOYOS_PREFIX,
+  ApoyoFlag,
+  AmbitoPractica,
+  ApoyosOrigin,
+  PortableSupports,
+  DecodedApoyosCode,
+  encodeApoyosCode,
+  decodeApoyosCode,
+  sanitizePortableSupports,
+  hasPortableSupports,
+} from './valeriaApoyosCodec';
+import {
+  AULA_RETURN_PREFIX,
+  AulaReturnPayload,
+  DecodedAulaReturn,
+  decodeAulaReturnCode,
+} from './valeriaAulaReturnCodec';
 
-export { FOLLOW_AREAS, signPayload, verifyPayload };
-export type { FollowArea };
+export { FOLLOW_AREAS, APOYOS_PREFIX, AULA_RETURN_PREFIX, signPayload, verifyPayload };
+export type { FollowArea, ApoyoFlag, AmbitoPractica, ApoyosOrigin, PortableSupports, DecodedApoyosCode, DecodedAulaReturn };
 export type ProRole = 'logopeda' | 'orl' | 'atencion' | 'docente' | 'otro';
 export const PRO_ROLES: readonly ProRole[] = ['logopeda', 'orl', 'atencion', 'docente', 'otro'];
 const asRole = (v: unknown): ProRole => (PRO_ROLES as readonly unknown[]).includes(v) ? (v as ProRole) : 'logopeda';
@@ -99,8 +118,25 @@ export interface Professional {
   createdAt: string;
 }
 
+export interface FrequencyPlanScopeEntry {
+  perWeek: number;
+  by: string;
+  role: ProRole;
+  at: string;
+  ambito: AmbitoPractica;
+}
+
+export interface FrequencyPlanEntry {
+  perWeek: number;
+  by: string;
+  role: ProRole;
+  at: string;
+  ambito?: AmbitoPractica;
+  byScope?: Partial<Record<AmbitoPractica, FrequencyPlanScopeEntry>>;
+}
+
 export interface FrequencyPlan {
-  [area: string]: { perWeek: number; by: string; role: ProRole; at: string } | undefined;
+  [area: string]: FrequencyPlanEntry | undefined;
 }
 
 export interface StimEvent {
@@ -172,6 +208,7 @@ export type ImportCodeResult =
     /** Pase: fecha de revisión AAAA-MM-DD ('' si no hay) y áreas pautadas. */
     review?: string;
     areas?: number;
+    hasApoyos?: boolean;
     status: 'verified' | 'legacy_unverified';
     duplicate?: boolean;
     author?: string;
@@ -534,6 +571,139 @@ export async function loadPaseMeta(): Promise<PaseMeta | null> {
   const prefix = await activeFollowPrefix();
   if (!prefix) return null;
   return readEnc<PaseMeta | null>(k(STORAGE_KEYS.paseSeguimiento, prefix), null);
+}
+
+// ---- Apoyos portables en perfil familiar (`VALERIA-APOYOS1:`) --------------
+
+export interface ProfileSupportsMeta {
+  supports: PortableSupports;
+  origen?: ApoyosOrigin;
+  updatedAt: string;
+}
+
+export async function loadProfileSupportsMeta(): Promise<ProfileSupportsMeta | null> {
+  const prefix = await activeFollowPrefix();
+  if (!prefix) return null;
+  const raw = await readEnc<ProfileSupportsMeta | null>(k(STORAGE_KEYS.apoyosPerfil, prefix), null);
+  if (!raw || !raw.supports) return null;
+  const clean = sanitizePortableSupports(raw.supports);
+  if (!clean) return null;
+  return {
+    supports: clean,
+    ...(raw.origen ? { origen: raw.origen } : {}),
+    updatedAt: String(raw.updatedAt || ''),
+  };
+}
+
+export async function loadProfileSupports(): Promise<PortableSupports> {
+  const meta = await loadProfileSupportsMeta();
+  return meta?.supports ?? { apoyos: [] };
+}
+
+export async function saveProfileSupports(
+  supports: PortableSupports,
+  origen: ApoyosOrigin = 'familia',
+): Promise<boolean> {
+  const prefix = await activeFollowPrefix();
+  if (!prefix) return false;
+  const key = k(STORAGE_KEYS.apoyosPerfil, prefix);
+  const clean = sanitizePortableSupports(supports) ?? { apoyos: [] };
+  return withLock(key, () => writeEnc(key, {
+    supports: clean,
+    origen,
+    updatedAt: new Date().toISOString(),
+  } satisfies ProfileSupportsMeta));
+}
+
+export async function importApoyosCodeToProfile(raw: string): Promise<
+  | { ok: true; decoded: DecodedApoyosCode; saved: boolean }
+  | { ok: false; reason: 'no_patient' | 'bad_format' | 'save_error' }
+> {
+  const prefix = await activeFollowPrefix();
+  if (!prefix) return { ok: false, reason: 'no_patient' };
+  const decoded = decodeApoyosCode(raw);
+  if (!decoded) return { ok: false, reason: 'bad_format' };
+  const ok = await saveProfileSupports(decoded.supports, decoded.origin ?? 'aula');
+  if (!ok) return { ok: false, reason: 'save_error' };
+  return { ok: true, decoded, saved: true };
+}
+
+export async function exportProfileSupportsCode(opts?: {
+  extraApoyos?: ApoyoFlag[];
+  origin?: ApoyosOrigin;
+}): Promise<
+  | { ok: true; code: string; id: string; qrOk: boolean; supports: PortableSupports }
+  | { ok: false; reason: 'no_patient' | 'empty_supports' }
+> {
+  const prefix = await activeFollowPrefix();
+  if (!prefix) return { ok: false, reason: 'no_patient' };
+  const saved = await loadProfileSupports();
+  const merged = new Set<ApoyoFlag>(saved.apoyos);
+  if (Array.isArray(opts?.extraApoyos)) {
+    for (const flag of opts.extraApoyos) merged.add(flag);
+  }
+  const combined = sanitizePortableSupports({
+    ...saved,
+    apoyos: [...merged],
+  });
+  if (!combined) {
+    return { ok: false, reason: 'empty_supports' };
+  }
+  const enc = encodeApoyosCode(combined, { origin: opts?.origin ?? 'familia', maxChars: MAX_QR_CHARS });
+  if (!enc.ok) return { ok: false, reason: 'empty_supports' };
+  return { ok: true, code: enc.code, id: enc.id, qrOk: enc.qrOk, supports: combined };
+}
+
+// ---- Retorno estructurado desde el aula (`VALERIA-AULA1:`) ------------------
+
+export interface AulaReturnRecord extends Omit<AulaReturnPayload, 'version'> {
+  id: string;
+  importedAt: string;
+}
+
+export async function loadAulaReturns(): Promise<AulaReturnRecord[]> {
+  const prefix = await activeFollowPrefix();
+  if (!prefix) return [];
+  const arr = await readEnc<AulaReturnRecord[]>(k(STORAGE_KEYS.aulaRetorno, prefix), []);
+  return Array.isArray(arr) ? arr : [];
+}
+
+export async function loadLatestAulaReturn(): Promise<AulaReturnRecord | null> {
+  const list = await loadAulaReturns();
+  return list.length ? list[list.length - 1] : null;
+}
+
+export async function importAulaReturnCode(raw: string): Promise<
+  | { ok: true; record: AulaReturnRecord; duplicate: boolean }
+  | { ok: false; reason: 'no_patient' | 'bad_format' | 'save_error' }
+> {
+  const prefix = await activeFollowPrefix();
+  if (!prefix) return { ok: false, reason: 'no_patient' };
+  const decoded = decodeAulaReturnCode(raw);
+  if (!decoded) return { ok: false, reason: 'bad_format' };
+
+  const key = k(STORAGE_KEYS.aulaRetorno, prefix);
+  let duplicate = false;
+  let resultRecord: AulaReturnRecord | null = null;
+  const ok = await withLock(key, async () => {
+    const list = await readEnc<AulaReturnRecord[]>(key, []);
+    const existing = list.find((r) => r.id === decoded.id);
+    if (existing) {
+      duplicate = true;
+      resultRecord = existing;
+      return true;
+    }
+    const { version: _ver, ...rest } = decoded;
+    const rec: AulaReturnRecord = {
+      ...rest,
+      importedAt: new Date().toISOString(),
+    };
+    resultRecord = rec;
+    const next = [...list, rec].slice(-24);
+    return writeEnc(key, next);
+  });
+  if (!ok || !resultRecord) return { ok: false, reason: 'save_error' };
+  return { ok: true, record: resultRecord, duplicate };
 }
 
 export const plannedAreas = (p: FrequencyPlan): FollowArea[] =>
@@ -1091,16 +1261,28 @@ const ymdLocal = (d: Date) =>
  * nota opcional y las notas del profesional que la familia tiene. Va firmado
  * con la clave de la familia y cifrado con la `linkKey` del vínculo.
  */
-export async function exportFamilyReportCode(note?: string, now = new Date()): Promise<{
+export async function exportFamilyReportCode(
+  note?: string,
+  now = new Date(),
+  opts?: { includeAula?: boolean },
+): Promise<{
   ok: boolean;
   code?: string;
   url?: string;
   qrOk?: boolean;
+  aulaIncluded?: boolean;
+  aulaOmittedForSize?: boolean;
   reason?: 'no_patient' | 'no_link' | 'no_plan';
 }> {
   const pid = await activePid();
   if (!pid) return { ok: false, reason: 'no_patient' };
-  const [plan, events, notes, meta] = await Promise.all([loadPlan(), loadStimulation(), loadNotes(), loadPaseMeta()]);
+  const [plan, events, notes, meta, latestAula] = await Promise.all([
+    loadPlan(),
+    loadStimulation(),
+    loadNotes(),
+    loadPaseMeta(),
+    opts?.includeAula ? loadLatestAulaReturn() : Promise.resolve(null),
+  ]);
   const planned = plannedAreas(plan);
   if (!planned.length) return { ok: false, reason: 'no_plan' };
 
@@ -1168,7 +1350,23 @@ export async function exportFamilyReportCode(note?: string, now = new Date()): P
     }
   }
 
-  const { code } = buildInforme({
+  const aulaForInforme = latestAula
+    ? {
+        cutoff: latestAula.cutoff,
+        period: latestAula.period,
+        sesiones: latestAula.sesiones,
+        actividades: latestAula.actividades,
+        logrado: latestAula.logrado,
+        conAyuda: latestAula.conAyuda,
+        noLogrado: latestAula.noLogrado,
+        ayuda: latestAula.ayuda,
+        tendencia: latestAula.tendencia,
+        apoyosMask: latestAula.apoyosMask,
+        ...(latestAula.entorno ? { entorno: latestAula.entorno } : {}),
+      }
+    : undefined;
+
+  const { code, aulaOmitted } = buildInforme({
     pidHash: linkInfo.pidHash,
     linkKey: linkInfo.linkKey,
     skB64: fam.skB64,
@@ -1179,10 +1377,17 @@ export async function exportFamilyReportCode(note?: string, now = new Date()): P
     read,
     ...(topList.length ? { top: topList } : {}),
     ...(lingSummary ? { ling: lingSummary } : {}),
+    ...(aulaForInforme ? { aula: aulaForInforme } : {}),
     maxChars: MAX_QR_CHARS,
     at: now.toISOString(),
   });
-  return { ok: true, code, url: `${NOTE_URL_PREFIX}${encodeURIComponent(code)}`, qrOk: code.length <= MAX_QR_CHARS };
+  return {
+    ok: true,
+    code,
+    url: `${NOTE_URL_PREFIX}${encodeURIComponent(code)}`,
+    qrOk: code.length <= MAX_QR_CHARS,
+    ...(aulaForInforme ? { aulaIncluded: !aulaOmitted, aulaOmittedForSize: Boolean(aulaOmitted) } : {}),
+  };
 }
 
 export interface ThisWeek {
@@ -1360,6 +1565,7 @@ export async function importNoteCodeDetailed(raw: string, opts?: { acceptNewSign
 
     const metaKey = k(STORAGE_KEYS.paseSeguimiento, prefix);
     const prev = await readEnc<PaseMeta | null>(metaKey, null);
+    const hasApoyos = Boolean(inner.apoyos && hasPortableSupports(inner.apoyos));
     const result = {
       ok: true as const,
       kind: 'pase' as const,
@@ -1368,29 +1574,96 @@ export async function importNoteCodeDetailed(raw: string, opts?: { acceptNewSign
       centre: inner.centre,
       review: inner.review,
       areas: areaCount,
+      ...(hasApoyos ? { hasApoyos: true } : {}),
     };
     const planKey = k(STORAGE_KEYS.pautaFrecuencia, prefix);
     const current = await readEnc<FrequencyPlan>(planKey, {});
     // Mismo pase otra vez, o uno de este profesional anterior al suyo ya aplicado: no pisa nada.
-    const lastByThisPro = Math.max(0, ...FOLLOW_AREAS.map((a) => (current[a]?.by === inner.name ? Date.parse(current[a]!.at) || 0 : 0)));
+    const lastByThisPro = Math.max(0, ...FOLLOW_AREAS.flatMap((a) => {
+      const item = current[a];
+      if (!item) return [];
+      const times: number[] = [];
+      if (item.by === inner.name) times.push(Date.parse(item.at) || 0);
+      if (item.byScope) {
+        for (const sc of Object.values(item.byScope)) {
+          if (sc && sc.by === inner.name) times.push(Date.parse(sc.at) || 0);
+        }
+      }
+      return times;
+    }));
     if ((prev && prev.i === inner.id) || lastByThisPro > Date.parse(inner.at)) {
       return { ...result, duplicate: true };
     }
 
-    // Varios profesionales con el mismo niño (logopeda y docente): cada pase sustituye
-    // solo los módulos de quien lo firma; los de los demás se conservan.
+    // Varios profesionales con el mismo niño (logopeda en Casa y docente en Aula):
+    // cada pase sustituye solo las entradas de quien lo firma; distintos contextos
+    // (`C` vs `A` vs `CA`) conviven en `byScope` sin pisarse mutuamente sus áreas.
+    const scopeKeys: AmbitoPractica[] = ['C', 'A', 'CA'];
     const nextPlan: FrequencyPlan = {};
     for (const a of FOLLOW_AREAS) {
       const old = current[a];
-      if (old && old.by !== inner.name) nextPlan[a] = old;
+      const merged: Partial<Record<AmbitoPractica, FrequencyPlanScopeEntry>> = {};
+      if (old) {
+        if (old.byScope) {
+          for (const sk of scopeKeys) {
+            const existing = old.byScope[sk];
+            if (existing && existing.by !== inner.name) {
+              merged[sk] = existing;
+            }
+          }
+        } else if (old.perWeek > 0 && old.by !== inner.name) {
+          const oldScope: AmbitoPractica = old.ambito ?? 'CA';
+          merged[oldScope] = {
+            perWeek: old.perWeek,
+            by: old.by,
+            role: old.role,
+            at: old.at,
+            ambito: oldScope,
+          };
+        }
+      }
       const v = inner.counts[a];
-      if (v) nextPlan[a] = { perWeek: v, by: inner.name, role, at: inner.at };
+      if (v) {
+        const scope: AmbitoPractica = inner.ambitos?.[a] ?? 'CA';
+        merged[scope] = { perWeek: v, by: inner.name, role, at: inner.at, ambito: scope };
+      }
+      const entries = scopeKeys
+        .map((sk) => merged[sk])
+        .filter((x): x is FrequencyPlanScopeEntry => Boolean(x && x.perWeek > 0));
+      if (entries.length === 1) {
+        const e = entries[0];
+        nextPlan[a] = {
+          perWeek: e.perWeek,
+          by: e.by,
+          role: e.role,
+          at: e.at,
+          ambito: e.ambito,
+          byScope: merged,
+        };
+      } else if (entries.length > 1) {
+        const totalPerWeek = Math.min(14, entries.reduce((sum, e) => sum + e.perWeek, 0));
+        const primary = merged.C ?? merged.CA ?? entries[entries.length - 1];
+        const combinedAmbito: AmbitoPractica = (merged.CA || (merged.C && merged.A)) ? 'CA' : primary.ambito;
+        nextPlan[a] = {
+          perWeek: totalPerWeek,
+          by: primary.by,
+          role: primary.role,
+          at: primary.at,
+          ambito: combinedAmbito,
+          byScope: merged,
+        };
+      }
     }
     const savedPlan = await withLock(planKey, () => writeEnc(planKey, nextPlan));
     if (!savedPlan) return { ok: false, reason: 'save_error' };
 
     const meta: PaseMeta = { i: inner.id, r: inner.review, n: inner.note, t: inner.at, by: inner.name, role, centre: inner.centre };
     const savedMeta = await withLock(metaKey, () => writeEnc(metaKey, meta));
+
+    let savedApoyos = true;
+    if (inner.apoyos && hasPortableSupports(inner.apoyos)) {
+      savedApoyos = await saveProfileSupports(inner.apoyos, 'profesional');
+    }
 
     let savedNote = true;
     if (inner.note) {
@@ -1414,7 +1687,7 @@ export async function importNoteCodeDetailed(raw: string, opts?: { acceptNewSign
         return writeEnc(notesKey, list.slice(-200));
       });
     }
-    if (!savedMeta || !savedNote) return { ok: false, reason: 'save_error' };
+    if (!savedMeta || !savedNote || !savedApoyos) return { ok: false, reason: 'save_error' };
     planChangeListener?.();
     return result;
   }
@@ -1619,6 +1892,10 @@ export interface PatientExportBundle {
   linksPublic: PatientLink[];
   /** Último pase de consulta aceptado (revisión y nota). Ausente en copias anteriores. */
   pase?: PaseMeta | null;
+  /** Apoyos portables asociados al perfil. Ausente en copias anteriores. */
+  apoyosPerfil?: ProfileSupportsMeta | null;
+  /** Resúmenes agregados compartidos desde el aula. Ausente en copias anteriores. */
+  aulaReturns?: AulaReturnRecord[];
 }
 
 export async function exportPatientBundle(passphrase: string): Promise<{
@@ -1632,7 +1909,7 @@ export async function exportPatientBundle(passphrase: string): Promise<{
   if (passphrase.trim().length < 6) return { ok: false, reason: 'short_passphrase' };
 
   try {
-    const [historial, ling, plan, stimulation, notes, consent, linksPublic, pase] = await Promise.all([
+    const [historial, ling, plan, stimulation, notes, consent, linksPublic, pase, apoyosPerfil, aulaReturns] = await Promise.all([
       readSessionHistory(),
       readLingHistory(),
       loadPlan(),
@@ -1641,6 +1918,8 @@ export async function exportPatientBundle(passphrase: string): Promise<{
       loadConsent(),
       listLinks(),
       loadPaseMeta(),
+      loadProfileSupportsMeta(),
+      loadAulaReturns(),
     ]);
 
     const bundle: PatientExportBundle = {
@@ -1655,6 +1934,8 @@ export async function exportPatientBundle(passphrase: string): Promise<{
       consent,
       linksPublic,
       pase,
+      ...(apoyosPerfil ? { apoyosPerfil } : {}),
+      ...(aulaReturns.length ? { aulaReturns } : {}),
     };
     const sealed = await sealWithPassphrase(bundle, passphrase);
     const safeName = (patient.nombre || patient.nhc || 'perfil')
@@ -1682,6 +1963,9 @@ export async function importPatientBundle(raw: string, passphrase: string): Prom
     ...bundle.patient,
     pid: bundle.patient.pid && bundle.patient.pid.length >= 16 ? bundle.patient.pid : randomHex(16),
   };
+  if (incoming.lenguaAula && !isLocale(incoming.lenguaAula)) {
+    delete incoming.lenguaAula;
+  }
   const prefix = followKeyPrefixForPid(incoming.pid!);
 
   try {
@@ -1700,6 +1984,19 @@ export async function importPatientBundle(raw: string, passphrase: string): Prom
       bundle.consent ?? { granted: false, at: '', log: [] },
     );
     if (bundle.pase) await writeEnc(k(STORAGE_KEYS.paseSeguimiento, prefix), bundle.pase);
+    if (bundle.apoyosPerfil?.supports) {
+      const cleanSup = sanitizePortableSupports(bundle.apoyosPerfil.supports);
+      if (cleanSup) {
+        await writeEnc(k(STORAGE_KEYS.apoyosPerfil, prefix), {
+          supports: cleanSup,
+          ...(bundle.apoyosPerfil.origen ? { origen: bundle.apoyosPerfil.origen } : {}),
+          updatedAt: String(bundle.apoyosPerfil.updatedAt || new Date().toISOString()),
+        } satisfies ProfileSupportsMeta);
+      }
+    }
+    if (Array.isArray(bundle.aulaReturns) && bundle.aulaReturns.length) {
+      await writeEnc(k(STORAGE_KEYS.aulaRetorno, prefix), bundle.aulaReturns.slice(-24));
+    }
     const okHist = await writeEncryptedJSON(
       STORAGE_KEYS.historial,
       Array.isArray(bundle.historial) ? bundle.historial : [],

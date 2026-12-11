@@ -14,7 +14,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { ArrowDown, ArrowUp, CalendarDays, Check, Copy, FileDown, Play, Plus, Search, Trash2, X } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, CalendarDays, Check, Copy, FileDown, Play, Plus, QrCode, Search, Trash2, X } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
@@ -24,12 +24,14 @@ import { BlockIcon } from '../ValeriaBlockIcons';
 import { Button } from '../components/ui/button';
 import { Text as UiText } from '../components/ui/text';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../components/ui/dialog';
+import { ValeriaQrScanModal } from '../ValeriaQrScanModal';
 import { useT } from '../i18n';
 import { getUiLang } from '../valeriaUiLang';
+import type { PortableSupports } from '../valeriaApoyosCodec';
 import type { Actividad, Alumno, DiaSemana, ModoSesion, Rutina } from './aulaTypes';
 import { buildAulaCatalog, filtrarPorApoyos, type ActividadAula, type AulaArea } from './aulaCatalog';
 import { AULA_TEMPLATES, buildTemplateSteps, importPaseCodeToAulaSteps, type AulaTemplateId } from './aulaTemplates';
-import { eliminarRutina, guardarRutina, newPid, readAlumnos, readRutinas } from './aulaStore';
+import { aplicarApoyosAlumno, eliminarRutina, guardarRutina, newPid, readAlumnos, readRutinas } from './aulaStore';
 import { ActIcon, Avatar, Chip, SectionTitle } from './aulaUi';
 
 const MIN_PASOS = 3;
@@ -66,8 +68,11 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
   const [guardada, setGuardada] = useState(false);
   const [borrar, setBorrar] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
   const [importCode, setImportCode] = useState('');
   const [importErr, setImportErr] = useState('');
+  const [pendingApoyos, setPendingApoyos] = useState<PortableSupports | null>(null);
+  const [apoyosTargetPid, setApoyosTargetPid] = useState('');
 
   const [busca, setBusca] = useState('');
   const [area, setArea] = useState<AulaArea | 'todas'>('todas');
@@ -187,9 +192,9 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
     if (!titulo.trim()) setTitulo(a.templateTitles[tplId]);
   };
 
-  const importarCodigoLogopeda = async () => {
+  const procesarCodigoImportado = async (raw: string) => {
     setImportErr('');
-    const res = await importPaseCodeToAulaSteps(importCode, catalogo, sinRuido.length > 0);
+    const res = await importPaseCodeToAulaSteps(raw, catalogo, sinRuido.length > 0);
     if (!res.ok) {
       setImportErr(
         res.reason === 'no_link' ? a.importPlanErrNoLink
@@ -200,10 +205,28 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
       return;
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setPasos(res.pasos);
+    if (res.pasos.length > 0) {
+      setPasos(res.pasos);
+      setAvisoAuto(a.importPlanOk(res.pasos.length));
+    }
     setImportOpen(false);
     setImportCode('');
-    setAvisoAuto(a.importPlanOk(res.pasos.length));
+    if (res.apoyos && alumnos.length > 0) {
+      const target = sel.length === 1 ? sel[0] : alumnos[0].pid;
+      setApoyosTargetPid(target);
+      setPendingApoyos(res.apoyos);
+    }
+  };
+
+  const confirmarAplicarApoyos = async () => {
+    if (!pendingApoyos || !apoyosTargetPid) { setPendingApoyos(null); return; }
+    const updated = await aplicarApoyosAlumno(apoyosTargetPid, pendingApoyos);
+    setPendingApoyos(null);
+    if (updated) {
+      await cargar();
+      if (!sel.includes(updated.pid)) setSel((prev) => [...prev, updated.pid]);
+      setAvisoAuto(a.apoyosApplied(updated.alias));
+    }
   };
 
   const anadir = (x: ActividadAula) => {
@@ -584,7 +607,9 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
         <DialogContent closeLabel={t.common.close}>
           <DialogHeader>
             <DialogTitle className="text-xl font-extrabold">{a.importPlanTitle}</DialogTitle>
-            <DialogDescription className="text-sm font-semibold leading-5">{a.importPlanBody}</DialogDescription>
+            <DialogDescription className="text-sm font-semibold leading-5">
+              {`${a.importPlanBody} ${a.planImportHintWithApoyos}`}
+            </DialogDescription>
           </DialogHeader>
           <TextInput
             value={importCode}
@@ -597,14 +622,70 @@ export const AulaPlanScreen: React.FC<{ navigation: any; route?: { params?: Para
             accessibilityLabel={a.importPlanTitle}
           />
           {!!importErr && <Text style={s.errTxt} role="alert">{importErr}</Text>}
-          <Button onPress={() => void importarCodigoLogopeda()} disabled={!importCode.trim()} accessibilityLabel={a.importPlanConfirm} className="h-12 rounded-2xl bg-[#00c4bd]">
+          <Button onPress={() => void procesarCodigoImportado(importCode)} disabled={!importCode.trim()} accessibilityLabel={a.importPlanConfirm} className="h-12 rounded-2xl bg-[#00c4bd]">
             <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.display }}>{a.importPlanConfirm}</UiText>
+          </Button>
+          <Button variant="outline" onPress={() => setScanOpen(true)} accessibilityLabel={a.planImportScanBtn} className="h-12 rounded-2xl border-[#00756f] bg-white">
+            <QrCode size={18} color="#005f5b" strokeWidth={2.4} />
+            <UiText className="text-base text-[#005f5b]" style={{ fontFamily: FONT.bodyBlack }}>{a.planImportScanBtn}</UiText>
           </Button>
           <Button variant="outline" onPress={() => setImportOpen(false)} accessibilityLabel={t.common.cancel} className="h-12 rounded-2xl bg-white">
             <UiText className="text-base text-[#1f2937]" style={{ fontFamily: FONT.bodyBlack }}>{t.common.cancel}</UiText>
           </Button>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!pendingApoyos} onOpenChange={(o) => { if (!o) setPendingApoyos(null); }}>
+        <DialogContent closeLabel={t.common.close}>
+          <DialogHeader>
+            <DialogTitle className="text-xl font-extrabold">
+              {a.apoyosConfirmTitle(alumnos.find((x) => x.pid === apoyosTargetPid)?.alias || a.alumnosLabel)}
+            </DialogTitle>
+            <DialogDescription className="text-sm font-semibold leading-5">{a.apoyosConfirmBody}</DialogDescription>
+          </DialogHeader>
+          {pendingApoyos && (
+            <>
+              <View style={s.wrap}>
+                {pendingApoyos.apoyos.map((ap) => (
+                  <Chip key={ap} role="button" label={a.apoyos[ap].label} on onPress={() => {}} />
+                ))}
+              </View>
+              {alumnos.length > 1 && (
+                <>
+                  <Text style={s.apoyoWho}>{a.apoyosChooseStudent}</Text>
+                  <View style={s.wrap}>
+                    {alumnos.map((al) => (
+                      <Chip
+                        key={al.pid}
+                        role="radio"
+                        label={al.alias}
+                        on={apoyosTargetPid === al.pid}
+                        onPress={() => setApoyosTargetPid(al.pid)}
+                      />
+                    ))}
+                  </View>
+                </>
+              )}
+              <Button onPress={() => void confirmarAplicarApoyos()} accessibilityLabel={a.apoyosConfirmApply} className="h-12 rounded-2xl bg-[#00c4bd]">
+                <UiText className="text-base text-[#0b1220]" style={{ fontFamily: FONT.display }}>{a.apoyosConfirmApply}</UiText>
+              </Button>
+              <Button variant="outline" onPress={() => setPendingApoyos(null)} accessibilityLabel={t.common.cancel} className="h-12 rounded-2xl bg-white">
+                <UiText className="text-base text-[#1f2937]" style={{ fontFamily: FONT.bodyBlack }}>{t.common.cancel}</UiText>
+              </Button>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <ValeriaQrScanModal
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        onScanned={(code) => {
+          setScanOpen(false);
+          setImportCode(code);
+          void procesarCodigoImportado(code);
+        }}
+      />
     </View>
   );
 };

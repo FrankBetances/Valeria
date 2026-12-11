@@ -11,7 +11,7 @@ import { ActivityIndicator, BackHandler, Pressable, ScrollView, StyleSheet, Text
 import Animated from 'react-native-reanimated';
 import { PressableScale } from 'pressto';
 import * as Haptics from 'expo-haptics';
-import { CalendarDays, ChartLine, GraduationCap, ListChecks, Pencil, Plus, Lock, Play, Users } from 'lucide-react-native';
+import { CalendarDays, ChartLine, GraduationCap, ListChecks, Pencil, Plus, Lock, Play, Sparkles, Users } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
@@ -241,7 +241,12 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
           onPress={() => navigation.navigate('AulaCedulas')}
         />
         <ListRow
-          index={4} iconNode={GraduationCap} accent="#b4400a" tint="#fff1e6"
+          index={4} iconNode={Sparkles} accent="#00756f" tint="#e6f9f8"
+          title={a.microHubTitle} subtitle={a.microHubSub}
+          onPress={() => navigation.navigate('AulaMicroRetos')}
+        />
+        <ListRow
+          index={5} iconNode={GraduationCap} accent="#b4400a" tint="#fff1e6"
           title={a.formacionTitle} subtitle={a.formacionSub}
           onPress={() => navigation.navigate('Academy', { dominio: 'aula' })}
         />
@@ -251,7 +256,7 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             un botón suelto debajo (Button en R46, Pressable después) quedaba tapado por «Formación».
             Como fila de la lista se mueve igual que las demás y no puede solaparse. */}
         <ListRow
-          index={5} iconNode={Lock} accent="#4b5563" tint="#eef1e0"
+          index={6} iconNode={Lock} accent="#4b5563" tint="#eef1e0"
           title={a.exitBtn}
           onPress={() => navigation.navigate('AulaPin', { para: 'salir' })}
         />

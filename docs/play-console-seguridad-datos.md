@@ -115,9 +115,11 @@ contradigan aunque una lo mencione y la otra no.
 ### 3.2 Información personal (nombre, correo, teléfono, ID de usuario) — **no recopilada**
 
 Nombre del menor, fecha de nacimiento, sexo, tutor y vínculo, correo y teléfono
-de contacto, patología, médico y logopeda: los introduce el adulto y se quedan en
-AsyncStorage. Ni se transmiten ni existe backend al que subirlos (apartado 2). No hay
-identificador de usuario porque no hay usuarios: no hay registro ni acceso.
+de contacto, patología, médico y logopeda, así como el campo informativo opcional
+`lenguaAula` (lengua de escolarización, guardado en el perfil cifrado local sin
+alterar la locución): los introduce el adulto y se quedan cifrados en
+AsyncStorage. Ni se transmiten ni existe backend al que subirlos (apartado 2).
+No hay identificador de usuario porque no hay usuarios: no hay registro ni acceso.
 
 ### 3.3 Información de salud — **no recopilada**
 
@@ -157,9 +159,11 @@ pantalla) no identifica el aparato y no sale de él.
 | --- | --- | --- |
 | **Notas** profesional ↔ familia (`VALERIA-NOTA2:`, acuses `VALERIA-LEIDO2:`, texto, fecha, autor, centro, firma Ed25519) | `@valeria_notas_seguimiento_<hash del pid>`, cifrado con XChaCha20-Poly1305 (`src/valeriaCrypto.ts`) y clave en `expo-secure-store` | No se envían a ningún sitio. El intercambio usa códigos QR (`expo-camera`), enlaces `valeria://` o compartir manual del usuario |
 | **Vínculos de paciente** (`VALERIA-VINCULO1:`, clave pública Ed25519 y `linkKey` aleatoria de 32 bytes) | `linkKey` y claves privadas en `expo-secure-store`; metadatos cifrados localmente | Local; solo se intercambian cara a cara por QR en consulta |
-| **Consentimiento** para compartir con otros centros y su historial | `@valeria_compartir_consentimiento_<hash del pid>`, cifrado v2 | Es un registro local; si la familia lo autoriza, decide si incluye o no las notas de familia |
+| **Consentimiento** para compartir con otros centros y su historial (incluye Hoja imprimible A4 de Transición y Apoyos) | `@valeria_compartir_consentimiento_<hash del pid>`, cifrado v2 | Es un registro local; si la familia lo autoriza, decide si incluye o no las notas de familia |
+| **Apoyos portables del perfil** y código `VALERIA-APOYOS1:` (bitmask de 7 apoyos, andamiaje, estrategia de calma y hasta 2 cédulas estándar) | `@valeria_apoyos_perfil_<hash del pid>`, cifrado v2 (se borra con el perfil) | El código `VALERIA-APOYOS1:` es compacto, sin PII (cero nombres, fechas ni datos clínicos) y usa checksum SHA-256 de 8 bytes (sin cifrado ni vínculo); solo se genera a petición del adulto |
+| **Retorno de aula** importado y código `VALERIA-AULA1:` (corte, periodo `4w`/`8w`, recuentos agregados, ayuda predominante, tendencia, bitmask y entorno) | `@valeria_aula_retorno_<hash del pid>`, cifrado v2 (se borra con el perfil) | Cero PII; comprobación de integridad por checksum SHA-256 de 8 bytes (no cifrado ni vinculado). Solo se guarda localmente tras confirmación explícita del adulto |
 | **Profesionales**: nombre, especialidad, centro, clave pública Ed25519 y hash PBKDF2-SHA256 con sal de su PIN | `@valeria_profesionales` cifrado v2 + clave privada en `expo-secure-store` | Local; no hay cuentas, ni PIN maestro, ni servidor |
-| **Copia cifrada `.valeria`**: paquete de perfil + historial + seguimiento sellado con frase | Compartido a mano por la familia con la hoja del sistema | `allowBackup: false` desactiva copias en la nube de Android; el traslado entre teléfonos solo ocurre a petición de la familia |
+| **Copia cifrada `.valeria`**: paquete de perfil (incluido `lenguaAula`) + apoyos + retornos de aula + historial + seguimiento sellado con frase | Compartido a mano por la familia con la hoja del sistema | `allowBackup: false` desactiva copias en la nube de Android; el traslado entre teléfonos solo ocurre a petición de la familia |
 
 La política (`site/privacidad.html` y `privacy.html`) y `site/eliminacion-de-datos.html` describen estos datos en §3, §5 y §8, junto con el uso de `expo-camera` para escanear QR locales y las dependencias locales de criptografía (`@noble/ciphers`, `@noble/curves`, `@noble/hashes`, `expo-secure-store`, `expo-crypto`, `expo-camera`).
 
@@ -189,17 +193,21 @@ Con consentimiento explícito y revocable del adulto, `src/valeriaCaregiverVoice
   La primera vez que el revisor abre «Modo Profesional», la app le pide crear un
   profesional y elegir su propio PIN personal de 4 dígitos (con PBKDF2-SHA256 y bloqueo
   progresivo tras intentos fallidos). Ningún PIN fijo aparece en el repositorio.
-- **Modo Aula, Cédulas, Cartera y Práctica en casa (sin backend ni PII extra).** El Modo Aula
-  almacena de forma cifrada únicamente `alias`, avatar, lengua y apoyos pedagógicos en
-  claves locales aisladas del historial familiar (`check-aula.js`), junto con las cédulas
-  de anticipación propias (`@valeria_aula_cedulas`, cifrado v2). La Cartera del
-  Profesional almacena cifrados únicamente `alias` y `edad` (sin nombre legal, teléfono
-  ni correo del menor), plantillas de pauta (`@valeria_cartera_plantillas_v1`) y notas
-  privadas locales (`@valeria_cartera_notas_v1`, que se eliminan con «Quitar de la
-  cartera»), e intercambia pases e informes sin conexión mediante códigos QR firmados con
-  Ed25519 y cifrados con XChaCha20-Poly1305 (`check-cartera.js`). El registro de
-  micro-retos cotidianos en casa (`@valeria_micro_retos_v1`) se guarda igualmente cifrado
-  v2 sin datos personales, y las preferencias de accesibilidad sensorial/motriz
+- **Modo Aula, Cédulas, Micro-retos, Cartera y Práctica en casa (sin backend ni PII extra).** El Modo Aula
+  almacena de forma cifrada únicamente `alias`, avatar, lengua y los 7 apoyos pedagógicos
+  (incluidos `modo_calma` y `acceso_motor`) en claves locales aisladas del historial
+  familiar (`check-aula.js`), junto con sus cédulas de anticipación (`@valeria_aula_cedulas`,
+  cifrado v2) y el registro diario de los 12 micro-retos de aula (`@valeria_aula_micro_retos_v1`,
+  cifrado v2). La Cartera del Profesional almacena cifrados únicamente `alias` y `edad`
+  (sin nombre legal, teléfono ni correo del menor), plantillas de pauta
+  (`@valeria_cartera_plantillas_v1`) y notas privadas locales (`@valeria_cartera_notas_v1`,
+  que se eliminan con «Quitar de la cartera»), e intercambia pases e informes sin conexión
+  mediante códigos QR firmados con Ed25519 y cifrados con XChaCha20-Poly1305 (`check-cartera.js`).
+  Por su parte, `VALERIA-APOYOS1` y `VALERIA-AULA1` son códigos compactos sin PII con
+  checksum de integridad SHA-256 de 8 bytes. El registro de micro-retos cotidianos en
+  casa (`@valeria_micro_retos_v1`), los apoyos compartidos (`@valeria_apoyos_perfil_*`)
+  y los retornos de aula (`@valeria_aula_retorno_*`) se guardan igualmente cifrados v2
+  sin datos personales en reposo, y las preferencias de accesibilidad sensorial/motriz
   (`@valeria_calm_mode`, `@valeria_motor_access`) permanecen locales en el aparato.
 
 ---

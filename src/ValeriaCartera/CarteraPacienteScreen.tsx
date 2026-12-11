@@ -12,23 +12,32 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Reanimated from 'react-native-reanimated';
 import { BarChart } from 'react-native-gifted-charts';
-import { BookmarkPlus, FileText, Link2, Minus, Plus, QrCode, Share2, Trash2, X } from 'lucide-react-native';
+import { BookmarkPlus, ChevronDown, ChevronUp, FileText, Link2, Minus, Plus, QrCode, Share2, Trash2, X } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
 import { enterAt } from '../ui/motion';
 import { notify } from '../ui/notify';
 import { useT } from '../i18n';
+import { getUiLang, type UiLang } from '../valeriaUiLang';
 import { Button } from '../components/ui/button';
 import { Text as UiText } from '../components/ui/text';
 import { ValeriaQRCode } from '../ValeriaQRCode';
 import { FOLLOW_AREAS, FollowArea } from '../valeriaFollowUp';
 import { PASE_NOTE_MAX } from '../valeriaCarteraCodec';
 import {
-  ALIAS_MAX, BUILT_IN_PAUTA_TEMPLATES, BuiltInPautaTemplateId, CarteraEntry, CarteraNota, EDAD_MAX,
-  PautaTemplate, addConsultationNote, buildCarteraPatientReportHtml, createProLinkCode, deleteConsultationNote,
-  deleteCustomPautaTemplate, generatePase, getCarteraEntry, listConsultationNotes, listCustomPautaTemplates,
-  mergedWeeks, removeFromCartera, saveCustomPautaTemplate, savePauta, updatePatientIdentity,
+  ANDAMIAJE_ORDER, APOYOS_BITS, CALMA_IDS, STANDARD_CEDULA_IDS,
+  type AndamiajeTipo, type ApoyoFlag, type CalmaStrategyId, type StandardCedulaId,
+} from '../valeriaApoyosCodec';
+import { builtInCedulas } from '../ValeriaAula/aulaCedulas';
+import { SENSORY_TRIGGERS } from '../ValeriaSensory/sensoryCatalog';
+import {
+  ALIAS_MAX, AT_EDU_PAUTA_TEMPLATES, AmbitoPractica, AtEduPautaTemplate, BUILT_IN_PAUTA_TEMPLATES,
+  BuiltInPautaTemplateId, CarteraEntry, CarteraNota, EDAD_MAX, PautaTemplate, PortableSupports,
+  addConsultationNote, buildCarteraPatientReportHtml, createProLinkCode, deleteConsultationNote,
+  deleteCustomPautaTemplate, exportCarteraApoyosCode, generatePase, getCarteraEntry,
+  listConsultationNotes, listCustomPautaTemplates, mergedWeeks, removeFromCartera,
+  saveCustomPautaTemplate, savePauta, updatePatientIdentity,
 } from '../valeriaCartera';
 import { CHART_DONE, CHART_PLANNED, INK, Initial, TEAL, fmtIso, fmtShortYmd, fmtYmd, plusDays, ymdOf } from './carteraUi';
 
@@ -53,6 +62,10 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
   const [alias, setAlias] = useState('');
   const [edad, setEdad] = useState('');
   const [counts, setCounts] = useState<Partial<Record<FollowArea, number>>>({});
+  const [ambitos, setAmbitos] = useState<Partial<Record<FollowArea, AmbitoPractica>>>({});
+  const [supports, setSupports] = useState<PortableSupports>({ apoyos: [] });
+  const [supportsOpen, setSupportsOpen] = useState(false);
+  const [apoyosBox, setApoyosBox] = useState<CodeBox | null>(null);
   const [reviewDate, setReviewDate] = useState('');
   const [freeDate, setFreeDate] = useState(false);
   const [note, setNote] = useState('');
@@ -81,6 +94,8 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
       loadedDraft.current = true;
       setAlias(e.alias); setEdad(e.edad);
       setCounts(e.pauta?.c ?? {});
+      setAmbitos(e.pauta?.a ?? {});
+      setSupports(e.pauta?.p ?? { apoyos: [] });
       setReviewDate(e.pauta?.r ?? '');
       setNote(e.pauta?.n ?? '');
     }
@@ -95,11 +110,15 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
   useEffect(() => {
     if (!entry || !loadedDraft.current) return;
     const same = JSON.stringify(entry.pauta?.c ?? {}) === JSON.stringify(counts)
+      && JSON.stringify(entry.pauta?.a ?? {}) === JSON.stringify(ambitos)
+      && JSON.stringify(entry.pauta?.p ?? { apoyos: [] }) === JSON.stringify(supports)
       && (entry.pauta?.r ?? '') === reviewDate && (entry.pauta?.n ?? '') === note;
     if (same || (reviewDate && !validYmd(reviewDate))) return;
-    const h = setTimeout(() => { void savePauta(id, { c: counts, r: reviewDate, n: note }).then(() => load()); }, 700);
+    const h = setTimeout(() => {
+      void savePauta(id, { c: counts, a: ambitos, p: supports, r: reviewDate, n: note }).then(() => load());
+    }, 700);
     return () => clearTimeout(h);
-  }, [counts, reviewDate, note, entry, id, load]);
+  }, [counts, ambitos, supports, reviewDate, note, entry, id, load]);
 
   const say = (b: NonNullable<typeof msg>) => { setMsg(b); notify(b.text); };
 
@@ -118,6 +137,42 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
       return next;
     });
 
+  const setScope = (a: FollowArea, sc: AmbitoPractica) =>
+    setAmbitos((cur) => {
+      const next = { ...cur };
+      if (sc === 'CA') delete next[a];
+      else next[a] = sc;
+      return next;
+    });
+
+  const toggleApoyo = (flag: ApoyoFlag) =>
+    setSupports((cur) => {
+      const has = cur.apoyos.includes(flag);
+      const next = has ? cur.apoyos.filter((x) => x !== flag) : [...cur.apoyos, flag];
+      return { ...cur, apoyos: next };
+    });
+
+  const toggleAndamiaje = (kind: AndamiajeTipo) =>
+    setSupports((cur) => {
+      const list = cur.andamiajePrioritario ?? [];
+      const next = list.includes(kind)
+        ? list.filter((x) => x !== kind)
+        : [...list, kind].slice(-2);
+      return { ...cur, andamiajePrioritario: next.length ? next : undefined };
+    });
+
+  const selectCalma = (calmaId?: CalmaStrategyId) =>
+    setSupports((cur) => ({ ...cur, calmaId }));
+
+  const toggleCedula = (cedId: StandardCedulaId) =>
+    setSupports((cur) => {
+      const list = cur.cedulasIds ?? [];
+      const next = list.includes(cedId)
+        ? list.filter((x) => x !== cedId)
+        : [...list, cedId].slice(-2);
+      return { ...cur, cedulasIds: next.length ? next : undefined };
+    });
+
   const today = useMemo(() => new Date(), []);
   const quick = [
     { key: '1', label: c.review1, date: ymdOf(plusDays(today, 7)) },
@@ -132,7 +187,7 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
   const onGenerate = async () => {
     setMsg(null); setPaseBox(null);
     if (dateInvalid) { say({ kind: 'err', text: c.reviewInvalid }); return; }
-    const res = await generatePase(id, { c: counts, r: reviewDate, n: note });
+    const res = await generatePase(id, { c: counts, a: ambitos, p: supports, r: reviewDate, n: note });
     if (!res.ok || !res.code) {
       say({
         kind: 'err',
@@ -143,6 +198,18 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
     }
     setPaseBox({ code: res.code, url: res.url, qrOk: !!res.qrOk });
     await load();
+  };
+
+  const onShareApoyosOnly = () => {
+    setMsg(null);
+    const res = exportCarteraApoyosCode(supports);
+    if (!res.ok) {
+      setApoyosBox(null);
+      say({ kind: 'err', text: c.supportsShareEmpty });
+      return;
+    }
+    setApoyosBox({ code: res.code, url: res.url, qrOk: res.qrOk });
+    notify(c.supportsShareReady);
   };
 
   const onLink = async () => {
@@ -161,6 +228,16 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
     setCounts({ ...countsMap });
     if (!note.trim()) setNote(c.templateNotes[tplId]);
     notify(c.tplApplied(c.templateNames[tplId]));
+  };
+
+  const applyAtEduTpl = (tpl: AtEduPautaTemplate) => {
+    setCounts({ ...tpl.counts });
+    setAmbitos({ ...tpl.ambitos });
+    if (tpl.apoyos) {
+      setSupports({ ...tpl.apoyos });
+      setSupportsOpen(true);
+    }
+    notify(c.tplApplied(c.atEduTemplateNames[tpl.id]));
   };
 
   const applyCustomTpl = (tpl: PautaTemplate) => {
@@ -203,6 +280,11 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
       disclaimer: c.htmlDisclaimer,
       areaLabels: f.areas,
       weekShort: fmtShortYmd,
+      aulaLabels: {
+        title: c.homeVsAulaTitle,
+        summary: (au) => `${c.homeVsAulaAulaLabel(au.cutoff, au.period)} · ${c.homeVsAulaSessions(au.sesiones, au.actividades)} · ${c.homeVsAulaSplit(au.logrado, au.conAyuda, au.noLogrado)} · ${c.homeVsAulaHelpTrend(c.aulaHelps[au.ayuda], c.aulaTrends[au.tendencia])}`,
+        disclaimer: c.homeVsAulaDisclaimer,
+      },
     });
     await Share.share({ title: c.htmlTitle(entry.alias), message: html });
   };
@@ -249,6 +331,13 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
   const latestInf = entry?.informes[entry.informes.length - 1];
   const seenIds = new Set(entry?.informes.flatMap((i) => i.l) ?? []);
   const nPlanned = Object.keys(counts).length;
+  const uiLang: UiLang = getUiLang();
+  const cedulasLoc = useMemo(() => builtInCedulas(uiLang), [uiLang]);
+  const lastHomeWeek = sums[sums.length - 1];
+  const activeSupportsCount = supports.apoyos.length
+    + (supports.andamiajePrioritario?.length ?? 0)
+    + (supports.calmaId ? 1 : 0)
+    + (supports.cedulasIds?.length ?? 0);
 
   return (
     <View style={s.flex}>
@@ -279,7 +368,7 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
           <Text style={s.muted}>{c.identityNote}</Text>
         </Reanimated.View>
 
-        {/* 2 · Pauta, plantillas, revisión, nota y pase */}
+        {/* 2 · Pauta, plantillas, ámbitos, apoyos portables, revisión, nota y pase */}
         <Reanimated.View entering={enterAt(1)} style={s.card}>
           <Text style={s.cardTitle}>{c.planTitle}</Text>
           <Text style={s.muted}>{c.planSub}</Text>
@@ -304,23 +393,154 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
             ))}
           </ScrollView>
 
+          <Text style={s.fieldLbl}>{c.atEduTemplatesTitle}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.tplRow}>
+            {AT_EDU_PAUTA_TEMPLATES.map((tpl) => (
+              <Pressable key={tpl.id} onPress={() => applyAtEduTpl(tpl)} accessibilityRole="button" style={s.chip}>
+                <Text style={s.chipTxt}>{c.atEduTemplateNames[tpl.id]}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+
           {FOLLOW_AREAS.map((a) => {
             const v = counts[a] ?? 0;
+            const currentScope: AmbitoPractica = ambitos[a] ?? 'CA';
             return (
-              <View key={a} style={s.areaRow}>
-                <Text style={[s.areaName, v > 0 && s.areaNameOn]} numberOfLines={2}>{f.areas[a]}</Text>
-                <Pressable onPress={() => step(a, -1)} disabled={v === 0} accessibilityRole="button" accessibilityLabel={c.lessA11y(f.areas[a])}
-                  style={[s.stepBtn, v === 0 && s.off]}>
-                  <Minus size={20} color={INK} strokeWidth={3} />
-                </Pressable>
-                <Text style={[s.stepNum, v > 0 && s.stepNumOn]} accessibilityLiveRegion="polite">{v}</Text>
-                <Pressable onPress={() => step(a, 1)} disabled={v >= MAX_PER_WEEK} accessibilityRole="button" accessibilityLabel={c.moreA11y(f.areas[a])}
-                  style={[s.stepBtn, v >= MAX_PER_WEEK && s.off]}>
-                  <Plus size={20} color={INK} strokeWidth={3} />
-                </Pressable>
+              <View key={a}>
+                <View style={s.areaRow}>
+                  <Text style={[s.areaName, v > 0 && s.areaNameOn]} numberOfLines={2}>{f.areas[a]}</Text>
+                  <Pressable onPress={() => step(a, -1)} disabled={v === 0} accessibilityRole="button" accessibilityLabel={c.lessA11y(f.areas[a])}
+                    style={[s.stepBtn, v === 0 && s.off]}>
+                    <Minus size={20} color={INK} strokeWidth={3} />
+                  </Pressable>
+                  <Text style={[s.stepNum, v > 0 && s.stepNumOn]} accessibilityLiveRegion="polite">{v}</Text>
+                  <Pressable onPress={() => step(a, 1)} disabled={v >= MAX_PER_WEEK} accessibilityRole="button" accessibilityLabel={c.moreA11y(f.areas[a])}
+                    style={[s.stepBtn, v >= MAX_PER_WEEK && s.off]}>
+                    <Plus size={20} color={INK} strokeWidth={3} />
+                  </Pressable>
+                </View>
+                {v > 0 && (
+                  <View style={s.scopeRow}>
+                    {(['C', 'A', 'CA'] as AmbitoPractica[]).map((sc) => {
+                      const on = currentScope === sc;
+                      return (
+                        <Pressable
+                          key={sc}
+                          onPress={() => setScope(a, sc)}
+                          accessibilityRole="radio"
+                          accessibilityState={{ selected: on }}
+                          accessibilityLabel={c.scopeA11y(f.areas[a], c.scopeLabels[sc])}
+                          style={[s.scopeChip, on && s.scopeChipOn]}
+                        >
+                          <Text style={[s.scopeTxt, on && s.scopeTxtOn]}>{c.scopeLabels[sc]}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                )}
               </View>
             );
           })}
+
+          <View style={s.rule} />
+          <Pressable
+            onPress={() => setSupportsOpen((prev) => !prev)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: supportsOpen }}
+            style={s.collapseHead}
+          >
+            <View style={s.collapseTxtCol}>
+              <Text style={s.cardTitle}>
+                {supportsOpen ? c.supportsToggleTitle : `${c.supportsToggleTitle}${activeSupportsCount > 0 ? ` (${activeSupportsCount})` : ''}`}
+              </Text>
+              <Text style={s.muted}>{c.supportsToggleSub}</Text>
+            </View>
+            {supportsOpen ? <ChevronUp size={20} color={TEAL} strokeWidth={2.5} /> : <ChevronDown size={20} color={TEAL} strokeWidth={2.5} />}
+          </Pressable>
+
+          {supportsOpen && (
+            <View style={s.supportsBox}>
+              <View style={s.chips}>
+                {APOYOS_BITS.map((flag) => {
+                  const on = supports.apoyos.includes(flag);
+                  return (
+                    <Pressable key={flag} onPress={() => toggleApoyo(flag)} accessibilityRole="checkbox"
+                      accessibilityState={{ checked: on }} style={[s.chip, on && s.chipOn]}>
+                      <Text style={[s.chipTxt, on && s.chipTxtOn]}>{t.aula.apoyos[flag].label}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <Text style={s.fieldLbl}>{c.supportsScaffoldingTitle}</Text>
+              <Text style={s.muted}>{c.supportsScaffoldingHint}</Text>
+              <View style={s.chips}>
+                {ANDAMIAJE_ORDER.map((kind) => {
+                  const idx = (supports.andamiajePrioritario ?? []).indexOf(kind);
+                  const on = idx >= 0;
+                  return (
+                    <Pressable key={kind} onPress={() => toggleAndamiaje(kind)} accessibilityRole="checkbox"
+                      accessibilityState={{ checked: on }} style={[s.chip, on && s.chipOn]}>
+                      <Text style={[s.chipTxt, on && s.chipTxtOn]}>
+                        {on ? `${idx + 1}. ${t.aula.ayudas[kind]}` : t.aula.ayudas[kind]}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <Text style={s.fieldLbl}>{c.supportsCalmaTitle}</Text>
+              <View style={s.chips}>
+                <Pressable onPress={() => selectCalma(undefined)} accessibilityRole="radio"
+                  accessibilityState={{ selected: !supports.calmaId }} style={[s.chip, !supports.calmaId && s.chipOn]}>
+                  <Text style={[s.chipTxt, !supports.calmaId && s.chipTxtOn]}>{c.supportsCalmaNone}</Text>
+                </Pressable>
+                {CALMA_IDS.map((cid) => {
+                  const on = supports.calmaId === cid;
+                  const tr = SENSORY_TRIGGERS[cid];
+                  const lbl = uiLang === 'en' ? tr.label['en-US'] : uiLang === 'ca' ? tr.label.ca : uiLang === 'gl' ? tr.label.gl : tr.label.es;
+                  return (
+                    <Pressable key={cid} onPress={() => selectCalma(on ? undefined : cid)} accessibilityRole="radio"
+                      accessibilityState={{ selected: on }} style={[s.chip, on && s.chipOn]}>
+                      <Text style={[s.chipTxt, on && s.chipTxtOn]}>{lbl}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <Text style={s.fieldLbl}>{c.supportsCedulasTitle}</Text>
+              <View style={s.chips}>
+                {STANDARD_CEDULA_IDS.map((cedId) => {
+                  const on = (supports.cedulasIds ?? []).includes(cedId);
+                  const cedTitle = cedulasLoc.find((x) => x.id === cedId)?.titulo ?? cedId;
+                  return (
+                    <Pressable key={cedId} onPress={() => toggleCedula(cedId)} accessibilityRole="checkbox"
+                      accessibilityState={{ checked: on }} style={[s.chip, on && s.chipOn]}>
+                      <Text style={[s.chipTxt, on && s.chipTxtOn]}>{cedTitle}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <Pressable onPress={onShareApoyosOnly} accessibilityRole="button" style={s.ghost}>
+                <QrCode size={18} color={TEAL} strokeWidth={2.4} />
+                <Text style={s.ghostTxt}>{c.supportsShareOnlyBtn}</Text>
+              </Pressable>
+
+              {apoyosBox && (
+                <View style={s.qrBox}>
+                  <Text style={s.fieldLbl}>{c.supportsShareTitle}</Text>
+                  {apoyosBox.qrOk && <View style={s.qrWrap}><ValeriaQRCode value={apoyosBox.code} size={210} /></View>}
+                  <Text style={s.qrCap}>{apoyosBox.qrOk ? c.supportsShareReady : c.supportsShareTooLong}</Text>
+                  <Pressable onPress={() => void Share.share({ title: c.supportsShareTitle, message: apoyosBox.code })}
+                    accessibilityRole="button" style={s.ghost}>
+                    <Share2 size={17} color={TEAL} strokeWidth={2.4} />
+                    <Text style={s.ghostTxt}>{c.shareBtn}</Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
+          )}
 
           <View style={s.rule} />
           <Text style={s.cardTitle}>{c.reviewTitle}</Text>
@@ -403,7 +623,7 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
           )}
         </Reanimated.View>
 
-        {/* 3 · Hecho frente a recomendado + Informe HTML */}
+        {/* 3 · Hecho frente a recomendado + Comparativa Casa vs Aula + Informe HTML */}
         <Reanimated.View entering={enterAt(2)} style={s.card}>
           <Text style={s.cardTitle}>{c.chartTitle}</Text>
           <Text style={s.muted}>{c.chartSub}</Text>
@@ -438,6 +658,31 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
                   ))}
                 </View>
               )}
+            </View>
+          )}
+          {!!latestInf?.aula && (
+            <View style={s.hlBox}>
+              <Text style={s.fieldLbl}>{c.homeVsAulaTitle}</Text>
+              <Text style={s.muted}>
+                {`${c.homeVsAulaHomeLabel}: ${lastHomeWeek ? c.doneOf(lastHomeWeek.done, lastHomeWeek.planned) : c.homeVsAulaNoHome}`}
+              </Text>
+              <Text style={s.fieldLbl}>{c.homeVsAulaAulaLabel(latestInf.aula.cutoff, latestInf.aula.period)}</Text>
+              <Text style={s.muted}>{c.homeVsAulaSessions(latestInf.aula.sesiones, latestInf.aula.actividades)}</Text>
+              <Text style={s.muted}>{c.homeVsAulaSplit(latestInf.aula.logrado, latestInf.aula.conAyuda, latestInf.aula.noLogrado)}</Text>
+              <Text style={s.muted}>
+                {c.homeVsAulaHelpTrend(c.aulaHelps[latestInf.aula.ayuda], c.aulaTrends[latestInf.aula.tendencia])}
+                {latestInf.aula.entorno ? ` · ${c.aulaEnvs[latestInf.aula.entorno]}` : ''}
+              </Text>
+              {latestInf.aula.apoyosMask > 0 && (
+                <View style={s.chips}>
+                  {APOYOS_BITS.filter((_, idx) => (latestInf.aula!.apoyosMask & (1 << idx)) !== 0).map((ap) => (
+                    <View key={ap} style={s.hlChip}>
+                      <Text style={s.chipTxtOn}>{t.aula.apoyos[ap].label}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+              <Text style={s.disclaimerMini}>{c.homeVsAulaDisclaimer}</Text>
             </View>
           )}
           {!!entry && (
@@ -574,6 +819,14 @@ const s = StyleSheet.create({
   stepNum: { minWidth: 30, textAlign: 'center', fontFamily: FONT.display, fontSize: 22, color: '#6b7280' },
   stepNumOn: { color: TEAL },
   off: { opacity: 0.4 },
+  scopeRow: { flexDirection: 'row', gap: 6, marginBottom: 8 },
+  scopeChip: { minHeight: 34, borderRadius: 16, borderWidth: 1, borderColor: '#cfd8d6', backgroundColor: '#fff', paddingHorizontal: 11, alignItems: 'center', justifyContent: 'center' },
+  scopeChipOn: { borderColor: TEAL, backgroundColor: '#e6f9f8' },
+  scopeTxt: { fontFamily: FONT.bodyBold, fontSize: 12.5, color: V.color.textSecondary },
+  scopeTxtOn: { fontFamily: FONT.bodyBlack, color: '#005f5b' },
+  collapseHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  collapseTxtCol: { flexShrink: 1, flexGrow: 1, gap: 2 },
+  supportsBox: { gap: 10, paddingTop: 4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 44, borderRadius: 22, borderWidth: 1.5, borderColor: '#cfd8d6', backgroundColor: '#fff', paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
   chipOn: { borderColor: TEAL, backgroundColor: '#e6f9f8' },
@@ -617,6 +870,7 @@ const s = StyleSheet.create({
   tplSaveBox: { gap: 8, padding: 12, borderRadius: 16, backgroundColor: '#f6f9f8', borderWidth: 1, borderColor: '#dbe4e2' },
   hlBox: { gap: 6, padding: 12, borderRadius: 14, backgroundColor: '#f6f9f8', borderWidth: 1, borderColor: '#dbe4e2' },
   hlChip: { borderRadius: 16, borderWidth: 1, borderColor: '#9ed9d5', backgroundColor: '#e6f9f8', paddingHorizontal: 10, paddingVertical: 5 },
+  disclaimerMini: { fontFamily: FONT.bodyBold, fontSize: 12.5, lineHeight: 17, color: '#7c2d12', backgroundColor: '#fff7ed', borderRadius: 8, padding: 8, marginTop: 4 },
   proNoteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#f6f9f8', borderRadius: 14, borderWidth: 1, borderColor: '#dbe4e2', padding: 12 },
   proNoteBody: { flex: 1, minWidth: 0, gap: 4 },
 });

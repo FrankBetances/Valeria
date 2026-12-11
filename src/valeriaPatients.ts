@@ -16,6 +16,7 @@ import {
   readEncryptedJSON,
   writeEncryptedJSON,
   decryptJSON,
+  deleteSecureItem,
   randomHex,
   sha256Hex,
   hkdfSha256,
@@ -37,6 +38,8 @@ export interface PatientRecord {
   medico?: string;
   logopeda?: string;
   lingua?: string;
+  /** Lengua de escolarización / aula (opcional, distinto de lingua en casa). No modifica locución. */
+  lenguaAula?: Locale;
   seseo?: boolean;
   /** Modo aula: perfil temporal de un alumno durante su turno (P4.3). Las familias nunca lo llevan. */
   kind?: 'alumno';
@@ -48,6 +51,9 @@ const FOLLOW_KEY_BASES = [
   STORAGE_KEYS.estimulacion,
   STORAGE_KEYS.notasSeguimiento,
   STORAGE_KEYS.compartirConsentimiento,
+  STORAGE_KEYS.paseSeguimiento,
+  STORAGE_KEYS.apoyosPerfil,
+  STORAGE_KEYS.aulaRetorno,
 ] as const;
 
 export function followKeyPrefixForPid(pid: string): string {
@@ -279,6 +285,78 @@ export async function upsertFamilyPatient(record: PatientRecord): Promise<boolea
       ? list.map((p, i) => (i === idx ? ensured.record : p))
       : [...list, ensured.record];
     return savePatientsList(next);
+  });
+}
+
+/**
+ * Actualiza únicamente `lenguaAula` del perfil familiar activo (migración perezosa:
+ * perfiles antiguos sin el campo quedan en `undefined`). No modifica el idioma de
+ * locución (`setLocale`).
+ */
+export async function updateActivePatientSchoolLanguage(lenguaAula?: Locale): Promise<boolean> {
+  const active = await readActivePatient();
+  if (!active || active.kind === 'alumno') return false;
+  const next: PatientRecord = { ...active };
+  if (lenguaAula && isLocale(lenguaAula)) {
+    next.lenguaAula = lenguaAula;
+  } else {
+    delete next.lenguaAula;
+  }
+  const saved = await saveActivePatient(next);
+  if (!saved.ok) return false;
+  return upsertFamilyPatient(saved.record);
+}
+
+/**
+ * Elimina un perfil familiar y TODOS sus datos locales asociados en este aparato:
+ * lista de pacientes, ficha activa si coincide, seguimiento (pauta, sesiones,
+ * notas, consentimiento, pase, `apoyosPerfil`, `aulaRetorno`, vínculos y RA),
+ * historial/Ling etiquetados con su `pid` y la clave `linkKey` en SecureStore.
+ */
+export async function deleteFamilyPatient(pid: string): Promise<boolean> {
+  if (!pid || typeof pid !== 'string') return false;
+  return withPatientLock(STORAGE_KEYS.pacientes, async () => {
+    const list = await readPatientsList();
+    const nextList = list.filter((p) => p.pid !== pid);
+    const active = await readEncryptedJSON<PatientRecord>(STORAGE_KEYS.registro);
+    const wasActive = active && typeof active === 'object' && active.pid === pid;
+
+    const okList = nextList.length !== list.length ? await savePatientsList(nextList) : true;
+    if (wasActive) {
+      try { await AsyncStorage.removeItem(STORAGE_KEYS.registro); } catch (e) { /* noop */ }
+    }
+
+    const prevBox = await readEncryptedJSON<PreviousProfileBox>(STORAGE_KEYS.aulaPerfilPrevio);
+    if (prevBox?.prev?.pid === pid) {
+      await writeEncryptedJSON(STORAGE_KEYS.aulaPerfilPrevio, { ...prevBox, prev: null });
+    }
+
+    if (pid.length >= 16) {
+      const prefix = followKeyPrefixForPid(pid);
+      const keysToRemove = [
+        ...FOLLOW_KEY_BASES.map((base) => `${base}_${prefix}`),
+        `@valeria_patient_links_${prefix}`,
+        `${STORAGE_KEYS.arConsentimiento}_${arKeyForPid(pid)}`,
+      ];
+      for (const storageKey of keysToRemove) {
+        try { await AsyncStorage.removeItem(storageKey); } catch (e) { /* noop */ }
+      }
+      try { await deleteSecureItem(`valeria_link_key_${pidHashForLink(pid)}`); } catch (e) { /* noop */ }
+    }
+
+    const hist = await readSessionHistory<{ pid?: string }>();
+    const keptHist = hist.filter((entry) => !(entry && entry.pid === pid));
+    if (keptHist.length !== hist.length) {
+      await writeEncryptedJSON(STORAGE_KEYS.historial, keptHist);
+    }
+
+    const ling = await readLingHistory<{ pid?: string }>();
+    const keptLing = ling.filter((entry) => !(entry && entry.pid === pid));
+    if (keptLing.length !== ling.length) {
+      await writeEncryptedJSON(STORAGE_KEYS.ling, keptLing);
+    }
+
+    return okList;
   });
 }
 
