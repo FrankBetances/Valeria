@@ -149,6 +149,19 @@ const checks = [
     const exit = hub.slice(hub.indexOf('{/* 4 · Salida'), hub.indexOf('</ScrollView>'));
     return /\{cargado && \(<>/.test(hub) && /<ListRow[\s\S]*a\.exitBtn/.test(exit) && !/<(Button|Pressable)/.test(exit);
   }],
+  // La app no tiene número de historia clínica en ningún sitio: la ficha dejó de pedirlo el 29/11 y
+  // la hoja de transición al colegio volvió a usarlo de respaldo del nombre (R56). Solo queda la
+  // constante que permite leerlo una vez de un perfil antiguo para borrarlo.
+  ['R56 Sin número de historia clínica en ningún sitio (pantallas, textos, hojas, copias)', () => {
+    const fs = require('fs'); const path = require('path');
+    const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []);
+    const allowed = "const LEGACY_RECORD_FIELD = 'nhc';";
+    const hits = walk('src').flatMap((f) => fs.readFileSync(f, 'utf8').split('\n')
+      .filter((l) => /\bnhc\b|recordNumber/i.test(l) && l.trim() !== allowed).map((l) => `${f}: ${l.trim()}`));
+    if (hits.length) console.error(hits.join('\n'));
+    return hits.length === 0 && /stripRetiredPatientFields/.test(read('src/valeriaPatients.ts'));
+  }],
 ];
 let bad = 0;
 for (const [name, fn] of checks) {

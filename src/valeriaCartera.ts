@@ -2,7 +2,7 @@
 // Valeria+ · Cartera del profesional (1/12/2026)
 //
 // Un aparato, pacientes sin límite. De cada paciente la cartera guarda SOLO
-// alias y edad (decisión de Frank): ni fecha de nacimiento, ni NHC, ni
+// alias y edad (decisión de Frank): ni fecha de nacimiento, ni número de historia clínica, ni
 // contacto, ni diagnóstico. Lo demás es del vínculo (clave compartida y clave
 // pública de la familia), de la pauta que el profesional fija y de los
 // informes que la familia le devuelve.

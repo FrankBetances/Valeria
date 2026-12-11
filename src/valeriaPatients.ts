@@ -4,7 +4,7 @@
 // · Cada paciente tiene un identificador aleatorio `pid` de 128 bits (32 hex)
 //   creado una sola vez y guardado dentro de su ficha cifrada (v2: AEAD).
 // · Las claves de seguimiento y de RA salen del `pid` (`valeria-follow:<pid>`
-//   y `valeria-ar:<pid>`), NUNCA del NHC ni del nombre ni de `'anon'`.
+//   y `valeria-ar:<pid>`), NUNCA de datos de la ficha ni de `'anon'`.
 // · Al leer una ficha antigua sin `pid` (o en JSON en claro / v1:), se le
 //   asigna un `pid`, se cifra la ficha en `v2:` y se migran una sola vez sus
 //   datos de seguimiento y consentimiento de RA desde la semilla anterior.
@@ -28,7 +28,6 @@ export interface PatientRecord {
   pid?: string;
   nombre?: string;
   fecha?: string;
-  nhc?: string;
   genero?: string;
   tutor?: string;
   vinculo?: string;
@@ -73,8 +72,26 @@ export function pidHashForLink(pid: string): string {
   return bytesToB64Url(bytes);
 }
 
-async function migrateLegacyPerPatientData(ficha: PatientRecord, newPid: string): Promise<void> {
-  const legacySeed = String(ficha.nhc || ficha.nombre || '').trim();
+// La ficha no pide número de historia clínica desde el 29/11/2026 y la app no lo
+// guarda en ningún sitio. Los perfiles antiguos que aún lo traigan lo pierden al
+// leerse: solo sirve de semilla para mover sus claves antiguas y no se muestra,
+// no se exporta ni se vuelve a escribir.
+const LEGACY_RECORD_FIELD = 'nhc';
+
+/** Quita del registro cualquier campo retirado (hoy, el número de historia clínica). */
+export function stripRetiredPatientFields<T extends object>(ficha: T): { record: T; legacySeed: string; stripped: boolean } {
+  const raw = ficha as T & Record<string, unknown>;
+  if (!(LEGACY_RECORD_FIELD in raw)) return { record: ficha, legacySeed: '', stripped: false };
+  const { [LEGACY_RECORD_FIELD]: legacy, ...rest } = raw;
+  return {
+    record: rest as unknown as T,
+    legacySeed: typeof legacy === 'string' ? legacy.trim() : '',
+    stripped: true,
+  };
+}
+
+async function migrateLegacyPerPatientData(ficha: PatientRecord, newPid: string, legacyRecordSeed = ''): Promise<void> {
+  const legacySeed = String(legacyRecordSeed || ficha.nombre || '').trim();
   if (!legacySeed) return;
 
   const legacyFollowPrefix = sha256Hex(`valeria-follow:${legacySeed}`).slice(0, 16);
@@ -99,7 +116,7 @@ async function migrateLegacyPerPatientData(ficha: PatientRecord, newPid: string)
     } catch (e) { /* noop */ }
   }
 
-  // RA: migra el consentimiento de cámara por paciente si existía con NHC/nombre.
+  // RA: migra el consentimiento de cámara por paciente si existía con la semilla antigua.
   const legacyArKey = `${STORAGE_KEYS.arConsentimiento}_${sha256Hex(`valeria-ar:${legacySeed}`).slice(0, 16)}`;
   const nextArKey = `${STORAGE_KEYS.arConsentimiento}_${arKeyForPid(newPid)}`;
   try {
@@ -112,12 +129,13 @@ async function migrateLegacyPerPatientData(ficha: PatientRecord, newPid: string)
   } catch (e) { /* noop */ }
 }
 
-async function ensurePidOnPatient(ficha: PatientRecord): Promise<{ record: PatientRecord; changed: boolean }> {
+async function ensurePidOnPatient(input: PatientRecord): Promise<{ record: PatientRecord; changed: boolean }> {
+  const { record: ficha, legacySeed, stripped } = stripRetiredPatientFields(input);
   if (ficha.pid && typeof ficha.pid === 'string' && ficha.pid.length >= 16) {
-    return { record: ficha, changed: false };
+    return { record: ficha, changed: stripped };
   }
   const pid = randomHex(16); // 128 bits aleatorios (CSPRNG)
-  await migrateLegacyPerPatientData(ficha, pid);
+  await migrateLegacyPerPatientData(ficha, pid, legacySeed);
   return { record: { ...ficha, pid }, changed: true };
 }
 
@@ -202,7 +220,7 @@ export async function readActivePatient(): Promise<PatientRecord | null> {
     if (Array.isArray(list)) {
       let touched = false;
       const updated = list.map((p) => {
-        if (!p.pid && ((p.nhc && record.nhc && p.nhc === record.nhc) || (p.nombre && p.nombre === record.nombre))) {
+        if (!p.pid && p.nombre && p.nombre === record.nombre) {
           touched = true;
           return { ...p, pid: record.pid };
         }
@@ -215,7 +233,8 @@ export async function readActivePatient(): Promise<PatientRecord | null> {
 }
 
 /** Guarda el paciente activo cifrado en `v2:`, asignando `pid` si es nuevo. */
-export async function saveActivePatient(ficha: PatientRecord): Promise<{ ok: boolean; record: PatientRecord }> {
+export async function saveActivePatient(input: PatientRecord): Promise<{ ok: boolean; record: PatientRecord }> {
+  const ficha = stripRetiredPatientFields(input).record;
   const record: PatientRecord = (ficha.pid && ficha.pid.length >= 16)
     ? ficha
     : { ...ficha, pid: randomHex(16) };
@@ -235,7 +254,7 @@ export async function readPatientsList(): Promise<PatientRecord[]> {
   if (list.length === 0) {
     const single = await readActivePatient();
     // El alumno del aula es un perfil temporal: nunca entra en la lista de familias.
-    if (single && single.kind !== 'alumno' && (single.nombre || single.nhc)) {
+    if (single && single.kind !== 'alumno' && single.nombre) {
       list = [single];
       changed = true;
     }
@@ -256,7 +275,7 @@ export async function readPatientsList(): Promise<PatientRecord[]> {
 }
 
 export async function savePatientsList(list: PatientRecord[]): Promise<boolean> {
-  return writeEncryptedJSON(STORAGE_KEYS.pacientes, list);
+  return writeEncryptedJSON(STORAGE_KEYS.pacientes, list.map((p) => stripRetiredPatientFields(p).record));
 }
 
 const patientQueues = new Map<string, Promise<unknown>>();

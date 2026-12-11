@@ -28,6 +28,8 @@ import {
   type CalmaStrategyId, type PortableSupports, type StandardCedulaId,
 } from '../valeriaApoyosCodec';
 import { buildAulaCatalog } from './aulaCatalog';
+import { builtInCedulas } from './aulaCedulas';
+import { SENSORY_TRIGGERS } from '../ValeriaSensory/sensoryCatalog';
 import { importPaseCodeToAulaSteps } from './aulaTemplates';
 import { APOYOS, type Alumno, type Apoyo } from './aulaTypes';
 import { crearAlumno, eliminarAlumno, guardarAlumno, readAlumnos } from './aulaStore';
@@ -83,6 +85,16 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
     es: t.voice.localeEs, gl: t.voice.localeGl, ca: t.voice.localeCa,
     'en-US': t.voice.localeEnUS, 'es-DO': t.voice.localeEsDO, eu: t.voice.localeEu,
   }), [t]);
+
+  // Nombres legibles en el idioma de la interfaz: el docente nunca ve un id interno.
+  const uiLang = getUiLang();
+  const calmaLabel = (id: CalmaStrategyId): string => {
+    const tr = SENSORY_TRIGGERS[id as keyof typeof SENSORY_TRIGGERS];
+    if (!tr) return '';
+    return uiLang === 'en' ? tr.label['en-US'] : uiLang === 'ca' ? tr.label.ca : uiLang === 'gl' ? tr.label.gl : tr.label.es;
+  };
+  const cedulasCatalogo = useMemo(() => builtInCedulas(uiLang), [uiLang]);
+  const cedulaLabel = (id: StandardCedulaId): string => cedulasCatalogo.find((c) => c.id === id)?.titulo ?? '';
 
   const alternar = (ap: Apoyo) => {
     void Haptics.selectionAsync();
@@ -327,13 +339,13 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
             {!!calmaId && (
               <Text style={s.apoyoDesc}>
                 <Text style={s.metaBold}>{`${a.apoyosCalmaLabel} `}</Text>
-                {calmaId}
+                {calmaLabel(calmaId)}
               </Text>
             )}
             {cedulasIds.length > 0 && (
               <Text style={s.apoyoDesc}>
                 <Text style={s.metaBold}>{`${a.apoyosCedulasLabel} `}</Text>
-                {cedulasIds.join(', ')}
+                {cedulasIds.map(cedulaLabel).join(', ')}
               </Text>
             )}
             <Pressable

@@ -670,7 +670,15 @@ export async function loadAulaReturns(): Promise<AulaReturnRecord[]> {
 
 export async function loadLatestAulaReturn(): Promise<AulaReturnRecord | null> {
   const list = await loadAulaReturns();
-  return list.length ? list[list.length - 1] : null;
+  // El más reciente es el de fecha de corte más nueva, no el último escaneado:
+  // escanear después un código antiguo no debe tapar el resumen actual.
+  let latest: AulaReturnRecord | null = null;
+  for (const r of list) {
+    if (!latest) { latest = r; continue; }
+    const byCutoff = String(r.cutoff).localeCompare(String(latest.cutoff));
+    if (byCutoff > 0 || (byCutoff === 0 && String(r.importedAt).localeCompare(String(latest.importedAt)) >= 0)) latest = r;
+  }
+  return latest;
 }
 
 export async function importAulaReturnCode(raw: string): Promise<
@@ -1938,7 +1946,7 @@ export async function exportPatientBundle(passphrase: string): Promise<{
       ...(aulaReturns.length ? { aulaReturns } : {}),
     };
     const sealed = await sealWithPassphrase(bundle, passphrase);
-    const safeName = (patient.nombre || patient.nhc || 'perfil')
+    const safeName = (patient.nombre || 'perfil')
       .toLowerCase()
       .replace(/[^a-z0-9_-]+/gi, '-')
       .replace(/^-|-$/g, '') || 'perfil';
@@ -2015,7 +2023,7 @@ export async function importPatientBundle(raw: string, passphrase: string): Prom
     if (!okPatient || !okList || !okPlan || !okStim || !okNotes || !okConsent || !okHist || !okLing) {
       return { ok: false, reason: 'save_error' };
     }
-    return { ok: true, patientName: incoming.nombre || incoming.nhc || 'Perfil' };
+    return { ok: true, patientName: incoming.nombre || 'Perfil' };
   } catch (e) {
     return { ok: false, reason: 'save_error' };
   }
@@ -2094,7 +2102,7 @@ export async function buildConsultationReportHtml(
     })
     .join('');
 
-  const profileLabel = patient.nombre || patient.nhc || 'Perfil';
+  const profileLabel = patient.nombre || 'Perfil';
   const html = `<!doctype html>
 <html lang="es">
 <head>

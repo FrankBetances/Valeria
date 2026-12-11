@@ -2,7 +2,7 @@
 // Valeria+ · Modo aula · Tipos de datos (P3)
 //
 // El alumno es un alias con avatar y apoyos pedagógicos opcionales. NO existen
-// campos de nombre real, fecha, sexo, contacto, patología, NHC ni foto: lo
+// campos de nombre real, fecha, sexo, contacto, patología, número de historia clínica ni foto: lo
 // vigila `scripts/check-aula.js`. El centro es el responsable de estos datos.
 // ============================================================================
 import type { Locale } from '../valeriaLocale';

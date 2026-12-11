@@ -70,6 +70,8 @@ export const AulaSeguimientoScreen: React.FC<{ navigation: any; route?: { params
   const [retEntorno, setRetEntorno] = useState<AulaEntorno | undefined>(undefined);
   const [retBox, setRetBox] = useState<{ code: string; qrOk: boolean } | null>(null);
   const [retErr, setRetErr] = useState('');
+  // El código de retorno es de UN alumno: al cambiar de alumno (chip, lista o recarga) se retira.
+  useEffect(() => { setRetBox(null); setRetErr(''); }, [pid]);
 
   const catalogo = useMemo(() => buildAulaCatalog(getUiLang()), [t]);
   const porId = useMemo(() => new Map(catalogo.map((x) => [x.id, x])), [catalogo]);

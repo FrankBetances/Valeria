@@ -145,6 +145,11 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
       return next;
     });
 
+  // Un código de apoyos ya generado deja de valer en cuanto cambian los apoyos.
+  // Se compara por contenido: la recarga tras el guardado automático trae un objeto nuevo igual.
+  const supportsKey = JSON.stringify(supports);
+  useEffect(() => { setApoyosBox(null); }, [supportsKey]);
+
   const toggleApoyo = (flag: ApoyoFlag) =>
     setSupports((cur) => {
       const has = cur.apoyos.includes(flag);

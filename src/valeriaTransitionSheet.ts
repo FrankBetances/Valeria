@@ -72,7 +72,7 @@ export interface TransitionSheetLabels {
 export interface TransitionSheetData {
   lang: UiLang;
   issuedDate: string;
-  patient: Pick<PatientRecord, 'nombre' | 'nhc' | 'lingua' | 'lenguaAula'>;
+  patient: Pick<PatientRecord, 'nombre' | 'lingua' | 'lenguaAula'>;
   plan: FrequencyPlan;
   homeDoneRecent: number;
   homePlannedRecent: number;
@@ -97,7 +97,7 @@ export function renderTransitionSupportsHtml(
   data: TransitionSheetData,
   labels: TransitionSheetLabels,
 ): string {
-  const profileDisplay = data.patient.nombre?.trim() || data.patient.nhc?.trim() || labels.profileLabel;
+  const profileDisplay = data.patient.nombre?.trim() || labels.profileLabel;
   const homeCode = data.patient.lingua || 'es';
   const homeLang = labels.languageNames[homeCode] ?? homeCode;
   const schoolCode = data.patient.lenguaAula;
@@ -318,7 +318,6 @@ export async function buildTransitionSupportsHtml(
       issuedDate: new Date().toISOString().slice(0, 10),
       patient: {
         nombre: patient.nombre,
-        nhc: patient.nhc,
         lingua: patient.lingua,
         lenguaAula: patient.lenguaAula,
       },

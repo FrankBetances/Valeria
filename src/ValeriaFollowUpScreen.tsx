@@ -154,7 +154,7 @@ export const ValeriaFollowUpScreen: React.FC<{
     const active = await hasActivePatient();
     setPatientOk(active);
     const patient = active ? await readActivePatient() : null;
-    setPatientLabel(patient?.nombre ? String(patient.nombre) : patient?.nhc ? String(patient.nhc) : '');
+    setPatientLabel(patient?.nombre ? String(patient.nombre) : '');
     setSchoolLang(patient?.lenguaAula);
 
     const [p, ev, n, c, ps, lks, sup, aulaRet] = await Promise.all([
@@ -925,7 +925,7 @@ export const ValeriaFollowUpScreen: React.FC<{
 
               {!!pendingAula && (
                 <View style={s.signerBox} role="alert">
-                  <Text style={s.signerTitle}>{f.aulaConfirmTitle}</Text>
+                  <Text style={s.signerTitle}>{f.aulaConfirmTitle(patientLabel || f.transitionSheetProfileFallback)}</Text>
                   <Text style={s.muted}>{f.aulaConfirmBody}</Text>
                   <Text style={s.signed}>{f.aulaCardSub(pendingAula.preview.cutoff, pendingAula.preview.period)}</Text>
                   <Text style={s.areaNameBig}>{f.aulaStats(pendingAula.preview.sesiones, pendingAula.preview.actividades)}</Text>
@@ -943,7 +943,7 @@ export const ValeriaFollowUpScreen: React.FC<{
 
               {!!pendingApoyos && (
                 <View style={s.signerBox} role="alert">
-                  <Text style={s.signerTitle}>{f.apoyosConfirmTitle}</Text>
+                  <Text style={s.signerTitle}>{f.apoyosConfirmTitle(patientLabel || f.transitionSheetProfileFallback)}</Text>
                   <Text style={s.muted}>{f.apoyosConfirmBody}</Text>
                   {pendingApoyos.preview.supports.apoyos.length > 0 && (
                     <View style={s.pillRow}>
