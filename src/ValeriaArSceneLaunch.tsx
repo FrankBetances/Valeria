@@ -3,7 +3,7 @@
 // Cada evento que confirma el adulto en la escena llega aquí en vivo y, si la
 // modalidad lleva Lúa, se lo manda a Lúa (aparato enlazado o espejo). Al salir, IDLE.
 import React, { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useT } from './i18n';
 import { V } from './valeriaTheme';
 import { getUiLang } from './valeriaUiLang';
@@ -37,12 +37,6 @@ export const ArSceneLaunch: React.FC<{
   const sent = useRef(false);
 
   useEffect(() => () => { if (sent.current) luaSteamIdle(); }, []);
-
-  // D7 / T6: primer TestFlight de iOS sin host ARKit. Ocultamos la tarjeta de
-  // cámara para no mostrar un botón muerto ni menciones a ARCore; las actividades
-  // siguen jugables con los botones del adulto debajo. Cuando T13 añada el host
-  // nativo en iOS, `canOpenArScene()` devolverá true y reaparecerá sin cambios.
-  if (Platform.OS === 'ios' && !canOpenArScene()) return null;
 
   const faceOf = (ev: ArSceneLaunchEvent) => (ev.mood !== undefined ? translateMood(ev.mood) : translateExpression(ev.expression));
   const faceName = (id: string) => (t.steam.faces as Record<string, string>)[id] ?? id;

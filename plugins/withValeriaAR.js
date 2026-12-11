@@ -25,11 +25,15 @@ const {
   withMainApplication,
   withAndroidManifest,
   withProjectBuildGradle,
+  withXcodeProject,
   AndroidConfig,
+  IOSConfig,
 } = require('expo/config-plugins');
 
 const MODULE_NAME = 'valeria-ar';
 const SOURCE_DIR = path.join('android-native', MODULE_NAME);
+const IOS_SOURCE_DIR = path.join('plugins', 'valeria-ar-ios');
+const SETS_VMESH_DIR = path.join(SOURCE_DIR, 'src', 'main', 'assets', 'sets');
 // Los .glb viven en assets/models porque son del proyecto, no del módulo
 // Android: una sola copia versionada, visible, y reutilizable el día que iOS
 // necesite su equivalente en USDZ. El prebuild los deja donde Android los lee.
@@ -167,6 +171,85 @@ const withMinSdk = (config) =>
     return cfg;
   });
 
+// --- 6. iOS: módulo Swift ARKit/SceneKit + mallas .vmesh reales ------------
+const IOS_SOURCE_FILES = [
+  'ValeriaArMeshLoader.swift',
+  'ValeriaArSceneViewController.swift',
+  'ValeriaArModule.swift',
+  'ValeriaArModule.m',
+];
+
+const withIosArSources = (config) =>
+  withDangerousMod(config, [
+    'ios',
+    (cfg) => {
+      const projectName = cfg.modRequest.projectName;
+      const appDir = path.join(cfg.modRequest.platformProjectRoot, projectName);
+      const srcFrom = path.join(cfg.modRequest.projectRoot, IOS_SOURCE_DIR);
+      const srcTo = path.join(appDir, 'ValeriaAr');
+
+      if (!fs.existsSync(srcFrom)) {
+        throw new Error(`[withValeriaAR] No existe ${IOS_SOURCE_DIR} para iOS.`);
+      }
+      fs.rmSync(srcTo, { recursive: true, force: true });
+      copyDir(srcFrom, srcTo);
+
+      // Copiar las mismas .vmesh de Android (lua-construye + Lúa V5 r3), sin regenerarlas.
+      const vmeshFrom = path.join(cfg.modRequest.projectRoot, SETS_VMESH_DIR);
+      const vmeshTo = path.join(appDir, 'sets');
+      fs.rmSync(vmeshTo, { recursive: true, force: true });
+      if (fs.existsSync(vmeshFrom)) {
+        fs.mkdirSync(vmeshTo, { recursive: true });
+        for (const f of fs.readdirSync(vmeshFrom)) {
+          if (f.endsWith('.vmesh')) {
+            fs.copyFileSync(path.join(vmeshFrom, f), path.join(vmeshTo, f));
+          }
+        }
+      }
+
+      // Asegurar imports de React en el Bridging Header para ValeriaArModule.swift.
+      const bridgingPath = path.join(appDir, `${projectName}-Bridging-Header.h`);
+      if (fs.existsSync(bridgingPath)) {
+        let content = fs.readFileSync(bridgingPath, 'utf8');
+        for (const imp of ['#import <React/RCTBridgeModule.h>', '#import <React/RCTEventEmitter.h>']) {
+          if (!content.includes(imp)) content += `\n${imp}\n`;
+        }
+        fs.writeFileSync(bridgingPath, content, 'utf8');
+      }
+      return cfg;
+    },
+  ]);
+
+const withIosArXcodeProject = (config) =>
+  withXcodeProject(config, (cfg) => {
+    const project = cfg.modResults;
+    const projectName = cfg.modRequest.projectName;
+    const groupName = projectName;
+
+    for (const file of IOS_SOURCE_FILES) {
+      IOSConfig.XcodeUtils.addBuildSourceFileToGroup({
+        filepath: path.join(projectName, 'ValeriaAr', file),
+        groupName,
+        project,
+      });
+    }
+
+    const vmeshFrom = path.join(cfg.modRequest.projectRoot, SETS_VMESH_DIR);
+    if (fs.existsSync(vmeshFrom)) {
+      const files = fs.readdirSync(vmeshFrom).filter((f) => f.endsWith('.vmesh')).sort();
+      for (const file of files) {
+        IOSConfig.XcodeUtils.addResourceFileToGroup({
+          filepath: path.join(projectName, 'sets', file),
+          groupName,
+          project,
+          isBuildFile: true,
+        });
+      }
+    }
+
+    return cfg;
+  });
+
 module.exports = function withValeriaAR(config) {
   return [
     withArSources,
@@ -175,5 +258,7 @@ module.exports = function withValeriaAR(config) {
     withArPackageRegistration,
     withCameraPermission,
     withMinSdk,
+    withIosArSources,
+    withIosArXcodeProject,
   ].reduce((acc, plugin) => plugin(acc), config);
 };

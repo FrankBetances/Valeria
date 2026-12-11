@@ -511,8 +511,11 @@ export function canOpenArScene(): boolean {
 export async function openArScene(specJson: string, onEvent: (eventId: string) => void): Promise<ArSceneResult> {
   if (!Native || typeof Native.openScene !== 'function') return { outcome: 'unavailable', confirmed: [] };
   // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { DeviceEventEmitter } = require('react-native');
-  const sub = DeviceEventEmitter.addListener('ValeriaArSceneEvent', (e: { eventId?: string }) => {
+  const { DeviceEventEmitter, NativeEventEmitter } = require('react-native');
+  const emitter = typeof (Native as unknown as { addListener?: unknown }).addListener === 'function'
+    ? new NativeEventEmitter(Native as never)
+    : DeviceEventEmitter;
+  const sub = emitter.addListener('ValeriaArSceneEvent', (e: { eventId?: string }) => {
     if (e && typeof e.eventId === 'string') onEvent(e.eventId);
   });
   try {
