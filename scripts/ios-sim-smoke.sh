@@ -77,7 +77,15 @@ fi
 
 if [ "$ALIVE" -ne 1 ]; then
   echo "ERROR: La app no siguió viva tras 15 segundos"
-  tail -n 60 "$LOG_FILE"
+  echo "--- Motivo de cierre según el sistema (RunningBoard/launchd/FrontBoard) ---"
+  xcrun simctl spawn "$UDID" log show --last 3m --style compact \
+    --predicate "eventMessage CONTAINS[c] \"$BUNDLE_ID\" OR eventMessage CONTAINS[c] \"$APP_EXEC\"" 2>/dev/null \
+    | grep -iE "terminat|exit|crash|kill|jetsam|watchdog|reason|signal|abort" | tail -n 40 || true
+  echo "--- Informes de fallo (cualquier antigüedad) ---"
+  find "$HOME/Library/Logs/DiagnosticReports" "$HOME/Library/Logs/CoreSimulator" -maxdepth 3 -iname "*${APP_EXEC}*" 2>/dev/null | head -n 5
+  for f in $(find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 3 -iname "*${APP_EXEC}*" 2>/dev/null | head -n 1); do head -n 120 "$f"; done
+  echo "--- Últimas líneas del registro de la app sin ruido del sistema ---"
+  grep -vE "com.apple.(network|xpc|UIKit|Accessibility|securityd|KeyboardArbiter)|RunningBoardServices|nw_activity" "$LOG_FILE" | tail -n 60
   exit 1
 fi
 
