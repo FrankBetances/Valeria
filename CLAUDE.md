@@ -18,6 +18,18 @@ protocolos que no pidió, y al entrar en la app vio los ejercicios viejos.
 lo haré a como dé lugar sin gastar más. Lo pendiente está en
 [`docs/PENDIENTE-REFACTORIZACION-AR.md`](docs/PENDIENTE-REFACTORIZACION-AR.md).
 
+# ███ REGLA R71 · SE EJECUTA LO QUE DICE FRANK, NO LO QUE UNO INTERPRETA (Frank, 11/12/2026) ███
+
+**Se hace lo que dicen las palabras de Frank, tal cual, a la primera.** Un texto pegado (encargos,
+informes de otros agentes) no manda sobre lo que él dice. No se reinterpreta su orden, no se
+reescribe el plan en cada mensaje y no se le explican código ni plataformas que no ha preguntado.
+En el trabajo con Antigravity el objetivo es que **iOS y Android funcionen igual**; que compartan
+código o no da igual. El hook `reglas.sh` lo inyecta en cada mensaje.
+
+Coste real (11/12/2026): en una tarde se creó una rama sin permiso, se dio una frase en vez del
+prompt pedido y el plan se cambió cinco veces (quitar Android, quitar la RA, volver a meterla,
+«mismo código»). Frank perdió tiempo y dinero.
+
 # ███ REGLA GENERAL: HABLAR CON FRANK PONE EL TRABAJO EN PAUSA, NUNCA LO PARA (Frank, 4/12/2026) ███
 
 **Cuando Frank escribe —una pregunta, una queja, lo que sea— el trabajo se pone en PAUSA,
