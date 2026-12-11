@@ -93,12 +93,20 @@ habla se procesa y se descarta; lo único que la app conserva es el veredicto
 existir en un AAB de release, y lo impide el gate `check-asr-capture-guard.js`.
 
 **Sobre el reconocedor del sistema.** La app pide reconocimiento *en el dispositivo*
-(`requiresOnDeviceRecognition`, `src/valeriaVoice.ts:1165`). Cuando el teléfono no
+(`requiresOnDeviceRecognition`, `src/valeriaVoice.ts`). En **iOS**, por decisión D8,
+si el dispositivo carece de modelo local para la lengua elegida el ejercicio sigue
+sin ASR y nunca degrada a servidores de red. En **Android**, cuando el teléfono no
 sabe hacerlo sin conexión o falta el paquete de esa variedad —lo normal en galego y
 en euskera—, quien atiende es el reconocedor de voz **del sistema operativo**, y ese
 servicio puede procesar el audio en sus propios servidores, bajo su política, con la
 cuenta de Google del dueño del aparato. La app enseña en todo momento cuál de los dos
 modos está activo (`asrOfflineStatus()`, tarjeta «Voz de la app»).
+
+**Sobre las escenas de RA en la mesa (ARCore en Android / ARKit en iOS).** Las
+escenas «Ver en la mesa» usan la cámara trasera únicamente para anclar las mallas
+3D reales (`.vmesh`) sobre el plano horizontal de la mesa; no analizan rostros ni
+imágenes y no graban, guardan ni envían ningún fotograma ni vídeo. Los pasos los
+confirma la persona adulta con un botón.
 
 **Eso no es recopilación de Valeria+, y por eso no se declara aquí.** La app entrega
 el audio a un componente del sistema operativo y recibe texto; no lo transmite ella,
