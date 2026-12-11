@@ -45,16 +45,13 @@ PY
 )
 echo "[$PREFIX] Coordenadas de respaldo para botón Open: x=$FALLBACK_X y=$FALLBACK_Y"
 
-FIRST_OPEN=1
 dismiss_open_alert() {
   sleep 1.5
   if axe tap --label "Open" --udid "$UDID" >/dev/null 2>&1; then
     echo "[$PREFIX] Diálogo aceptado vía axe tap --label Open"
-    FIRST_OPEN=0
-  elif [ "$FIRST_OPEN" -eq 1 ]; then
-    echo "[$PREFIX] Primer openurl sin --label Open en árbol; usando coordenadas ($FALLBACK_X, $FALLBACK_Y)"
+  else
+    echo "[$PREFIX] --label Open no encontrado en árbol; usando coordenadas ($FALLBACK_X, $FALLBACK_Y)"
     axe tap -x "$FALLBACK_X" -y "$FALLBACK_Y" --udid "$UDID" || true
-    FIRST_OPEN=0
   fi
 }
 
