@@ -62,7 +62,7 @@ bloquea, se dice en la primera línea y se construye todo lo demás igual, con e
 2. **La cámara de piezas (etapa B)**: hoy todo lo que no es L01/L07 lo confirma el adulto, también dentro de las escenas. Se conecta cuando
    el banco D2 decida el marcador (`docs/banco-d2/`), sin rehacer las pantallas.
 3. ~~S8–S11 solo tienen `conjunto.stl`~~ **Cerrado el 17/11/2026** (rama `claude/exciting-volta-v190y9`, sin merge, **no visto en Android**): `lua-construye` sets-v3 parte S8–S11 en piezas 1:1 y `scripts/build-ar-set-models.py` lee ahora el `montaje_v2.json` de cada set (pasos 1–3 con sus piezas, también en S8–S11) y la Lúa V5 r3 de `lua-firmware/cad/lua-v5-r3` con su bandeja.
-4. Decisiones abiertas: renumerar IDs si gana AprilTag, `K-LOMO-G` en S0 y `tracked_object` en S3.
+4. Decisiones abiertas: renumerar IDs si gana AprilTag y `tracked_object` en S3. *(Cerrado el 11/12/2026: `K-LOMO-G` (id 9) retirado de `src/steam/worlds/s0_kit.ts` y `scripts/d2-banco/marcadores.json`.)*
 
 ## Compromiso
 

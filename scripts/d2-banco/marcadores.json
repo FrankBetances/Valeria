@@ -119,21 +119,12 @@
   },
   {
    "mundo": "S0",
-   "pieza": "K-LOMO-G",
-   "instancia": 1,
-   "id": 9,
-   "deteccion": "marker",
-   "escala": "G",
-   "idCompacto": 8
-  },
-  {
-   "mundo": "S0",
    "pieza": "K-PATIN-G",
    "instancia": 1,
    "id": 10,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 9
+   "idCompacto": 8
   },
   {
    "mundo": "S1",
@@ -142,7 +133,7 @@
    "id": 11,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 10
+   "idCompacto": 9
   },
   {
    "mundo": "S1",
@@ -151,7 +142,7 @@
    "id": 12,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 11
+   "idCompacto": 10
   },
   {
    "mundo": "S1",
@@ -160,7 +151,7 @@
    "id": 13,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 12
+   "idCompacto": 11
   },
   {
    "mundo": "S1",
@@ -169,7 +160,7 @@
    "id": 14,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 13
+   "idCompacto": 12
   },
   {
    "mundo": "S1",
@@ -178,7 +169,7 @@
    "id": 15,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 14
+   "idCompacto": 13
   },
   {
    "mundo": "S1",
@@ -187,7 +178,7 @@
    "id": 16,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 15
+   "idCompacto": 14
   },
   {
    "mundo": "S1",
@@ -196,7 +187,7 @@
    "id": 17,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 16
+   "idCompacto": 15
   },
   {
    "mundo": "S1",
@@ -205,7 +196,7 @@
    "id": 18,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 17
+   "idCompacto": 16
   },
   {
    "mundo": "S1",
@@ -214,7 +205,7 @@
    "id": 19,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 18
+   "idCompacto": 17
   },
   {
    "mundo": "S2",
@@ -223,7 +214,7 @@
    "id": 22,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 19
+   "idCompacto": 18
   },
   {
    "mundo": "S3",
@@ -232,7 +223,7 @@
    "id": 33,
    "deteccion": "tracked_object",
    "escala": "G",
-   "idCompacto": 20
+   "idCompacto": 19
   },
   {
    "mundo": "S4",
@@ -241,7 +232,7 @@
    "id": 44,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 21
+   "idCompacto": 20
   },
   {
    "mundo": "S5",
@@ -250,7 +241,7 @@
    "id": 55,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 22
+   "idCompacto": 21
   },
   {
    "mundo": "S6",
@@ -259,7 +250,7 @@
    "id": 66,
    "deteccion": "hand",
    "escala": "G",
-   "idCompacto": 23
+   "idCompacto": 22
   },
   {
    "mundo": "S0",
@@ -268,7 +259,7 @@
    "id": 101,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 24
+   "idCompacto": 23
   },
   {
    "mundo": "S1",
@@ -277,7 +268,7 @@
    "id": 111,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 25
+   "idCompacto": 24
   },
   {
    "mundo": "S1",
@@ -286,7 +277,7 @@
    "id": 112,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 26
+   "idCompacto": 25
   },
   {
    "mundo": "S1",
@@ -295,7 +286,7 @@
    "id": 113,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 27
+   "idCompacto": 26
   },
   {
    "mundo": "S1",
@@ -304,7 +295,7 @@
    "id": 114,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 28
+   "idCompacto": 27
   },
   {
    "mundo": "S1",
@@ -313,7 +304,7 @@
    "id": 115,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 29
+   "idCompacto": 28
   },
   {
    "mundo": "S1",
@@ -322,7 +313,7 @@
    "id": 121,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 30
+   "idCompacto": 29
   },
   {
    "mundo": "S1",
@@ -331,7 +322,7 @@
    "id": 122,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 31
+   "idCompacto": 30
   },
   {
    "mundo": "S1",
@@ -340,7 +331,7 @@
    "id": 123,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 32
+   "idCompacto": 31
   },
   {
    "mundo": "S1",
@@ -349,7 +340,7 @@
    "id": 131,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 33
+   "idCompacto": 32
   },
   {
    "mundo": "S2",
@@ -358,7 +349,7 @@
    "id": 220,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 34
+   "idCompacto": 33
   },
   {
    "mundo": "S2",
@@ -367,7 +358,7 @@
    "id": 221,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 35
+   "idCompacto": 34
   },
   {
    "mundo": "S2",
@@ -376,7 +367,7 @@
    "id": 222,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 36
+   "idCompacto": 35
   },
   {
    "mundo": "S2",
@@ -385,7 +376,7 @@
    "id": 223,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 37
+   "idCompacto": 36
   },
   {
    "mundo": "S2",
@@ -394,7 +385,7 @@
    "id": 224,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 38
+   "idCompacto": 37
   },
   {
    "mundo": "S2",
@@ -403,7 +394,7 @@
    "id": 225,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 39
+   "idCompacto": 38
   },
   {
    "mundo": "S2",
@@ -412,7 +403,7 @@
    "id": 226,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 40
+   "idCompacto": 39
   },
   {
    "mundo": "S2",
@@ -421,7 +412,7 @@
    "id": 227,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 41
+   "idCompacto": 40
   },
   {
    "mundo": "S2",
@@ -430,7 +421,7 @@
    "id": 228,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 42
+   "idCompacto": 41
   },
   {
    "mundo": "S2",
@@ -439,7 +430,7 @@
    "id": 229,
    "deteccion": "hand",
    "escala": "E",
-   "idCompacto": 43
+   "idCompacto": 42
   },
   {
    "mundo": "S2",
@@ -448,7 +439,7 @@
    "id": 230,
    "deteccion": "hand",
    "escala": "E",
-   "idCompacto": 44
+   "idCompacto": 43
   },
   {
    "mundo": "S3",
@@ -457,7 +448,7 @@
    "id": 330,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 45
+   "idCompacto": 44
   },
   {
    "mundo": "S3",
@@ -466,7 +457,7 @@
    "id": 331,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 46
+   "idCompacto": 45
   },
   {
    "mundo": "S3",
@@ -475,7 +466,7 @@
    "id": 332,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 47
+   "idCompacto": 46
   },
   {
    "mundo": "S3",
@@ -484,7 +475,7 @@
    "id": 333,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 48
+   "idCompacto": 47
   },
   {
    "mundo": "S3",
@@ -493,7 +484,7 @@
    "id": 334,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 49
+   "idCompacto": 48
   },
   {
    "mundo": "S3",
@@ -502,7 +493,7 @@
    "id": 335,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 50
+   "idCompacto": 49
   },
   {
    "mundo": "S3",
@@ -511,7 +502,7 @@
    "id": 336,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 51
+   "idCompacto": 50
   },
   {
    "mundo": "S3",
@@ -520,7 +511,7 @@
    "id": 337,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 52
+   "idCompacto": 51
   },
   {
    "mundo": "S3",
@@ -529,7 +520,7 @@
    "id": 338,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 53
+   "idCompacto": 52
   },
   {
    "mundo": "S3",
@@ -538,7 +529,7 @@
    "id": 339,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 54
+   "idCompacto": 53
   },
   {
    "mundo": "S3",
@@ -547,7 +538,7 @@
    "id": 340,
    "deteccion": "tracked_object",
    "escala": "G",
-   "idCompacto": 55
+   "idCompacto": 54
   },
   {
    "mundo": "S3",
@@ -556,7 +547,7 @@
    "id": 341,
    "deteccion": "tracked_object",
    "escala": "G",
-   "idCompacto": 56
+   "idCompacto": 55
   },
   {
    "mundo": "S3",
@@ -565,7 +556,7 @@
    "id": 342,
    "deteccion": "tracked_object",
    "escala": "G",
-   "idCompacto": 57
+   "idCompacto": 56
   },
   {
    "mundo": "S4",
@@ -574,7 +565,7 @@
    "id": 440,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 58
+   "idCompacto": 57
   },
   {
    "mundo": "S4",
@@ -583,7 +574,7 @@
    "id": 441,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 59
+   "idCompacto": 58
   },
   {
    "mundo": "S4",
@@ -592,7 +583,7 @@
    "id": 442,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 60
+   "idCompacto": 59
   },
   {
    "mundo": "S4",
@@ -601,7 +592,7 @@
    "id": 443,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 61
+   "idCompacto": 60
   },
   {
    "mundo": "S4",
@@ -610,7 +601,7 @@
    "id": 444,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 62
+   "idCompacto": 61
   },
   {
    "mundo": "S4",
@@ -619,7 +610,7 @@
    "id": 445,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 63
+   "idCompacto": 62
   },
   {
    "mundo": "S4",
@@ -628,7 +619,7 @@
    "id": 446,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 64
+   "idCompacto": 63
   },
   {
    "mundo": "S4",
@@ -637,7 +628,7 @@
    "id": 447,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 65
+   "idCompacto": 64
   },
   {
    "mundo": "S4",
@@ -646,7 +637,7 @@
    "id": 448,
    "deteccion": "marker",
    "escala": "E",
-   "idCompacto": 66
+   "idCompacto": 65
   },
   {
    "mundo": "S5",
@@ -655,7 +646,7 @@
    "id": 550,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 67
+   "idCompacto": 66
   },
   {
    "mundo": "S5",
@@ -664,7 +655,7 @@
    "id": 551,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 68
+   "idCompacto": 67
   },
   {
    "mundo": "S5",
@@ -673,7 +664,7 @@
    "id": 552,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 69
+   "idCompacto": 68
   },
   {
    "mundo": "S5",
@@ -682,7 +673,7 @@
    "id": 553,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 70
+   "idCompacto": 69
   },
   {
    "mundo": "S5",
@@ -691,7 +682,7 @@
    "id": 554,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 71
+   "idCompacto": 70
   },
   {
    "mundo": "S5",
@@ -700,7 +691,7 @@
    "id": 555,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 72
+   "idCompacto": 71
   },
   {
    "mundo": "S5",
@@ -709,7 +700,7 @@
    "id": 556,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 73
+   "idCompacto": 72
   },
   {
    "mundo": "S5",
@@ -718,7 +709,7 @@
    "id": 557,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 74
+   "idCompacto": 73
   },
   {
    "mundo": "S5",
@@ -727,7 +718,7 @@
    "id": 558,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 75
+   "idCompacto": 74
   },
   {
    "mundo": "S5",
@@ -736,7 +727,7 @@
    "id": 559,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 76
+   "idCompacto": 75
   },
   {
    "mundo": "S5",
@@ -745,7 +736,7 @@
    "id": 560,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 77
+   "idCompacto": 76
   },
   {
    "mundo": "S5",
@@ -754,7 +745,7 @@
    "id": 561,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 78
+   "idCompacto": 77
   },
   {
    "mundo": "S5",
@@ -763,7 +754,7 @@
    "id": 562,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 79
+   "idCompacto": 78
   },
   {
    "mundo": "S6",
@@ -772,7 +763,7 @@
    "id": 660,
    "deteccion": "occlusion",
    "escala": "G",
-   "idCompacto": 80
+   "idCompacto": 79
   },
   {
    "mundo": "S6",
@@ -781,7 +772,7 @@
    "id": 661,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 81
+   "idCompacto": 80
   },
   {
    "mundo": "S6",
@@ -790,7 +781,7 @@
    "id": 662,
    "deteccion": "hand",
    "escala": "G",
-   "idCompacto": 82
+   "idCompacto": 81
   },
   {
    "mundo": "S6",
@@ -799,7 +790,7 @@
    "id": 663,
    "deteccion": "hand",
    "escala": "G",
-   "idCompacto": 83
+   "idCompacto": 82
   },
   {
    "mundo": "S6",
@@ -808,7 +799,7 @@
    "id": 664,
    "deteccion": "hand",
    "escala": "G",
-   "idCompacto": 84
+   "idCompacto": 83
   },
   {
    "mundo": "S6",
@@ -817,7 +808,7 @@
    "id": 665,
    "deteccion": "hand",
    "escala": "G",
-   "idCompacto": 85
+   "idCompacto": 84
   },
   {
    "mundo": "S6",
@@ -826,7 +817,7 @@
    "id": 666,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 86
+   "idCompacto": 85
   },
   {
    "mundo": "S6",
@@ -835,7 +826,7 @@
    "id": 667,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 87
+   "idCompacto": 86
   },
   {
    "mundo": "S6",
@@ -844,7 +835,7 @@
    "id": 668,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 88
+   "idCompacto": 87
   },
   {
    "mundo": "S6",
@@ -853,7 +844,7 @@
    "id": 669,
    "deteccion": "marker",
    "escala": "G",
-   "idCompacto": 89
+   "idCompacto": 88
   },
   {
    "mundo": "S6",
@@ -862,7 +853,7 @@
    "id": 670,
    "deteccion": "occlusion",
    "escala": "G",
-   "idCompacto": 90
+   "idCompacto": 89
   },
   {
    "mundo": "S6",
@@ -871,7 +862,7 @@
    "id": 671,
    "deteccion": "occlusion",
    "escala": "G",
-   "idCompacto": 91
+   "idCompacto": 90
   },
   {
    "mundo": "S6",
@@ -880,7 +871,7 @@
    "id": 672,
    "deteccion": "occlusion",
    "escala": "G",
-   "idCompacto": 92
+   "idCompacto": 91
   }
  ]
 }

@@ -313,7 +313,6 @@ export const MANIFEST: WorldManifest = {
     piece('K-PLACA-FRONTAL', adult('Placa frontal', 'Front plate', 'Placa frontal', 'Placa frontal'), 1, 'G', [6], 'marker'),
     piece('K-PLACA-NIVEL', adult('Placa nivel', 'Level plate', 'Placa nivell', 'Placa nivel'), 1, 'G', [7], 'marker'),
     piece('K-PLACA-JARDIN', adult('Placa jardín', 'Garden plate', 'Placa jardí', 'Placa xardín'), 1, 'G', [8], 'marker'),
-    piece('K-LOMO-G', adult('Lomo con marcador', 'Marked back', 'Llom amb marcador', 'Lombo con marcador'), 1, 'G', [9], 'marker'),
     piece('K-PATIN-G', adult('Patín de dos pivotes', 'Two-pivot skate', 'Patí de dos pivots', 'Patín de dous pivotes'), 1, 'G', [10], 'marker'),
   ],
   events: EVENTS,
