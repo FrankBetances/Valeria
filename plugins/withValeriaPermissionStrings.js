@@ -45,7 +45,7 @@ const LOCALES_MAP = {
     NSPhotoLibraryUsageDescription:
       'Valeria+ no accede a tus fotos. Este permiso solo se pediría si eligieras adjuntar una imagen desde la fototeca.',
     NSFaceIDUsageDescription:
-      'Valeria+ usa Face ID únicamente para proteger el acceso local a las claves cifradas del dispositivo.',
+      'Valeria+ no usa Face ID. Este permiso solo se pediría si se activara un bloqueo biométrico de las claves guardadas en el dispositivo.',
   },
   en: {
     NSMicrophoneUsageDescription:
@@ -57,7 +57,7 @@ const LOCALES_MAP = {
     NSPhotoLibraryUsageDescription:
       'Valeria+ does not access your photos. This permission would only be requested if you chose to attach an image from your photo library.',
     NSFaceIDUsageDescription:
-      'Valeria+ uses Face ID only to protect local access to encrypted keys on this device.',
+      'Valeria+ does not use Face ID. This permission would only be requested if biometric locking of the keys stored on this device were turned on.',
   },
   gl: {
     NSMicrophoneUsageDescription:
@@ -69,7 +69,7 @@ const LOCALES_MAP = {
     NSPhotoLibraryUsageDescription:
       'Valeria+ non accede ás túas fotos. Este permiso só se pediría se escolleses achegar unha imaxe desde a fototeca.',
     NSFaceIDUsageDescription:
-      'Valeria+ usa Face ID unicamente para protexer o acceso local ás chaves cifradas do dispositivo.',
+      'Valeria+ non usa Face ID. Este permiso só se pediría se se activase un bloqueo biométrico das chaves gardadas no dispositivo.',
   },
   eu: {
     NSMicrophoneUsageDescription:
@@ -81,7 +81,7 @@ const LOCALES_MAP = {
     NSPhotoLibraryUsageDescription:
       'Valeria+-k ez ditu zure argazkiak erabiltzen. Baimen hau argazki-liburutegitik irudi bat eranstea aukeratuko bazenu bakarrik eskatuko litzateke.',
     NSFaceIDUsageDescription:
-      'Valeria+-k Face ID gailuko gako zifratuetarako sarbide lokala babesteko bakarrik erabiltzen du.',
+      'Valeria+-k ez du Face ID erabiltzen. Baimen hau gailuan gordetako gakoen blokeo biometrikoa aktibatuko balitz bakarrik eskatuko litzateke.',
   },
   ca: {
     NSMicrophoneUsageDescription:
@@ -93,7 +93,7 @@ const LOCALES_MAP = {
     NSPhotoLibraryUsageDescription:
       'Valeria+ no accedeix a les teves fotos. Aquest permís només es demanaria si triessis adjuntar una imatge des de la fototeca.',
     NSFaceIDUsageDescription:
-      'Valeria+ fa servir Face ID únicament per protegir l’accés local a les claus xifrades del dispositiu.',
+      'Valeria+ no fa servir Face ID. Aquest permís només es demanaria si s’activés un bloqueig biomètric de les claus desades al dispositiu.',
   },
 };
 
