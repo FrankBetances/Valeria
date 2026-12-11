@@ -66,14 +66,23 @@ capture() {
   ls -lh "$OUT_DIR/${PREFIX}-${slug}.png"
 }
 
-capture "aula"        "02-modo-aula"
-capture "ficha"       "03-ficha"
-capture "ejercicios"  "04-ejercicios"
-capture "ejercicio"   "05-ejercicio"
-capture "micro-retos" "06-micro-retos"
-capture "aula-plan"   "07-aula-plan"
-capture "seguimiento" "08-seguimiento"
+capture "aula"         "02-modo-aula"
+capture "ficha"        "03-ficha"
+capture "ejercicios"   "04-ejercicios"
+capture "ejercicio"    "05-ejercicio"
+capture "micro-retos"  "06-micro-retos"
+capture "aula-plan"    "07-aula-plan"
+capture "seguimiento"  "08-seguimiento"
+capture "rutina-casa"  "09-rutina-casa"
+capture "cartera"      "10-cartera"
+capture "aula-hub"     "11-aula-hub"
+capture "aula-cedulas" "12-aula-cedulas"
+capture "aula-informe" "13-aula-informe"
+capture "steam"        "14-steam"
+capture "ra"           "15-ra"
+capture "aventuras"    "16-aventuras"
+capture "academia"     "17-academia"
 
 echo "=== [$PREFIX] Resumen SHA-256 de capturas ==="
-shasum -a 256 "$OUT_DIR/${PREFIX}-"0*.png
-echo "OK: 8 capturas completadas para $PREFIX"
+shasum -a 256 "$OUT_DIR/${PREFIX}-"*.png
+echo "OK: 17 capturas completadas para $PREFIX"

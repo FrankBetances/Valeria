@@ -48,7 +48,7 @@ sleep 15
 
 # Comprobar que el proceso sigue vivo tras 15 s (sin crash nativo al abrir)
 ALIVE=0
-if [ -n "$APP_PID" ] && xcrun simctl spawn "$UDID" launchctl list | grep -q "$BUNDLE_ID"; then
+if [ -n "$APP_PID" ] && (kill -0 "$APP_PID" 2>/dev/null || xcrun simctl spawn "$UDID" launchctl list | grep -q "$BUNDLE_ID"); then
   ALIVE=1
 fi
 echo "Proceso tras 15s (PID=$APP_PID): alive=$ALIVE" | tee -a "$LOG_FILE"
