@@ -20,6 +20,12 @@ import { xchacha20poly1305 } from '@noble/ciphers/chacha.js';
 import {
   bytesToB64Url, b64UrlToBytes, utf8ToBytes, bytesToUtf8, randomBytes, randomHex, ed25519,
 } from './valeriaCrypto';
+import {
+  AmbitoPractica, packPortableSupports, PortableSupports, unpackPortableSupports,
+} from './valeriaApoyosCodec';
+import {
+  AulaReturnPayload, packAulaForInforme, unpackAulaFromInforme,
+} from './valeriaAulaReturnCodec';
 
 export const FOLLOW_AREAS = ['audicion', 'lenguaje', 'tea', 'dislexia', 'pares', 'expansion', 'sensorial', 'escritura', 'aventuras', 'ra', 'tpr', 'steam'] as const;
 export type FollowArea = typeof FOLLOW_AREAS[number];
@@ -64,6 +70,10 @@ export interface Envelope {
 export interface PaseData {
   id: string;
   counts: Partial<Record<FollowArea, number>>;
+  /** Ámbito opcional por área ('C' Casa, 'A' Aula, 'CA' Ambos por defecto). */
+  ambitos?: Partial<Record<FollowArea, AmbitoPractica>>;
+  /** Bloque compacto opcional de apoyos portables (sin PII). */
+  apoyos?: PortableSupports;
   /** Fecha de revisión AAAA-MM-DD, o '' si no hay. */
   review: string;
   note: string;
@@ -95,6 +105,8 @@ export interface InformeData {
   top?: string[];
   /** Resumen compacto del último Test de Ling (ej. "Ling 6/6", ≤24 chars). */
   ling?: string;
+  /** Resumen de aula opcional autorizado por la familia (sin PII). */
+  aula?: Omit<AulaReturnPayload, 'version'>;
   at: string;
   pubKey: string;
 }
@@ -191,24 +203,44 @@ function openJson(env: Envelope, linkKey: Uint8Array): any | null {
 
 // ---- PASE1 ------------------------------------------------------------------
 
+function packAmbitos(
+  counts: Partial<Record<FollowArea, number>>,
+  ambitos?: Partial<Record<FollowArea, AmbitoPractica>>,
+): string {
+  if (!ambitos) return '';
+  const chars = FOLLOW_AREAS.map((a) => {
+    const n = clampInt(counts[a] ?? 0, 0, 14);
+    if (n <= 0) return '0';
+    const sc = ambitos[a];
+    return sc === 'C' || sc === 'A' ? sc : '0';
+  });
+  while (chars.length && chars[chars.length - 1] === '0') chars.pop();
+  return chars.join('');
+}
+
 export function buildPase(p: {
   pidHash: string;
   linkKey: Uint8Array;
   skB64: string;
   pubKey: string;
   counts: Partial<Record<FollowArea, number>>;
+  ambitos?: Partial<Record<FollowArea, AmbitoPractica>>;
+  apoyos?: PortableSupports;
   review?: string;
   note?: string;
   name: string;
   role: string;
   centre?: string;
+  maxChars?: number;
   at?: string;
   id?: string;
-}): { code: string; id: string } {
+}): { code: string; id: string; qrOk: boolean } {
   const id = p.id ?? randomHex(6);
   // Veces por semana por POSICIÓN en FOLLOW_AREAS, sin ceros al final: `[3,2,0,0,5]`.
   const c = FOLLOW_AREAS.map((a) => clampInt(p.counts[a] ?? 0, 0, 14));
   while (c.length && c[c.length - 1] === 0) c.pop();
+  const packedApoyos = packPortableSupports(p.apoyos);
+  const packedScopes = packAmbitos(p.counts, p.ambitos);
   const inner = {
     i: id,
     c,
@@ -219,8 +251,11 @@ export function buildPase(p: {
     ...(p.centre?.trim() ? { e: clampText(p.centre, NAME_MAX) } : {}),
     t: secondsOfIso(p.at ?? new Date().toISOString()),
     k: p.pubKey,
+    ...(packedApoyos ? { p: packedApoyos } : {}),
+    ...(packedScopes ? { z: packedScopes } : {}),
   };
-  return { code: seal('PASE1', p.pidHash, p.linkKey, p.skB64, inner), id };
+  const code = seal('PASE1', p.pidHash, p.linkKey, p.skB64, inner);
+  return { code, id, qrOk: code.length <= (p.maxChars ?? 950) };
 }
 
 /** Descifra y valida el interior de un pase. `null` si la clave no es la del vínculo o el contenido no es un pase. */
@@ -233,9 +268,27 @@ export function openPase(env: Envelope, linkKey: Uint8Array): PaseData | null {
     const n = clampInt(val, 0, 14);
     if (area && n > 0) counts[area] = n;
   });
+
+  let ambitos: Partial<Record<FollowArea, AmbitoPractica>> | undefined;
+  if (typeof v.z === 'string' && /^[0CA]+$/.test(v.z)) {
+    const map: Partial<Record<FollowArea, AmbitoPractica>> = {};
+    for (let idx = 0; idx < Math.min(v.z.length, FOLLOW_AREAS.length); idx++) {
+      const area = FOLLOW_AREAS[idx];
+      const ch = v.z[idx];
+      if (area && counts[area] && (ch === 'C' || ch === 'A')) {
+        map[area] = ch;
+      }
+    }
+    if (Object.keys(map).length > 0) ambitos = map;
+  }
+
+  const apoyos = v.p !== undefined ? unpackPortableSupports(v.p) ?? undefined : undefined;
+
   return {
     id: v.i,
     counts,
+    ...(ambitos ? { ambitos } : {}),
+    ...(apoyos ? { apoyos } : {}),
     review: typeof v.r === 'string' && DATE_RE.test(v.r) ? v.r : '',
     note: clampText(v.n, PASE_NOTE_MAX),
     name: clampText(v.b, NAME_MAX),
@@ -260,10 +313,11 @@ export function buildInforme(p: {
   read?: string[];
   top?: string[];
   ling?: string;
+  aula?: Omit<AulaReturnPayload, 'version'>;
   maxChars?: number;
   at?: string;
   id?: string;
-}): { code: string; id: string } {
+}): { code: string; id: string; qrOk: boolean; aulaOmitted?: boolean } {
   const id = p.id ?? randomHex(6);
   const weeks = p.weeks.slice(-MAX_WEEKS_PER_REPORT);
   const last = weeks[weeks.length - 1];
@@ -291,13 +345,24 @@ export function buildInforme(p: {
     ? p.top.map((item) => clampText(item, 24)).filter(Boolean).slice(0, 3)
     : [];
   const cleanLing = p.ling ? clampText(p.ling, 24) : '';
+  const packedAula = p.aula ? packAulaForInforme(p.aula) : null;
   const maxChars = p.maxChars ?? 950;
+  let aulaOmitted = false;
 
   let code = seal('INFORME1', p.pidHash, p.linkKey, p.skB64, {
     ...baseInner,
     ...(cleanTop.length ? { x: cleanTop } : {}),
     ...(cleanLing ? { g: cleanLing } : {}),
+    ...(packedAula ? { u: packedAula } : {}),
   });
+  if (code.length > maxChars && packedAula) {
+    aulaOmitted = true;
+    code = seal('INFORME1', p.pidHash, p.linkKey, p.skB64, {
+      ...baseInner,
+      ...(cleanTop.length ? { x: cleanTop } : {}),
+      ...(cleanLing ? { g: cleanLing } : {}),
+    });
+  }
   if (code.length > maxChars && cleanLing) {
     code = seal('INFORME1', p.pidHash, p.linkKey, p.skB64, {
       ...baseInner,
@@ -307,7 +372,7 @@ export function buildInforme(p: {
   if (code.length > maxChars && (cleanTop.length || cleanLing)) {
     code = seal('INFORME1', p.pidHash, p.linkKey, p.skB64, baseInner);
   }
-  return { code, id };
+  return { code, id, qrOk: code.length <= maxChars, ...(aulaOmitted ? { aulaOmitted: true } : {}) };
 }
 
 export function openInforme(env: Envelope, linkKey: Uint8Array): InformeData | null {
@@ -330,6 +395,7 @@ export function openInforme(env: Envelope, linkKey: Uint8Array): InformeData | n
     ? (v.x as unknown[]).map((item) => clampText(item, 24)).filter(Boolean).slice(0, 3)
     : [];
   const ling = typeof v.g === 'string' ? clampText(v.g, 24) : '';
+  const aula = v.u !== undefined ? unpackAulaFromInforme(v.u) ?? undefined : undefined;
   return {
     id: v.i,
     since: daysToDate(Number(v.d) || 0),
@@ -338,6 +404,7 @@ export function openInforme(env: Envelope, linkKey: Uint8Array): InformeData | n
     read: Array.isArray(v.l) ? v.l.filter((x: unknown) => typeof x === 'string').slice(0, READ_IDS_MAX).map((x: string) => x.slice(0, 12)) : [],
     ...(top.length ? { top } : {}),
     ...(ling ? { ling } : {}),
+    ...(aula ? { aula } : {}),
     at: isoOfSeconds(v.t),
     pubKey: v.k,
   };

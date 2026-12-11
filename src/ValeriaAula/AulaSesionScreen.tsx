@@ -34,6 +34,7 @@ import { getUiLang } from '../valeriaUiLang';
 import { emitLuaCheer } from '../luaCheerBus';
 import { stopSpeaking } from '../valeriaVoice';
 import { cancelSessionReward } from '../valeriaLuaSession';
+import { SENSORY_TRIGGERS } from '../ValeriaSensory/sensoryCatalog';
 import type { Actividad, Alumno, ModoSesion, Registro, Sesion } from './aulaTypes';
 import { actividadPorId, buildAulaCatalog, destinoDe } from './aulaCatalog';
 import { appendRegistro, readAlumnos, readAulaGrupo, readRutinas } from './aulaStore';
@@ -291,11 +292,20 @@ export const AulaSesionScreen: React.FC<{ navigation: any; route?: { params?: Pa
   }
 
   // ── Paneles ───────────────────────────────────────────────────────────────
-  const actInfo = actual ? actividadPorId(actual.id, getUiLang()) : undefined;
+  const uiLang = getUiLang();
+  const actInfo = actual ? actividadPorId(actual.id, uiLang) : undefined;
+  const alTurno = alumnos[turnoIdx];
   const recordatorios: string[] = [];
   if (alumnosTurno.some((al) => al.apoyos.includes('pictogramas'))) recordatorios.push(a.remindPicto);
   if (alumnosTurno.some((al) => al.apoyos.includes('respuesta_senalar'))) recordatorios.push(a.remindPoint);
-  const alTurno = alumnos[turnoIdx];
+  const calmIdActivo = alTurno?.calmaId ?? alumnosTurno.find((al) => al.calmaId)?.calmaId;
+  if (calmIdActivo) {
+    const tr = SENSORY_TRIGGERS[calmIdActivo as keyof typeof SENSORY_TRIGGERS];
+    if (tr) {
+      const lbl = uiLang === 'en' ? tr.label['en-US'] : uiLang === 'ca' ? tr.label.ca : uiLang === 'gl' ? tr.label.gl : tr.label.es;
+      recordatorios.push(a.calmaReminder(lbl));
+    }
+  }
 
   const panelTransicion = actual && (
     <Animated.View key={`t${transKey}`} entering={enterAt(0)} style={[s.card, s.cardCenter]}>
@@ -451,6 +461,7 @@ export const AulaSesionScreen: React.FC<{ navigation: any; route?: { params?: Pa
 
   const pasoN = Math.min(hechasN + 1, pasos.length);
   const subtitulo = fin ? (bloqueado ? a.modos[modo].label : a.finalSub) : `${a.sesStepOf(pasoN, pasos.length)} · ${a.modos[modo].label}`;
+  const andamiajeActivo = (alTurno?.andamiaje?.length ? alTurno.andamiaje : alumnosTurno.find((x) => x.andamiaje?.length)?.andamiaje) ?? [];
 
   return (
     <View style={s.flex}>
@@ -461,6 +472,13 @@ export const AulaSesionScreen: React.FC<{ navigation: any; route?: { params?: Pa
           dots={{ total: pasos.length, index: hechasN, finished: fin }}
         >
           {modo === 'pizarra' && <View style={s.starsRow}><StarsPill n={estrellas} label={a.boardStars(estrellas)} /></View>}
+          {andamiajeActivo.length > 0 && (
+            <View style={{ alignSelf: 'flex-start', marginTop: 8, backgroundColor: 'rgba(255,255,255,0.9)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
+              <Text style={{ fontFamily: FONT.bodyBlack, fontSize: 12.5, color: '#005f5b' }}>
+                {a.andamiajeHeader(andamiajeActivo.map((x) => a.ayudas[x]).join(' → '))}
+              </Text>
+            </View>
+          )}
         </ScreenHeader>
         {!bloqueado && (
           <Pressable

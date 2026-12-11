@@ -55,7 +55,7 @@ import { FONT } from './ui/fonts';
 
 type Phase = 'loading' | 'unsupported' | 'consent' | 'aptitude' | 'notApt' | 'menu' | 'busy' | 'result';
 
-// Clave opaca del paciente: resumen del pid de 128 bits, NUNCA el nombre ni NHC ni 'anon'.
+// Clave opaca del paciente: resumen del pid de 128 bits, NUNCA el nombre ni otro dato de la ficha ni 'anon'.
 const patientKeyFor = (ficha: any): string =>
   ficha?.pid ? arKeyForPid(ficha.pid) : '';
 

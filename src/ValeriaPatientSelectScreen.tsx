@@ -84,7 +84,7 @@ export const ValeriaPatientSelectScreen: React.FC<{ navigation?: any }> = ({ nav
       <ScrollView style={s.flex} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         <View style={s.grid}>
           {pacientes.map((p, i) => (
-            <ReactiveTile key={`${p.nhc || p.nombre || 'p'}-${i}`} index={i} ok={false} bad={false} style={s.cell}>
+            <ReactiveTile key={`${p.pid || p.nombre || 'p'}-${i}`} index={i} ok={false} bad={false} style={s.cell}>
             <PressableScale style={{ alignItems: 'center' }}
               onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); seleccionar(p); }}
               accessibilityRole="button"
@@ -93,7 +93,6 @@ export const ValeriaPatientSelectScreen: React.FC<{ navigation?: any }> = ({ nav
                 <Text style={s.faceInitial}>{initialFor(p)}</Text>
               </View>
               <Text style={s.name} numberOfLines={1}>{p.nombre || t.patientSelect.patientFallback}</Text>
-              {!!p.nhc && <Text style={s.nhc} numberOfLines={1}>{p.nhc}</Text>}
             </PressableScale>
             </ReactiveTile>
           ))}
@@ -132,7 +131,6 @@ const s = StyleSheet.create({
   face: { width: 118, height: 118, borderRadius: 59, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderBottomWidth: 9 },
   faceInitial: { fontFamily: FONT.display, fontSize: 52, color: '#0b1220' },
   name: { fontFamily: FONT.display, fontSize: 20, color: V.color.textPrimary, marginTop: 10, textAlign: 'center' },
-  nhc: { fontFamily: FONT.bodyBold, fontSize: 12, color: V.color.textSecondary, marginTop: 2 },
   empty: { alignItems: 'center', paddingVertical: 24 },
   emptyTitle: { fontFamily: FONT.display, fontSize: 24, color: V.color.textPrimary, marginTop: 16, textAlign: 'center' },
   emptyDesc: { fontFamily: FONT.body, fontSize: 15, lineHeight: 21, color: V.color.textSecondary, marginTop: 6, textAlign: 'center', maxWidth: 300 },

@@ -14,6 +14,7 @@ import {
 } from '../valeriaCrypto';
 import { withLock } from '../valeriaFollowUp';
 import { pidHashForLink, readAulaSessionHistory } from '../valeriaPatients';
+import { PortableSupports, sanitizePortableSupports } from '../valeriaApoyosCodec';
 import type { Alumno, Registro, Rutina } from './aulaTypes';
 
 export { withLock };
@@ -70,6 +71,35 @@ export function guardarAlumno(alumno: Alumno): Promise<boolean> {
     if (i < 0) return false;
     lista[i] = alumno;
     return writeEncryptedJSON(STORAGE_KEYS.aulaAlumnos, lista);
+  });
+}
+
+/** Aplica apoyos portables al alumno indicado sin alterar alias, lengua ni registros previos. */
+export function aplicarApoyosAlumno(
+  pid: string,
+  supports: PortableSupports,
+): Promise<Alumno | null> {
+  const clean = sanitizePortableSupports(supports) ?? { apoyos: [] };
+  return withLock(STORAGE_KEYS.aulaAlumnos, async () => {
+    const lista = await readAlumnos();
+    const idx = lista.findIndex((a) => a.pid === pid);
+    if (idx < 0) return null;
+    const prev = lista[idx];
+    const next: Alumno = {
+      pid: prev.pid,
+      alias: prev.alias,
+      avatar: prev.avatar,
+      lingua: prev.lingua,
+      apoyos: [...clean.apoyos],
+      ...(clean.andamiajePrioritario?.length ? { andamiaje: [...clean.andamiajePrioritario] } : {}),
+      ...(clean.calmaId ? { calmaId: clean.calmaId } : {}),
+      ...(clean.cedulasIds?.length ? { cedulasIds: [...clean.cedulasIds] } : {}),
+      ...(prev.etiquetaGrupo ? { etiquetaGrupo: prev.etiquetaGrupo } : {}),
+      creado: prev.creado,
+    };
+    lista[idx] = next;
+    const ok = await writeEncryptedJSON(STORAGE_KEYS.aulaAlumnos, lista);
+    return ok ? next : null;
   });
 }
 

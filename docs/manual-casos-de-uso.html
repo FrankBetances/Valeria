@@ -195,7 +195,7 @@
   <img class="mascot" src="lua-mascota.png" alt="Lúa, la gata de Valeria+">
   <h1>Manual de uso</h1>
   <div class="sub">Cómo usar la app, paso a paso. Para la familia que practica en casa, para el profesional que lleva su cartera y para el docente de aula.</div>
-  <div class="pill">Versión 18 · Diciembre de 2026</div>
+  <div class="pill">Versión 19 · Diciembre de 2026</div>
   <div class="meta">
     Si solo va a leer una página, lea «Los primeros quince minutos».<br>
     Castellano · Galego · Dominicano · Euskara · English (US) · Català
@@ -837,19 +837,21 @@
 <section class="page-break">
   <div class="chapter-kicker">Capítulo 5b</div>
   <h2 class="chapter">Seguimiento entre consultas</h2>
-  <p style="margin-top:12px">Seguimiento es el intercambio entre la familia y su profesional en <strong>los dos sentidos</strong>: el
+  <p style="margin-top:12px">Seguimiento es el intercambio entre la familia, sus especialistas (Atención Temprana, logopedia, ORL) y el aula en <strong>los dos sentidos</strong>: el
   profesional recomienda cuántas veces por semana practicar cada módulo, la familia practica, y lo hecho vuelve al
-  profesional antes de la siguiente consulta. No hay servidor ni cuentas: los datos viajan en <strong>códigos cifrados y
-  firmados</strong> que se enseñan como QR o se mandan por mensaje. Qué se guarda y dónde está en el capítulo 7.</p>
+  profesional antes de la siguiente consulta. No hay servidor ni cuentas: el pase, el vínculo y el informe viajan en <strong>códigos cifrados y
+  firmados</strong>, mientras que los apoyos portables y el retorno de aula usan <strong>códigos compactos sin datos personales con comprobación de integridad SHA-256</strong> (sin vínculo previo). Qué se guarda y dónde está en el capítulo 7.</p>
   <p>Hay dos maneras de llevarlo. La habitual es la <strong>cartera del profesional</strong>: un solo aparato, tantos perfiles
   como haga falta y cada familia con su propio móvil. La alternativa, para quien no usa cartera, es hacerlo desde el móvil de
   la familia con el PIN del profesional (al final del capítulo). Los dos usan los mismos códigos.</p>
 
   <table>
-    <tr><th style="width:27%">Código</th><th style="width:20%">Lo genera</th><th>Qué lleva</th></tr>
-    <tr><td><strong>Vínculo</strong><br><code>VALERIA-VINCULO1</code></td><td>La familia (o el profesional, si añade un perfil sin vincular)</td><td>La clave compartida de ese perfil y quién lo muestra. Se hace <strong>una sola vez</strong>.</td></tr>
-    <tr><td><strong>Pase de consulta</strong><br><code>VALERIA-PASE1</code></td><td>El profesional</td><td>Los módulos y las veces por semana, la fecha de revisión, una nota para la familia (hasta 300 caracteres) y el nombre, la profesión y el centro de quien lo firma.</td></tr>
-    <tr><td><strong>Informe de seguimiento</strong><br><code>VALERIA-INFORME1</code></td><td>La familia</td><td>Lo hecho frente a lo recomendado, por semana y módulo (hasta seis semanas), una nota de la familia (hasta 200 caracteres) y qué notas del profesional ha leído.</td></tr>
+    <tr><th style="width:27%">Código</th><th style="width:20%">Lo genera</th><th>Qué lleva y cómo viaja</th></tr>
+    <tr><td><strong>Vínculo</strong><br><code>VALERIA-VINCULO1</code></td><td>La familia (o el profesional, si añade un perfil sin vincular)</td><td>La clave compartida cifrada/firmada de ese perfil y quién lo muestra. Se hace <strong>una sola vez</strong>.</td></tr>
+    <tr><td><strong>Pase de consulta</strong><br><code>VALERIA-PASE1</code></td><td>El profesional</td><td>Cifrado y firmado para ese vínculo: módulos, veces/semana, ámbito opcional (<code>Casa</code> / <code>Aula</code> / <code>Ambos</code>), bloque compacto opcional de apoyos y andamiaje, fecha de revisión, nota (hasta 300 caracteres) y firmante.</td></tr>
+    <tr><td><strong>Solo apoyos</strong><br><code>VALERIA-APOYOS1</code></td><td>Profesional, familia o docente</td><td><strong>Código compacto sin datos personales ni vínculo previo</strong> (comprobación de integridad SHA-256, ~88 caracteres): solo los 7 apoyos del aula, hasta 2 ayudas prioritarias de andamiaje, estrategia de calma y hasta 2 cédulas estándar «Primero → Después».</td></tr>
+    <tr><td><strong>Retorno de aula</strong><br><code>VALERIA-AULA1</code></td><td>Docente (Modo Aula)</td><td><strong>Código compacto sin datos personales ni vínculo previo</strong> (comprobación de integridad SHA-256, ~178 caracteres): fecha de corte, periodo (4 u 8 semanas), sesiones, recuentos (logrado / con ayuda / no logrado), ayuda predominante, tendencia, apoyos activos y tipo de aula opcional.</td></tr>
+    <tr><td><strong>Informe de seguimiento</strong><br><code>VALERIA-INFORME1</code></td><td>La familia</td><td>Cifrado y firmado para ese vínculo: lo hecho frente a lo recomendado (hasta seis semanas), nota de la familia (hasta 200 caracteres), notas leídas y, si la familia lo autoriza y cabe en 950 caracteres, resumen de aula.</td></tr>
   </table>
   <p class="small muted">Los códigos antiguos (<code>VALERIA-NOTA2</code>, <code>VALERIA-PAUTA2</code>, <code>VALERIA-LEIDO2</code>) se siguen leyendo y siguen sirviendo en la alternativa del final.</p>
 
@@ -873,17 +875,18 @@
   </div>
 
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Fijar la pauta y mandar el pase de consulta</span><span class="who pro">Profesional</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Fijar la pauta por ámbitos, apoyos portables y mandar el pase</span><span class="who pro">Profesional</span></div>
     <div class="tb">
-      <p class="lead">Un solo código lleva a la familia todo lo que usted decide en la consulta.</p>
+      <p class="lead">Un solo código lleva a la familia la frecuencia semanal, el ámbito y los apoyos que usted decide, o permite enviar solo los apoyos a una tableta escolar sin vínculo.</p>
       <ol class="steps">
         <li>En la lista de la cartera, tocar el perfil.</li>
-        <li>En <strong>«Pauta para casa»</strong>, fijar con <strong>−</strong> y <strong>+</strong> las veces por semana (de 0 a 14) de cada uno de los 12 módulos: Audición, Lenguaje, Comunicación (TEA), Lectoescritura, Pares mínimos, Vocabulario, Sensorial, Escritura, Aventuras con Lúa, Realidad Aumentada, Cápsulas TPR y Retos STEAM. Con cero, el módulo no entra.</li>
-        <li>En <strong>«Próxima revisión»</strong>, elegir 1, 2 o 4 semanas, <strong>«Otra fecha»</strong> (escrita como AAAA-MM-DD) o sin fecha.</li>
-        <li>En <strong>«Nota para la familia»</strong>, escribir qué practicar y cómo, en pocas palabras (hasta 300 caracteres).</li>
-        <li>Pulsar <strong>«Generar pase»</strong>. Sale el QR: la familia lo escanea en Seguimiento › <strong>«Escanear pase»</strong>. Para mandarlo por mensaje, <strong>«Compartir código»</strong> o <strong>«Compartir enlace»</strong>.</li>
+        <li>Puede aplicar en un toque una de las <strong>5 plantillas rápidas base</strong> o una de las <strong>5 plantillas de coordinación AT–Educación</strong> (<em>AT 0–2 · Comunicación temprana</em>, <em>Transición 2–3 · Escuela Infantil</em>, <em>Infantil 3–6 · Apoyo AL/PT</em>, <em>Hipoacusia / Implante en aula</em> y <em>TEA · Rutinas y apoyos visuales</em>), que ya preconfiguran ámbitos y apoyos sugeridos.</li>
+        <li>En <strong>«Pauta para casa»</strong>, fijar con <strong>−</strong> y <strong>+</strong> las veces por semana (0 a 14) de cada uno de los 12 módulos y elegir en cada área activa su ámbito opcional: <strong>Casa</strong>, <strong>Aula</strong> o <strong>Ambos</strong>. Con cero, el módulo no entra.</li>
+        <li>Opcionalmente, abrir la sección plegable <strong>«Apoyos y andamiaje»</strong> para activar los interruptores del aula (hasta los 7 apoyos), elegir hasta 2 ayudas de andamiaje prioritario, estrategia de calma sensorial y hasta 2 cédulas estándar «Primero → Después».</li>
+        <li>Elegir la fecha de <strong>«Próxima revisión»</strong> y escribir la <strong>«Nota para la familia»</strong> (hasta 300 caracteres).</li>
+        <li>Pulsar <strong>«Generar pase»</strong> para generar el QR <code>VALERIA-PASE1</code> (válido para la familia o tabletas ya vinculadas con <code>VALERIA-VINCULO1</code>). Si quiere pasar únicamente los apoyos a una tableta independiente de Modo Aula sin vínculo previo, pulse <strong>«Compartir solo apoyos (<code>VALERIA-APOYOS1</code>)»</strong>.</li>
       </ol>
-      <p style="margin-top:8px">Qué actividades concretas se practican dentro de cada módulo se sigue eligiendo en cada bloque (capítulo 5); el pase fija <strong>cuántas veces por semana</strong>. Si varios profesionales llevan al mismo niño (por ejemplo un logopeda y una docente), cada pase sustituye solo los módulos de quien lo firma y conserva los de los demás. En «Pases enviados» queda el historial; junto a uno aparece «la familia lo ha recibido» cuando un informe suyo lo confirma.</p>
+      <p style="margin-top:8px">Qué actividades concretas se practican dentro de cada módulo se sigue eligiendo en cada bloque (capítulo 5); el pase fija cuántas veces por semana. Si varios profesionales llevan al mismo niño en contextos distintos (por ejemplo, Atención Temprana/logopeda en <code>Casa</code> y docente PT/AL en <code>Aula</code>), cada pase actualiza sus propios ámbitos sin sobrescribir las áreas del otro.</p>
       <div class="shots">
         <figure class="shot sm"><img src="screenshots/cartera-ficha-es-390.png" alt="Pauta de un perfil"><figcaption><span class="fig"></span> · Pauta, revisión y nota para la familia.</figcaption></figure>
         <figure class="shot sm"><img src="screenshots/cartera-pase-es-390.png" alt="Pase de consulta"><figcaption><span class="fig"></span> · El pase en QR, con «Compartir código» y «Compartir enlace».</figcaption></figure>
@@ -892,15 +895,15 @@
   </div>
 
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Recibir el pase y aceptar al profesional</span><span class="who">Familia</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Recibir el pase, apoyos y resumen de aula</span><span class="who">Familia</span></div>
     <div class="tb">
       <ol class="steps">
-        <li>Abrir <strong>Seguimiento</strong> (en Ajustes › «Seguimiento entre consultas», o desde la tarjeta del mismo nombre en Resultados) y pulsar <strong>«Escanear pase»</strong>. Si le llegó por mensaje, péguelo en «¿Te han enviado indicaciones por mensaje?» y pulse <strong>«Importar código»</strong>.</li>
-        <li>La primera vez que un profesional le manda un pase, la app pregunta <strong>«¿Aceptas a …, logopeda, …?»</strong> con su nombre, su profesión y su centro. Pulse <strong>«Sí, aceptar»</strong> si lo conoce; con <strong>«No»</strong> no se guarda nada.</li>
-        <li>Al aceptar se guardan la <strong>frecuencia recomendada</strong>, firmada con el nombre del profesional, su <strong>nota</strong> y la <strong>fecha de revisión</strong>. Los recordatorios diarios se reprograman solos (capítulo 3).</li>
-        <li>En la pestaña <strong>Ejercicios</strong> aparece la tarjeta <strong>«Esta semana te toca»</strong>: una pastilla por módulo con lo hecho sobre lo recomendado («2/3»), la nota del profesional (dos líneas) y «Revisión: fecha». Un toque abre Seguimiento. Si hay más de ocho módulos, la tarjeta añade «y N más».</li>
+        <li>Abrir <strong>Seguimiento</strong> (en Ajustes › «Seguimiento entre consultas», o desde la tarjeta del mismo nombre en Resultados) y pulsar <strong>«Escanear QR»</strong> o pegar el código en «¿Te han enviado indicaciones por mensaje?» y pulsar <strong>«Importar código»</strong>.</li>
+        <li><strong>Si es un pase (<code>VALERIA-PASE1</code>):</strong> la primera vez la app pregunta <strong>«¿Aceptas a …, logopeda, …?»</strong> con su nombre, profesión y centro. Al aceptar se guardan la frecuencia por ámbito (Casa / Aula), la nota, la revisión y los apoyos incluidos. Los recordatorios diarios se reprograman solos.</li>
+        <li><strong>Si es un código de apoyos (<code>VALERIA-APOYOS1</code>):</strong> muestra un diálogo de confirmación indicando los apoyos detectados (sin datos personales) antes de guardarlos cifrados en el perfil y mostrarlos en la tarjeta <strong>«Apoyos compartidos del perfil»</strong>.</li>
+        <li><strong>Si es un retorno del aula (<code>VALERIA-AULA1</code>):</strong> muestra fecha de corte, periodo y recuentos antes de pedir confirmación; no duplica si se escanea dos veces y se muestra en la tarjeta <strong>«Resumen compartido desde el aula»</strong> con aviso expreso de que es un registro educativo y no una valoración médica.</li>
+        <li>En la pestaña <strong>Ejercicios</strong> aparece la tarjeta <strong>«Esta semana te toca»</strong> con lo hecho sobre lo recomendado («2/3») y la nota del profesional.</li>
       </ol>
-      <p style="margin-top:8px">La tarjeta solo existe mientras haya una pauta recomendada; sin ella, la pestaña Ejercicios queda como siempre.</p>
       <div class="shots">
         <figure class="shot sm"><img src="screenshots/cartera-dialogo-es-390.png" alt="Aceptar al profesional"><figcaption><span class="fig"></span> · La app pregunta antes de guardar nada.</figcaption></figure>
         <figure class="shot sm"><img src="screenshots/cartera-hub-es-390.png" alt="Esta semana te toca"><figcaption><span class="fig"></span> · La tarjeta del Hub, solo con pauta.</figcaption></figure>
@@ -914,7 +917,7 @@
       <ol class="steps">
         <li>Abrir Seguimiento. Arriba aparece <strong>esta semana</strong>: sesiones hechas sobre las recomendadas y el porcentaje.</li>
         <li>Debajo, <strong>ocho barras</strong>, una por semana (de lunes a domingo). El fondo gris es lo recomendado y el relleno verde lo hecho.</li>
-        <li>Al final, una barra por área con «hechas/recomendadas» de la semana actual.</li>
+        <li>Al final, una barra por área con «hechas/recomendadas» de la semana actual (y sus ámbitos Casa / Aula cuando proceda).</li>
       </ol>
       <p style="margin-top:8px">Cada sesión terminada en cualquiera de las 12 áreas se apunta sola con su fecha (incluida la Pizarra Mágica/Escritura, Aventuras con Lúa, Realidad Aumentada, Cápsulas TPR y Retos STEAM). Para el porcentaje, lo hecho en un área cuenta como máximo lo recomendado.</p>
       <div class="shots">
@@ -930,8 +933,9 @@
       <p class="lead">Es la vuelta: lo que la familia ha practicado llega al profesional <strong>antes de la revisión</strong>, firmado por su móvil.</p>
       <ol class="steps">
         <li>En Seguimiento, bajo las notas, localizar <strong>«Enviar informe a mi profesional»</strong> (aparece en modo Familia).</li>
+        <li>Si ha importado un resumen reciente del aula (<code>VALERIA-AULA1</code>), puede activar opcionalmente la casilla <strong>«Incluir resumen reciente del aula en el informe QR»</strong>.</li>
         <li>Si quiere, escribir una <strong>nota para su profesional</strong> (hasta 200 caracteres).</li>
-        <li>Pulsar <strong>«Enviar informe a mi profesional»</strong>. Sale el QR; el profesional lo escanea en su cartera. Para mandarlo por mensaje, <strong>«Compartir código»</strong> o <strong>«Compartir enlace»</strong>.</li>
+        <li>Pulsar <strong>«Enviar informe a mi profesional»</strong>. Sale el QR; el profesional lo escanea en su cartera. Si con el bloque de aula se supera el límite de <strong>950 caracteres</strong> del QR, la app lo omite automáticamente para que el QR siga siendo escaneable y muestra un <strong>aviso visible</strong> explicando que puede compartir el resumen aparte con <code>VALERIA-AULA1</code>.</li>
       </ol>
       <p style="margin-top:8px">El informe cuenta la práctica <strong>desde el último pase</strong> (o las últimas cuatro semanas) y, como mucho, las seis últimas semanas. Solo incluye los módulos recomendados. Va cifrado y firmado para ese vínculo.</p>
       <div class="shots">
@@ -941,13 +945,13 @@
   </div>
 
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Recibir los informes y ver cómo va cada perfil</span><span class="who pro">Profesional</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Recibir los informes y ver Casa frente a Aula</span><span class="who pro">Profesional</span></div>
     <div class="tb">
       <ol class="steps">
         <li>En la cartera, pulsar <strong>«Escanear informe»</strong> y apuntar al QR de la familia. Si le llegó por mensaje, péguelo en <strong>«¿Te lo han enviado por mensaje?»</strong> y pulse <strong>«Importar código»</strong>.</li>
-        <li>No hace falta abrir antes el perfil: la cartera lo reconoce por el vínculo. Comprueba la firma con la clave guardada al vincular y no guarda un informe que no verifique. Uno repetido no se duplica. Cuando cabe dentro de los 950 caracteres del QR, el código <code>VALERIA-INFORME1:</code> trae además los contrastes o bloques que pidieron más intentos y el resumen del último Test de Ling.</li>
-        <li>La lista muestra, por perfil, el alias y la edad, «Último informe: hace N días», el <strong>porcentaje de la última semana completa</strong> con su barra y la próxima revisión. La barra es <strong>verde</strong> desde el 80 %, <strong>ámbar</strong> del 50 al 79 %, <strong>roja</strong> por debajo del 50 % y <strong>gris</strong> sin datos. Arriba van los que necesitan atención: primero los que no han mandado informe y luego los de porcentaje más bajo. El buscador filtra por alias.</li>
-        <li>Dentro del perfil, dispone de <strong>5 plantillas de pauta</strong> listas para aplicar en un toque (y puede guardar o eliminar sus propias plantillas cifradas), <strong>notas privadas de consulta</strong> (cifradas aparte en su propio aparato, nunca enviadas en el pase), <strong>«Hecho frente a recomendado»</strong> con su barra por semana, <strong>«Notas de la familia»</strong>, <strong>«Pases enviados»</strong> y el botón <strong>«Informe HTML»</strong> para compartir o imprimir un resumen autocontenido con gráfico de barras y notas.</li>
+        <li>No hace falta abrir antes el perfil: la cartera lo reconoce por el vínculo. Comprueba la firma con la clave guardada al vincular y no guarda un informe que no verifique. Uno repetido no se duplica. Cuando cabe dentro de los 950 caracteres del QR, <code>VALERIA-INFORME1</code> trae los contrastes con más apoyo, el resumen del Test de Ling y, si la familia lo autorizó, el bloque compacto de aula.</li>
+        <li>Si el informe incluye resumen de aula, dentro de la ficha aparece la tarjeta comparativa <strong>«Casa frente a Aula»</strong> (sesiones en casa frente al reparto de apoyos en aula, ayuda predominante y tendencia prudente, con aviso no clínico), que también se incluye al exportar el <strong>Informe HTML</strong>.</li>
+        <li>La lista principal ordena arriba los perfiles que necesitan atención, con buscador por alias, barra verde/ámbar/roja/gris, <strong>10 plantillas rápidas</strong> (5 base + 5 AT–Educación), plantillas propias cifradas y notas privadas de consulta cifradas en su propio aparato.</li>
       </ol>
       <div class="shots">
         <figure class="shot sm"><img src="screenshots/cartera-lista-es-390.png" alt="La cartera"><figcaption><span class="fig"></span> · La lista, con quien necesita atención arriba.</figcaption></figure>
@@ -990,12 +994,12 @@
         <li><strong>Vincular una sola vez en consulta</strong> (es el mismo vínculo de la cartera): en <strong>Vínculo entre aparatos</strong>, un teléfono pulsa <strong>«Mostrar QR de vínculo»</strong> (<code>VALERIA-VINCULO1:</code>) y el otro lo escanea con <strong>«Escanear vínculo»</strong> (<em>el escáner con cámara trasera es una pantalla nativa: captura pendiente de aparato</em>).</li>
         <li><strong>La familia:</strong> escribe en «Tu duda u observación» y pulsa <strong>«Guardar nota para el profesional»</strong> (o <strong>«Enviar al profesional»</strong> para generar su QR/código cifrado <code>VALERIA-NOTA2:</code>).</li>
         <li><strong>El profesional, en consulta o a distancia:</strong> entra con su PIN, escribe la indicación y pulsa <strong>«Guardar en este aparato»</strong> o <strong>«Enviar como código»</strong> (<code>VALERIA-NOTA2:</code>, cifrado y firmado para ese vínculo).</li>
-        <li><strong>Importar al recibir un mensaje:</strong> pegarlo en «¿Te han enviado indicaciones por mensaje?» (o usar <strong>«Escanear QR»</strong>) y pulsar <strong>«Importar código»</strong>. Sirve para <code>VALERIA-NOTA2:</code>, <code>VALERIA-PAUTA2:</code>, <code>VALERIA-VINCULO1:</code> y acuses <code>VALERIA-LEIDO2:</code>.</li>
+        <li><strong>Importar al recibir un mensaje:</strong> pegarlo en «¿Te han enviado indicaciones por mensaje?» (o usar <strong>«Escanear QR»</strong>) y pulsar <strong>«Importar código»</strong>. Sirve para <code>VALERIA-NOTA2:</code>, <code>VALERIA-PAUTA2:</code>, <code>VALERIA-VINCULO1:</code>, acuses <code>VALERIA-LEIDO2:</code> y también <code>VALERIA-APOYOS1:</code> / <code>VALERIA-AULA1:</code>.</li>
         <li><strong>Acuse de lectura firmado:</strong> con su PIN, el profesional pulsa <strong>«Marcar … como leídas»</strong>, generando un <code>VALERIA-LEIDO2:</code> que la familia puede importar para confirmar la fecha de lectura.</li>
       </ol>
       <div class="ifs"><div class="lbl">Y si…</div><ul>
         <li><strong>El código no verifica o es de otro perfil:</strong> la app lo rechaza y avisa («No verificada» o «Falta vincular este aparato»).</li>
-        <li><strong>Se pega dos veces el mismo código:</strong> la nota o pauta no se duplica.</li>
+        <li><strong>Se pega dos veces el mismo código:</strong> la nota, pauta o resumen de aula no se duplica.</li>
       </ul></div>
       <div class="shots">
         <figure class="shot crop"><img src="screenshots/66-seguimiento-profesional.png" alt="Notas vistas por el profesional"><figcaption><span class="fig"></span> · Con el PIN del profesional: su indicación cifrada y firmada con su centro.</figcaption></figure>
@@ -1004,19 +1008,19 @@
   </div>
 
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Compartir el resumen, generar informe HTML y copiar el perfil (.valeria)</span><span class="who">Familia</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Otros centros: lengua de escolarización, Hoja A4 de transición y copia (.valeria)</span><span class="who">Familia</span></div>
     <div class="tb">
-      <p class="lead">Sirve para que <strong>cualquier profesional que siga al niño</strong> (logopeda, otorrino, atención
-      temprana) lea lo mismo sobre la estimulación en casa, o para cambiar de teléfono sin perder datos. <strong>No hay nube.</strong></p>
+      <p class="lead">Sirve para coordinar casa y colegio o para cambiar de teléfono sin perder datos. <strong>No hay nube y nada sale sin permiso expreso.</strong></p>
       <ol class="steps">
-        <li>En <strong>Otros centros</strong>, la familia activa <strong>«Autorizo compartir el resumen»</strong>. Queda escrito «Autorizado el <em>fecha</em>».</li>
-        <li>Por defecto solo se incluyen indicaciones profesionales; si desea incluir las dudas familiares, active <strong>«Incluir notas escritas por la familia»</strong>.</li>
-        <li>Use el <strong>QR corto</strong>, <strong>«Compartir resumen completo»</strong> o <strong>«Compartir informe de consulta (HTML)»</strong> (genera un informe autocontenido listo para imprimir o guardar).</li>
-        <li>Para trasladar o respaldar un perfil en otro aparato, use <strong>Copia cifrada del perfil (<code>.valeria</code>)</strong> con una frase secreta (mín. 6 caracteres). Al importar con la misma frase se restauran ficha, historial, pautas y notas (sin incluir las claves de los profesionales).</li>
+        <li>En <strong>Otros centros</strong>, puede elegir opcionalmente la <strong>Lengua de escolarización / aula</strong> (campo informativo para coordinación escolar y hoja A4 que nunca altera las locuciones de práctica).</li>
+        <li>Active <strong>«Autorizo compartir el resumen»</strong> (consentimiento revocable que registra fecha y hora). Sin este permiso activo, quedan bloqueados el QR, los resúmenes, el informe HTML y la hoja A4.</li>
+        <li>Por defecto solo se incluyen apoyos e indicaciones profesionales; si desea incluir las dudas familiares, active expresamente <strong>«Incluir notas escritas por la familia»</strong>.</li>
+        <li>Use el <strong>QR corto</strong>, <strong>«Compartir informe de consulta (HTML)»</strong> o <strong>«Hoja imprimible A4 · Transición y apoyos (Casa ↔ Escuela)»</strong> (abre el diálogo de impresión de Android, desde el que se imprime o se elige «Guardar como PDF» para enviarla al colegio; son 1–2 páginas A4 con aviso no médico, lenguas en casa/escuela, recordatorio del Test de Ling si aplica, apoyos activos, resumen casa/aula y 1 cédula «Primero → Después» recortable para la mesa).</li>
+        <li>Para trasladar o respaldar un perfil en otro aparato, use <strong>Copia cifrada del perfil (<code>.valeria</code>)</strong> con una frase secreta (mín. 6 caracteres): conserva ficha, <code>lenguaAula</code>, apoyos del perfil, resúmenes de aula importados, historial, pautas y notas (sin incluir las claves de los profesionales, y mantiene compatibilidad con archivos <code>.valeria</code> antiguos).</li>
       </ol>
       <div class="ifs"><div class="lbl">Y si…</div><ul>
-        <li><strong>Retira la autorización:</strong> queda registrada la fecha y la app deja de generar resúmenes e informes HTML.</li>
-        <li><strong>Sin permiso:</strong> no hay QR, resumen ni informe HTML.</li>
+        <li><strong>Retira la autorización:</strong> queda registrada la fecha y la app oculta y bloquea al instante el QR, los informes HTML y la hoja A4 de transición.</li>
+        <li><strong>Sin permiso:</strong> no se genera ninguna hoja ni exportación HTML.</li>
       </ul></div>
       <div class="shots">
         <figure class="shot crop"><img src="screenshots/65-seguimiento-otros-centros.png" alt="Otros centros"><figcaption><span class="fig"></span> · El permiso, la opción de notas familiares, el QR y el informe HTML.</figcaption></figure>
@@ -1148,10 +1152,8 @@
 
   <div class="callout">
     <div class="lbl">Seguimiento entre consultas</div>
-    <p style="margin:4px 0 0">Notas, pauta semanal, sesiones, consentimientos y vínculos se guardan <strong>cifrados
-    en el aparato</strong>, separados por perfil. Los códigos <code>VALERIA-VINCULO1</code>, <code>VALERIA-PASE1</code>, <code>VALERIA-INFORME1</code>,
-    <code>VALERIA-NOTA2</code>, <code>VALERIA-LEIDO2</code> y <code>VALERIA-PAUTA2</code> viajan cifrados y firmados para el par vinculado; del PIN solo
-    se guarda un resumen criptográfico, nunca el número.</p>
+    <p style="margin:4px 0 0">Notas, pauta semanal, lengua opcional de escolarización (<code>lenguaAula</code>), sesiones, consentimientos, vínculos, apoyos del perfil (clave cifrada <code>apoyosPerfil</code> / <code>@valeria_apoyos_perfil_&lt;hash&gt;</code>) y resúmenes importados del aula (clave cifrada <code>aulaRetorno</code> / <code>@valeria_aula_retorno_&lt;hash&gt;</code>) se guardan <strong>cifrados en el aparato</strong>, separados por perfil. La app no tiene un botón para borrar un perfil familiar suelto: estos datos, incluidos <code>apoyosPerfil</code>, <code>aulaRetorno</code>, los enlaces de seguimiento y la clave de vínculo (<code>linkKey</code>), se borran al desinstalar la app o al borrar sus datos desde los ajustes de Android. Los códigos <code>VALERIA-VINCULO1</code>, <code>VALERIA-PASE1</code>, <code>VALERIA-INFORME1</code>,
+    <code>VALERIA-NOTA2</code>, <code>VALERIA-LEIDO2</code> y <code>VALERIA-PAUTA2</code> viajan cifrados y firmados para el par vinculado; en cambio, <code>VALERIA-APOYOS1</code> y <code>VALERIA-AULA1</code> son <strong>códigos compactos sin datos personales (cero PII)</strong> —no cifrados ni firmados criptográficamente— con verificación de integridad por <strong>checksum SHA-256 de 8 bytes</strong>, y nunca salen del dispositivo salvo acción explícita del adulto. Del PIN solo se guarda un resumen criptográfico, nunca el número.</p>
   </div>
 
   <div class="callout">
@@ -1171,9 +1173,9 @@
     <div class="lbl">El modo aula</div>
     <p style="margin:4px 0 0">De cada alumno solo se guarda un <strong>alias</strong> (nunca el nombre real), un avatar, la
     lengua de trabajo, los apoyos pedagógicos que marque el docente (incluidos <strong>Modo Calma</strong> y <strong>Acceso Motor</strong>), sus <strong>cédulas visuales de anticipación</strong> propias, sus registros de ayudas y su progreso de juego. No se pide
-    fecha de nacimiento, contacto, patología ni foto. Todo va cifrado en el aparato, aparte de los perfiles de las familias (al igual que el registro semanal de micro-retos cotidianos en casa).
-    Del PIN del docente solo se guarda un resumen criptográfico. El informe y la nota para la familia solo salen del aparato
-    si el docente los comparte. El <strong>centro educativo</strong> es el responsable de esos datos; «Eliminar alumno» los borra.</p>
+    fecha de nacimiento, contacto, patología ni foto. Todo va cifrado en el aparato, aparte de los perfiles de las familias (al igual que el registro semanal de micro-retos cotidianos en casa y el registro diario «Hecho hoy» de los 12 micro-retos de aula en la clave cifrada <code>aulaMicroRetos</code> / <code>@valeria_aula_micro_retos_v1</code>).
+    Del PIN del docente solo se guarda un resumen criptográfico. El informe, la nota para la familia y los códigos compactos sin PII con checksum SHA-256 de 8 bytes (<code>VALERIA-APOYOS1</code> y <code>VALERIA-AULA1</code>) solo salen del aparato
+    si el docente los comparte explícitamente. El <strong>centro educativo</strong> es el responsable de esos datos; «Eliminar alumno» los borra.</p>
   </div>
 
   <p><strong>No hay nube.</strong> Valeria+ no tiene servidor, ni cuentas, ni copia remota: todo vive en el aparato y
@@ -1237,6 +1239,7 @@
     <tr><td>Un alumno hace los ejercicios en otra lengua</td><td>Revise su lengua de trabajo en su ficha de alumno: se aplica al empezar su turno.</td></tr>
     <tr><td>Faltan actividades en el catálogo del plan</td><td>Algún alumno elegido tiene el apoyo «sin ruido», que oculta las actividades con ruido de fondo. El plan lo avisa.</td></tr>
     <tr><td>La app se cerró en mitad de un turno</td><td>Al volver a abrirla, recupera el perfil y la variedad que había antes del aula. La actividad que estaba a medias no se guarda: repítala con el alumno.</td></tr>
+    <tr><td>Al importar <code>VALERIA-PASE1</code> en el aula pide vínculo previo</td><td><code>VALERIA-PASE1</code> viaja cifrado con la clave del vínculo entre profesional y familia; en una tableta escolar independiente no puede descifrarse sin ese vínculo. Pida a la familia o al profesional un código <code>VALERIA-APOYOS1</code> (compacto, sin datos personales y usable en cualquier dispositivo sin vínculo previo).</td></tr>
   </table>
 
   <h3>Seguimiento y cartera</h3>
@@ -1244,6 +1247,8 @@
     <tr><th style="width:38%">Le pasa esto</th><th>Haga esto</th></tr>
     <tr><td>El QR de la familia no se lee</td><td>La familia pulsa <strong>«Compartir código»</strong> bajo su QR y se lo manda por mensaje. En la cartera, péguelo en <strong>«¿Te lo han enviado por mensaje?»</strong> y pulse <strong>«Importar código»</strong>. Lo mismo vale para el pase y el informe.</td></tr>
     <tr><td>El pase o el informe no caben en un QR</td><td>La app lo avisa y deja solo «Compartir código». Se manda por mensaje y se pega al otro lado.</td></tr>
+    <tr><td><code>VALERIA-INFORME1</code> avisa que se omitió el resumen de aula</td><td>Al incluir el resumen del aula superaba el límite de 950 caracteres para QR; la pantalla muestra un aviso visible. Envíe primero el informe normal y comparta aparte el código <code>VALERIA-AULA1</code> del docente (o desmarque opciones adicionales si prefiere reintentar).</td></tr>
+    <tr><td>Un código <code>VALERIA-APOYOS1</code> o <code>VALERIA-AULA1</code> sale inválido o corrupto</td><td>La app comprueba el prefijo, el esquema y un checksum SHA-256 de 8 bytes. Si se cortó al copiar por mensaje o cambió algún carácter, pídale al emisor que vuelva a pulsar <strong>«Compartir código»</strong> y envíe la cadena completa de una sola pieza, o escanee el QR directamente.</td></tr>
     <tr><td>«Ese informe es de un perfil que no está en tu cartera»</td><td>Se firmó para otro vínculo. Añada ese perfil con «Añadir perfil» › «Escanear el QR de la familia» y pida a la familia que envíe el informe de nuevo.</td></tr>
     <tr><td>«No verificado: la firma o la clave no coinciden»</td><td>El informe no se guarda. Suele ser un código copiado a medias («Ese código no es válido. Cópialo entero»); péguelo entero. Si persiste, vuelvan a vincular.</td></tr>
     <tr><td>La app pregunta «¿Aceptas a …?»</td><td>Es la primera vez que ese profesional le manda un pase. Pulse «Sí, aceptar» si lo conoce: se guardan su recomendación y su nota. Con «No» no se guarda nada («Pase no aceptado»).</td></tr>
@@ -1293,12 +1298,14 @@
     </div>
   </div>
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Dar de alta a los alumnos y elegir sus apoyos</span><span class="who pro">Docente</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Dar de alta a los alumnos, importar apoyos portables y compartirlos</span><span class="who pro">Docente</span></div>
     <div class="tb">
       <ol class="steps">
         <li>En el Hub, tocar <strong>«+ Añadir»</strong>.</li>
         <li>Escribir un <strong>alias</strong> (nunca el nombre real ni datos de salud: la pantalla lo recuerda), elegir un avatar (12 iconos y 6 colores) y la lengua de trabajo, que se aplica a sus ejercicios y a la voz de Lúa durante su turno.</li>
         <li>Marcar, si hacen falta, los <strong>apoyos</strong>: pictogramas, espera larga, sin ruido, respuesta señalando, pantalla simple, <strong>Modo Calma</strong> y <strong>Acceso Motor</strong>. Cada uno explica qué hace.</li>
+        <li>También puede usar <strong>«Importar apoyos o plan»</strong>: pegue o escanee un código <code>VALERIA-APOYOS1:</code> (código compacto sin datos personales con checksum SHA-256 de 8 bytes, válido entre cualquier par de dispositivos sin vínculo previo) o un <code>VALERIA-PASE1:</code> si este aparato comparte clave de vínculo <code>VALERIA-VINCULO1</code>. Aparecerá un diálogo de confirmación con los apoyos detectados (<em>«Aplicar estos apoyos al alumno [alias]»</em>) antes de guardarlos.</li>
+        <li>Si ajusta apoyos en clase, pulse <strong>«Compartir apoyos (VALERIA-APOYOS1)»</strong> para devolver la configuración a la familia o a Atención Temprana sin exponer el nombre del alumno.</li>
         <li>Para borrar a un alumno, <strong>«Eliminar alumno»</strong>: se borran también sus registros, su progreso y su historial.</li>
       </ol>
       <p style="margin-top:8px">Los apoyos se aplican sin tocar los ejercicios: «sin ruido» oculta del catálogo las actividades con ruido de fondo, «pantalla simple» enseña un paso cada vez, «espera larga» duplica el temporizador de transición, <strong>Modo Calma</strong> evita efectos visuales o sonoros bruscos, <strong>Acceso Motor</strong> filtra toques repetidos accidentales y los otros dos aparecen como recordatorio al empezar el turno.</p>
@@ -1311,7 +1318,7 @@
     <div class="th"><span class="n">Tarea</span><span class="t">Preparar el plan de la sesión y usar Cédulas Especiales</span><span class="who pro">Docente</span></div>
     <div class="tb">
       <ol class="steps">
-        <li>En el Hub, <strong>«Rutinas»</strong> o la tarjeta de la sesión de hoy abren el <strong>Plan de sesión</strong>. Puede empezar con una <strong>plantilla de 1 toque</strong> o importar las áreas recomendadas de un código <code>VALERIA-PASE1:</code> del logopeda (el sistema convierte las áreas en pasos respetando «sin ruido» y descarta cualquier metadato personal).</li>
+        <li>En el Hub, <strong>«Rutinas»</strong> o la tarjeta de la sesión de hoy abren el <strong>Plan de sesión</strong>. Puede empezar con una <strong>plantilla de 1 toque</strong> o importar los módulos recomendados de un código <code>VALERIA-PASE1:</code> en un aparato vinculado (el sistema convierte las áreas en pasos respetando «sin ruido» y descarta cualquier metadato personal; en una tableta no vinculada use <code>VALERIA-APOYOS1:</code> para los apoyos).</li>
         <li>Poner un título y ajustar de <strong>3 a 6 actividades</strong> del catálogo (con buscador por área). Con los botones de flecha se suben, bajan o quitan.</li>
         <li>Marcar los alumnos: uno, varios o todos.</li>
         <li>Elegir el modo: <strong>Por turnos</strong>, <strong>Pizarra</strong> o <strong>Rincón autónomo</strong>. En el rincón autónomo solo se elige <strong>un alumno</strong>: si había varios marcados, se queda el primero y una línea lo avisa.</li>
@@ -1325,10 +1332,20 @@
     </div>
   </div>
   <div class="task">
+    <div class="th"><span class="n">Tarea</span><span class="t">Micro-retos cotidianos de aula sin pantalla (0–6 años)</span><span class="who pro">Docente</span></div>
+    <div class="tb">
+      <ol class="steps">
+        <li>En el Hub del Modo Aula, toque <strong>«Micro-retos de aula»</strong> para consultar las <strong>12 propuestas prácticas de 2–3 minutos</strong> sin usar tableta, disponibles en los 4 idiomas (<code>es</code>, <code>gl</code>, <code>ca</code>, <code>en</code>).</li>
+        <li>Están organizadas en <strong>6 rutinas escolares</strong> (<em>Llegada / Asamblea</em>, <em>Merienda / Comedor</em>, <em>Transición de actividad</em>, <em>Cuento en grupo</em>, <em>Juego libre / Rincón</em> y <em>Patio / Calma</em>) con qué hacer y qué evitar en cada momento.</li>
+        <li>Opcionalmente, el docente puede marcar <strong>«Hecho hoy»</strong>; el recuento diario se guarda cifrado localmente en la clave <code>aulaMicroRetos</code> (<code>@valeria_aula_micro_retos_v1</code>) sin salir del dispositivo.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="task">
     <div class="th"><span class="n">Tarea</span><span class="t">Sesión por turnos y registro de ayudas</span><span class="who pro">Docente</span></div>
     <div class="tb">
       <ol class="steps">
-        <li>Arriba va la <strong>agenda «primero → después»</strong>: la actividad actual resaltada y las hechas tachadas.</li>
+        <li>Arriba va la <strong>agenda «primero → después»</strong>: la actividad actual resaltada y las hechas tachadas. Si el alumno tiene ayudas prioritarias importadas o configuradas, la cabecera muestra una <strong>píldora discreta de andamiaje sugerido</strong> (por ejemplo, visual o modelado) durante su turno.</li>
         <li>Antes de cada paso hay un <strong>temporizador visual</strong> de 10 segundos (20 con «espera larga») que se puede saltar.</li>
         <li>El rótulo muestra a quién le toca, con su avatar, y Lúa lo anuncia con <strong>«¡Ahora te toca!»</strong>. Al tocar <strong>«Empezar»</strong>, la app trabaja con el perfil y la lengua de ese alumno y abre la actividad.</li>
         <li>Al volver, aparece la <strong>hoja de registro</strong> de un toque: <strong>Logrado</strong>, <strong>Con ayuda</strong> o <strong>No logrado</strong>. Con ayuda, se indica cuál: física, modelado, gestual, verbal o visual. La nota es opcional y sin datos personales.</li>
@@ -1390,15 +1407,16 @@
     </div>
   </div>
   <div class="task">
-    <div class="th"><span class="n">Tarea</span><span class="t">Informe del periodo y nota para la familia</span><span class="who pro">Docente</span></div>
+    <div class="th"><span class="n">Tarea</span><span class="t">Informe del periodo, resumen estructurado VALERIA-AULA1 y nota para la familia</span><span class="who pro">Docente</span></div>
     <div class="tb">
       <ol class="steps">
         <li>En Seguimiento, <strong>«Informe del periodo»</strong>. Elegir de quién (un alumno o todo el grupo) y el periodo (4 u 8 semanas).</li>
-        <li>La pantalla muestra el texto —alias, actividades y resumen de ayudas, sin datos clínicos— y <strong>«Compartir el informe»</strong> abre la hoja de compartir del sistema.</li>
-        <li>Debajo hay un <strong>QR corto</strong> con el resumen (solo alias y recuentos) para pasarlo a otro aparato con la cámara.</li>
+        <li>La pantalla muestra el texto —alias, actividades y resumen de ayudas, sin datos personales ni términos clínicos— y <strong>«Compartir el informe»</strong> abre la hoja de compartir del sistema.</li>
+        <li>Debajo dispone del botón <strong>«Compartir resumen de aula (QR / código)»</strong> para emitir un código <strong><code>VALERIA-AULA1:</code></strong> de un alumno (elige periodo <code>4w</code> / <code>8w</code> y etiqueta opcional no identificativa de entorno: <em>Aula PT/AL</em>, <em>Aula TEA</em>, <em>Escuela Infantil</em> u <em>Otro</em>).</li>
+        <li><code>VALERIA-AULA1:</code> contiene únicamente recuentos agregados, reparto entero de ayudas, tendencia, bitmask de apoyos activos y checksum SHA-256 de 8 bytes (<strong>cero PII</strong>). La familia puede escanearlo o pegarlo en <em>Seguimiento</em> sin necesidad de vínculo criptográfico previo ni mezclar almacenes.</li>
         <li>Para la familia, en el panel de un alumno, <strong>«Nota para la familia»</strong> prepara un texto con lo trabajado esta semana, que se envía por el canal que use el centro.</li>
       </ol>
-      <p style="margin-top:8px">La nota para la familia es solo texto: no es una pauta firmada de Valeria+ y no cambia nada en los módulos de las familias.</p>
+      <p style="margin-top:8px">La nota para la familia es solo texto y <code>VALERIA-AULA1</code> funciona como registro educativo de apoyos sin modificar automáticamente los módulos familiares: el adulto siempre decide si lo importa y si desea incluirlo en su próximo <code>VALERIA-INFORME1</code>.</p>
       <div class="shots">
         <figure class="shot bottom"><img src="screenshots/aula-informe-es-390.png" alt="Informe con QR"><figcaption><span class="fig"></span> · Texto del informe y QR.</figcaption></figure>
         <figure class="shot free"><img src="screenshots/aula-nota-casa-es-390.png" alt="Nota para la familia"><figcaption><span class="fig"></span> · Nota para la familia.</figcaption></figure>

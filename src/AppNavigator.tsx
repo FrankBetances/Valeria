@@ -58,6 +58,7 @@ import { AulaSesionScreen } from './ValeriaAula/AulaSesionScreen';
 import { AulaSeguimientoScreen } from './ValeriaAula/AulaSeguimientoScreen';
 import { AulaInformeScreen } from './ValeriaAula/AulaInformeScreen';
 import { AulaCedulasScreen } from './ValeriaAula/AulaCedulasScreen';
+import { AulaMicroRetosScreen } from './ValeriaAula/AulaMicroRetosScreen';
 import { CarteraScreen } from './ValeriaCartera/CarteraScreen';
 import { CarteraPacienteScreen } from './ValeriaCartera/CarteraPacienteScreen';
 import { ValeriaHomeRoutineScreen } from './ValeriaHomeRoutineScreen';
@@ -112,6 +113,7 @@ export type ValeriaStackParamList = {
   AulaSeguimiento: { pid?: string; tab?: 'alumno' | 'grupo' } | undefined;
   AulaInforme: { pid?: string } | undefined;
   AulaCedulas: undefined;
+  AulaMicroRetos: undefined;
   Cartera: { incomingCode?: string } | undefined;
   CarteraPaciente: { id: string };
   HomeRoutine: { tab?: 'today' | 'micro' | 'print' } | undefined;
@@ -171,6 +173,7 @@ export const ValeriaNavigator: React.FC = () => (
     <Stack.Screen name="AulaSeguimiento" component={AulaSeguimientoScreen as any} />
     <Stack.Screen name="AulaInforme" component={AulaInformeScreen as any} />
     <Stack.Screen name="AulaCedulas" component={AulaCedulasScreen as any} />
+    <Stack.Screen name="AulaMicroRetos" component={AulaMicroRetosScreen as any} />
     <Stack.Screen name="Cartera" component={CarteraScreen as any} />
     <Stack.Screen name="CarteraPaciente" component={CarteraPacienteScreen as any} />
     <Stack.Screen name="HomeRoutine" component={ValeriaHomeRoutineScreen} />

@@ -14,6 +14,7 @@ import {
   View, Text, Pressable, ScrollView, StyleSheet, TextInput, Switch, Share, Alert, Platform,
 } from 'react-native';
 import Reanimated from 'react-native-reanimated';
+import * as Print from 'expo-print';
 import { V } from './valeriaTheme';
 import { useT, UiStrings } from './i18n';
 import { FONT } from './ui/fonts';
@@ -30,9 +31,20 @@ import {
   addNote, markFamilyNotesReviewed, exportSignedNoteCode, exportSignedPlanCode, importNoteCodeDetailed, loadConsent,
   setConsent, listPros, addPro, removePro, resetPros, currentPro, clearCurrentPro,
   createLinkPayload, importLinkCode, listLinks, exportPatientBundle, importPatientBundle,
-  buildConsultationReportHtml, LINK_PREFIX, extractNoteCodeFromInput, PRO_ROLES, exportFamilyReportCode, NewSignerInfo,
+  buildConsultationReportHtml, LINK_PREFIX, APOYOS_PREFIX, AULA_RETURN_PREFIX, extractNoteCodeFromInput,
+  PRO_ROLES, exportFamilyReportCode, NewSignerInfo, AulaReturnRecord, PortableSupports,
+  loadProfileSupports, importApoyosCodeToProfile, exportProfileSupportsCode, loadLatestAulaReturn,
+  importAulaReturnCode,
 } from './valeriaFollowUp';
-import { readActivePatient } from './valeriaPatients';
+import {
+  APOYOS_BITS, ApoyoFlag, decodeApoyosCode, DecodedApoyosCode, bitmaskToApoyos,
+} from './valeriaApoyosCodec';
+import { decodeAulaReturnCode, DecodedAulaReturn } from './valeriaAulaReturnCodec';
+import { isCalmModeActive, isMotorAccessActive } from './valeriaCalmMode';
+import { readActivePatient, updateActivePatientSchoolLanguage } from './valeriaPatients';
+import { Locale } from './valeriaLocale';
+import { getUiLang } from './valeriaUiLang';
+import { buildTransitionSupportsHtml } from './valeriaTransitionSheet';
 import { INFORME_NOTE_MAX } from './valeriaCarteraCodec';
 
 const INK = '#00756f';      // turquesa oscuro: texto blanco encima ≈ 5,4:1
@@ -40,6 +52,7 @@ const DONE = '#00857f';
 const PLAN_BG = '#e3ecea';
 const FAMILY = '#8a4b00';   // ámbar oscuro para las notas de la familia
 const ROLES: readonly ProRole[] = PRO_ROLES;
+const SCHOOL_LOCALES: readonly Locale[] = ['es', 'gl', 'ca', 'en-US', 'es-DO', 'eu'];
 
 const fmt = (iso: string | Date) => {
   const d = typeof iso === 'string' ? new Date(iso) : iso;
@@ -97,6 +110,7 @@ export const ValeriaFollowUpScreen: React.FC<{
 
   const [patientOk, setPatientOk] = useState<boolean>(true);
   const [patientLabel, setPatientLabel] = useState<string>('');
+  const [schoolLang, setSchoolLang] = useState<Locale | undefined>(undefined);
   const [plan, setPlan] = useState<FrequencyPlan>({});
   const [draftPlan, setDraftPlan] = useState<Record<FollowArea, number>>({} as Record<FollowArea, number>);
   const [rows, setRows] = useState<WeekRow[]>([]);
@@ -104,17 +118,23 @@ export const ValeriaFollowUpScreen: React.FC<{
   const [links, setLinks] = useState<PatientLink[]>([]);
   const [consent, setConsentState] = useState<ShareConsent>({ granted: false, at: '', log: [] });
   const [includeFamilyNotes, setIncludeFamilyNotes] = useState(false);
+  const [includeAulaInReport, setIncludeAulaInReport] = useState(false);
   const [pros, setPros] = useState<Professional[]>([]);
   const [unlocked, setUnlocked] = useState(!!currentPro());
   const [pinOpen, setPinOpen] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
+
+  const [profileSupports, setProfileSupports] = useState<PortableSupports>({ apoyos: [] });
+  const [latestAula, setLatestAula] = useState<AulaReturnRecord | null>(null);
+  const [pendingAula, setPendingAula] = useState<{ raw: string; preview: DecodedAulaReturn } | null>(null);
+  const [pendingApoyos, setPendingApoyos] = useState<{ raw: string; preview: DecodedApoyosCode } | null>(null);
 
   const [familyText, setFamilyText] = useState('');
   const [proText, setProText] = useState('');
   const [importText, setImportText] = useState('');
   const [statusBanner, setStatusBanner] = useState<{ kind: 'ok' | 'warn' | 'err'; text: string } | null>(null);
   const [linkQr, setLinkQr] = useState<{ code: string; qrOk: boolean } | null>(null);
-  const [outgoingCode, setOutgoingCode] = useState<{ code: string; url?: string; qrOk: boolean; label: string; intro?: string; title?: string; caption?: string } | null>(null);
+  const [outgoingCode, setOutgoingCode] = useState<{ code: string; url?: string; qrOk: boolean; label: string; intro?: string; title?: string; caption?: string; warning?: string } | null>(null);
   // Pase de un profesional que esta familia aún no conoce: se pregunta antes de aplicarlo.
   const [pendingSigner, setPendingSigner] = useState<{ raw: string; signer: NewSignerInfo } | null>(null);
   const [reportNote, setReportNote] = useState('');
@@ -135,15 +155,18 @@ export const ValeriaFollowUpScreen: React.FC<{
     const active = await hasActivePatient();
     setPatientOk(active);
     const patient = active ? await readActivePatient() : null;
-    setPatientLabel(patient?.nombre ? String(patient.nombre) : patient?.nhc ? String(patient.nhc) : '');
+    setPatientLabel(patient?.nombre ? String(patient.nombre) : '');
+    setSchoolLang(patient?.lenguaAula);
 
-    const [p, ev, n, c, ps, lks] = await Promise.all([
+    const [p, ev, n, c, ps, lks, sup, aulaRet] = await Promise.all([
       loadPlan(),
       loadStimulation(),
       loadNotes(),
       loadConsent(),
       listPros(),
       listLinks(),
+      loadProfileSupports(),
+      loadLatestAulaReturn(),
     ]);
     setPlan(p);
     setDraftPlan(Object.fromEntries(FOLLOW_AREAS.map((a) => [a, p[a]?.perWeek ?? 0])) as Record<FollowArea, number>);
@@ -152,6 +175,8 @@ export const ValeriaFollowUpScreen: React.FC<{
     setConsentState(c);
     setPros(ps);
     setLinks(lks);
+    setProfileSupports(sup);
+    setLatestAula(aulaRet);
   }, []);
 
   useEffect(() => {
@@ -166,6 +191,28 @@ export const ValeriaFollowUpScreen: React.FC<{
     if (!clean) {
       setStatusBanner({ kind: 'err', text: f.importBad });
       notify(f.importBad);
+      return;
+    }
+    if (clean.startsWith(AULA_RETURN_PREFIX)) {
+      const preview = decodeAulaReturnCode(clean);
+      if (!preview) {
+        setStatusBanner({ kind: 'err', text: f.importBad });
+        notify(f.importBad);
+        return;
+      }
+      setPendingAula({ raw: clean, preview });
+      setStatusBanner(null);
+      return;
+    }
+    if (clean.startsWith(APOYOS_PREFIX)) {
+      const preview = decodeApoyosCode(clean);
+      if (!preview) {
+        setStatusBanner({ kind: 'err', text: f.importBad });
+        notify(f.importBad);
+        return;
+      }
+      setPendingApoyos({ raw: clean, preview });
+      setStatusBanner(null);
       return;
     }
     if (clean.startsWith(LINK_PREFIX)) {
@@ -239,6 +286,37 @@ export const ValeriaFollowUpScreen: React.FC<{
     await reload();
   }, [f, t, reload]);
 
+  const onConfirmAulaImport = async () => {
+    if (!pendingAula) return;
+    const p = pendingAula;
+    setPendingAula(null);
+    const res = await importAulaReturnCode(p.raw);
+    if (!res.ok) {
+      setStatusBanner({ kind: 'err', text: res.reason === 'save_error' ? f.saveError : f.importBad });
+      return;
+    }
+    const msg = res.duplicate ? f.aulaDuplicate : f.aulaImported;
+    setStatusBanner({ kind: 'ok', text: msg });
+    notify(msg);
+    setImportText('');
+    await reload();
+  };
+
+  const onConfirmApoyosImport = async () => {
+    if (!pendingApoyos) return;
+    const p = pendingApoyos;
+    setPendingApoyos(null);
+    const res = await importApoyosCodeToProfile(p.raw);
+    if (!res.ok) {
+      setStatusBanner({ kind: 'err', text: res.reason === 'save_error' ? f.saveError : f.importBad });
+      return;
+    }
+    setStatusBanner({ kind: 'ok', text: f.apoyosImported });
+    notify(f.apoyosImported);
+    setImportText('');
+    await reload();
+  };
+
   useEffect(() => {
     const incoming = route?.params?.incomingCode;
     if (incoming) {
@@ -248,6 +326,24 @@ export const ValeriaFollowUpScreen: React.FC<{
   }, [route?.params?.incomingCode, handleIncomingRawCode]);
 
   const who = unlocked ? currentPro() : null;
+  const mergedProfileApoyos = useMemo(() => {
+    const set = new Set<ApoyoFlag>(profileSupports.apoyos);
+    if (isCalmModeActive()) set.add('modo_calma');
+    if (isMotorAccessActive()) set.add('acceso_motor');
+    return APOYOS_BITS.filter((flag) => set.has(flag));
+  }, [profileSupports.apoyos]);
+  const hasAnyProfileSupports = mergedProfileApoyos.length > 0
+    || Boolean(profileSupports.andamiajePrioritario?.length)
+    || Boolean(profileSupports.calmaId)
+    || Boolean(profileSupports.cedulasIds?.length);
+  const schoolLangLabel = (loc: Locale): string => (
+    loc === 'es' ? t.voice.localeEs
+      : loc === 'gl' ? t.voice.localeGl
+        : loc === 'ca' ? t.voice.localeCa
+          : loc === 'en-US' ? t.voice.localeEnUS
+            : loc === 'es-DO' ? t.voice.localeEsDO
+              : t.voice.localeEu
+  );
   const week = rows[rows.length - 1];
   const pct = week && week.planned ? Math.round((100 * week.done) / week.planned) : null;
   const maxBar = Math.max(1, ...rows.map((r) => Math.max(r.planned, ...FOLLOW_AREAS.map((a) => r.byArea[a]?.done ?? 0).concat(r.done))));
@@ -293,18 +389,110 @@ export const ValeriaFollowUpScreen: React.FC<{
   };
 
   const onSendReport = async () => {
-    const res = await exportFamilyReportCode(reportNote);
+    const res = await exportFamilyReportCode(reportNote, new Date(), { includeAula: includeAulaInReport });
     if (!res.ok || !res.code) {
       const msg = res.reason === 'no_plan' ? t.cartera.reportNoPlan : res.reason === 'no_link' ? t.cartera.reportNoLink : f.saveError;
       setStatusBanner({ kind: 'err', text: msg });
       return;
     }
-    setStatusBanner(null);
+    if (res.aulaOmittedForSize) {
+      setStatusBanner({ kind: 'warn', text: f.aulaOmittedNotice });
+      notify(f.aulaOmittedNotice);
+    } else {
+      setStatusBanner(null);
+    }
     setReportNote('');
     setOutgoingCode({
       code: res.code, url: res.url, qrOk: !!res.qrOk, label: t.cartera.reportTitle, caption: t.cartera.reportReady,
       intro: t.cartera.reportShareIntro, title: t.cartera.reportShareTitle,
+      ...(res.aulaOmittedForSize ? { warning: f.aulaOmittedNotice } : {}),
     });
+  };
+
+  const onShareProfileApoyos = async () => {
+    const extra: ApoyoFlag[] = [];
+    if (isCalmModeActive()) extra.push('modo_calma');
+    if (isMotorAccessActive()) extra.push('acceso_motor');
+    const res = await exportProfileSupportsCode({ extraApoyos: extra, origin: 'familia' });
+    if (!res.ok) {
+      notify(f.apoyosCardEmpty);
+      return;
+    }
+    setOutgoingCode({
+      code: res.code,
+      qrOk: res.qrOk,
+      label: f.apoyosShareTitle,
+      caption: res.qrOk ? f.apoyosShareReady : f.apoyosShareTooLong,
+      title: f.apoyosShareTitle,
+      intro: f.apoyosCardSub,
+    });
+  };
+
+  const onSelectSchoolLang = async (nextLang: Locale | undefined) => {
+    const ok = await updateActivePatientSchoolLanguage(nextLang);
+    if (ok) {
+      setSchoolLang(nextLang);
+      notify(f.schoolLangSaved);
+    } else {
+      notify(f.saveError);
+    }
+  };
+
+  const onShareTransitionSheet = async () => {
+    if (!consent.granted) return;
+    const uiLang = getUiLang();
+    const res = await buildTransitionSupportsHtml({
+      title: f.transitionSheetTitle,
+      issuedLabel: f.transitionSheetIssued,
+      disclaimer: f.transitionSheetDisclaimer,
+      profileLabel: f.transitionSheetProfileFallback,
+      sectionLangTitle: f.transitionSheetLangSection,
+      homeLangLabel: f.transitionSheetHomeLang,
+      schoolLangLabel: f.transitionSheetSchoolLang,
+      sameLangFallback: f.schoolLangSame,
+      lingReminderTitle: f.transitionSheetLingTitle,
+      lingReminderText: f.transitionSheetLingText,
+      sectionSupportsTitle: f.transitionSheetSupportsSection,
+      supportsActiveLabel: f.transitionSheetSupportsActive,
+      noSupportsLabel: f.transitionSheetSupportsNone,
+      scaffoldingLabel: f.transitionSheetScaffolding,
+      calmStrategyLabel: f.transitionSheetCalm,
+      sectionPracticeTitle: f.transitionSheetPracticeSection,
+      homePracticeLabel: f.transitionSheetHomePractice,
+      aulaPracticeLabel: f.transitionSheetAulaPractice,
+      aulaDetails: (au) => `${f.aulaCardSub(au.cutoff, au.period)} · ${f.aulaStats(au.sesiones, au.actividades)} · ${f.aulaSplit(au.logrado, au.conAyuda, au.noLogrado)} · ${f.aulaHelpLabel(f.aulaHelps[au.ayuda])} · ${f.aulaTrendLabel(f.aulaTrends[au.tendencia])}`,
+      noDataLabel: f.transitionSheetNoData,
+      familyNotesTitle: f.transitionSheetNotesTitle,
+      cutoutTitle: f.transitionSheetCutoutTitle,
+      cutoutHint: f.transitionSheetCutoutHint,
+      cutoutLine: f.transitionSheetCutoutLine,
+      languageNames: {
+        es: t.voice.localeEs,
+        gl: t.voice.localeGl,
+        ca: t.voice.localeCa,
+        'en-US': t.voice.localeEnUS,
+        'es-DO': t.voice.localeEsDO,
+        eu: t.voice.localeEu,
+      },
+      apoyoLabels: {
+        pictogramas: t.aula.apoyos.pictogramas.label,
+        espera_larga: t.aula.apoyos.espera_larga.label,
+        sin_ruido: t.aula.apoyos.sin_ruido.label,
+        respuesta_senalar: t.aula.apoyos.respuesta_senalar.label,
+        pantalla_simple: t.aula.apoyos.pantalla_simple.label,
+        modo_calma: t.aula.apoyos.modo_calma.label,
+        acceso_motor: t.aula.apoyos.acceso_motor.label,
+      },
+      andamiajeLabels: t.aula.ayudas,
+      areasLabels: f.areas,
+    }, includeFamilyNotes, uiLang);
+    if (!res.ok || !res.html) {
+      notify(f.saveError);
+      return;
+    }
+    // Diálogo de impresión del sistema: imprimir en A4 o «Guardar como PDF» para enviarlo al colegio.
+    // Compartir el HTML como texto mandaba el código en bruto, no la hoja.
+    try { await Print.printAsync({ html: res.html }); } catch (e) { /* cancelado por el adulto */ }
   };
 
   const onProNote = async () => {
@@ -680,6 +868,16 @@ export const ValeriaFollowUpScreen: React.FC<{
                     placeholder={t.cartera.reportNotePh} placeholderTextColor="#6b7280" multiline maxLength={INFORME_NOTE_MAX}
                     style={s.input} accessibilityLabel={t.cartera.reportNotePh} />
                   <Text style={s.reportCount}>{t.cartera.noteCount(Array.from(reportNote).length, INFORME_NOTE_MAX)}</Text>
+                  {!!latestAula && (
+                    <>
+                      <View style={s.consentRow}>
+                        <Text style={s.consentLbl}>{f.aulaIncludeToggle}</Text>
+                        <Switch value={includeAulaInReport} onValueChange={setIncludeAulaInReport} accessibilityLabel={f.aulaIncludeToggle}
+                          trackColor={{ false: '#d1d5db', true: DONE }} thumbColor="#ffffff" />
+                      </View>
+                      <Text style={s.muted}>{f.aulaIncludeHint}</Text>
+                    </>
+                  )}
                   <Pressable onPress={() => void onSendReport()} style={s.btn} accessibilityRole="button">
                     <Text style={s.btnTxt}>{t.cartera.reportBtn}</Text>
                   </Pressable>
@@ -691,6 +889,11 @@ export const ValeriaFollowUpScreen: React.FC<{
                   <Text style={s.fieldLbl}>{outgoingCode.label}</Text>
                   {outgoingCode.qrOk && <View style={s.qrWrap}><ValeriaQRCode value={outgoingCode.code} size={220} /></View>}
                   <Text style={s.qrCap}>{outgoingCode.qrOk ? (outgoingCode.caption ?? f.codeReadyQr) : f.codeTooLongForQr}</Text>
+                  {!!outgoingCode.warning && (
+                    <View style={[s.banner, s.bannerWarn]} role="alert">
+                      <Text style={s.bannerWarnTxt}>{outgoingCode.warning}</Text>
+                    </View>
+                  )}
                   <View style={s.btnRow}>
                     <Pressable onPress={() => void Share.share({ title: outgoingCode.title ?? f.codeShareTitle, message: `${outgoingCode.intro ?? f.codeShareIntro}\n\n${outgoingCode.code}` })} style={[s.btn, s.flex1]} accessibilityRole="button">
                       <Text style={s.btnTxt}>{f.shareCodeBtn}</Text>
@@ -720,6 +923,57 @@ export const ValeriaFollowUpScreen: React.FC<{
                   <Text style={statusBanner.kind === 'ok' ? s.bannerOkTxt : statusBanner.kind === 'warn' ? s.bannerWarnTxt : s.bannerErrTxt}>
                     {statusBanner.text}
                   </Text>
+                </View>
+              )}
+
+              {!!pendingAula && (
+                <View style={s.signerBox} role="alert">
+                  <Text style={s.signerTitle}>{f.aulaConfirmTitle(patientLabel || f.transitionSheetProfileFallback)}</Text>
+                  <Text style={s.muted}>{f.aulaConfirmBody}</Text>
+                  <Text style={s.signed}>{f.aulaCardSub(pendingAula.preview.cutoff, pendingAula.preview.period)}</Text>
+                  <Text style={s.areaNameBig}>{f.aulaStats(pendingAula.preview.sesiones, pendingAula.preview.actividades)}</Text>
+                  <Text style={s.muted}>{f.aulaSplit(pendingAula.preview.logrado, pendingAula.preview.conAyuda, pendingAula.preview.noLogrado)}</Text>
+                  <View style={s.btnRow}>
+                    <Pressable onPress={() => void onConfirmAulaImport()} style={[s.btn, s.flex1]} accessibilityRole="button">
+                      <Text style={s.btnTxt}>{f.aulaConfirmBtn}</Text>
+                    </Pressable>
+                    <Pressable onPress={() => { setPendingAula(null); setImportText(''); }} style={[s.btn, s.btnGhost, s.flex1]} accessibilityRole="button">
+                      <Text style={s.btnGhostTxt}>{t.cartera.signerReject}</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              )}
+
+              {!!pendingApoyos && (
+                <View style={s.signerBox} role="alert">
+                  <Text style={s.signerTitle}>{f.apoyosConfirmTitle(patientLabel || f.transitionSheetProfileFallback)}</Text>
+                  <Text style={s.muted}>{f.apoyosConfirmBody}</Text>
+                  {pendingApoyos.preview.supports.apoyos.length > 0 && (
+                    <View style={s.pillRow}>
+                      {pendingApoyos.preview.supports.apoyos.map((flag) => (
+                        <View key={flag} style={s.pill}>
+                          <Text style={s.pillTxt}>{t.aula.apoyos[flag].label}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                  {!!pendingApoyos.preview.supports.andamiajePrioritario?.length && (
+                    <View style={s.pillRow}>
+                      {pendingApoyos.preview.supports.andamiajePrioritario.map((h) => (
+                        <View key={h} style={s.pill}>
+                          <Text style={s.pillTxt}>{t.aula.ayudas[h]}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                  <View style={s.btnRow}>
+                    <Pressable onPress={() => void onConfirmApoyosImport()} style={[s.btn, s.flex1]} accessibilityRole="button">
+                      <Text style={s.btnTxt}>{f.apoyosConfirmBtn}</Text>
+                    </Pressable>
+                    <Pressable onPress={() => { setPendingApoyos(null); setImportText(''); }} style={[s.btn, s.btnGhost, s.flex1]} accessibilityRole="button">
+                      <Text style={s.btnGhostTxt}>{t.cartera.signerReject}</Text>
+                    </Pressable>
+                  </View>
                 </View>
               )}
 
@@ -756,6 +1010,59 @@ export const ValeriaFollowUpScreen: React.FC<{
               )}
             </Reanimated.View>
 
+            {!!latestAula && (
+              <Reanimated.View entering={enterAt(2)} style={s.card}>
+                <CardHead icon="session" title={f.aulaCardTitle} badge={latestAula.entorno ? f.aulaEnvs[latestAula.entorno] : undefined} />
+                <Text style={s.signed}>{f.aulaCardSub(latestAula.cutoff, latestAula.period)}</Text>
+                <Text style={s.areaNameBig}>{f.aulaStats(latestAula.sesiones, latestAula.actividades)}</Text>
+                <Text style={s.muted}>{f.aulaSplit(latestAula.logrado, latestAula.conAyuda, latestAula.noLogrado)}</Text>
+                <Text style={s.muted}>{f.aulaHelpLabel(f.aulaHelps[latestAula.ayuda])}</Text>
+                <Text style={s.muted}>{f.aulaTrendLabel(f.aulaTrends[latestAula.tendencia])}</Text>
+                {latestAula.apoyosMask > 0 && (
+                  <View style={s.pillRow}>
+                    {bitmaskToApoyos(latestAula.apoyosMask).map((flag) => (
+                      <View key={flag} style={s.pill}>
+                        <Text style={s.pillTxt}>{t.aula.apoyos[flag].label}</Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+                <Text style={s.disclaimer}>{f.aulaCardDisclaimer}</Text>
+              </Reanimated.View>
+            )}
+
+            <Reanimated.View entering={enterAt(2)} style={s.card}>
+              <CardHead icon="family" title={f.apoyosCardTitle} />
+              <Text style={s.muted}>{f.apoyosCardSub}</Text>
+              {hasAnyProfileSupports ? (
+                <>
+                  {mergedProfileApoyos.length > 0 && (
+                    <View style={s.pillRow}>
+                      {mergedProfileApoyos.map((flag) => (
+                        <View key={flag} style={s.pill}>
+                          <Text style={s.pillTxt}>{t.aula.apoyos[flag].label}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                  {!!profileSupports.andamiajePrioritario?.length && (
+                    <View style={s.pillRow}>
+                      {profileSupports.andamiajePrioritario.map((h) => (
+                        <View key={h} style={s.pill}>
+                          <Text style={s.pillTxt}>{t.aula.ayudas[h]}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                  <Pressable onPress={() => void onShareProfileApoyos()} style={[s.btn, s.btnGhost]} accessibilityRole="button">
+                    <Text style={s.btnGhostTxt}>{f.apoyosShareBtn}</Text>
+                  </Pressable>
+                </>
+              ) : (
+                <Text style={s.muted}>{f.apoyosCardEmpty}</Text>
+              )}
+            </Reanimated.View>
+
             {/* 3 · PAUTA CON FRECUENCIA */}
             <Reanimated.View entering={enterAt(2)} style={s.card}>
               <CardHead icon="session" title={f.planTitle} />
@@ -767,7 +1074,23 @@ export const ValeriaFollowUpScreen: React.FC<{
                   <View key={a} style={s.planRow}>
                     <View style={{ flexShrink: 1, flexGrow: 1 }}>
                       <Text style={s.areaNameBig}>{f.areas[a]}</Text>
-                      {!!plan[a] && <Text style={s.signed}>{f.signedBy(plan[a]!.by, fmt(plan[a]!.at))}</Text>}
+                      {plan[a]?.byScope && Object.keys(plan[a]!.byScope!).length > 0 ? (
+                        (['C', 'A', 'CA'] as const).map((sc) => {
+                          const entry = plan[a]?.byScope?.[sc];
+                          if (!entry) return null;
+                          return (
+                            <Text key={sc} style={s.signed}>
+                              {`${f.scopeTags[entry.ambito]} · ${f.perWeek(entry.perWeek)} · ${f.signedBy(entry.by, fmt(entry.at))}`}
+                            </Text>
+                          );
+                        })
+                      ) : (
+                        !!plan[a] && (
+                          <Text style={s.signed}>
+                            {`${f.signedBy(plan[a]!.by, fmt(plan[a]!.at))}${plan[a]!.ambito ? ` · ${f.scopeTags[plan[a]!.ambito!]}` : ''}`}
+                          </Text>
+                        )
+                      )}
                     </View>
                     {who ? (
                       <View style={s.stepper}>
@@ -805,6 +1128,20 @@ export const ValeriaFollowUpScreen: React.FC<{
             <Reanimated.View entering={enterAt(3)} style={s.card}>
               <CardHead icon="family" title={f.shareTitle} />
               <Text style={s.muted}>{f.shareSub}</Text>
+              <Text style={s.fieldLbl}>{f.schoolLangTitle}</Text>
+              <Text style={s.muted}>{f.schoolLangSub}</Text>
+              <View style={s.roleRow}>
+                <Pressable onPress={() => void onSelectSchoolLang(undefined)} style={[s.roleChip, !schoolLang && s.roleChipOn]}
+                  accessibilityRole="radio" accessibilityState={{ selected: !schoolLang }}>
+                  <Text style={[s.roleTxt, !schoolLang && s.roleTxtOn]}>{f.schoolLangSame}</Text>
+                </Pressable>
+                {SCHOOL_LOCALES.map((loc) => (
+                  <Pressable key={loc} onPress={() => void onSelectSchoolLang(loc)} style={[s.roleChip, schoolLang === loc && s.roleChipOn]}
+                    accessibilityRole="radio" accessibilityState={{ selected: schoolLang === loc }}>
+                    <Text style={[s.roleTxt, schoolLang === loc && s.roleTxtOn]}>{schoolLangLabel(loc)}</Text>
+                  </Pressable>
+                ))}
+              </View>
               <View style={s.consentRow}>
                 <Text style={s.consentLbl}>{f.consentLabel}</Text>
                 <Switch value={consent.granted} onValueChange={(v) => void onConsent(v)} accessibilityLabel={f.consentLabel}
@@ -825,6 +1162,9 @@ export const ValeriaFollowUpScreen: React.FC<{
                   <Pressable onPress={() => void onShare()} style={s.btn} accessibilityRole="button"><Text style={s.btnTxt}>{f.shareBtn}</Text></Pressable>
                   <Pressable onPress={() => void onShareHtmlReport()} style={[s.btn, s.btnGhost, { marginTop: 8 }]} accessibilityRole="button">
                     <Text style={s.btnGhostTxt}>{t.followUpP6.shareReportHtmlBtn}</Text>
+                  </Pressable>
+                  <Pressable onPress={() => void onShareTransitionSheet()} style={[s.btn, s.btnGhost, { marginTop: 8 }]} accessibilityRole="button">
+                    <Text style={s.btnGhostTxt}>{f.transitionSheetBtn}</Text>
                   </Pressable>
                 </>
               )}
@@ -989,6 +1329,9 @@ const s = StyleSheet.create({
   err: { fontFamily: FONT.bodyBlack, fontSize: 12.5, color: '#b91c1c' },
   linkBtn: { alignSelf: 'center', padding: 8 },
   linkTxt: { fontFamily: FONT.bodyBlack, fontSize: 13, color: V.color.textSecondary, textDecorationLine: 'underline' },
+  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  pill: { backgroundColor: '#ecfbf9', borderRadius: 10, borderWidth: 1, borderColor: '#bfe3df', paddingHorizontal: 9, paddingVertical: 4 },
+  pillTxt: { fontFamily: FONT.bodyBold, fontSize: 12, color: INK },
 });
 
 export default ValeriaFollowUpScreen;

@@ -114,9 +114,7 @@ const META_SEMANAL = 5;
 const patientLineFrom = (p: PatientRecord | null, t: UiStrings): string => {
   if (!p || typeof p !== 'object') return t.results.noPatient;
   const nombre = typeof p.nombre === 'string' ? p.nombre.trim() : '';
-  const nhc = typeof p.nhc === 'string' ? p.nhc.trim() : '';
-  if (!nombre && !nhc) return t.results.noPatient;
-  return [nombre, nhc ? t.results.recordNumber(nhc) : ''].filter(Boolean).join(' · ');
+  return nombre || t.results.noPatient;
 };
 
 /* Geometría del gráfico de línea */

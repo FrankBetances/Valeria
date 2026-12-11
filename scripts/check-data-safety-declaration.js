@@ -67,6 +67,9 @@ const DEPENDENCIAS = [
   // `perfect-freehand` es geometría pura: convierte una lista de puntos en el
   // contorno de un trazo. Sin red, sin almacenamiento, sin dependencias propias.
   'perfect-freehand',
+  // 11/12/2026: `expo-print` pasa la hoja A4 de transición al servicio de impresión de Android
+  // (PrintManager), donde el adulto imprime o guarda como PDF. Sin red propia ni datos a terceros.
+  'expo-print',
   'react', 'react-native', 'react-native-safe-area-context',
   'react-native-screens', 'react-native-svg',
   // Interfaz con React Native Reusables (2/11/2026). Revisadas: ninguna abre

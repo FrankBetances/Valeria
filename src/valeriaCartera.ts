@@ -2,7 +2,7 @@
 // Valeria+ · Cartera del profesional (1/12/2026)
 //
 // Un aparato, pacientes sin límite. De cada paciente la cartera guarda SOLO
-// alias y edad (decisión de Frank): ni fecha de nacimiento, ni NHC, ni
+// alias y edad (decisión de Frank): ni fecha de nacimiento, ni número de historia clínica, ni
 // contacto, ni diagnóstico. Lo demás es del vínculo (clave compartida y clave
 // pública de la familia), de la pauta que el profesional fija y de los
 // informes que la familia le devuelve.
@@ -29,6 +29,13 @@ import {
 import {
   InformeWeek, PASE_NOTE_MAX, buildPase, openInforme, parseEnvelope, verifyEnvelope, weekPercent,
 } from './valeriaCarteraCodec';
+import {
+  AmbitoPractica, PortableSupports, encodeApoyosCode, hasPortableSupports, sanitizePortableSupports,
+} from './valeriaApoyosCodec';
+import type { AulaReturnPayload } from './valeriaAulaReturnCodec';
+
+export { MAX_QR_CHARS };
+export type { AmbitoPractica, PortableSupports, AulaReturnPayload };
 
 export const CARTERA_KEY = STORAGE_KEYS.cartera;
 export const CARTERA_PLANTILLAS_KEY = STORAGE_KEYS.carteraPlantillas;
@@ -44,6 +51,10 @@ const CONSULTATION_NOTE_MAX = 400;
 export interface CarteraPauta {
   /** Veces por semana de cada módulo (0-14). */
   c: Partial<Record<FollowArea, number>>;
+  /** Ámbito opcional por módulo ('C' Casa, 'A' Aula; omitido = 'CA' ambos). */
+  a?: Partial<Record<FollowArea, AmbitoPractica>>;
+  /** Apoyos portables asociados opcionalmente al pase. */
+  p?: PortableSupports;
   /** Próxima revisión AAAA-MM-DD, o ''. */
   r: string;
   /** Nota para la familia. */
@@ -66,6 +77,8 @@ export interface InformeRecord {
   top?: string[];
   /** Resumen compacto del último Test de Ling. */
   ling?: string;
+  /** Resumen compacto de aula adjuntado con permiso familiar (cero PII). */
+  aula?: Omit<AulaReturnPayload, 'version'>;
 }
 
 /** Lo único que la cartera guarda de cada paciente. El gate `check-cartera.js (d)` impide añadir identidad. */
@@ -238,9 +251,34 @@ const cleanCounts = (c: Partial<Record<FollowArea, number>>): Partial<Record<Fol
   return out;
 };
 
-export async function savePauta(id: string, d: { c: Partial<Record<FollowArea, number>>; r: string; n: string }): Promise<boolean> {
+const cleanAmbitos = (
+  counts: Partial<Record<FollowArea, number>>,
+  ambitos?: Partial<Record<FollowArea, AmbitoPractica>>,
+): Partial<Record<FollowArea, AmbitoPractica>> => {
+  const out: Partial<Record<FollowArea, AmbitoPractica>> = {};
+  if (!ambitos) return out;
+  for (const a of FOLLOW_AREAS) {
+    if ((counts[a] ?? 0) <= 0) continue;
+    const sc = ambitos[a];
+    if (sc === 'C' || sc === 'A') out[a] = sc;
+  }
+  return out;
+};
+
+export async function savePauta(id: string, d: {
+  c: Partial<Record<FollowArea, number>>;
+  a?: Partial<Record<FollowArea, AmbitoPractica>>;
+  p?: PortableSupports;
+  r: string;
+  n: string;
+}): Promise<boolean> {
+  const counts = cleanCounts(d.c);
+  const ambitos = cleanAmbitos(counts, d.a);
+  const apoyos = d.p ? sanitizePortableSupports(d.p) : null;
   const pauta: CarteraPauta = {
-    c: cleanCounts(d.c),
+    c: counts,
+    ...(Object.keys(ambitos).length ? { a: ambitos } : {}),
+    ...(apoyos ? { p: apoyos } : {}),
     r: /^\d{4}-\d{2}-\d{2}$/.test(d.r) ? d.r : '',
     n: d.n.trim().slice(0, PASE_NOTE_MAX),
     t: new Date().toISOString(),
@@ -254,10 +292,27 @@ export async function savePauta(id: string, d: { c: Partial<Record<FollowArea, n
   return saved && result;
 }
 
+/** Genera un código independiente `VALERIA-APOYOS1:` (cero PII) desde la pauta del perfil. */
+export function exportCarteraApoyosCode(supports: PortableSupports):
+  | { ok: true; code: string; qrOk: boolean; url: string }
+  | { ok: false; reason: 'empty' } {
+  const clean = sanitizePortableSupports(supports);
+  if (!clean) return { ok: false, reason: 'empty' };
+  const enc = encodeApoyosCode(clean, { origin: 'profesional', maxChars: MAX_QR_CHARS });
+  if (!enc.ok) return { ok: false, reason: 'empty' };
+  return { ok: true, code: enc.code, qrOk: enc.qrOk, url: `${NOTE_URL_PREFIX}${encodeURIComponent(enc.code)}` };
+}
+
 // ---- Pase de consulta -------------------------------------------------------
 
 /** Guarda la pauta y genera el pase (`VALERIA-PASE1:`) firmado por el profesional con su sesión abierta. */
-export async function generatePase(id: string, d: { c: Partial<Record<FollowArea, number>>; r: string; n: string }): Promise<{
+export async function generatePase(id: string, d: {
+  c: Partial<Record<FollowArea, number>>;
+  a?: Partial<Record<FollowArea, AmbitoPractica>>;
+  p?: PortableSupports;
+  r: string;
+  n: string;
+}): Promise<{
   ok: boolean; code?: string; url?: string; qrOk?: boolean;
   reason?: 'no_pro' | 'not_found' | 'no_link' | 'empty_plan' | 'save_error';
 }> {
@@ -270,6 +325,9 @@ export async function generatePase(id: string, d: { c: Partial<Record<FollowArea
   if (!Object.keys(counts).length) return { ok: false, reason: 'empty_plan' };
   if (!(await savePauta(id, d))) return { ok: false, reason: 'save_error' };
 
+  const ambitos = cleanAmbitos(counts, d.a);
+  const apoyos = d.p ? sanitizePortableSupports(d.p) : null;
+
   const rawKey = await getSecureItem(`${LINK_SK_PREFIX}${entry.pidHash}`);
   if (!rawKey || b64UrlToBytes(rawKey).length !== 32) return { ok: false, reason: 'no_link' };
   const keys = await ensureProSigningKeys(pro);
@@ -280,6 +338,8 @@ export async function generatePase(id: string, d: { c: Partial<Record<FollowArea
     skB64: keys.skB64,
     pubKey: keys.pro.pubKey!,
     counts,
+    ...(Object.keys(ambitos).length ? { ambitos } : {}),
+    ...(apoyos ? { apoyos } : {}),
     review: d.r,
     note: d.n,
     name: keys.pro.name,
@@ -330,6 +390,7 @@ export async function importInformeCode(raw: string): Promise<
       i: inner.id, t: inner.at, since: inner.since, weeks: inner.weeks, n: inner.note, l: inner.read,
       ...(inner.top?.length ? { top: inner.top } : {}),
       ...(inner.ling ? { ling: inner.ling } : {}),
+      ...(inner.aula ? { aula: inner.aula } : {}),
     }].sort((a, b) => a.t.localeCompare(b.t)).slice(-MAX_INFORMES);
     return { save: true, result: { entry: e, duplicate: false } };
   });
@@ -410,6 +471,53 @@ export const BUILT_IN_PAUTA_TEMPLATES: readonly BuiltInPautaTemplate[] = [
   { id: 'lenguaje_vocab', counts: { lenguaje: 3, expansion: 3, aventuras: 2 } },
   { id: 'tea_anticipacion', counts: { tea: 3, sensorial: 2, aventuras: 2 } },
   { id: 'dislexia_lectura', counts: { dislexia: 3, escritura: 3, pares: 2 } },
+];
+
+export type AtEduPautaTemplateId =
+  | 'at_0_2_comunicacion'
+  | 'transicion_2_3_ei'
+  | 'infantil_3_6_al_pt'
+  | 'hipoacusia_implante_aula'
+  | 'tea_rutinas_visuales';
+
+export interface AtEduPautaTemplate {
+  readonly id: AtEduPautaTemplateId;
+  readonly counts: Partial<Record<FollowArea, number>>;
+  readonly ambitos: Partial<Record<FollowArea, AmbitoPractica>>;
+  readonly apoyos?: PortableSupports;
+}
+
+export const AT_EDU_PAUTA_TEMPLATES: readonly AtEduPautaTemplate[] = [
+  {
+    id: 'at_0_2_comunicacion',
+    counts: { audicion: 3, lenguaje: 3, sensorial: 2 },
+    ambitos: { audicion: 'C', lenguaje: 'CA', sensorial: 'C' },
+    apoyos: { apoyos: ['espera_larga', 'pantalla_simple'], andamiajePrioritario: ['visual', 'modelado'] },
+  },
+  {
+    id: 'transicion_2_3_ei',
+    counts: { lenguaje: 3, expansion: 2, aventuras: 2, sensorial: 2 },
+    ambitos: { lenguaje: 'CA', expansion: 'A', aventuras: 'C', sensorial: 'A' },
+    apoyos: { apoyos: ['pictogramas', 'espera_larga'], andamiajePrioritario: ['visual', 'gestual'], cedulasIds: ['cambio_actividad'] },
+  },
+  {
+    id: 'infantil_3_6_al_pt',
+    counts: { pares: 3, lenguaje: 3, escritura: 2 },
+    ambitos: { pares: 'CA', lenguaje: 'A', escritura: 'A' },
+    apoyos: { apoyos: ['pictogramas', 'respuesta_senalar'], andamiajePrioritario: ['visual', 'modelado'] },
+  },
+  {
+    id: 'hipoacusia_implante_aula',
+    counts: { audicion: 4, pares: 3, sensorial: 1 },
+    ambitos: { audicion: 'CA', pares: 'A', sensorial: 'A' },
+    apoyos: { apoyos: ['sin_ruido', 'espera_larga', 'respuesta_senalar'], andamiajePrioritario: ['visual', 'gestual'], calmaId: 'classroom_ambience' },
+  },
+  {
+    id: 'tea_rutinas_visuales',
+    counts: { tea: 3, sensorial: 2, aventuras: 2 },
+    ambitos: { tea: 'CA', sensorial: 'A', aventuras: 'C' },
+    apoyos: { apoyos: ['pictogramas', 'modo_calma', 'sin_ruido'], andamiajePrioritario: ['visual', 'modelado'], cedulasIds: ['cambio_actividad', 'pedir_ayuda'] },
+  },
 ];
 
 export interface PautaTemplate {
@@ -548,6 +656,11 @@ export function buildCarteraPatientReportHtml(
     disclaimer: string;
     areaLabels: Record<FollowArea, string>;
     weekShort: (ymd: string) => string;
+    aulaLabels?: {
+      title: string;
+      summary: (a: Omit<AulaReturnPayload, 'version'>) => string;
+      disclaimer: string;
+    };
   },
 ): string {
   const weeks = mergedWeeks(entry).slice(-8);
@@ -586,6 +699,9 @@ export function buildCarteraPatientReportHtml(
   const weekRows = sums.map((s) =>
     `<tr><td>${escHtml(opts.weekShort(s.monday))}</td><td>${s.done}</td><td>${s.planned}</td><td>${s.pct}%</td></tr>`,
   ).join('');
+  const aulaCardHtml = latestInf?.aula && opts.aulaLabels
+    ? `<div class="card"><h2>${escHtml(opts.aulaLabels.title)}</h2><p>${escHtml(opts.aulaLabels.summary(latestInf.aula))}</p><p class="muted">${escHtml(opts.aulaLabels.disclaimer)}</p></div>`
+    : '';
 
   return `<!DOCTYPE html>
 <html lang="es">
@@ -625,6 +741,7 @@ export function buildCarteraPatientReportHtml(
     ${sums.length ? `<svg width="${svgW}" height="132" viewBox="0 0 ${svgW} 132" role="img">${svgBars}</svg><table><thead><tr><th>#</th><th>${escHtml(opts.doneLabel)}</th><th>${escHtml(opts.plannedLabel)}</th><th>%</th></tr></thead><tbody>${weekRows}</tbody></table>` : `<p class="muted">${escHtml(opts.emptyText)}</p>`}
   </div>
   ${(latestInf?.top?.length || latestInf?.ling) ? `<div class="card"><h2>${escHtml(opts.highlightsLabel)}</h2>${latestInf?.ling ? `<p><strong>${escHtml(opts.lingLabel)}:</strong> ${escHtml(latestInf.ling)}</p>` : ''}${topItems ? `<div class="chips">${topItems}</div>` : ''}</div>` : ''}
+  ${aulaCardHtml}
   <div class="card">
     <h2>${escHtml(opts.familyNotesLabel)}</h2>
     ${famNotes ? `<ul>${famNotes}</ul>` : `<p class="muted">${escHtml(opts.emptyText)}</p>`}
