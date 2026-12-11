@@ -41,9 +41,11 @@ const LOCALES_MAP = {
     NSSpeechRecognitionUsageDescription:
       'Valeria+ usa el reconocimiento de voz en el dispositivo para valorar las palabras que dice el niño.',
     NSCameraUsageDescription:
-      'Valeria+ usa la cámara para escanear códigos QR de seguimiento y para los ejercicios de Realidad Aumentada. No se graba ni se envía ningún vídeo.',
+      'Valeria+ usa la cámara trasera para escanear códigos QR de seguimiento y para los ejercicios de Realidad Aumentada. No se graba ni se envía ningún vídeo.',
     NSPhotoLibraryUsageDescription:
       'Valeria+ no accede a tus fotos. Este permiso solo se pediría si eligieras adjuntar una imagen desde la fototeca.',
+    NSFaceIDUsageDescription:
+      'Valeria+ usa Face ID únicamente para proteger el acceso local a las claves cifradas del dispositivo.',
   },
   en: {
     NSMicrophoneUsageDescription:
@@ -51,9 +53,11 @@ const LOCALES_MAP = {
     NSSpeechRecognitionUsageDescription:
       'Valeria+ uses on-device speech recognition to score the words your child says.',
     NSCameraUsageDescription:
-      'Valeria+ uses the camera to scan follow-up QR codes and for Augmented Reality exercises. No video is recorded or sent anywhere.',
+      'Valeria+ uses the rear camera to scan follow-up QR codes and for Augmented Reality exercises. No video is recorded or sent anywhere.',
     NSPhotoLibraryUsageDescription:
       'Valeria+ does not access your photos. This permission would only be requested if you chose to attach an image from your photo library.',
+    NSFaceIDUsageDescription:
+      'Valeria+ uses Face ID only to protect local access to encrypted keys on this device.',
   },
   gl: {
     NSMicrophoneUsageDescription:
@@ -61,9 +65,11 @@ const LOCALES_MAP = {
     NSSpeechRecognitionUsageDescription:
       'Valeria+ usa o recoñecemento de voz no dispositivo para valorar as palabras que di o neno.',
     NSCameraUsageDescription:
-      'Valeria+ usa a cámara para escanear códigos QR de seguimento e para os exercicios de Realidade Aumentada. Non se grava nin se envía ningún vídeo.',
+      'Valeria+ usa a cámara traseira para escanear códigos QR de seguimento e para os exercicios de Realidade Aumentada. Non se grava nin se envía ningún vídeo.',
     NSPhotoLibraryUsageDescription:
       'Valeria+ non accede ás túas fotos. Este permiso só se pediría se escolleses achegar unha imaxe desde a fototeca.',
+    NSFaceIDUsageDescription:
+      'Valeria+ usa Face ID unicamente para protexer o acceso local ás chaves cifradas do dispositivo.',
   },
   eu: {
     NSMicrophoneUsageDescription:
@@ -71,9 +77,11 @@ const LOCALES_MAP = {
     NSSpeechRecognitionUsageDescription:
       'Valeria+-k gailuko ahots-ezagutza erabiltzen du haurrak esaten dituen hitzak baloratzeko.',
     NSCameraUsageDescription:
-      'Valeria+-k kamera erabiltzen du jarraipeneko QR kodeak eskaneatzeko eta Errealitate Areagotuko ariketetarako. Ez da bideorik grabatzen ezta bidaltzen ere.',
+      'Valeria+-k atzeko kamera erabiltzen du jarraipeneko QR kodeak eskaneatzeko eta Errealitate Areagotuko ariketetarako. Ez da bideorik grabatzen ezta bidaltzen ere.',
     NSPhotoLibraryUsageDescription:
       'Valeria+-k ez ditu zure argazkiak erabiltzen. Baimen hau argazki-liburutegitik irudi bat eranstea aukeratuko bazenu bakarrik eskatuko litzateke.',
+    NSFaceIDUsageDescription:
+      'Valeria+-k Face ID gailuko gako zifratuetarako sarbide lokala babesteko bakarrik erabiltzen du.',
   },
   ca: {
     NSMicrophoneUsageDescription:
@@ -81,9 +89,11 @@ const LOCALES_MAP = {
     NSSpeechRecognitionUsageDescription:
       'Valeria+ fa servir el reconeixement de veu al dispositiu per valorar les paraules que diu l’infant.',
     NSCameraUsageDescription:
-      'Valeria+ fa servir la càmera per escanejar codis QR de seguiment i per als exercicis de Realitat Augmentada. No es grava ni s’envia cap vídeo.',
+      'Valeria+ fa servir la càmera posterior per escanejar codis QR de seguiment i per als exercicis de Realitat Augmentada. No es grava ni s’envia cap vídeo.',
     NSPhotoLibraryUsageDescription:
       'Valeria+ no accedeix a les teves fotos. Aquest permís només es demanaria si triessis adjuntar una imatge des de la fototeca.',
+    NSFaceIDUsageDescription:
+      'Valeria+ fa servir Face ID únicament per protegir l’accés local a les claus xifrades del dispositiu.',
   },
 };
 
@@ -92,9 +102,11 @@ const withValeriaPermissionStrings = (config) => {
   config = withInfoPlist(config, (cfg) => {
     cfg.modResults.CFBundleLocalizations = LOCALIZATIONS;
     cfg.modResults.CFBundleDevelopmentRegion = 'es';
+    cfg.modResults.NSCameraUsageDescription = LOCALES_MAP.es.NSCameraUsageDescription;
     // ITMS-90683 (build 4): expo-file-system referencia PHPhotoLibrary, así que
     // Apple exige el texto aunque la app nunca pida acceso a la fototeca.
     cfg.modResults.NSPhotoLibraryUsageDescription = LOCALES_MAP.es.NSPhotoLibraryUsageDescription;
+    cfg.modResults.NSFaceIDUsageDescription = LOCALES_MAP.es.NSFaceIDUsageDescription;
     return cfg;
   });
 

@@ -258,6 +258,9 @@ const LINKING = {
       FichaRegistro: 'ficha',
       ExerciseSelection: 'ejercicios',
       LingTest: 'ejercicio',
+      AulaMicroRetos: 'micro-retos',
+      AulaPlan: 'aula-plan',
+      FollowUp: 'seguimiento',
     },
   },
 };
