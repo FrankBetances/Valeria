@@ -5,7 +5,7 @@
 // Prescripción de Terapias, Pares Mínimos y Expansión Semántica.
 // ============================================================================
 import React, { useState } from 'react';
-import { View, Text, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { KeyboardAvoidingView, Platform, View, Text, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { V } from './valeriaTheme';
 import { BlockIcon } from './ValeriaBlockIcons';
 import { useT } from './i18n';
@@ -128,8 +128,12 @@ export const ProPinModal: React.FC<{
       <BottomSheet.Portal>
         <BottomSheet.Overlay />
         <BottomSheet.Content>
-      <View style={s.modal}>
-        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={24}
+        style={s.modal}
+      >
+        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 20 }}>
         <View style={s.modalHead}>
           <View style={s.modalIcon}><BlockIcon name="lock" color={V.color.primaryDark} size={22} /></View>
           <Pressable onPress={close} style={s.modalClose}
@@ -217,7 +221,7 @@ export const ProPinModal: React.FC<{
           </>
         )}
         </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
         </BottomSheet.Content>
       </BottomSheet.Portal>
     </BottomSheet>

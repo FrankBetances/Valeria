@@ -45,13 +45,16 @@ PY
 )
 echo "[$PREFIX] Coordenadas de respaldo para botón Open: x=$FALLBACK_X y=$FALLBACK_Y"
 
+FIRST_OPEN=1
 dismiss_open_alert() {
   sleep 1.5
   if axe tap --label "Open" --udid "$UDID" >/dev/null 2>&1; then
     echo "[$PREFIX] Diálogo aceptado vía axe tap --label Open"
-  else
-    echo "[$PREFIX] --label Open no encontrado en árbol; usando coordenadas ($FALLBACK_X, $FALLBACK_Y)"
+    FIRST_OPEN=0
+  elif [ "$FIRST_OPEN" -eq 1 ]; then
+    echo "[$PREFIX] Primer openurl sin --label Open en árbol; usando coordenadas ($FALLBACK_X, $FALLBACK_Y)"
     axe tap -x "$FALLBACK_X" -y "$FALLBACK_Y" --udid "$UDID" || true
+    FIRST_OPEN=0
   fi
 }
 
@@ -74,14 +77,14 @@ capture "micro-retos"  "06-micro-retos"
 capture "aula-plan"    "07-aula-plan"
 capture "seguimiento"  "08-seguimiento"
 capture "rutina-casa"  "09-rutina-casa"
-capture "cartera"      "10-cartera"
-capture "aula-hub"     "11-aula-hub"
-capture "aula-cedulas" "12-aula-cedulas"
-capture "aula-informe" "13-aula-informe"
-capture "steam"        "14-steam"
-capture "ra"           "15-ra"
-capture "aventuras"    "16-aventuras"
-capture "academia"     "17-academia"
+capture "aula-hub"     "10-aula-hub"
+capture "aula-cedulas" "11-aula-cedulas"
+capture "aula-informe" "12-aula-informe"
+capture "steam"        "13-steam"
+capture "ra"           "14-ra"
+capture "aventuras"    "15-aventuras"
+capture "academia"     "16-academia"
+capture "cartera"      "17-cartera"
 
 echo "=== [$PREFIX] Resumen SHA-256 de capturas ==="
 shasum -a 256 "$OUT_DIR/${PREFIX}-"*.png

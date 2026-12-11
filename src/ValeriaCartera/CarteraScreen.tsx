@@ -84,6 +84,12 @@ export const CarteraScreen: React.FC<{ navigation: any; route?: { params?: { inc
     showPin();
   }, [showPin]);
 
+  // Al perder el foco (p. ej. deep link o cambio de ruta), desmonta la hoja de PIN para que no tape la nueva pantalla.
+  useEffect(() => navigation.addListener('blur', () => {
+    setPinOpen(false);
+    setPinMounted(false);
+  }), [navigation]);
+
   // La sesión profesional se cierra al salir de la cartera (igual que en Seguimiento).
   useEffect(() => () => clearCurrentPro(), []);
 
