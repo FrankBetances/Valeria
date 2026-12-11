@@ -14,6 +14,7 @@ import {
   View, Text, Pressable, ScrollView, StyleSheet, TextInput, Switch, Share, Alert, Platform,
 } from 'react-native';
 import Reanimated from 'react-native-reanimated';
+import * as Print from 'expo-print';
 import { V } from './valeriaTheme';
 import { useT, UiStrings } from './i18n';
 import { FONT } from './ui/fonts';
@@ -489,7 +490,9 @@ export const ValeriaFollowUpScreen: React.FC<{
       notify(f.saveError);
       return;
     }
-    try { await Share.share({ title: f.transitionSheetTitle, message: res.html }); } catch (e) { /* cancelado */ }
+    // Diálogo de impresión del sistema: imprimir en A4 o «Guardar como PDF» para enviarlo al colegio.
+    // Compartir el HTML como texto mandaba el código en bruto, no la hoja.
+    try { await Print.printAsync({ html: res.html }); } catch (e) { /* cancelado por el adulto */ }
   };
 
   const onProNote = async () => {
