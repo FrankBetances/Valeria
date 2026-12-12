@@ -429,6 +429,9 @@ jobs:
       - name: Comprobar PIN profesional sin maestro y bloqueo persistido
         run: node scripts/check-pro-pin.js
 
+      - name: Comprobar PIN rápido sin romper los PIN guardados (nativo, recuerdo en memoria)
+        run: node scripts/check-pin-crypto.js
+
       - name: Comprobar códigos de seguimiento v2, vínculos QR y export .valeria
         run: node scripts/check-note-codes.js
 

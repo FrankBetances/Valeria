@@ -12,7 +12,7 @@
 // No se escribe otro teclado de PIN en la app: lo vigila check-frank-errors (R48).
 // ============================================================================
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { CornerDownLeft, Delete } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
@@ -67,7 +67,7 @@ export const PinPad: React.FC<{
             style={[s.key, s.keyEnter, !ready && s.off]}
             accessibilityRole="button" accessibilityLabel={submitLabel} accessibilityState={{ disabled: !ready }}
           >
-            <CornerDownLeft size={28} color="#ffffff" strokeWidth={2.4} />
+            {busy ? <ActivityIndicator color="#ffffff" /> : <CornerDownLeft size={28} color="#ffffff" strokeWidth={2.4} />}
           </Pressable>
           <Key label="0" onPress={() => press('0')} off={locked || busy} />
           <Pressable
@@ -82,9 +82,9 @@ export const PinPad: React.FC<{
       <Pressable
         onPress={submit} disabled={!ready}
         style={[s.btn, !ready && s.off]}
-        accessibilityRole="button" accessibilityLabel={submitLabel} accessibilityState={{ disabled: !ready }}
+        accessibilityRole="button" accessibilityLabel={submitLabel} accessibilityState={{ disabled: !ready, busy: !!busy }}
       >
-        <Text style={s.btnTxt}>{submitLabel}</Text>
+        {busy ? <ActivityIndicator color="#0b1220" /> : <Text style={s.btnTxt}>{submitLabel}</Text>}
       </Pressable>
     </View>
   );

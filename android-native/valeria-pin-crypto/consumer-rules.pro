@@ -1,0 +1,1 @@
+-keep class eu.futureforkids.valeria.pincrypto.** { *; }

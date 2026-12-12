@@ -9,7 +9,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '../valeriaTheme';
 import {
-  readEncryptedJSON, writeEncryptedJSON, randomHex, randomBytes, pbkdf2Sha256,
+  readEncryptedJSON, writeEncryptedJSON, randomHex, randomBytes, pbkdf2Sha256Async, createPinMemo,
   bytesToHex, bytesToB64Url, b64UrlToBytes,
 } from '../valeriaCrypto';
 import { withLock } from '../valeriaFollowUp';
@@ -204,6 +204,8 @@ const readPin = async (): Promise<PinRecord | null> => {
 export const hasAulaPin = async (): Promise<boolean> => Boolean(await readPin());
 
 const PIN_RE = /^\d{4,6}$/;
+// PIN de aula ya comprobado en esta apertura (solo en memoria; ver createPinMemo).
+const aulaPinMemo = createPinMemo();
 export const isValidAulaPin = (pin: string): boolean => PIN_RE.test(pin);
 
 /** Crea o cambia el PIN (4 a 6 cifras). */
@@ -213,10 +215,13 @@ export function setAulaPin(pin: string): Promise<boolean> {
     const salt = randomBytes(16);
     const rec: PinRecord = {
       salt: bytesToB64Url(salt), iter: AULA_PIN_ITERS,
-      hash: bytesToHex(pbkdf2Sha256(pin, salt, AULA_PIN_ITERS, 32)),
+      hash: bytesToHex(await pbkdf2Sha256Async(pin, salt, AULA_PIN_ITERS, 32)),
       fallos: 0, bloqueadoHasta: 0,
     };
-    return writeEncryptedJSON(STORAGE_KEYS.aulaPin, rec);
+    const ok = await writeEncryptedJSON(STORAGE_KEYS.aulaPin, rec);
+    aulaPinMemo.clear();
+    if (ok) aulaPinMemo.remember(rec.hash, pin);
+    return ok;
   });
 }
 
@@ -229,8 +234,10 @@ export function verifyAulaPin(pin: string): Promise<PinCheck> {
     if (!rec) return { ok: false, bloqueadoHasta: 0, fallosRestantes: AULA_PIN_MAX_FALLOS };
     const ahora = Date.now();
     if (ahora < rec.bloqueadoHasta) return { ok: false, bloqueadoHasta: rec.bloqueadoHasta, fallosRestantes: 0 };
-    const derivado = bytesToHex(pbkdf2Sha256(pin, b64UrlToBytes(rec.salt), rec.iter, 32));
-    if (derivado === rec.hash) {
+    const acierto = aulaPinMemo.matches(rec.hash, pin)
+      || bytesToHex(await pbkdf2Sha256Async(pin, b64UrlToBytes(rec.salt), rec.iter, 32)) === rec.hash;
+    if (acierto) {
+      aulaPinMemo.remember(rec.hash, pin);
       if (rec.fallos || rec.bloqueadoHasta) await writeEncryptedJSON(STORAGE_KEYS.aulaPin, { ...rec, fallos: 0, bloqueadoHasta: 0 });
       return { ok: true, bloqueadoHasta: 0, fallosRestantes: AULA_PIN_MAX_FALLOS };
     }

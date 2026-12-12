@@ -39,12 +39,19 @@ const pause = (page, ms) => page.waitForTimeout(ms);
   const page = await ctx.newPage();
   page.setDefaultTimeout(30000);
 
+  // En web no hay Skia: el confeti del final de sesión rompía la pantalla y las capturas
+  // de Resultados (20 y 21) no se podían rehacer. Este sustituto solo existe en la captura.
+  await page.addInitScript(() => {
+    const mk = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : mk()), apply: () => mk(), construct: () => mk() });
+    window.SkiaApi = mk(); window.CanvasKit = mk();
+  });
+
   // Siembra pacientes + un historial de pares mínimos para que el panel de
   // resultados muestre la gráfica de "Sustitución por fonema".
   await page.addInitScript(() => {
     try {
-      const p1 = { nombre: 'Lucía Martínez', patologia: 'Hipoacusia con Implante Coclear', genero: 'Niña', nhc: 'HC-2093' };
-      const p2 = { nombre: 'Mateo Rodríguez', patologia: 'Dislalia', genero: 'Niño', nhc: 'HC-2107' };
+      const p1 = { nombre: 'Lucía Martínez', patologia: 'Hipoacusia con Implante Coclear', genero: 'Niña' };
+      const p2 = { nombre: 'Mateo Rodríguez', patologia: 'Dislalia', genero: 'Niño' };
       localStorage.setItem('@valeria_pacientes', JSON.stringify([p1, p2]));
       localStorage.setItem('@valeria_paciente', JSON.stringify(p1));
       // Historial general (evolución por estrellas)

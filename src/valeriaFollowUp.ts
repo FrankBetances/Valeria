@@ -25,7 +25,8 @@ import {
   randomHex,
   bytesToHex,
   sha256Hex,
-  pbkdf2Sha256,
+  pbkdf2Sha256Async,
+  createPinMemo,
   utf8ToBytes,
   bytesToUtf8,
   bytesToB64Url,
@@ -365,9 +366,15 @@ export async function hasPostResetState(): Promise<boolean> {
   return Boolean(meta?.resetAt);
 }
 
-function matchesProPin(p: Professional, pin: string): boolean {
+// PIN ya comprobados en esta apertura de la aplicación (solo en memoria). La
+// clave lleva la huella guardada: si el PIN de ese profesional cambia, no vale.
+const pinMemo = createPinMemo();
+let lastProId: string | null = null;
+const memoId = (p: Professional): string => `${p.id}:${p.pinHash ?? p.hash ?? ''}`;
+
+async function matchesProPin(p: Professional, pin: string): Promise<boolean> {
   if (p.pinSalt && p.pinIter && p.pinHash) {
-    const derived = bytesToHex(pbkdf2Sha256(pin, b64UrlToBytes(p.pinSalt), p.pinIter, 32));
+    const derived = bytesToHex(await pbkdf2Sha256Async(pin, b64UrlToBytes(p.pinSalt), p.pinIter, 32));
     return derived === p.pinHash;
   }
   if (p.salt && p.hash) {
@@ -376,16 +383,27 @@ function matchesProPin(p: Professional, pin: string): boolean {
   return false;
 }
 
+/** Índice del profesional cuyo PIN es `pin`, o -1. Primero lo ya comprobado, luego el último que entró. */
+async function findProByPin(pros: Professional[], pin: string): Promise<number> {
+  for (let i = 0; i < pros.length; i++) {
+    if (pinMemo.matches(memoId(pros[i]), pin)) return i;
+  }
+  const order = pros.map((_, i) => i);
+  const last = lastProId ? pros.findIndex((p) => p.id === lastProId) : -1;
+  if (last > 0) { order.splice(last, 1); order.unshift(last); }
+  for (const i of order) {
+    if (await matchesProPin(pros[i], pin)) return i;
+  }
+  return -1;
+}
+
 export async function verifyPin(pin: string): Promise<Professional | null> {
   return withLock(STORAGE_KEYS.profesionales, async () => {
     const lock = await getPinLockStatus();
     if (Date.now() < lock.lockedUntil) return null;
 
     const pros = await listPros();
-    let matchedIdx = -1;
-    for (let i = 0; i < pros.length; i++) {
-      if (matchesProPin(pros[i], pin)) { matchedIdx = i; break; }
-    }
+    const matchedIdx = await findProByPin(pros, pin);
 
     if (matchedIdx < 0) {
       const fails = lock.fails + 1;
@@ -409,7 +427,7 @@ export async function verifyPin(pin: string): Promise<Professional | null> {
         ...pro,
         pinSalt: bytesToB64Url(salt),
         pinIter: PIN_PBKDF2_ITERS,
-        pinHash: bytesToHex(pbkdf2Sha256(pin, salt, PIN_PBKDF2_ITERS, 32)),
+        pinHash: bytesToHex(await pbkdf2Sha256Async(pin, salt, PIN_PBKDF2_ITERS, 32)),
       };
       delete pro.salt;
       delete pro.hash;
@@ -427,6 +445,8 @@ export async function verifyPin(pin: string): Promise<Professional | null> {
       await savePros(pros);
     }
 
+    pinMemo.remember(memoId(pro), pin);
+    lastProId = pro.id;
     activePro = pro;
     return pro;
   });
@@ -443,13 +463,11 @@ export async function addPro(d: {
     if (!/^\d{4}$/.test(d.pin)) return 'pinFormat';
 
     const pros = await listPros();
-    for (const p of pros) {
-      if (matchesProPin(p, d.pin)) return 'pinTaken';
-    }
+    if ((await findProByPin(pros, d.pin)) >= 0) return 'pinTaken';
 
     const id = randomHex(8);
     const salt = randomBytes(16);
-    const pinHash = bytesToHex(pbkdf2Sha256(d.pin, salt, PIN_PBKDF2_ITERS, 32));
+    const pinHash = bytesToHex(await pbkdf2Sha256Async(d.pin, salt, PIN_PBKDF2_ITERS, 32));
     const resetMeta = await readEnc<{ resetAt?: string } | null>(RESET_META_KEY, null);
 
     let pro: Professional = {
@@ -468,6 +486,8 @@ export async function addPro(d: {
 
     pros.push(pro);
     await savePros(pros);
+    pinMemo.remember(memoId(pro), d.pin);
+    lastProId = pro.id;
     await writeEnc(LOCKOUT_KEY, { fails: 0, lockedUntil: 0 });
     // Si es el primer profesional de la instalación, desbloquea la sesión actual.
     if (pros.length === 1) activePro = pro;
@@ -482,6 +502,8 @@ export async function removePro(id: string): Promise<boolean> {
     if (target) await deleteSecureItem(`${PRO_SK_PREFIX}${target.id}`);
     const next = pros.filter((p) => p.id !== id);
     const ok = await savePros(next);
+    if (target) pinMemo.forget(memoId(target));
+    if (lastProId === id) lastProId = null;
     if (activePro?.id === id) activePro = null;
     return ok;
   });
@@ -509,6 +531,8 @@ export async function resetPros(noteText: string): Promise<boolean> {
       await deleteSecureItem(`${PRO_SK_PREFIX}${p.id}`);
     }
     activePro = null;
+    pinMemo.clear();
+    lastProId = null;
     await writeEnc(RESET_META_KEY, { resetAt: new Date().toISOString() });
     await writeEnc(LOCKOUT_KEY, { fails: 0, lockedUntil: 0 });
     return savePros([]);

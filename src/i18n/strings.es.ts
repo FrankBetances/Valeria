@@ -126,7 +126,7 @@ export const ES = {
     email: 'Correo electrónico',
     emailPlaceholder: 'tutor@correo.com',
     phone: 'Teléfono / WhatsApp',
-    phoneHint: 'Se usará para enviar los reportes clínicos.',
+    phoneHint: 'Se usará para enviar los informes clínicos.',
     phonePlaceholder: 'Ej. 600 123 456',
 
     // La lengua en la que este niño hace la terapia. Vive en la ficha y no en
