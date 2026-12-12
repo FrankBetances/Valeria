@@ -43,8 +43,8 @@ const pause = (page, ms) => page.waitForTimeout(ms);
   // resultados muestre la gráfica de "Sustitución por fonema".
   await page.addInitScript(() => {
     try {
-      const p1 = { nombre: 'Lucía Martínez', patologia: 'Hipoacusia con Implante Coclear', genero: 'Niña', nhc: 'HC-2093' };
-      const p2 = { nombre: 'Mateo Rodríguez', patologia: 'Dislalia', genero: 'Niño', nhc: 'HC-2107' };
+      const p1 = { nombre: 'Lucía Martínez', patologia: 'Hipoacusia con Implante Coclear', genero: 'Niña' };
+      const p2 = { nombre: 'Mateo Rodríguez', patologia: 'Dislalia', genero: 'Niño' };
       localStorage.setItem('@valeria_pacientes', JSON.stringify([p1, p2]));
       localStorage.setItem('@valeria_paciente', JSON.stringify(p1));
       // Historial general (evolución por estrellas)

@@ -51,7 +51,7 @@ const pause = (p, ms) => p.waitForTimeout(ms);
   page.setDefaultTimeout(60000);
 
   await page.addInitScript(() => {
-    const p1 = { nombre: 'Lucía Martínez', patologia: 'Dislexia', genero: 'Niña', nhc: 'HC-2093' };
+    const p1 = { nombre: 'Lucía Martínez', patologia: 'Dislexia', genero: 'Niña' };
     localStorage.setItem('@valeria_pacientes', JSON.stringify([p1]));
     localStorage.setItem('@valeria_paciente', JSON.stringify(p1));
   });

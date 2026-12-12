@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   await p.goto('http://localhost:8081', { waitUntil: 'domcontentloaded', timeout: 120000 });
-  await p.evaluate(() => localStorage.setItem('@valeria_pacientes', JSON.stringify([{ nombre: 'Lucía Martínez', nhc: 'HC-2093', patologia: '' }])));
+  await p.evaluate(() => localStorage.setItem('@valeria_pacientes', JSON.stringify([{ nombre: 'Lucía Martínez', patologia: '' }])));
   await p.reload({ waitUntil: 'domcontentloaded', timeout: 120000 });
   const go = async (txt) => { const l = p.getByText(txt, { exact: true }).first(); await l.waitFor({ timeout: 150000 }); await p.waitForTimeout(900); await l.click(); };
   await go('Comenzar'); await go('Continuar'); await go('Ya tengo un perfil'); await go('Lucía Martínez');

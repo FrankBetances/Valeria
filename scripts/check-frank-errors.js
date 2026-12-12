@@ -86,7 +86,7 @@ const checks = [
   // probadas con la electrónica completa. Nada de «prototipo sobre una mesa» ni notas de VIA+ (R40).
   ['R40 Manual: el capítulo de Lúa no dice que sea un prototipo sin hacer ni mete VIA+', () => {
     const m = read('docs/manual-casos-de-uso.html');
-    const lua = m.slice(m.indexOf('El peluche Lúa</h2>'));
+    const lua = m.slice(m.indexOf('Lúa, el robot social</h2>'));
     return /cinco versiones/.test(lua) && !/prototipo (sobre una mesa|en desarrollo)|no hay peluche|VIA\+/.test(lua);
   }],
   // Tarjetas de variedad de la voz: el texto traducido se encoge y parte en dos líneas;
@@ -106,7 +106,7 @@ const checks = [
     const cap = (n) => m.slice(m.indexOf(`Capítulo ${n}</div>`), m.indexOf(`Capítulo ${n + 1}</div>`) > 0 ? m.indexOf(`Capítulo ${n + 1}</div>`) : undefined);
     return !/<strong>NHC<\/strong>/.test(m)
       && !/no se ha visto todavía en un aparato Android/.test(m)
-      && /Las tres formas de usar la app/.test(m) && /tag doc/.test(m)
+      && /Las tres formas de usar la aplicación/.test(m) && /tag doc/.test(m)
       && /modo aula/i.test(cap(6)) && /modo aula/i.test(cap(7)) && /Modo aula/.test(cap(8))
       && /### Modo aula/.test(r) && /\*\*Docente\*\*/.test(r);
   }],
@@ -161,6 +161,22 @@ const checks = [
       .filter((l) => /\bnhc\b|recordNumber/i.test(l) && l.trim() !== allowed).map((l) => `${f}: ${l.trim()}`));
     if (hits.length) console.error(hits.join('\n'));
     return hits.length === 0 && /stripRetiredPatientFields/.test(read('src/valeriaPatients.ts'));
+  }],
+  // El manual y el README volvieron con la captura del NHC (la sembraban los guiones de captura),
+  // con anglicismos y jerga técnica, y llamando «peluche» a Lúa, que es un robot social (R59).
+  ['R59 Manual y README sin NHC en las capturas, sin anglicismos y con Lúa como robot social', () => {
+    const fs = require('fs');
+    const caps = fs.readdirSync('docs').filter((f) => /\.js$/.test(f))
+      .filter((f) => /\bnhc\b|historia cl[ií]nica/i.test(fs.readFileSync(`docs/${f}`, 'utf8')));
+    if (caps.length) console.error('Capturas con NHC: ' + caps.join(', '));
+    const bad = /peluche|juguete|checksum|bitmask|\bPII\b|\bHub\b|\bbackend\b|—/;
+    const m = read('docs/manual-casos-de-uso.html').replace(/<code>[\s\S]*?<\/code>/g, '');
+    const r = read('README.md').replace(/`[^`]*`/g, '');
+    const appWord = /(^|[^\w/.-])app([^\w/.-]|$)/;
+    const fails = [['manual', m, bad], ['README', r, bad], ['README app', r, appWord]]
+      .filter(([, t, re]) => re.test(t)).map(([n, t, re]) => `${n}: ${t.match(re)[0]}`);
+    if (fails.length) console.error(fails.join('\n'));
+    return caps.length === 0 && fails.length === 0;
   }],
 ];
 let bad = 0;
