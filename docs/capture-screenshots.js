@@ -39,6 +39,13 @@ const pause = (page, ms) => page.waitForTimeout(ms);
   const page = await ctx.newPage();
   page.setDefaultTimeout(30000);
 
+  // En web no hay Skia: el confeti del final de sesión rompía la pantalla y las capturas
+  // de Resultados (20 y 21) no se podían rehacer. Este sustituto solo existe en la captura.
+  await page.addInitScript(() => {
+    const mk = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : mk()), apply: () => mk(), construct: () => mk() });
+    window.SkiaApi = mk(); window.CanvasKit = mk();
+  });
+
   // Siembra pacientes + un historial de pares mínimos para que el panel de
   // resultados muestre la gráfica de "Sustitución por fonema".
   await page.addInitScript(() => {
