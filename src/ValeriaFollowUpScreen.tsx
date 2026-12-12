@@ -11,7 +11,7 @@
 // ============================================================================
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  View, Text, Pressable, ScrollView, StyleSheet, TextInput, Switch, Share, Alert, Platform,
+  ActivityIndicator, View, Text, Pressable, ScrollView, StyleSheet, TextInput, Switch, Share, Alert, Platform,
 } from 'react-native';
 import Reanimated from 'react-native-reanimated';
 import * as Print from 'expo-print';
@@ -150,6 +150,7 @@ export const ValeriaFollowUpScreen: React.FC<{
     name: '', role: 'logopeda', centre: '', pin: '', pin2: '',
   });
   const [proErr, setProErr] = useState('');
+  const [addingPro, setAddingPro] = useState(false);
 
   const reload = useCallback(async () => {
     const active = await hasActivePatient();
@@ -637,7 +638,11 @@ export const ValeriaFollowUpScreen: React.FC<{
       setNewPro((p) => ({ ...p, pin: '', pin2: '' }));
       return;
     }
-    const err = await addPro({ name: newPro.name, role: newPro.role, centre: newPro.centre, pin: newPro.pin });
+    if (addingPro) return;
+    setAddingPro(true);
+    let err: Awaited<ReturnType<typeof addPro>>;
+    try { err = await addPro({ name: newPro.name, role: newPro.role, centre: newPro.centre, pin: newPro.pin }); }
+    finally { setAddingPro(false); }
     if (err) {
       setProErr(err === 'name' ? f.errName : err === 'pinFormat' ? f.errPinFormat : f.errPinTaken);
       if (err === 'pinTaken') setNewPro((p) => ({ ...p, pin: '', pin2: '' }));
@@ -1210,7 +1215,12 @@ export const ValeriaFollowUpScreen: React.FC<{
                     placeholderTextColor="#6b7280" style={s.input} keyboardType="number-pad" secureTextEntry maxLength={4}
                     accessibilityLabel={f.pin2Ph} returnKeyType="done" onSubmitEditing={() => void onAddPro()} />
                   {!!proErr && <Text style={s.err}>{proErr}</Text>}
-                  <Pressable onPress={() => void onAddPro()} style={s.btn} accessibilityRole="button"><Text style={s.btnTxt}>{f.addProBtn}</Text></Pressable>
+                  <Pressable
+                    onPress={() => void onAddPro()} disabled={addingPro} style={[s.btn, addingPro && { opacity: 0.7 }]}
+                    accessibilityRole="button" accessibilityLabel={f.addProBtn} accessibilityState={{ disabled: addingPro, busy: addingPro }}
+                  >
+                    {addingPro ? <ActivityIndicator color="#ffffff" /> : <Text style={s.btnTxt}>{f.addProBtn}</Text>}
+                  </Pressable>
                 </View>
               )}
               {!who && pros.length > 0 && (

@@ -11,7 +11,7 @@
 // el registro y el antiguo se borra (`aulaDocente.ts`).
 // ============================================================================
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
@@ -170,7 +170,7 @@ export const AulaPinScreen: React.FC<{ navigation: any; route?: { params?: { par
               onPress={() => void registrar()} disabled={ocupado}
               style={[s.regBtn, ocupado && s.keyOff]} accessibilityRole="button" accessibilityLabel={a.regBtn}
             >
-              <Text style={s.regBtnTxt}>{a.regBtn}</Text>
+              {ocupado ? <ActivityIndicator color="#ffffff" /> : <Text style={s.regBtnTxt}>{a.regBtn}</Text>}
             </Pressable>
             <Text style={s.note}>{a.regNote}</Text>
           </Animated.View>

@@ -12,13 +12,14 @@
 //   paciente con `allowBackup: false`, y primitiva SHA-256 / HKDF / PBKDF2 /
 //   Ed25519 compartida con PIN y códigos de seguimiento.
 // ============================================================================
-import { Platform } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import * as ExpoCrypto from 'expo-crypto';
 import { xchacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { sha256 as nobleSha256 } from '@noble/hashes/sha2.js';
-import { pbkdf2 } from '@noble/hashes/pbkdf2.js';
+import { pbkdf2, pbkdf2Async } from '@noble/hashes/pbkdf2.js';
+import { hmac } from '@noble/hashes/hmac.js';
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { ed25519 } from '@noble/curves/ed25519.js';
 
@@ -153,6 +154,99 @@ export async function sha256(msg: string): Promise<string> {
 export function pbkdf2Sha256(secret: string | Uint8Array, salt: Uint8Array, iterations: number, dkLen = 32): Uint8Array {
   const pass = typeof secret === 'string' ? utf8ToBytes(secret) : secret;
   return pbkdf2(nobleSha256, pass, salt, { c: iterations, dkLen });
+}
+
+// ---- PBKDF2 del PIN sin congelar la pantalla (12/12/2026) ------------------
+// Las 100 000 rondas del PIN en JavaScript tardaban segundos en el teléfono y
+// bloqueaban la interfaz. En Android las hace el cifrado del sistema
+// (android-native/valeria-pin-crypto); en iOS, web o si el módulo falta, se
+// calculan en JavaScript cediendo el hilo cada 10 ms. El resultado es el mismo
+// byte a byte: antes de fiarse del módulo nativo se contrasta con el cálculo en
+// JavaScript, y si no coincide no se usa nunca.
+interface PinCryptoBridge {
+  pbkdf2Sha256(passwordB64: string, saltB64: string, iterations: number, dkLen: number): Promise<string>;
+}
+
+function pinCryptoBridge(): PinCryptoBridge | null {
+  if (Platform?.OS !== 'android') return null;
+  const mod = (NativeModules as Record<string, unknown> | undefined)?.ValeriaPinCrypto as PinCryptoBridge | undefined;
+  return mod && typeof mod.pbkdf2Sha256 === 'function' ? mod : null;
+}
+
+const sameBytes = (a: Uint8Array, b: Uint8Array): boolean => {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+};
+
+let nativePbkdf2Check: Promise<boolean> | null = null;
+
+function nativePbkdf2Ready(bridge: PinCryptoBridge): Promise<boolean> {
+  if (nativePbkdf2Check) return nativePbkdf2Check;
+  nativePbkdf2Check = (async () => {
+    try {
+      const salt16 = Uint8Array.from({ length: 16 }, (_, i) => (i * 37 + 11) & 0xff);
+      const cases: Array<[Uint8Array, Uint8Array, number, number]> = [
+        [utf8ToBytes('password'), utf8ToBytes('salt'), 2, 32],
+        [utf8ToBytes('4829'), salt16, 1000, 32],
+        [utf8ToBytes('1357'), salt16, 3, 40],
+      ];
+      for (const [pass, salt, c, dkLen] of cases) {
+        const got = b64UrlToBytes(await bridge.pbkdf2Sha256(bytesToB64Url(pass), bytesToB64Url(salt), c, dkLen));
+        if (!sameBytes(got, pbkdf2(nobleSha256, pass, salt, { c, dkLen }))) return false;
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  })();
+  return nativePbkdf2Check;
+}
+
+export async function pbkdf2Sha256Async(
+  secret: string | Uint8Array, salt: Uint8Array, iterations: number, dkLen = 32,
+): Promise<Uint8Array> {
+  const pass = typeof secret === 'string' ? utf8ToBytes(secret) : secret;
+  const bridge = pinCryptoBridge();
+  if (bridge && pass.length > 0 && (await nativePbkdf2Ready(bridge))) {
+    try {
+      const out = b64UrlToBytes(await bridge.pbkdf2Sha256(bytesToB64Url(pass), bytesToB64Url(salt), iterations, dkLen));
+      if (out.length === dkLen) return out;
+    } catch (e) { /* cae al cálculo en JavaScript */ }
+  }
+  return pbkdf2Async(nobleSha256, pass, salt, { c: iterations, dkLen, asyncTick: 10 });
+}
+
+// ---- Recuerdo del PIN ya comprobado, solo mientras la aplicación sigue abierta
+// Tras un PIN correcto se guarda en memoria una huella HMAC con una clave
+// aleatoria que nace y muere con el proceso: volver a escribir el mismo PIN
+// (cerrar, salir del rincón autónomo, reabrir la cartera) se comprueba al
+// instante. No se escribe nada en el aparato y un PIN equivocado sigue pasando
+// por las 100 000 rondas, así que no acelera ningún intento de adivinarlo.
+export interface PinMemo {
+  remember(id: string, pin: string): void;
+  matches(id: string, pin: string): boolean;
+  forget(id: string): void;
+  clear(): void;
+}
+
+export function createPinMemo(): PinMemo {
+  let key: Uint8Array | null = null;
+  const tags = new Map<string, Uint8Array>();
+  const tag = (id: string, pin: string): Uint8Array => {
+    if (!key) key = randomBytes(32);
+    return hmac(nobleSha256, key, utf8ToBytes(`${id}\u0000${pin}`));
+  };
+  return {
+    remember: (id, pin) => { tags.set(id, tag(id, pin)); },
+    matches: (id, pin) => {
+      const known = tags.get(id);
+      return !!known && sameBytes(known, tag(id, pin));
+    },
+    forget: (id) => { tags.delete(id); },
+    clear: () => { tags.clear(); },
+  };
 }
 
 export function hkdfSha256(ikm: Uint8Array, salt: Uint8Array | undefined, info: string, len: number): Uint8Array {

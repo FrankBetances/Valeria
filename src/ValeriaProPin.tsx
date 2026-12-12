@@ -5,7 +5,7 @@
 // Prescripción de Terapias, Pares Mínimos y Expansión Semántica.
 // ============================================================================
 import React, { useState } from 'react';
-import { View, Text, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { ActivityIndicator, View, Text, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { V } from './valeriaTheme';
 import { BlockIcon } from './ValeriaBlockIcons';
 import { useT } from './i18n';
@@ -195,8 +195,11 @@ export const ProPinModal: React.FC<{
               onSubmitEditing={() => void submitSetup()}
             />
             {!!setupErr && <Text style={s.setupErr}>{setupErr}</Text>}
-            <Pressable onPress={() => void submitSetup()} style={s.setupBtn} accessibilityRole="button">
-              <Text style={s.setupBtnTxt}>{t.pro.setupBtn}</Text>
+            <Pressable
+              onPress={() => void submitSetup()} disabled={checking} style={[s.setupBtn, checking && s.setupBtnBusy]}
+              accessibilityRole="button" accessibilityLabel={t.pro.setupBtn} accessibilityState={{ disabled: checking, busy: checking }}
+            >
+              {checking ? <ActivityIndicator color="#ffffff" /> : <Text style={s.setupBtnTxt}>{t.pro.setupBtn}</Text>}
             </Pressable>
           </View>
         ) : (
@@ -247,5 +250,6 @@ const s = StyleSheet.create({
   setupErr: { fontFamily: FONT.bodyBlack, fontSize: 12.5, color: '#b91c1c' },
   setupBtn: { backgroundColor: '#00756f', borderRadius: 14, paddingVertical: 13, alignItems: 'center', marginTop: 4 },
   setupBtnTxt: { fontFamily: FONT.bodyBlack, color: '#fff', fontSize: 14.5 },
+  setupBtnBusy: { opacity: 0.7 },
 });
 
