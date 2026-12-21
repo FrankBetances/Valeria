@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-04T12:06:00.128Z",
- "entries": 5701,
+ "generatedAt": "2026-12-21T18:24:53.174Z",
+ "entries": 6473,
  "byStyle": {
-  "child": 3448,
-  "slow": 1158,
+  "child": 3975,
+  "slow": 1265,
   "clinical": 54,
-  "tutor": 1041
+  "tutor": 1179
  },
  "bySource": {
   "pares/intro": 62,
@@ -26,21 +26,21 @@
   "banco/juntos": 18,
   "util/muestra": 6,
   "expansion": 2315,
-  "ejercicios": 1587,
+  "ejercicios": 2251,
   "lua/eval/consigna": 120,
   "lua/eval/refuerzo": 120,
   "lua/eval/devolucion": 120,
   "lua/cuento/titulo": 20,
-  "lua/cuento/parrafo": 106,
-  "lua/cuento/pregunta": 20,
-  "lua/cuento/pista": 20,
+  "lua/cuento/parrafo": 128,
+  "lua/cuento/pregunta": 60,
+  "lua/cuento/pista": 60,
   "lua/cuento/dibujo": 20,
   "lua/cancion/titulo": 20,
   "lua/cancion/consigna": 20,
   "lua/cancion/elemento": 72,
   "lua/juego/titulo": 50,
   "lua/juego/consigna": 50,
-  "lua/juego/estimulo": 128,
+  "lua/juego/estimulo": 134,
   "lua/juego/pista": 6,
   "ejercicios/veredicto": 3,
   "escritura/elogio": 18,
@@ -5950,6 +5950,755 @@
    "source": "ejercicios"
   },
   {
+   "id": "tutor_c23920d8_100",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Mirad juntos las escenas paso a paso. Después pregunta qué siente el personaje según lo que deseaba.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_751ec54b_100",
+   "lang": "es",
+   "style": "child",
+   "text": "En un cuento o en casa, parad una escena y preguntad: «¿qué quería y cómo se sintió al pasar esto?».",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_0a7d9b9f_26",
+   "lang": "es",
+   "style": "tutor",
+   "text": "¿Cómo se siente Lúa ahora?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_5cf3da34_6",
+   "lang": "es",
+   "style": "child",
+   "text": "triste",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_7f4df999_8",
+   "lang": "es",
+   "style": "child",
+   "text": "contenta",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_6964a3db_7",
+   "lang": "es",
+   "style": "child",
+   "text": "dormida",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_4e039dc0_26",
+   "lang": "es",
+   "style": "tutor",
+   "text": "¿Cómo se siente Leo ahora?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_894e0957_8",
+   "lang": "es",
+   "style": "child",
+   "text": "contento",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_9baa0adf_8",
+   "lang": "es",
+   "style": "child",
+   "text": "asustado",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_c0c241ce_38",
+   "lang": "es",
+   "style": "tutor",
+   "text": "¿Cómo se siente Ana al no poder salir?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_6f5a12fc_13",
+   "lang": "es",
+   "style": "child",
+   "text": "desilusionada",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_b55d6f87_10",
+   "lang": "es",
+   "style": "child",
+   "text": "emocionada",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_4da8ded7_103",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Recorred las tres escenas despacio. Fijaos en quién estaba en la habitación cuando se cambió el objeto.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_2496b09d_132",
+   "lang": "es",
+   "style": "child",
+   "text": "Jugad con dos vasos y un muñeco: un personaje sale de la mesa, escondéis el objeto en el otro vaso y preguntáis dónde cree que está.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_76717054_37",
+   "lang": "es",
+   "style": "tutor",
+   "text": "¿Dónde buscará Lúa su pelota primero?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_175fabe4_15",
+   "lang": "es",
+   "style": "child",
+   "text": "en la caja azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_31ee9875_17",
+   "lang": "es",
+   "style": "child",
+   "text": "en la cesta verde",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_0a1426ea_13",
+   "lang": "es",
+   "style": "child",
+   "text": "en la ventana",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_fa87e22f_39",
+   "lang": "es",
+   "style": "tutor",
+   "text": "¿Dónde buscará Marcos su libro primero?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_34b1731c_13",
+   "lang": "es",
+   "style": "child",
+   "text": "en la mochila",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_92b458c0_11",
+   "lang": "es",
+   "style": "child",
+   "text": "en el cajón",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_8ec24750_12",
+   "lang": "es",
+   "style": "child",
+   "text": "en la puerta",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_db559f9a_105",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Descubrid juntos qué hay dentro del envase. Luego pensad qué creerá alguien que todavía no lo ha abierto.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_bc951c06_123",
+   "lang": "es",
+   "style": "child",
+   "text": "En casa, meted un bloque dentro de una caja de pañuelos y preguntad a otro familiar qué cree que hay dentro antes de mirar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_b4942600_53",
+   "lang": "es",
+   "style": "tutor",
+   "text": "¿Qué creerá tu amigo que hay dentro antes de abrirla?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_45acd3c6_18",
+   "lang": "es",
+   "style": "child",
+   "text": "lápices de colores",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_681f3065_8",
+   "lang": "es",
+   "style": "child",
+   "text": "cucharas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_9dafbd45_7",
+   "lang": "es",
+   "style": "child",
+   "text": "pelotas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_55571518_49",
+   "lang": "es",
+   "style": "tutor",
+   "text": "¿Qué creerá mamá que hay dentro antes de abrirla?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_68909cfc_8",
+   "lang": "es",
+   "style": "child",
+   "text": "galletas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_b6af5526_10",
+   "lang": "es",
+   "style": "child",
+   "text": "calcetines",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_9591f846_7",
+   "lang": "es",
+   "style": "child",
+   "text": "lápices",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_e5fcc16c_116",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Escuchad la palabra dividida en sílabas y quitad, añadid o girad la sílaba indicada para descubrir la palabra nueva.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_5b3ddfca_107",
+   "lang": "es",
+   "style": "child",
+   "text": "Escribid cada sílaba en una tarjeta suelta: quitad la primera o dadles la vuelta físicamente sobre la mesa.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_f4a7b648_49",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Si a CA-MI-SA le quitamos CA, ¿qué palabra queda?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_62274823_4",
+   "lang": "es",
+   "style": "child",
+   "text": "MISA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_9040e25f_4",
+   "lang": "es",
+   "style": "child",
+   "text": "CAMI",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_53ba7b27_4",
+   "lang": "es",
+   "style": "child",
+   "text": "MESA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_bf674555_41",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Si a PE-LO-TA le quitamos TA, ¿qué queda?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_bcb9867b_4",
+   "lang": "es",
+   "style": "child",
+   "text": "PELO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_0b14a1cb_4",
+   "lang": "es",
+   "style": "child",
+   "text": "LOTA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_70a3942f_4",
+   "lang": "es",
+   "style": "child",
+   "text": "PATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_aa4bf5cf_51",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Si a SOL le añadimos A al final, ¿qué palabra sale?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_d8b50580_4",
+   "lang": "es",
+   "style": "child",
+   "text": "SOLA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_b261c64a_4",
+   "lang": "es",
+   "style": "child",
+   "text": "SALA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_e083754c_4",
+   "lang": "es",
+   "style": "child",
+   "text": "SOPA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_2845c672_51",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Si cambiamos el orden de PA-TO al revés, ¿qué sale?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_1f9149a7_4",
+   "lang": "es",
+   "style": "child",
+   "text": "TOPA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_86050607_4",
+   "lang": "es",
+   "style": "child",
+   "text": "POTA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_c7cc5e6b_139",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Escucha la palabra despacio y toca la forma escrita correcta. Presta atención a los grupos br/bl, pr/pl, tr/dr y pares g/j, c/z, ll/y, m/n.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_f69f1b08_102",
+   "lang": "es",
+   "style": "child",
+   "text": "Alargad juntos el sonido de la segunda letra (b-rrr-azo vs b-lll-azo) sintiendo dónde vibra la lengua.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_a203f1e7_5",
+   "lang": "es",
+   "style": "slow",
+   "text": "brazo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_b150a987_5",
+   "lang": "es",
+   "style": "child",
+   "text": "BRAZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_24192b79_5",
+   "lang": "es",
+   "style": "child",
+   "text": "BLAZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_48770bfd_5",
+   "lang": "es",
+   "style": "child",
+   "text": "BARZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_e2ed3f21_5",
+   "lang": "es",
+   "style": "child",
+   "text": "PLATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_c9de6207_5",
+   "lang": "es",
+   "style": "child",
+   "text": "PRATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_5a929627_5",
+   "lang": "es",
+   "style": "child",
+   "text": "PALTO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_728b3cb4_4",
+   "lang": "es",
+   "style": "slow",
+   "text": "tren",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_74f2a0f4_4",
+   "lang": "es",
+   "style": "child",
+   "text": "TREN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_88b2b584_4",
+   "lang": "es",
+   "style": "child",
+   "text": "DREN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_a6d4e86a_4",
+   "lang": "es",
+   "style": "child",
+   "text": "TERN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_f9ffc73c_6",
+   "lang": "es",
+   "style": "slow",
+   "text": "jirafa",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_b6ee22bc_6",
+   "lang": "es",
+   "style": "child",
+   "text": "JIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_b3aecb15_6",
+   "lang": "es",
+   "style": "child",
+   "text": "GIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_c166b8d6_6",
+   "lang": "es",
+   "style": "child",
+   "text": "LIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_1ce644b2_6",
+   "lang": "es",
+   "style": "child",
+   "text": "ZAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_fcc42893_6",
+   "lang": "es",
+   "style": "child",
+   "text": "CAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_f1527526_6",
+   "lang": "es",
+   "style": "child",
+   "text": "FAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_77ac8271_5",
+   "lang": "es",
+   "style": "slow",
+   "text": "llave",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_188493d1_5",
+   "lang": "es",
+   "style": "child",
+   "text": "LLAVE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_2b8d2f3a_4",
+   "lang": "es",
+   "style": "child",
+   "text": "YAVE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_5c4f76f7_4",
+   "lang": "es",
+   "style": "child",
+   "text": "LAFE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_772db380_4",
+   "lang": "es",
+   "style": "child",
+   "text": "MANO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_58ba9398_4",
+   "lang": "es",
+   "style": "child",
+   "text": "NAMO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_b73056d7_4",
+   "lang": "es",
+   "style": "child",
+   "text": "MAMO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_b0ea8cbb_143",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Lee en voz alta la palabra inventada tal cual suena. Son listas graduadas de 1 a 3 para entrenar la lectura fonológica sin adivinar de memoria.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_44d22068_130",
+   "lang": "es",
+   "style": "child",
+   "text": "Dad una palmada por cada sílaba antes de leerla seguida. Si hay cansancio al llegar a 5 intentos, haced una pausa de estiramiento.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_20511cda_4",
+   "lang": "es",
+   "style": "slow",
+   "text": "mopa",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_773a863b_4",
+   "lang": "es",
+   "style": "slow",
+   "text": "tilo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_447b312d_6",
+   "lang": "es",
+   "style": "slow",
+   "text": "brapel",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_78358b4d_6",
+   "lang": "es",
+   "style": "slow",
+   "text": "trilfo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_2acea612_8",
+   "lang": "es",
+   "style": "slow",
+   "text": "plastemo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_09a5928d_8",
+   "lang": "es",
+   "style": "slow",
+   "text": "droncula",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_5c445ec4_135",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Jugamos al semáforo: primero paramos, escuchamos y miramos la pantalla hasta que se ponga en verde. Solo entonces tocamos la respuesta.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_95fca604_122",
+   "lang": "es",
+   "style": "child",
+   "text": "Haced el semáforo en la vida real antes de una tarea: manos quietas en rojo, ojos al frente en amarillo y acción en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_ebecd83a_55",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Toca la estrella azul cuando el semáforo esté en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_09972e41_13",
+   "lang": "es",
+   "style": "child",
+   "text": "estrella azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_b3ee3729_17",
+   "lang": "es",
+   "style": "child",
+   "text": "cuadrado amarillo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_494a0d04_46",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Toca la luna cuando el semáforo esté en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_8429f25d_4",
+   "lang": "es",
+   "style": "child",
+   "text": "nube",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_72300c64_45",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Espera en silencio y toca el triángulo verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_bb7ad866_15",
+   "lang": "es",
+   "style": "child",
+   "text": "triángulo verde",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_2a70f7df_15",
+   "lang": "es",
+   "style": "child",
+   "text": "círculo naranja",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_d9da46d6_111",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Busca y toca todos los símbolos iguales al modelo grande. Ignora los dibujos que están ahí solo para despistar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_3fdae3d5_109",
+   "lang": "es",
+   "style": "child",
+   "text": "Usad una regla o el dedo guía fila por fila, de izquierda a derecha, para mantener el foco sin saltar líneas.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "tutor_282a0baf_126",
+   "lang": "es",
+   "style": "tutor",
+   "text": "Escucha la secuencia corta con atención y toca los dibujos en el mismo orden. Empezamos por un paso, luego dos y después tres.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_08381037_121",
+   "lang": "es",
+   "style": "child",
+   "text": "Dad consignas cortas por casa o en clase pidiendo que el niño repita los pasos con los dedos (1, 2 y 3) antes de empezar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_9c89790e_16",
+   "lang": "es",
+   "style": "child",
+   "text": "Guarda el lápiz.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_b8eebad4_16",
+   "lang": "es",
+   "style": "slow",
+   "text": "guardar el lápiz",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_3050efc1_54",
+   "lang": "es",
+   "style": "child",
+   "text": "Primero siéntate en la silla y después mira al frente.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_8d19aac5_20",
+   "lang": "es",
+   "style": "slow",
+   "text": "sentarse en la silla",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_fcff8d4b_15",
+   "lang": "es",
+   "style": "slow",
+   "text": "mirar al frente",
+   "source": "ejercicios"
+  },
+  {
+   "id": "child_557fae33_75",
+   "lang": "es",
+   "style": "child",
+   "text": "Primero coge la mochila, luego guarda el libro y después ponte la chaqueta.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_23c0e423_16",
+   "lang": "es",
+   "style": "slow",
+   "text": "coger la mochila",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_fcdcb00a_16",
+   "lang": "es",
+   "style": "slow",
+   "text": "guardar el libro",
+   "source": "ejercicios"
+  },
+  {
+   "id": "slow_573a0b80_19",
+   "lang": "es",
+   "style": "slow",
+   "text": "ponerse la chaqueta",
+   "source": "ejercicios"
+  },
+  {
    "id": "child_35097498_23",
    "lang": "es",
    "style": "child",
@@ -7217,46 +7966,67 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "child_fff6a0ce_40",
+   "id": "child_45974376_28",
    "lang": "es",
    "style": "child",
-   "text": "Coco es un pollito amarillo y muy suave.",
+   "text": "Coco es un pollito amarillo.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_ab3582fc_39",
+   "id": "child_45477312_30",
    "lang": "es",
    "style": "child",
-   "text": "Coco camina contento y dice: ¡pío, pío!",
+   "text": "Coco camina y dice: ¡pío, pío!",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_2f99f0ac_34",
+   "id": "child_86efc74a_21",
    "lang": "es",
    "style": "child",
-   "text": "Coco busca por el campo a su mamá.",
+   "text": "Coco busca a su mamá.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_c1d708d1_47",
+   "id": "child_69da0032_35",
    "lang": "es",
    "style": "child",
-   "text": "¡Mira, allí está mamá gallina cuidando el nido!",
+   "text": "¡Allí está mamá gallina en el nido!",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_10abd07a_51",
+   "id": "child_7b2d91d1_29",
    "lang": "es",
    "style": "child",
-   "text": "Mamá lo abraza con sus alas y dice: ¡coc, coc, coc!",
+   "text": "Mamá lo abraza y son felices.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_03adc6c7_39",
+   "id": "child_d73c516e_20",
    "lang": "es",
    "style": "child",
-   "text": "Coco y mamá están juntos y muy felices.",
-   "source": "lua/cuento/parrafo"
+   "text": "¿Qué animal es Coco?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_ee80cb50_32",
+   "lang": "es",
+   "style": "child",
+   "text": "Coco tiene plumas y es amarillo.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_8031ef7f_22",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Qué sonido hace Coco?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_11b51d08_29",
+   "lang": "es",
+   "style": "child",
+   "text": "Los pollitos dicen ¡pío, pío!",
+   "source": "lua/cuento/pista"
   },
   {
    "id": "child_b08bbf6d_32",
@@ -7266,10 +8036,10 @@
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "child_1a1cfd29_46",
+   "id": "child_8dc8b548_30",
    "lang": "es",
    "style": "child",
-   "text": "Encontró a su mamá que lo abrazó con sus alas.",
+   "text": "Encontró a su mamá en el nido.",
    "source": "lua/cuento/pista"
   },
   {
@@ -7280,66 +8050,94 @@
    "source": "lua/cuento/dibujo"
   },
   {
-   "id": "child_9055ceee_21",
+   "id": "child_845512c6_19",
    "lang": "es",
    "style": "child",
-   "text": "El gatico y la pelota",
+   "text": "El gato y la pelota",
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "child_d4422afc_41",
+   "id": "child_fe4aad43_29",
    "lang": "es",
    "style": "child",
-   "text": "Mimi es un gatico pequeño y muy juguetón.",
+   "text": "Mimi es un gato muy juguetón.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_ca3414b1_55",
+   "id": "child_f7a37932_34",
    "lang": "es",
    "style": "child",
-   "text": "A Mimi le gusta rodar su pelota azul por todo el patio.",
+   "text": "Rueda su pelota azul por el patio.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_3670cff4_72",
+   "id": "child_522d8392_37",
    "lang": "es",
    "style": "child",
-   "text": "Un día, la pelota rodó rápido hasta Toby, un perrito nuevo en el barrio.",
+   "text": "La pelota llega hasta Toby, el perro.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_4db46029_89",
+   "id": "child_d2f9bbe3_30",
    "lang": "es",
    "style": "child",
-   "text": "Toby recogió la pelota suavemente con la boca y se la devolvió a Mimi moviendo la colita.",
+   "text": "Toby la trae moviendo la cola.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_201067b7_72",
+   "id": "child_ccf5f542_35",
    "lang": "es",
    "style": "child",
-   "text": "Desde ese día, Mimi y Toby juegan juntos con la pelota todas las tardes.",
+   "text": "Ahora el gato y Toby juegan juntos.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_0c56d05c_40",
+   "id": "child_5fcea8dd_35",
    "lang": "es",
    "style": "child",
-   "text": "¿Qué hacen Mimi y Toby todas las tardes?",
+   "text": "¿De qué color es la pelota de Mimi?",
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "child_2f9c72c0_48",
+   "id": "child_1afdf95a_33",
    "lang": "es",
    "style": "child",
-   "text": "Se hicieron grandes amigos y juegan en el patio.",
+   "text": "La pelota es del color del cielo.",
    "source": "lua/cuento/pista"
   },
   {
-   "id": "child_50fee243_71",
+   "id": "child_6a94a52f_26",
    "lang": "es",
    "style": "child",
-   "text": "Dibuja a Mimi el gatico y a Toby el perrito jugando con la pelota azul.",
+   "text": "¿Quién devolvió la pelota?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_9779751c_30",
+   "lang": "es",
+   "style": "child",
+   "text": "Es un amigo que mueve la cola.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_af04288f_30",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Qué hacen Mimi y Toby juntos?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_f5507ae8_38",
+   "lang": "es",
+   "style": "child",
+   "text": "Ruedan el juguete redondo en el patio.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_98481edc_67",
+   "lang": "es",
+   "style": "child",
+   "text": "Dibuja a Mimi el gato y a Toby el perro jugando con la pelota azul.",
    "source": "lua/cuento/dibujo"
   },
   {
@@ -7350,59 +8148,80 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "child_81db51e2_53",
+   "id": "child_0731b438_32",
    "lang": "es",
    "style": "child",
-   "text": "Hoy Ana fue de visita a la granja verde de su abuelo.",
+   "text": "Ana visita la granja del abuelo.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_237b588f_56",
+   "id": "child_934972b7_33",
    "lang": "es",
    "style": "child",
-   "text": "En el prado, la vaca grande la miró y dijo: ¡muuu, muuu!",
+   "text": "La vaca grande dice: ¡muuu, muuu!",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_6da96e8f_78",
+   "id": "child_6956c4bf_34",
    "lang": "es",
    "style": "child",
-   "text": "Cerca del granero, la gallina paseaba con sus pollitos y dijo: ¡coc, coc, coc!",
+   "text": "La gallina pasea con sus pollitos.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_4a174cce_76",
+   "id": "child_21753ac8_36",
    "lang": "es",
    "style": "child",
-   "text": "Al llegar al camino, el perro guardián movió las orejas y dijo: ¡guau, guau!",
+   "text": "El perro mueve la cola: ¡guau, guau!",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_4bc726cb_62",
+   "id": "child_1b26360b_29",
    "lang": "es",
    "style": "child",
-   "text": "Ana sonrió feliz y saludó a cada animalito agitando su manita.",
+   "text": "Ana saluda feliz con la mano.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_6a37a5d0_72",
+   "id": "child_0e0713af_27",
    "lang": "es",
    "style": "child",
-   "text": "Al atardecer, Ana le dio un abrazo a su abuelo por un día tan divertido.",
-   "source": "lua/cuento/parrafo"
-  },
-  {
-   "id": "child_8fed0d4e_47",
-   "lang": "es",
-   "style": "child",
-   "text": "¿Cómo saludó Ana a los animalitos de la granja?",
+   "text": "¿A dónde fue Ana de visita?",
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "child_85c0648c_48",
+   "id": "child_4fde8b32_42",
    "lang": "es",
    "style": "child",
-   "text": "Levantó su manita para decirles hola con cariño.",
+   "text": "Allí viven la vaca, la gallina y el perro.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_152e47f7_25",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Qué sonido hace la vaca?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_0be7af2b_36",
+   "lang": "es",
+   "style": "child",
+   "text": "Juntamos los labios y decimos ¡muuu!",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_d90825e4_32",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Cómo saludó Ana a los animales?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_bad1bcac_32",
+   "lang": "es",
+   "style": "child",
+   "text": "Levantó su mano para decir hola.",
    "source": "lua/cuento/pista"
   },
   {
@@ -7420,46 +8239,74 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "child_3feb3438_67",
+   "id": "child_1b5ac3a2_53",
    "lang": "es",
    "style": "child",
-   "text": "En el patio de la escuela crecía un arbolito delgado y muy pequeño.",
+   "text": "En el patio de la escuela crecía un arbolito pequeño.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_a659666d_93",
+   "id": "child_7ffffb05_61",
    "lang": "es",
    "style": "child",
-   "text": "El arbolito miraba con admiración a los árboles grandes y soñaba con tener flores perfumadas.",
+   "text": "El arbolito miraba los árboles grandes y quería tener flores.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_f11bf90b_90",
+   "id": "child_7af1d73d_63",
    "lang": "es",
    "style": "child",
-   "text": "El sol de la mañana lo calentaba con ternura y las gotas de lluvia refrescaban sus raíces.",
+   "text": "El sol le daba calor cada mañana y la lluvia mojaba sus raíces.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_d9405971_81",
+   "id": "child_9b8175f1_65",
    "lang": "es",
    "style": "child",
-   "text": "Día tras día, el arbolito fue estirando sus ramas verdes hacia lo alto del cielo.",
+   "text": "Día tras día, el arbolito estiró sus ramas verdes hacia el cielo.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_d5acb960_87",
+   "id": "child_0f635d18_57",
    "lang": "es",
    "style": "child",
-   "text": "Una mañana brillante de primavera, ¡sucedió la magia: brotaron hermosas flores rosadas!",
+   "text": "Una mañana de primavera, ¡brotaron muchas flores rosadas!",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_8a9d4af5_103",
+   "id": "child_a8ff4aeb_64",
    "lang": "es",
    "style": "child",
-   "text": "Las mariposas y las abejas llegaron a bailar entre sus ramas, y el arbolito se sintió lleno de orgullo.",
+   "text": "Las mariposas y las abejas vinieron a visitar al arbolito feliz.",
    "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_e9bdc71b_34",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Dónde crecía el arbolito pequeño?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_217e02b3_42",
+   "lang": "es",
+   "style": "child",
+   "text": "Crecía donde los niños juegan en el patio.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_eb79541e_32",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Qué ayudó al arbolito a crecer?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_99f296f7_41",
+   "lang": "es",
+   "style": "child",
+   "text": "Las plantas necesitan agua y luz del sol.",
+   "source": "lua/cuento/pista"
   },
   {
    "id": "child_c4ee9462_47",
@@ -7469,10 +8316,10 @@
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "child_752cd576_53",
+   "id": "child_ba4317fe_38",
    "lang": "es",
    "style": "child",
-   "text": "Amiguitos con alas que buscan el polen de las flores.",
+   "text": "Son amigos con alas que buscan flores.",
    "source": "lua/cuento/pista"
   },
   {
@@ -7490,59 +8337,94 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "child_853a0907_95",
+   "id": "child_53c329a7_53",
    "lang": "es",
    "style": "child",
-   "text": "Mía fue al mercado de su barrio con su abuela para comprar frutas y preparar una rica ensalada.",
+   "text": "Mía fue al mercado con su abuela para comprar frutas.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_8b38fcb1_61",
+   "id": "child_bd799eb4_51",
    "lang": "es",
    "style": "child",
-   "text": "Primero escogieron una manzana roja, redonda y muy brillante.",
+   "text": "Primero eligieron una manzana roja y muy brillante.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_e517b97c_85",
+   "id": "child_53095140_60",
    "lang": "es",
    "style": "child",
-   "text": "Después encontraron un racimo de uvas moradas y una cesta de fresas dulces y frescas.",
+   "text": "Luego encontraron uvas moradas y una cesta de fresas dulces.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_131afb1b_104",
+   "id": "child_139f2796_52",
    "lang": "es",
    "style": "child",
-   "text": "Al llegar a casa, entre las dos lavaron las frutas con agua limpia y las cortaron en pedacitos pequeños.",
+   "text": "En casa, las dos lavaron las frutas con agua limpia.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_91ba59b0_94",
+   "id": "child_f9c754c1_62",
    "lang": "es",
    "style": "child",
-   "text": "Toda la familia se sentó en la mesa a compartir la merienda y a contarse historias divertidas.",
+   "text": "Después cortaron las frutas en trozos para hacer una ensalada.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_078f8deb_47",
+   "id": "child_28932e09_59",
    "lang": "es",
    "style": "child",
-   "text": "¿Qué hizo toda la familia al final de la tarde?",
+   "text": "Toda la familia merendó junta y contó historias en la mesa.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_b6b3fd49_31",
+   "lang": "es",
+   "style": "child",
+   "text": "¿A dónde fue Mía con su abuela?",
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "child_9430b45f_55",
+   "id": "child_8990ef0c_44",
    "lang": "es",
    "style": "child",
-   "text": "Compartieron un momento feliz y conversaron en la mesa.",
+   "text": "Fueron al lugar donde venden frutas frescas.",
    "source": "lua/cuento/pista"
   },
   {
-   "id": "child_744a9a11_70",
+   "id": "child_4e842d35_36",
    "lang": "es",
    "style": "child",
-   "text": "Dibuja un tazón con trozos de manzana, fresas y uvas para la ensalada.",
+   "text": "¿Qué frutas compraron en el mercado?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_1a887c8e_50",
+   "lang": "es",
+   "style": "child",
+   "text": "Una era roja y redonda, y otras moradas en racimo.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_f27d14f5_30",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Qué hizo la familia al final?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_81775a70_46",
+   "lang": "es",
+   "style": "child",
+   "text": "Compartieron la merienda alrededor de la mesa.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_cc8e10c2_71",
+   "lang": "es",
+   "style": "child",
+   "text": "Dibuja un cuenco con trozos de manzana, fresas y uvas para la ensalada.",
    "source": "lua/cuento/dibujo"
   },
   {
@@ -7553,52 +8435,87 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "child_656d0c6f_88",
+   "id": "child_6fad2249_48",
    "lang": "es",
    "style": "child",
-   "text": "La familia de Sofía pasó una hermosa tarde en la playa construyendo una casita de arena.",
+   "text": "Sofía y su familia pasaron la tarde en la playa.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_5c92f08a_90",
+   "id": "child_0634eada_54",
    "lang": "es",
    "style": "child",
-   "text": "Sofía recolectó conchitas marinas de muchos colores en la orilla para decorar las paredes.",
+   "text": "Llevaron cubos y palas para hacer una casita de arena.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_5f988e3c_90",
+   "id": "child_4927794a_51",
    "lang": "es",
    "style": "child",
-   "text": "Las olitas suaves del mar llegaban despacio y mojaban con frescura la orilla de la casita.",
+   "text": "Sofía buscó conchas de muchos colores en la orilla.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_ed71c145_94",
+   "id": "child_dddae190_56",
    "lang": "es",
    "style": "child",
-   "text": "Cuando el sol comenzó a ponerse en el horizonte, el cielo se pintó de tonos dorados y naranja.",
+   "text": "Puso las conchas en las paredes y el techo de la casita.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_270f797f_88",
+   "id": "child_2e7a8aa2_60",
    "lang": "es",
    "style": "child",
-   "text": "Sofía tomó una fotografía con su familia para recordar ese día tan bonito frente al mar.",
+   "text": "Las olas suaves llegaban despacio y mojaban la arena fresca.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_15d05e12_49",
+   "id": "child_dc2dcdcb_78",
    "lang": "es",
    "style": "child",
-   "text": "¿De qué color se pintó el cielo al caer la tarde?",
+   "text": "Al caer el sol, el cielo se pintó de dorado y naranja, y se hicieron una foto.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_8376007a_48",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Qué construyó la familia de Sofía en la orilla?",
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "child_140d1996_58",
+   "id": "child_7fa7c66e_33",
    "lang": "es",
    "style": "child",
-   "text": "Los colores cálidos del atardecer cuando el sol se oculta.",
+   "text": "Usaron cubos y palas en la arena.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_d4d9d761_47",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Con qué decoró Sofía las paredes de la casita?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_4f8a7e99_37",
+   "lang": "es",
+   "style": "child",
+   "text": "Las buscó en la orilla junto al agua.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_3b0bdada_47",
+   "lang": "es",
+   "style": "child",
+   "text": "¿De qué color se pintó el cielo al caer el sol?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_b0cd2f25_38",
+   "lang": "es",
+   "style": "child",
+   "text": "Son los colores cálidos del atardecer.",
    "source": "lua/cuento/pista"
   },
   {
@@ -7616,39 +8533,81 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "child_5196a3e7_100",
+   "id": "child_f9e80eec_51",
    "lang": "es",
    "style": "child",
-   "text": "Nemi era un pececito azul de aletas brillantes que vivía en un arrecife lleno de corales de colores.",
+   "text": "Nemi era un pececito azul que vivía en un arrecife.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_0fd98d22_100",
+   "id": "child_344d9ec8_54",
    "lang": "es",
    "style": "child",
-   "text": "Un día conoció a una estrella de mar dorada y a un simpático cangrejito que jugaban entre las rocas.",
+   "text": "El arrecife estaba lleno de corales de muchos colores.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_49b48fca_102",
+   "id": "child_becc0ca4_45",
    "lang": "es",
    "style": "child",
-   "text": "Los tres inventaron un juego divertido: esconderse entre las conchas marinas y encontrarse por turnos.",
+   "text": "Un día Nemi vio a una estrella de mar dorada.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_55cb9c97_108",
+   "id": "child_4da4d80d_55",
    "lang": "es",
    "style": "child",
-   "text": "Nemi aprendió que nadar por el arrecife era mucho más emocionante cuando compartía sus aventuras con amigos.",
+   "text": "Junto a las rocas también jugaba un cangrejo simpático.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_3ea0ff16_88",
+   "id": "child_764cea7e_63",
    "lang": "es",
    "style": "child",
-   "text": "Desde ese día, los tres se reúnen todas las mañanas para nadar y explorar juntos el mar.",
+   "text": "Los tres inventaron un juego: esconderse detrás de las conchas.",
    "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_bb9b1f5f_59",
+   "lang": "es",
+   "style": "child",
+   "text": "Cada uno contaba y después buscaba a sus amigos por turnos.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_ffec6c3e_55",
+   "lang": "es",
+   "style": "child",
+   "text": "Desde entonces nadan y juegan juntos todas las mañanas.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_eba8b848_35",
+   "lang": "es",
+   "style": "child",
+   "text": "¿De qué color era el pececito Nemi?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_e44bc728_34",
+   "lang": "es",
+   "style": "child",
+   "text": "Era del color del mar y del cielo.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_83d597a0_39",
+   "lang": "es",
+   "style": "child",
+   "text": "¿A quiénes conoció Nemi en el arrecife?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_d1c40d2d_56",
+   "lang": "es",
+   "style": "child",
+   "text": "Uno tiene forma de estrella y otro camina por las rocas.",
+   "source": "lua/cuento/pista"
   },
   {
    "id": "child_7506dbc7_31",
@@ -7658,10 +8617,10 @@
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "child_14dc59c3_41",
+   "id": "child_15187fbc_35",
    "lang": "es",
    "style": "child",
-   "text": "El juego del escondite jugando en equipo.",
+   "text": "Se escondían detrás de las conchas.",
    "source": "lua/cuento/pista"
   },
   {
@@ -7679,39 +8638,88 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "child_e31fbb6c_105",
+   "id": "child_4aa7d7a9_46",
    "lang": "es",
    "style": "child",
-   "text": "Una noche despejada de verano, el abuelo de Iván sacó dos sillas al jardín para contemplar el firmamento.",
+   "text": "Era una noche despejada y tranquila de verano.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_acf86d04_110",
+   "id": "child_33badcc8_64",
    "lang": "es",
    "style": "child",
-   "text": "—Mira allá arriba, esa estrella titilante es la más fácil de encontrar —le dijo el abuelo señalando con calma.",
+   "text": "El abuelo de Iván sacó dos sillas al jardín para mirar el cielo.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_dbbb2a22_124",
+   "id": "child_aa42cb5f_62",
    "lang": "es",
    "style": "child",
-   "text": "Iván comenzó a contar las estrellas brillantes que alcanzaba a ver, mientras su abuelo le explicaba historias sobre la luna.",
+   "text": "Las luces de la casa se apagaron para ver mejor las estrellas.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_9fba5857_117",
+   "id": "child_02876733_71",
    "lang": "es",
    "style": "child",
-   "text": "Conversaron sobre lo inmenso que es el universo y lo afortunados que se sentían de disfrutar ese momento en compañía.",
+   "text": "—Mira allá arriba, esa estrella brilla mucho —dijo el abuelo señalando.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_6e302b52_108",
+   "id": "child_fb3991c1_62",
    "lang": "es",
    "style": "child",
-   "text": "Antes de entrar a descansar, Iván cerró los ojos y pidió un deseo mirando a la estrella más resplandeciente.",
+   "text": "Iván empezó a contar las estrellas que encontraba una por una.",
    "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_93a64dd1_70",
+   "lang": "es",
+   "style": "child",
+   "text": "Mientras contaban, el abuelo le contó historias bonitas sobre la luna.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_001cf455_78",
+   "lang": "es",
+   "style": "child",
+   "text": "Iván pensó en lo grande que es el universo y lo bien que estaba con su abuelo.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_dabd11dc_86",
+   "lang": "es",
+   "style": "child",
+   "text": "Antes de entrar a dormir, cerró los ojos y pidió un deseo a la estrella más brillante.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_a8254ec6_45",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Quién acompañó a Iván a mirar las estrellas?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_f425527f_47",
+   "lang": "es",
+   "style": "child",
+   "text": "Sacó dos sillas al jardín y le contó historias.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_9f804383_43",
+   "lang": "es",
+   "style": "child",
+   "text": "¿De qué hablaron mientras miraban la noche?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_b5fef46b_46",
+   "lang": "es",
+   "style": "child",
+   "text": "Miraban hacia arriba, hacia el cielo nocturno.",
+   "source": "lua/cuento/pista"
   },
   {
    "id": "child_0cd3dec6_40",
@@ -7721,10 +8729,10 @@
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "child_79da1c73_59",
+   "id": "child_fa641274_38",
    "lang": "es",
    "style": "child",
-   "text": "Cerró sus ojitos y pensó en algo muy bonito para el futuro.",
+   "text": "Cerró los ojos y pensó en algo bonito.",
    "source": "lua/cuento/pista"
   },
   {
@@ -7742,52 +8750,101 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "child_88e7bfcd_124",
+   "id": "child_000d490d_58",
    "lang": "es",
    "style": "child",
-   "text": "En la escuela de Valentina, la maestra propuso un proyecto especial: crear un jardín de flores para invitar a las mariposas.",
+   "text": "En la escuela de Valentina, la maestra tuvo una gran idea.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_ee832857_108",
+   "id": "child_2675fe06_63",
    "lang": "es",
    "style": "child",
-   "text": "Cada estudiante sembró una semilla diferente en la tierra fértil y prometió regarla con constancia y esmero.",
+   "text": "Propuso crear un jardín de flores para invitar a las mariposas.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_f8e88de2_114",
+   "id": "child_388e8fe8_59",
    "lang": "es",
    "style": "child",
-   "text": "Durante varias semanas, los niños cuidaron los brotes con paciencia, observando cómo crecían las pequeñas hojitas.",
+   "text": "Cada niño preparó la tierra y plantó una semilla diferente.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_b9720ed6_124",
+   "id": "child_967d06df_57",
    "lang": "es",
    "style": "child",
-   "text": "Una hermosa mañana, el patio se llenó de un festival de pétalos amarillos, rojos y violetas rodeados de mariposas danzantes.",
+   "text": "Todos prometieron regar sus plantas con cuidado cada día.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_18860d1e_110",
+   "id": "child_ec91c056_75",
    "lang": "es",
    "style": "child",
-   "text": "Toda la comunidad celebró el \"Día de las Mariposas\", orgullosos de lo que habían logrado trabajando en equipo.",
+   "text": "Durante varias semanas esperaron con paciencia y miraron crecer los brotes.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_eb078da2_52",
+   "id": "child_61ec6bab_75",
    "lang": "es",
    "style": "child",
-   "text": "¿Por qué se sintieron todos tan orgullosos al final?",
+   "text": "Las pequeñas hojas verdes se hicieron más fuertes gracias al sol y al agua.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_1266ef1b_68",
+   "lang": "es",
+   "style": "child",
+   "text": "Una mañana, el patio se llenó de flores amarillas, rojas y violetas.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_c2afd420_94",
+   "lang": "es",
+   "style": "child",
+   "text": "Las mariposas llegaron a volar entre los pétalos y la clase celebró el «Día de las Mariposas».",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_43fb4449_48",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Qué propuso la maestra de Valentina a la clase?",
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "child_4aa8f29d_68",
+   "id": "child_202b7150_44",
    "lang": "es",
    "style": "child",
-   "text": "Descubrieron que ayudándose unos a otros se logran cosas asombrosas.",
+   "text": "Querían llenar el patio de flores y colores.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_763b7636_47",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Qué hicieron los niños durante varias semanas?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_bc58a04d_39",
+   "lang": "es",
+   "style": "child",
+   "text": "Las cuidaron cada día mientras crecían.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_fa16aab7_47",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Por qué estaban todos tan orgullosos al final?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_b06dde87_36",
+   "lang": "es",
+   "style": "child",
+   "text": "Cada niño ayudó a cuidar su semilla.",
    "source": "lua/cuento/pista"
   },
   {
@@ -7805,59 +8862,108 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "child_4de4c605_112",
+   "id": "child_2b88449c_60",
    "lang": "es",
    "style": "child",
-   "text": "Un grupo de amigos del barrio decidió organizar una jornada ecológica voluntaria para limpiar su playa favorita.",
+   "text": "Un grupo de amigos del barrio fue a pasar el día a la playa.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_e1618292_127",
+   "id": "child_9f68376c_64",
    "lang": "es",
    "style": "child",
-   "text": "Cada participante llevó bolsas de tela y guantes protectores, organizándose en cuadrillas para recorrer toda la franja costera.",
+   "text": "Al llegar, vieron botellas de plástico y papeles sobre la arena.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_c6a3f67e_127",
+   "id": "child_b5f2351b_58",
    "lang": "es",
    "style": "child",
-   "text": "A medida que retiraban plásticos y residuos, también encontraron caracolas hermosas y conchas pulidas que decidieron conservar.",
+   "text": "Decidieron formar un equipo para limpiar juntos la orilla.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_3319f8aa_127",
+   "id": "child_afb446d9_69",
    "lang": "es",
    "style": "child",
-   "text": "Al finalizar la tarde, la playa lucía impecable y brillante bajo el sol, y todos compartieron una profunda satisfacción cívica.",
+   "text": "Se pusieron guantes y llevaron bolsas grandes para recoger la basura.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_6ff77267_143",
+   "id": "child_ccbf6e49_63",
    "lang": "es",
    "style": "child",
-   "text": "Para celebrar, organizaron una merienda comunitaria sobre la arena limpia y acordaron reunirse una vez al mes para mantener viva la iniciativa.",
+   "text": "Cada amigo revisó una parte de la playa y separó los plásticos.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "child_6bb607db_50",
+   "id": "child_08326465_70",
    "lang": "es",
    "style": "child",
-   "text": "¿Qué compromiso adoptó el grupo de cara al futuro?",
+   "text": "Entre la arena limpia también encontraron conchas y caracolas bonitas.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_ea80ef51_68",
+   "lang": "es",
+   "style": "child",
+   "text": "Al final de la tarde, la playa quedó limpia y brillante bajo el sol.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_78043c52_80",
+   "lang": "es",
+   "style": "child",
+   "text": "Comieron fruta juntos para celebrar y quedaron en volver cada mes para cuidarla.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "child_b2403334_59",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Qué decidieron hacer los amigos al ver basura en la arena?",
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "child_227c56b3_64",
+   "id": "child_aa891af9_38",
    "lang": "es",
    "style": "child",
-   "text": "Decidieron que el cuidado del medio ambiente debe ser constante.",
+   "text": "Se pusieron guantes y llevaron bolsas.",
    "source": "lua/cuento/pista"
   },
   {
-   "id": "child_ea2f49a5_81",
+   "id": "child_f50fd495_55",
    "lang": "es",
    "style": "child",
-   "text": "Dibuja la playa limpia y brillante con el grupo de amigos celebrando su merienda.",
+   "text": "Además de recoger basura, ¿qué encontraron en la arena?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_bd7e19bf_21",
+   "lang": "es",
+   "style": "child",
+   "text": "Eran tesoros del mar.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_acd44696_36",
+   "lang": "es",
+   "style": "child",
+   "text": "¿Qué acordó el grupo para el futuro?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "child_06b867af_41",
+   "lang": "es",
+   "style": "child",
+   "text": "Querían mantener la playa siempre limpia.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "child_9b92c1ad_73",
+   "lang": "es",
+   "style": "child",
+   "text": "Dibuja la playa limpia y brillante con el grupo de amigos comiendo fruta.",
    "source": "lua/cuento/dibujo"
   },
   {
@@ -8288,10 +9394,10 @@
    "source": "lua/juego/estimulo"
   },
   {
-   "id": "child_1f518b1d_4",
+   "id": "child_9f7d3bc0_4",
    "lang": "es",
    "style": "child",
-   "text": "Casa",
+   "text": "Vaca",
    "source": "lua/juego/estimulo"
   },
   {
@@ -8309,10 +9415,10 @@
    "source": "lua/juego/consigna"
   },
   {
-   "id": "child_ae2d89b3_7",
+   "id": "child_8639eb00_6",
    "lang": "es",
    "style": "child",
-   "text": "Tambora",
+   "text": "Tambor",
    "source": "lua/juego/estimulo"
   },
   {
@@ -8330,10 +9436,17 @@
    "source": "lua/juego/estimulo"
   },
   {
-   "id": "child_5eb0a006_17",
+   "id": "child_7f7f9b72_8",
    "lang": "es",
    "style": "child",
-   "text": "Frutas de mi isla",
+   "text": "Guitarra",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "child_8972c1b8_10",
+   "lang": "es",
+   "style": "child",
+   "text": "Las frutas",
    "source": "lua/juego/titulo"
   },
   {
@@ -8344,31 +9457,38 @@
    "source": "lua/juego/consigna"
   },
   {
-   "id": "child_e2e9eb75_5",
+   "id": "child_396f31b4_7",
    "lang": "es",
    "style": "child",
-   "text": "Mango",
+   "text": "Plátano",
    "source": "lua/juego/estimulo"
   },
   {
-   "id": "child_7616fda6_7",
+   "id": "child_13cfc43f_4",
    "lang": "es",
    "style": "child",
-   "text": "Lechosa",
+   "text": "Pera",
    "source": "lua/juego/estimulo"
   },
   {
-   "id": "child_90674ab9_7",
+   "id": "child_4311f5d4_5",
    "lang": "es",
    "style": "child",
-   "text": "Chinola",
+   "text": "Fresa",
    "source": "lua/juego/estimulo"
   },
   {
-   "id": "child_7a3f5076_6",
+   "id": "child_4ff29137_7",
    "lang": "es",
    "style": "child",
-   "text": "Guineo",
+   "text": "Manzana",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "child_aa249229_3",
+   "lang": "es",
+   "style": "child",
+   "text": "Uva",
    "source": "lua/juego/estimulo"
   },
   {
@@ -8421,18 +9541,11 @@
    "source": "lua/juego/titulo"
   },
   {
-   "id": "child_6a958d57_75",
+   "id": "child_d07816ae_60",
    "lang": "es",
    "style": "child",
-   "text": "Escribe en la línea la letra que falta para completar el nombre del animal.",
+   "text": "Toca la letra que falta para completar el nombre del animal.",
    "source": "lua/juego/consigna"
-  },
-  {
-   "id": "child_9f7d3bc0_4",
-   "lang": "es",
-   "style": "child",
-   "text": "Vaca",
-   "source": "lua/juego/estimulo"
   },
   {
    "id": "child_d2cecf79_35",
@@ -8442,10 +9555,10 @@
    "source": "lua/juego/titulo"
   },
   {
-   "id": "child_56f926e3_60",
+   "id": "child_30303e77_56",
    "lang": "es",
    "style": "child",
-   "text": "Encierra las imágenes cuyo nombre empieza con el sonido /s/.",
+   "text": "Toca las imágenes cuyo nombre empieza con el sonido /s/.",
    "source": "lua/juego/consigna"
   },
   {
@@ -8467,6 +9580,27 @@
    "lang": "es",
    "style": "child",
    "text": "Sandía",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "child_b68f92d4_6",
+   "lang": "es",
+   "style": "child",
+   "text": "Pelota",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "child_10e06407_4",
+   "lang": "es",
+   "style": "child",
+   "text": "Mesa",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "child_1f518b1d_4",
+   "lang": "es",
+   "style": "child",
+   "text": "Casa",
    "source": "lua/juego/estimulo"
   },
   {
@@ -8524,6 +9658,27 @@
    "style": "child",
    "text": "Coloca cada dibujo en su casita: frutas o animales.",
    "source": "lua/juego/consigna"
+  },
+  {
+   "id": "child_e2e9eb75_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Mango",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "child_90674ab9_7",
+   "lang": "es",
+   "style": "child",
+   "text": "Chinola",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "child_7616fda6_7",
+   "lang": "es",
+   "style": "child",
+   "text": "Lechosa",
+   "source": "lua/juego/estimulo"
   },
   {
    "id": "child_1cd74508_5",
@@ -8792,13 +9947,6 @@
    "source": "lua/juego/consigna"
   },
   {
-   "id": "child_10e06407_4",
-   "lang": "es",
-   "style": "child",
-   "text": "Mesa",
-   "source": "lua/juego/estimulo"
-  },
-  {
    "id": "child_32789720_4",
    "lang": "es",
    "style": "child",
@@ -8916,13 +10064,6 @@
    "style": "child",
    "text": "Toca cada dibujo y di su nombre en voz alta.",
    "source": "lua/juego/consigna"
-  },
-  {
-   "id": "child_b68f92d4_6",
-   "lang": "es",
-   "style": "child",
-   "text": "Pelota",
-   "source": "lua/juego/estimulo"
   },
   {
    "id": "child_b45aef8c_3",
@@ -11333,46 +12474,67 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "gl_child_4fcccfa2_37",
+   "id": "gl_child_e98d7b98_25",
    "lang": "gl",
    "style": "child",
-   "text": "Coco é un pitiño amarelo e moi suave.",
+   "text": "Coco é un pitiño amarelo.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_f159b1a0_36",
+   "id": "gl_child_604e29e0_27",
    "lang": "gl",
    "style": "child",
-   "text": "Coco camiña contento e di: pío, pío!",
+   "text": "Coco camiña e di: pío, pío!",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_c0a4f447_32",
+   "id": "gl_child_e6df5bc6_22",
    "lang": "gl",
    "style": "child",
-   "text": "Coco busca pola aira a súa mamá.",
+   "text": "Coco busca a súa mamá.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_baee0ba8_43",
+   "id": "gl_child_0a2cbaa6_29",
    "lang": "gl",
    "style": "child",
-   "text": "Mira, alí está mamá galiña coidando o niño!",
+   "text": "Alí está mamá galiña no niño!",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_b7249fae_46",
+   "id": "gl_child_93a357e5_27",
    "lang": "gl",
    "style": "child",
-   "text": "Mamá abrázao coas súas ás e di: coc, coc, coc!",
+   "text": "Mamá abrázao e son felices.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_87e518ff_39",
+   "id": "gl_child_d7d0469c_18",
    "lang": "gl",
    "style": "child",
-   "text": "Coco e mamá están xuntos e moi felices.",
-   "source": "lua/cuento/parrafo"
+   "text": "Que animal é Coco?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_5385aadd_28",
+   "lang": "gl",
+   "style": "child",
+   "text": "Coco ten plumas e é amarelo.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_522eaa3b_17",
+   "lang": "gl",
+   "style": "child",
+   "text": "Que son fai Coco?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_947dd116_24",
+   "lang": "gl",
+   "style": "child",
+   "text": "Os pitiños din pío, pío!",
+   "source": "lua/cuento/pista"
   },
   {
    "id": "gl_child_6c92af32_28",
@@ -11382,10 +12544,10 @@
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "gl_child_a0eb4398_41",
+   "id": "gl_child_4463c9f6_26",
    "lang": "gl",
    "style": "child",
-   "text": "Atopou a súa mamá, que o abrazou coas ás.",
+   "text": "Atopou a súa mamá no niño.",
    "source": "lua/cuento/pista"
   },
   {
@@ -11396,66 +12558,94 @@
    "source": "lua/cuento/dibujo"
   },
   {
-   "id": "gl_child_7369ed8e_19",
+   "id": "gl_child_232381e8_17",
    "lang": "gl",
    "style": "child",
-   "text": "O gatiño e a pelota",
+   "text": "O gato e a pelota",
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "gl_child_16f6b97a_40",
+   "id": "gl_child_156344e0_28",
    "lang": "gl",
    "style": "child",
-   "text": "Mimi é un gatiño pequeno e moi xoguetón.",
+   "text": "Mimi é un gato moi xoguetón.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_20c02193_57",
+   "id": "gl_child_e5e2be3a_34",
    "lang": "gl",
    "style": "child",
-   "text": "A Mimi gústalle rodar a súa pelota azul por todo o patio.",
+   "text": "Roda a súa pelota azul polo patio.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_0b5b21bf_66",
+   "id": "gl_child_91a09bfe_31",
    "lang": "gl",
    "style": "child",
-   "text": "Un día, a pelota rodou rápido ata Toby, un canciño novo no barrio.",
+   "text": "A pelota chega ata Toby, o can.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_c973231f_83",
+   "id": "gl_child_8815be93_26",
    "lang": "gl",
    "style": "child",
-   "text": "Toby colleu a pelota con moito tino coa boca e devolveulla a Mimi movendo o rabiño.",
+   "text": "Toby tráea movendo o rabo.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_5ffced40_67",
+   "id": "gl_child_b8c15636_33",
    "lang": "gl",
    "style": "child",
-   "text": "Desde ese día, Mimi e Toby xogan xuntos coa pelota todas as tardes.",
+   "text": "Agora o gato e Toby xogan xuntos.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_af9219d1_36",
+   "id": "gl_child_3c45d042_30",
    "lang": "gl",
    "style": "child",
-   "text": "Que fan Mimi e Toby todas as tardes?",
+   "text": "De que cor é a pelota de Mimi?",
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "gl_child_01106d0a_42",
+   "id": "gl_child_1d8b44b3_25",
    "lang": "gl",
    "style": "child",
-   "text": "Fixéronse grandes amigos e xogan no patio.",
+   "text": "A pelota é da cor do ceo.",
    "source": "lua/cuento/pista"
   },
   {
-   "id": "gl_child_864060e0_66",
+   "id": "gl_child_4b2b18c5_23",
    "lang": "gl",
    "style": "child",
-   "text": "Debuxa a Mimi o gatiño e a Toby o canciño xogando coa pelota azul.",
+   "text": "Quen devolveu a pelota?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_24f5b527_27",
+   "lang": "gl",
+   "style": "child",
+   "text": "É un amigo que move o rabo.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_b57cb066_27",
+   "lang": "gl",
+   "style": "child",
+   "text": "Que fan Mimi e Toby xuntos?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_75f305c9_35",
+   "lang": "gl",
+   "style": "child",
+   "text": "Rodan o xoguete redondo polo patio.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_66259ece_60",
+   "lang": "gl",
+   "style": "child",
+   "text": "Debuxa a Mimi o gato e a Toby o can xogando coa pelota azul.",
    "source": "lua/cuento/dibujo"
   },
   {
@@ -11466,59 +12656,80 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "gl_child_fa11cc8a_49",
+   "id": "gl_child_ca39759a_27",
    "lang": "gl",
    "style": "child",
-   "text": "Hoxe Ana foi de visita á granxa verde do seu avó.",
+   "text": "Ana visita a granxa do avó.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_637ae9aa_51",
+   "id": "gl_child_e4fcfd4e_29",
    "lang": "gl",
    "style": "child",
-   "text": "No prado, a vaca grande mirouna e dixo: muuu, muuu!",
+   "text": "A vaca grande di: muuu, muuu!",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_9817e1cb_75",
+   "id": "gl_child_6f968791_32",
    "lang": "gl",
    "style": "child",
-   "text": "Preto do alpendre, a galiña paseaba cos seus pitiños e dixo: coc, coc, coc!",
+   "text": "A galiña pasea cos seus pitiños.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_5052be66_71",
+   "id": "gl_child_590e08f3_30",
    "lang": "gl",
    "style": "child",
-   "text": "Ao chegar ao camiño, o can gardián moveu as orellas e dixo: guau, guau!",
+   "text": "O can move o rabo: guau, guau!",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_45b3d6db_61",
+   "id": "gl_child_326823cd_24",
    "lang": "gl",
    "style": "child",
-   "text": "Ana sorriu feliz e saudou cada animaliño abaneando a mansiña.",
+   "text": "Ana saúda feliz coa man.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_d24d4e3a_69",
+   "id": "gl_child_4f6add2a_25",
    "lang": "gl",
    "style": "child",
-   "text": "Ao serán, Ana deulle unha aperta ao seu avó por un día tan divertido.",
-   "source": "lua/cuento/parrafo"
-  },
-  {
-   "id": "gl_child_c05caca1_40",
-   "lang": "gl",
-   "style": "child",
-   "text": "Como saudou Ana os animaliños da granxa?",
+   "text": "A onde foi Ana de visita?",
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "gl_child_4e91a251_50",
+   "id": "gl_child_82195823_35",
    "lang": "gl",
    "style": "child",
-   "text": "Levantou a mansiña para dicirlles ola con agarimo.",
+   "text": "Alí viven a vaca, a galiña e o can.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_ac0abc43_19",
+   "lang": "gl",
+   "style": "child",
+   "text": "Que son fai a vaca?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_9644f5aa_34",
+   "lang": "gl",
+   "style": "child",
+   "text": "Xuntamos os beizos e dicimos muuu!",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_686a578d_27",
+   "lang": "gl",
+   "style": "child",
+   "text": "Como saudou Ana os animais?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_ee80b3e5_30",
+   "lang": "gl",
+   "style": "child",
+   "text": "Levantou a man para dicir ola.",
    "source": "lua/cuento/pista"
   },
   {
@@ -11536,46 +12747,74 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "gl_child_c9083d17_61",
+   "id": "gl_child_54cfe94d_47",
    "lang": "gl",
    "style": "child",
-   "text": "No patio da escola medraba unha árbore delgada e moi pequena.",
+   "text": "No patio da escola medraba unha árbore pequena.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_d6c2fd9c_86",
+   "id": "gl_child_222305f7_55",
    "lang": "gl",
    "style": "child",
-   "text": "A árbore miraba con admiración as árbores grandes e soñaba con ter flores recendentes.",
+   "text": "A árbore miraba as árbores grandes e quería ter flores.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_60b19772_85",
+   "id": "gl_child_011ff68f_64",
    "lang": "gl",
    "style": "child",
-   "text": "O sol da mañá quentábaa con tenrura e as pingas de chuvia refrescaban as súas raíces.",
+   "text": "O sol dáballe calor cada mañá e a chuvia mollaba as súas raíces.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_3fb4dd99_73",
+   "id": "gl_child_5a4af5d2_59",
    "lang": "gl",
    "style": "child",
-   "text": "Día tras día, a árbore foi estirando as pólas verdes cara ao alto do ceo.",
+   "text": "Día tras día, a árbore estirou as pólas verdes cara ao ceo.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_397e2e2c_84",
+   "id": "gl_child_a1e2aead_56",
    "lang": "gl",
    "style": "child",
-   "text": "Unha mañá brillante de primavera sucedeu a maxia: agromaron fermosas flores rosadas!",
+   "text": "Unha mañá de primavera, agromaron moitas flores rosadas!",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_fd9d97da_97",
+   "id": "gl_child_0d57fc01_58",
    "lang": "gl",
    "style": "child",
-   "text": "As bolboretas e as abellas chegaron a bailar entre as pólas, e a árbore sentiuse chea de orgullo.",
+   "text": "As bolboretas e as abellas viñeron visitar a árbore feliz.",
    "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_bf4f61eb_30",
+   "lang": "gl",
+   "style": "child",
+   "text": "Onde medraba a árbore pequena?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_a231ddc3_37",
+   "lang": "gl",
+   "style": "child",
+   "text": "Medraba onde os nenos xogan no patio.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_a840c385_29",
+   "lang": "gl",
+   "style": "child",
+   "text": "Que axudou a árbore a medrar?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_681a48e2_38",
+   "lang": "gl",
+   "style": "child",
+   "text": "As plantas precisan auga e luz do sol.",
+   "source": "lua/cuento/pista"
   },
   {
    "id": "gl_child_92be3d58_37",
@@ -11585,10 +12824,10 @@
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "gl_child_79eb27ad_46",
+   "id": "gl_child_d2576d91_36",
    "lang": "gl",
    "style": "child",
-   "text": "Amiguiños con ás que buscan o pole das flores.",
+   "text": "Son amigos con ás que buscan flores.",
    "source": "lua/cuento/pista"
   },
   {
@@ -11606,52 +12845,87 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "gl_child_fb0c5765_92",
+   "id": "gl_child_8704cb26_48",
    "lang": "gl",
    "style": "child",
-   "text": "Mía foi á praza do seu barrio coa súa avoa para mercar froita e preparar unha rica ensalada.",
+   "text": "Mía foi á praza coa súa avoa para mercar froita.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_c1e5fbdb_64",
+   "id": "gl_child_1d4169de_55",
    "lang": "gl",
    "style": "child",
-   "text": "Primeiro escolleron unha mazá vermella, redonda e moi brillante.",
+   "text": "Primeiro escolleron unha mazá vermella e moi brillante.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_fceb333e_82",
+   "id": "gl_child_76394536_61",
    "lang": "gl",
    "style": "child",
-   "text": "Despois atoparon un acio de uvas moradas e unha cesta de amorodos doces e frescos.",
+   "text": "Despois atoparon uvas moradas e unha cesta de amorodos doces.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_2f8898f0_97",
+   "id": "gl_child_c6dac51c_49",
    "lang": "gl",
    "style": "child",
-   "text": "Ao chegar á casa, entre as dúas lavaron a froita con auga limpa e cortárona en cachiños pequenos.",
+   "text": "Na casa, as dúas lavaron a froita con auga limpa.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_eaf51f1d_85",
+   "id": "gl_child_38608608_58",
    "lang": "gl",
    "style": "child",
-   "text": "Toda a familia sentou á mesa a compartir a merenda e a contarse historias divertidas.",
+   "text": "Logo cortaron a froita en anacos para facer unha ensalada.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_5e1e7f04_42",
+   "id": "gl_child_6b5744c6_57",
    "lang": "gl",
    "style": "child",
-   "text": "Que fixo toda a familia ao final da tarde?",
+   "text": "Toda a familia merendou xunta e contou historias na mesa.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_106a57e8_28",
+   "lang": "gl",
+   "style": "child",
+   "text": "A onde foi Mía coa súa avoa?",
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "gl_child_6473ba0b_51",
+   "id": "gl_child_d3fd97d7_41",
    "lang": "gl",
    "style": "child",
-   "text": "Compartiron un momento feliz e conversaron na mesa.",
+   "text": "Foron ao lugar onde venden froita fresca.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_ce5a9b87_30",
+   "lang": "gl",
+   "style": "child",
+   "text": "Que froitas mercaron na praza?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_c0d24ff6_54",
+   "lang": "gl",
+   "style": "child",
+   "text": "Unha era vermella e redonda, e outras moradas en acio.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_f65770e3_28",
+   "lang": "gl",
+   "style": "child",
+   "text": "Que fixo a familia ao final?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_f2b15d1c_38",
+   "lang": "gl",
+   "style": "child",
+   "text": "Compartiron a merenda arredor da mesa.",
    "source": "lua/cuento/pista"
   },
   {
@@ -11669,52 +12943,87 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "gl_child_a9e5cecf_85",
+   "id": "gl_child_a8b180cb_47",
    "lang": "gl",
    "style": "child",
-   "text": "A familia de Sofía pasou unha tarde fermosa na praia construíndo unha casiña de area.",
+   "text": "Sofía e a súa familia pasaron a tarde na praia.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_ae6c6855_80",
+   "id": "gl_child_27298d9a_55",
    "lang": "gl",
    "style": "child",
-   "text": "Sofía recolleu cunchas mariñas de moitas cores na beira para decorar as paredes.",
+   "text": "Levaron caldeiros e pas para facer unha casiña de area.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_f3bf90b0_82",
+   "id": "gl_child_e8d6d13b_46",
    "lang": "gl",
    "style": "child",
-   "text": "As ondiñas suaves do mar chegaban amodo e mollaban con frescura a beira da casiña.",
+   "text": "Sofía buscou cunchas de moitas cores na beira.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_6f23e5bf_86",
+   "id": "gl_child_28f9ea40_49",
    "lang": "gl",
    "style": "child",
-   "text": "Cando o sol comezou a poñerse no horizonte, o ceo pintouse de tons dourados e laranxa.",
+   "text": "Puxo as cunchas nas paredes e no teito da casiña.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_34391744_84",
+   "id": "gl_child_72de4737_56",
    "lang": "gl",
    "style": "child",
-   "text": "Sofía sacou unha foto coa súa familia para lembrar ese día tan bonito fronte ao mar.",
+   "text": "As ondas suaves chegaban amodo e mollaban a area fresca.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_f6987d73_43",
+   "id": "gl_child_c49da6cb_72",
    "lang": "gl",
    "style": "child",
-   "text": "De que cor se pintou o ceo ao caer a tarde?",
+   "text": "Ao caer o sol, o ceo pintouse de dourado e laranxa, e fixeron unha foto.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_99e088e2_42",
+   "lang": "gl",
+   "style": "child",
+   "text": "Que construíu a familia de Sofía na beira?",
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "gl_child_ab332f49_48",
+   "id": "gl_child_78a9665e_31",
    "lang": "gl",
    "style": "child",
-   "text": "As cores cálidas do serán cando o sol se agocha.",
+   "text": "Usaron caldeiros e pas na area.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_51c9d6db_43",
+   "lang": "gl",
+   "style": "child",
+   "text": "Con que decorou Sofía as paredes da casiña?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_f1a96151_32",
+   "lang": "gl",
+   "style": "child",
+   "text": "Buscounas na beira xunto á auga.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_d25b2063_41",
+   "lang": "gl",
+   "style": "child",
+   "text": "De que cor se pintou o ceo ao caer o sol?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_b5789f16_30",
+   "lang": "gl",
+   "style": "child",
+   "text": "Son as cores cálidas do serán.",
    "source": "lua/cuento/pista"
   },
   {
@@ -11732,39 +13041,81 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "gl_child_48219cb7_93",
+   "id": "gl_child_40f2872c_48",
    "lang": "gl",
    "style": "child",
-   "text": "Nemi era un peixiño azul de aletas brillantes que vivía nun arrecife cheo de corais de cores.",
+   "text": "Nemi era un peixiño azul que vivía nun arrecife.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_6c9a59ab_97",
+   "id": "gl_child_23b5482c_49",
    "lang": "gl",
    "style": "child",
-   "text": "Un día coñeceu unha estrela de mar dourada e un simpático caranguexo que xogaban entre as rochas.",
+   "text": "O arrecife estaba cheo de corais de moitas cores.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_585d1d85_96",
+   "id": "gl_child_a33b5cda_44",
    "lang": "gl",
    "style": "child",
-   "text": "Os tres inventaron un xogo divertido: agocharse entre as cunchas mariñas e atoparse por quendas.",
+   "text": "Un día Nemi viu unha estrela de mar dourada.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_635779ba_110",
+   "id": "gl_child_c1bb7271_53",
    "lang": "gl",
    "style": "child",
-   "text": "Nemi aprendeu que nadar polo arrecife era moito máis emocionante cando compartía as súas aventuras cos amigos.",
+   "text": "Xunto ás rochas tamén xogaba un caranguexo simpático.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_4197a01f_75",
+   "id": "gl_child_cbf5e90a_57",
    "lang": "gl",
    "style": "child",
-   "text": "Desde ese día, os tres xúntanse todas as mañás para nadar e explorar o mar.",
+   "text": "Os tres inventaron un xogo: agocharse detrás das cunchas.",
    "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_9f5a0f84_56",
+   "lang": "gl",
+   "style": "child",
+   "text": "Cada un contaba e despois buscaba os amigos por quendas.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_1a9cc117_48",
+   "lang": "gl",
+   "style": "child",
+   "text": "Desde entón nadan e xogan xuntos todas as mañás.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_bc87e57d_30",
+   "lang": "gl",
+   "style": "child",
+   "text": "De que cor era o peixiño Nemi?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_0190f924_27",
+   "lang": "gl",
+   "style": "child",
+   "text": "Era da cor do mar e do ceo.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_be777ab4_32",
+   "lang": "gl",
+   "style": "child",
+   "text": "A quen coñeceu Nemi no arrecife?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_e0317502_52",
+   "lang": "gl",
+   "style": "child",
+   "text": "Un ten forma de estrela e outro camiña polas rochas.",
+   "source": "lua/cuento/pista"
   },
   {
    "id": "gl_child_08b090d2_29",
@@ -11774,10 +13125,10 @@
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "gl_child_06b6efbd_35",
+   "id": "gl_child_49845b0f_31",
    "lang": "gl",
    "style": "child",
-   "text": "O xogo do agocho xogando en equipo.",
+   "text": "Agochábanse detrás das cunchas.",
    "source": "lua/cuento/pista"
   },
   {
@@ -11795,39 +13146,88 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "gl_child_d8295641_104",
+   "id": "gl_child_b53ff736_46",
    "lang": "gl",
    "style": "child",
-   "text": "Unha noite despexada de verán, o avó de Iván sacou dúas cadeiras ao xardín para contemplar o firmamento.",
+   "text": "Era unha noite despexada e tranquila de verán.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_4c0dcbb7_104",
+   "id": "gl_child_16ac67e3_61",
    "lang": "gl",
    "style": "child",
-   "text": "—Mira alá arriba, esa estrela que escintila é a máis doada de atopar —díxolle o avó sinalando con calma.",
+   "text": "O avó de Iván sacou dúas cadeiras ao xardín para mirar o ceo.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_e5273d2b_120",
+   "id": "gl_child_5f46e74c_56",
    "lang": "gl",
    "style": "child",
-   "text": "Iván comezou a contar as estrelas brillantes que alcanzaba a ver, mentres o seu avó lle explicaba historias sobre a lúa.",
+   "text": "As luces da casa apagáronse para ver mellor as estrelas.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_3ad72cad_110",
+   "id": "gl_child_994d3f94_65",
    "lang": "gl",
    "style": "child",
-   "text": "Conversaron sobre o inmenso que é o universo e o afortunados que se sentían de gozar dese momento en compañía.",
+   "text": "—Mira alá arriba, esa estrela brilla moito —dixo o avó sinalando.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_d2d43ff8_106",
+   "id": "gl_child_4f1dd1ff_60",
    "lang": "gl",
    "style": "child",
-   "text": "Antes de entrar a descansar, Iván pechou os ollos e pediu un desexo mirando a estrela máis resplandecente.",
+   "text": "Iván empezou a contar as estrelas que atopaba unha por unha.",
    "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_ede802fc_64",
+   "lang": "gl",
+   "style": "child",
+   "text": "Mentres contaban, o avó contoulle historias bonitas sobre a lúa.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_42f9d8c2_69",
+   "lang": "gl",
+   "style": "child",
+   "text": "Iván pensou no grande que é o universo e o ben que estaba co seu avó.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_ad712cdb_85",
+   "lang": "gl",
+   "style": "child",
+   "text": "Antes de entrar a durmir, pechou os ollos e pediu un desexo á estrela máis brillante.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_9e967cdd_42",
+   "lang": "gl",
+   "style": "child",
+   "text": "Quen acompañou a Iván a mirar as estrelas?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_9ec5d70c_52",
+   "lang": "gl",
+   "style": "child",
+   "text": "Sacou dúas cadeiras ao xardín e contoulle historias.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_3d2663bf_39",
+   "lang": "gl",
+   "style": "child",
+   "text": "De que falaron mentres miraban a noite?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_41e23809_42",
+   "lang": "gl",
+   "style": "child",
+   "text": "Miraban cara arriba, cara ao ceo nocturno.",
+   "source": "lua/cuento/pista"
   },
   {
    "id": "gl_child_2728fdad_39",
@@ -11837,10 +13237,10 @@
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "gl_child_1f972223_60",
+   "id": "gl_child_70f1e766_40",
    "lang": "gl",
    "style": "child",
-   "text": "Pechou os olliños e pensou en algo moi bonito para o futuro.",
+   "text": "Pechou os ollos e pensou en algo bonito.",
    "source": "lua/cuento/pista"
   },
   {
@@ -11858,52 +13258,101 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "gl_child_4fb2843c_117",
+   "id": "gl_child_60ee79ec_53",
    "lang": "gl",
    "style": "child",
-   "text": "Na escola de Valentina, a mestra propuxo un proxecto especial: crear un xardín de flores para convidar as bolboretas.",
+   "text": "Na escola de Valentina, a mestra tivo unha gran idea.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_cbef515a_105",
+   "id": "gl_child_17d67c7f_62",
    "lang": "gl",
    "style": "child",
-   "text": "Cada estudante sementou unha semente diferente na terra fértil e prometeu regala con constancia e esmero.",
+   "text": "Propuxo crear un xardín de flores para convidar as bolboretas.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_5bd319b8_111",
+   "id": "gl_child_ab0ba040_60",
    "lang": "gl",
    "style": "child",
-   "text": "Durante varias semanas, os nenos coidaron os gromos con paciencia, observando como medraban as pequenas follas.",
+   "text": "Cada neno preparou a terra e plantou unha semente diferente.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_013fd47a_124",
+   "id": "gl_child_552da345_55",
    "lang": "gl",
    "style": "child",
-   "text": "Unha mañá fermosa, o patio encheuse dun festival de pétalos amarelos, vermellos e violetas rodeados de bolboretas danzantes.",
+   "text": "Todos prometeron regar as plantas con coidado cada día.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_240e5307_100",
+   "id": "gl_child_6f755561_74",
    "lang": "gl",
    "style": "child",
-   "text": "Toda a comunidade celebrou o «Día das Bolboretas», orgullosos do que lograran traballando en equipo.",
+   "text": "Durante varias semanas agardaron con paciencia e miraron medrar os gromos.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_617c1fc7_50",
+   "id": "gl_child_9968ab09_71",
    "lang": "gl",
    "style": "child",
-   "text": "Por que se sentiron todos tan orgullosos ao final?",
+   "text": "As pequenas follas verdes fixéronse máis fortes grazas ao sol e á auga.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_3fbf2250_69",
+   "lang": "gl",
+   "style": "child",
+   "text": "Unha mañá, o patio encheuse de flores amarelas, vermellas e violetas.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_8a25b503_89",
+   "lang": "gl",
+   "style": "child",
+   "text": "As bolboretas chegaron a voar entre os pétalos e a clase celebrou o «Día das Bolboretas».",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_9dac4c05_42",
+   "lang": "gl",
+   "style": "child",
+   "text": "Que propuxo a mestra de Valentina á clase?",
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "gl_child_805e2f1c_67",
+   "id": "gl_child_f455971c_41",
    "lang": "gl",
    "style": "child",
-   "text": "Descubriron que axudándose uns a outros lógranse cousas asombrosas.",
+   "text": "Querían encher o patio de flores e cores.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_5b9f0576_44",
+   "lang": "gl",
+   "style": "child",
+   "text": "Que fixeron os nenos durante varias semanas?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_a30561d9_37",
+   "lang": "gl",
+   "style": "child",
+   "text": "Coidáronas cada día mentres medraban.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_4f4cb917_46",
+   "lang": "gl",
+   "style": "child",
+   "text": "Por que estaban todos tan orgullosos ao final?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_fe527451_40",
+   "lang": "gl",
+   "style": "child",
+   "text": "Cada neno axudou a coidar a súa semente.",
    "source": "lua/cuento/pista"
   },
   {
@@ -11921,59 +13370,108 @@
    "source": "lua/cuento/titulo"
   },
   {
-   "id": "gl_child_f42a3054_114",
+   "id": "gl_child_38f10ed0_53",
    "lang": "gl",
    "style": "child",
-   "text": "Un grupo de amigos do barrio decidiu organizar unha xornada ecolóxica voluntaria para limpar a súa praia favorita.",
+   "text": "Un grupo de amigos do barrio foi pasar o día á praia.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_b9046024_125",
+   "id": "gl_child_d70c258f_60",
    "lang": "gl",
    "style": "child",
-   "text": "Cada participante levou bolsas de tea e luvas protectoras, organizándose en cuadrillas para percorrer toda a franxa costeira.",
+   "text": "Ao chegar, viron botellas de plástico e papeis sobre a area.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_c82161ad_121",
+   "id": "gl_child_c2555a67_54",
    "lang": "gl",
    "style": "child",
-   "text": "A medida que retiraban plásticos e residuos, tamén atoparon caramuxos fermosos e cunchas pulidas que decidiron conservar.",
+   "text": "Decidiron formar un equipo para limpar xuntos a beira.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_7f1575b1_123",
+   "id": "gl_child_65e47654_60",
    "lang": "gl",
    "style": "child",
-   "text": "Ao rematar a tarde, a praia lucía impecable e brillante baixo o sol, e todos compartiron unha profunda satisfacción cívica.",
+   "text": "Puxeron luvas e levaron bolsas grandes para recoller o lixo.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_25b1ae57_139",
+   "id": "gl_child_7fe9cd92_62",
    "lang": "gl",
    "style": "child",
-   "text": "Para celebralo, organizaron unha merenda comunitaria sobre a area limpa e acordaron xuntarse unha vez ao mes para manter viva a iniciativa.",
+   "text": "Cada amigo revisou unha parte da praia e separou os plásticos.",
    "source": "lua/cuento/parrafo"
   },
   {
-   "id": "gl_child_8fa06f9a_49",
+   "id": "gl_child_42ac0568_62",
    "lang": "gl",
    "style": "child",
-   "text": "Que compromiso adoptou o grupo de cara ao futuro?",
+   "text": "Entre a area limpa tamén atoparon cunchas e caramuxos bonitos.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_ffc54222_64",
+   "lang": "gl",
+   "style": "child",
+   "text": "Ao final da tarde, a praia quedou limpa e brillante baixo o sol.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_ca6ffb55_80",
+   "lang": "gl",
+   "style": "child",
+   "text": "Comeron froita xuntos para celebralo e quedaron en volver cada mes para coidala.",
+   "source": "lua/cuento/parrafo"
+  },
+  {
+   "id": "gl_child_9006611e_50",
+   "lang": "gl",
+   "style": "child",
+   "text": "Que decidiron facer os amigos ao ver lixo na area?",
    "source": "lua/cuento/pregunta"
   },
   {
-   "id": "gl_child_6517a466_61",
+   "id": "gl_child_49d42dd1_31",
    "lang": "gl",
    "style": "child",
-   "text": "Decidiron que o coidado do medio ambiente debe ser constante.",
+   "text": "Puxeron luvas e levaron bolsas.",
    "source": "lua/cuento/pista"
   },
   {
-   "id": "gl_child_d2a7f225_77",
+   "id": "gl_child_5ae22b74_47",
    "lang": "gl",
    "style": "child",
-   "text": "Debuxa a praia limpa e brillante co grupo de amigos celebrando a súa merenda.",
+   "text": "Ademais de recoller lixo, que atoparon na area?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_d4c3c1b6_21",
+   "lang": "gl",
+   "style": "child",
+   "text": "Eran tesouros do mar.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_d4d2ba8a_34",
+   "lang": "gl",
+   "style": "child",
+   "text": "Que acordou o grupo para o futuro?",
+   "source": "lua/cuento/pregunta"
+  },
+  {
+   "id": "gl_child_51af0d0a_36",
+   "lang": "gl",
+   "style": "child",
+   "text": "Querían manter a praia sempre limpa.",
+   "source": "lua/cuento/pista"
+  },
+  {
+   "id": "gl_child_3823a71e_68",
+   "lang": "gl",
+   "style": "child",
+   "text": "Debuxa a praia limpia e brillante co grupo de amigos comendo froita.",
    "source": "lua/cuento/dibujo"
   },
   {
@@ -12404,10 +13902,10 @@
    "source": "lua/juego/estimulo"
   },
   {
-   "id": "gl_child_1f518b1d_4",
+   "id": "gl_child_9f7d3bc0_4",
    "lang": "gl",
    "style": "child",
-   "text": "Casa",
+   "text": "Vaca",
    "source": "lua/juego/estimulo"
   },
   {
@@ -12446,10 +13944,17 @@
    "source": "lua/juego/estimulo"
   },
   {
-   "id": "gl_child_1b34e18f_17",
+   "id": "gl_child_7f7f9b72_8",
    "lang": "gl",
    "style": "child",
-   "text": "Froitas tropicais",
+   "text": "Guitarra",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "gl_child_77a8a0e1_10",
+   "lang": "gl",
+   "style": "child",
+   "text": "As froitas",
    "source": "lua/juego/titulo"
   },
   {
@@ -12460,31 +13965,38 @@
    "source": "lua/juego/consigna"
   },
   {
-   "id": "gl_child_e2e9eb75_5",
-   "lang": "gl",
-   "style": "child",
-   "text": "Mango",
-   "source": "lua/juego/estimulo"
-  },
-  {
-   "id": "gl_child_560fce87_6",
-   "lang": "gl",
-   "style": "child",
-   "text": "Papaia",
-   "source": "lua/juego/estimulo"
-  },
-  {
-   "id": "gl_child_41d4fc11_8",
-   "lang": "gl",
-   "style": "child",
-   "text": "Maracuxá",
-   "source": "lua/juego/estimulo"
-  },
-  {
    "id": "gl_child_396f31b4_7",
    "lang": "gl",
    "style": "child",
    "text": "Plátano",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "gl_child_13cfc43f_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Pera",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "gl_child_947455c2_7",
+   "lang": "gl",
+   "style": "child",
+   "text": "Amorodo",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "gl_child_c8465376_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Mazá",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "gl_child_aa249229_3",
+   "lang": "gl",
+   "style": "child",
+   "text": "Uva",
    "source": "lua/juego/estimulo"
   },
   {
@@ -12537,18 +14049,11 @@
    "source": "lua/juego/titulo"
   },
   {
-   "id": "gl_child_8ca1b45e_66",
+   "id": "gl_child_ee1496ae_55",
    "lang": "gl",
    "style": "child",
-   "text": "Escribe na liña a letra que falta para completar o nome do animal.",
+   "text": "Toca a letra que falta para completar o nome do animal.",
    "source": "lua/juego/consigna"
-  },
-  {
-   "id": "gl_child_9f7d3bc0_4",
-   "lang": "gl",
-   "style": "child",
-   "text": "Vaca",
-   "source": "lua/juego/estimulo"
   },
   {
    "id": "gl_child_827c646f_28",
@@ -12558,10 +14063,10 @@
    "source": "lua/juego/titulo"
   },
   {
-   "id": "gl_child_fe02373a_44",
+   "id": "gl_child_fc839126_43",
    "lang": "gl",
    "style": "child",
-   "text": "Rodea as imaxes cuxo nome empeza co son /s/.",
+   "text": "Toca as imaxes cuxo nome empeza co son /s/.",
    "source": "lua/juego/consigna"
   },
   {
@@ -12583,6 +14088,27 @@
    "lang": "gl",
    "style": "child",
    "text": "Sandía",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "gl_child_b68f92d4_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "Pelota",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "gl_child_10e06407_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Mesa",
+   "source": "lua/juego/estimulo"
+  },
+  {
+   "id": "gl_child_1f518b1d_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Casa",
    "source": "lua/juego/estimulo"
   },
   {
@@ -12635,24 +14161,10 @@
    "source": "lua/juego/consigna"
   },
   {
-   "id": "gl_child_c8465376_4",
-   "lang": "gl",
-   "style": "child",
-   "text": "Mazá",
-   "source": "lua/juego/estimulo"
-  },
-  {
    "id": "gl_child_319263ae_4",
    "lang": "gl",
    "style": "child",
    "text": "Uvas",
-   "source": "lua/juego/estimulo"
-  },
-  {
-   "id": "gl_child_947455c2_7",
-   "lang": "gl",
-   "style": "child",
-   "text": "Amorodo",
    "source": "lua/juego/estimulo"
   },
   {
@@ -12901,10 +14413,10 @@
    "source": "lua/juego/consigna"
   },
   {
-   "id": "gl_child_10e06407_4",
+   "id": "gl_child_e2e9eb75_5",
    "lang": "gl",
    "style": "child",
-   "text": "Mesa",
+   "text": "Mango",
    "source": "lua/juego/estimulo"
   },
   {
@@ -13039,13 +14551,6 @@
    "style": "child",
    "text": "Toca cada debuxo e di o seu nome en voz alta.",
    "source": "lua/juego/consigna"
-  },
-  {
-   "id": "gl_child_b68f92d4_6",
-   "lang": "gl",
-   "style": "child",
-   "text": "Pelota",
-   "source": "lua/juego/estimulo"
   },
   {
    "id": "gl_child_b45aef8c_3",
@@ -17987,6 +19492,790 @@
    "lang": "gl",
    "style": "slow",
    "text": "vermello, azul, verde, amarelo, verde, amarelo, vermello, azul, azul, verde, amarelo, vermello",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_c23920d8_100",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Mirad juntos las escenas paso a paso. Después pregunta qué siente el personaje según lo que deseaba.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_751ec54b_100",
+   "lang": "gl",
+   "style": "child",
+   "text": "En un cuento o en casa, parad una escena y preguntad: «¿qué quería y cómo se sintió al pasar esto?».",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_0a7d9b9f_26",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "¿Cómo se siente Lúa ahora?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_5cf3da34_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "triste",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_7f4df999_8",
+   "lang": "gl",
+   "style": "child",
+   "text": "contenta",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_6964a3db_7",
+   "lang": "gl",
+   "style": "child",
+   "text": "dormida",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_4e039dc0_26",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "¿Cómo se siente Leo ahora?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_894e0957_8",
+   "lang": "gl",
+   "style": "child",
+   "text": "contento",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_9baa0adf_8",
+   "lang": "gl",
+   "style": "child",
+   "text": "asustado",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_c0c241ce_38",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "¿Cómo se siente Ana al no poder salir?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_6f5a12fc_13",
+   "lang": "gl",
+   "style": "child",
+   "text": "desilusionada",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_b55d6f87_10",
+   "lang": "gl",
+   "style": "child",
+   "text": "emocionada",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_4da8ded7_103",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Recorred las tres escenas despacio. Fijaos en quién estaba en la habitación cuando se cambió el objeto.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_2496b09d_132",
+   "lang": "gl",
+   "style": "child",
+   "text": "Jugad con dos vasos y un muñeco: un personaje sale de la mesa, escondéis el objeto en el otro vaso y preguntáis dónde cree que está.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_76717054_37",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "¿Dónde buscará Lúa su pelota primero?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_175fabe4_15",
+   "lang": "gl",
+   "style": "child",
+   "text": "en la caja azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_31ee9875_17",
+   "lang": "gl",
+   "style": "child",
+   "text": "en la cesta verde",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_0a1426ea_13",
+   "lang": "gl",
+   "style": "child",
+   "text": "en la ventana",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_fa87e22f_39",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "¿Dónde buscará Marcos su libro primero?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_34b1731c_13",
+   "lang": "gl",
+   "style": "child",
+   "text": "en la mochila",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_92b458c0_11",
+   "lang": "gl",
+   "style": "child",
+   "text": "en el cajón",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_8ec24750_12",
+   "lang": "gl",
+   "style": "child",
+   "text": "en la puerta",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_db559f9a_105",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Descubrid juntos qué hay dentro del envase. Luego pensad qué creerá alguien que todavía no lo ha abierto.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_bc951c06_123",
+   "lang": "gl",
+   "style": "child",
+   "text": "En casa, meted un bloque dentro de una caja de pañuelos y preguntad a otro familiar qué cree que hay dentro antes de mirar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_b4942600_53",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "¿Qué creerá tu amigo que hay dentro antes de abrirla?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_45acd3c6_18",
+   "lang": "gl",
+   "style": "child",
+   "text": "lápices de colores",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_681f3065_8",
+   "lang": "gl",
+   "style": "child",
+   "text": "cucharas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_9dafbd45_7",
+   "lang": "gl",
+   "style": "child",
+   "text": "pelotas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_55571518_49",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "¿Qué creerá mamá que hay dentro antes de abrirla?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_68909cfc_8",
+   "lang": "gl",
+   "style": "child",
+   "text": "galletas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_b6af5526_10",
+   "lang": "gl",
+   "style": "child",
+   "text": "calcetines",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_9591f846_7",
+   "lang": "gl",
+   "style": "child",
+   "text": "lápices",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_e5fcc16c_116",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Escuchad la palabra dividida en sílabas y quitad, añadid o girad la sílaba indicada para descubrir la palabra nueva.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_5b3ddfca_107",
+   "lang": "gl",
+   "style": "child",
+   "text": "Escribid cada sílaba en una tarjeta suelta: quitad la primera o dadles la vuelta físicamente sobre la mesa.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_f4a7b648_49",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Si a CA-MI-SA le quitamos CA, ¿qué palabra queda?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_62274823_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "MISA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_9040e25f_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "CAMI",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_53ba7b27_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "MESA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_bf674555_41",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Si a PE-LO-TA le quitamos TA, ¿qué queda?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_bcb9867b_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "PELO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_0b14a1cb_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "LOTA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_70a3942f_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "PATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_aa4bf5cf_51",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Si a SOL le añadimos A al final, ¿qué palabra sale?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_d8b50580_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "SOLA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_b261c64a_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "SALA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_e083754c_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "SOPA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_2845c672_51",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Si cambiamos el orden de PA-TO al revés, ¿qué sale?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_1f9149a7_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "TOPA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_86050607_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "POTA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_c7cc5e6b_139",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Escucha la palabra despacio y toca la forma escrita correcta. Presta atención a los grupos br/bl, pr/pl, tr/dr y pares g/j, c/z, ll/y, m/n.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_f69f1b08_102",
+   "lang": "gl",
+   "style": "child",
+   "text": "Alargad juntos el sonido de la segunda letra (b-rrr-azo vs b-lll-azo) sintiendo dónde vibra la lengua.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_a203f1e7_5",
+   "lang": "gl",
+   "style": "slow",
+   "text": "brazo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_b150a987_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "BRAZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_24192b79_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "BLAZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_48770bfd_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "BARZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_d30123c1_5",
+   "lang": "gl",
+   "style": "slow",
+   "text": "plato",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_e2ed3f21_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "PLATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_c9de6207_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "PRATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_5a929627_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "PALTO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_728b3cb4_4",
+   "lang": "gl",
+   "style": "slow",
+   "text": "tren",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_74f2a0f4_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "TREN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_88b2b584_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "DREN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_a6d4e86a_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "TERN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_f9ffc73c_6",
+   "lang": "gl",
+   "style": "slow",
+   "text": "jirafa",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_b6ee22bc_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "JIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_b3aecb15_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "GIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_c166b8d6_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "LIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_1ce644b2_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "ZAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_fcc42893_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "CAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_f1527526_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "FAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_77ac8271_5",
+   "lang": "gl",
+   "style": "slow",
+   "text": "llave",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_188493d1_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "LLAVE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_2b8d2f3a_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "YAVE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_5c4f76f7_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "LAFE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_cb976d00_4",
+   "lang": "gl",
+   "style": "slow",
+   "text": "mano",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_772db380_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "MANO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_58ba9398_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "NAMO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_b73056d7_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "MAMO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_b0ea8cbb_143",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Lee en voz alta la palabra inventada tal cual suena. Son listas graduadas de 1 a 3 para entrenar la lectura fonológica sin adivinar de memoria.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_44d22068_130",
+   "lang": "gl",
+   "style": "child",
+   "text": "Dad una palmada por cada sílaba antes de leerla seguida. Si hay cansancio al llegar a 5 intentos, haced una pausa de estiramiento.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_20511cda_4",
+   "lang": "gl",
+   "style": "slow",
+   "text": "mopa",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_773a863b_4",
+   "lang": "gl",
+   "style": "slow",
+   "text": "tilo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_447b312d_6",
+   "lang": "gl",
+   "style": "slow",
+   "text": "brapel",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_78358b4d_6",
+   "lang": "gl",
+   "style": "slow",
+   "text": "trilfo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_2acea612_8",
+   "lang": "gl",
+   "style": "slow",
+   "text": "plastemo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_09a5928d_8",
+   "lang": "gl",
+   "style": "slow",
+   "text": "droncula",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_5c445ec4_135",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Jugamos al semáforo: primero paramos, escuchamos y miramos la pantalla hasta que se ponga en verde. Solo entonces tocamos la respuesta.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_95fca604_122",
+   "lang": "gl",
+   "style": "child",
+   "text": "Haced el semáforo en la vida real antes de una tarea: manos quietas en rojo, ojos al frente en amarillo y acción en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_ebecd83a_55",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Toca la estrella azul cuando el semáforo esté en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_09972e41_13",
+   "lang": "gl",
+   "style": "child",
+   "text": "estrella azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_4ad53f40_12",
+   "lang": "gl",
+   "style": "child",
+   "text": "círculo rojo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_b3ee3729_17",
+   "lang": "gl",
+   "style": "child",
+   "text": "cuadrado amarillo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_494a0d04_46",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Toca la luna cuando el semáforo esté en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_05033d87_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "luna",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_8429f25d_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "nube",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_72300c64_45",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Espera en silencio y toca el triángulo verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_bb7ad866_15",
+   "lang": "gl",
+   "style": "child",
+   "text": "triángulo verde",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_2a70f7df_15",
+   "lang": "gl",
+   "style": "child",
+   "text": "círculo naranja",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_4437be56_13",
+   "lang": "gl",
+   "style": "child",
+   "text": "cuadrado azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_d9da46d6_111",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Busca y toca todos los símbolos iguales al modelo grande. Ignora los dibujos que están ahí solo para despistar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_3fdae3d5_109",
+   "lang": "gl",
+   "style": "child",
+   "text": "Usad una regla o el dedo guía fila por fila, de izquierda a derecha, para mantener el foco sin saltar líneas.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_tutor_282a0baf_126",
+   "lang": "gl",
+   "style": "tutor",
+   "text": "Escucha la secuencia corta con atención y toca los dibujos en el mismo orden. Empezamos por un paso, luego dos y después tres.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_08381037_121",
+   "lang": "gl",
+   "style": "child",
+   "text": "Dad consignas cortas por casa o en clase pidiendo que el niño repita los pasos con los dedos (1, 2 y 3) antes de empezar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_9c89790e_16",
+   "lang": "gl",
+   "style": "child",
+   "text": "Guarda el lápiz.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_b8eebad4_16",
+   "lang": "gl",
+   "style": "slow",
+   "text": "guardar el lápiz",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_3050efc1_54",
+   "lang": "gl",
+   "style": "child",
+   "text": "Primero siéntate en la silla y después mira al frente.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_8d19aac5_20",
+   "lang": "gl",
+   "style": "slow",
+   "text": "sentarse en la silla",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_fcff8d4b_15",
+   "lang": "gl",
+   "style": "slow",
+   "text": "mirar al frente",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_child_557fae33_75",
+   "lang": "gl",
+   "style": "child",
+   "text": "Primero coge la mochila, luego guarda el libro y después ponte la chaqueta.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_23c0e423_16",
+   "lang": "gl",
+   "style": "slow",
+   "text": "coger la mochila",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_fcdcb00a_16",
+   "lang": "gl",
+   "style": "slow",
+   "text": "guardar el libro",
+   "source": "ejercicios"
+  },
+  {
+   "id": "gl_slow_573a0b80_19",
+   "lang": "gl",
+   "style": "slow",
+   "text": "ponerse la chaqueta",
    "source": "ejercicios"
   },
   {
@@ -22971,6 +25260,804 @@
    "lang": "eu",
    "style": "slow",
    "text": "gorria, urdina, berdea, horia, berdea, horia, gorria, urdina, urdina, berdea, horia, gorria",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_c23920d8_100",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Mirad juntos las escenas paso a paso. Después pregunta qué siente el personaje según lo que deseaba.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_751ec54b_100",
+   "lang": "eu",
+   "style": "child",
+   "text": "En un cuento o en casa, parad una escena y preguntad: «¿qué quería y cómo se sintió al pasar esto?».",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_0a7d9b9f_26",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "¿Cómo se siente Lúa ahora?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_5cf3da34_6",
+   "lang": "eu",
+   "style": "child",
+   "text": "triste",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_7f4df999_8",
+   "lang": "eu",
+   "style": "child",
+   "text": "contenta",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_6964a3db_7",
+   "lang": "eu",
+   "style": "child",
+   "text": "dormida",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_4e039dc0_26",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "¿Cómo se siente Leo ahora?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_894e0957_8",
+   "lang": "eu",
+   "style": "child",
+   "text": "contento",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_9baa0adf_8",
+   "lang": "eu",
+   "style": "child",
+   "text": "asustado",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_c0c241ce_38",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "¿Cómo se siente Ana al no poder salir?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_6f5a12fc_13",
+   "lang": "eu",
+   "style": "child",
+   "text": "desilusionada",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_b55d6f87_10",
+   "lang": "eu",
+   "style": "child",
+   "text": "emocionada",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_4da8ded7_103",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Recorred las tres escenas despacio. Fijaos en quién estaba en la habitación cuando se cambió el objeto.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_2496b09d_132",
+   "lang": "eu",
+   "style": "child",
+   "text": "Jugad con dos vasos y un muñeco: un personaje sale de la mesa, escondéis el objeto en el otro vaso y preguntáis dónde cree que está.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_76717054_37",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "¿Dónde buscará Lúa su pelota primero?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_175fabe4_15",
+   "lang": "eu",
+   "style": "child",
+   "text": "en la caja azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_31ee9875_17",
+   "lang": "eu",
+   "style": "child",
+   "text": "en la cesta verde",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_0a1426ea_13",
+   "lang": "eu",
+   "style": "child",
+   "text": "en la ventana",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_fa87e22f_39",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "¿Dónde buscará Marcos su libro primero?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_34b1731c_13",
+   "lang": "eu",
+   "style": "child",
+   "text": "en la mochila",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_92b458c0_11",
+   "lang": "eu",
+   "style": "child",
+   "text": "en el cajón",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_8ec24750_12",
+   "lang": "eu",
+   "style": "child",
+   "text": "en la puerta",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_db559f9a_105",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Descubrid juntos qué hay dentro del envase. Luego pensad qué creerá alguien que todavía no lo ha abierto.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_bc951c06_123",
+   "lang": "eu",
+   "style": "child",
+   "text": "En casa, meted un bloque dentro de una caja de pañuelos y preguntad a otro familiar qué cree que hay dentro antes de mirar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_b4942600_53",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "¿Qué creerá tu amigo que hay dentro antes de abrirla?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_45acd3c6_18",
+   "lang": "eu",
+   "style": "child",
+   "text": "lápices de colores",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_681f3065_8",
+   "lang": "eu",
+   "style": "child",
+   "text": "cucharas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_9dafbd45_7",
+   "lang": "eu",
+   "style": "child",
+   "text": "pelotas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_55571518_49",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "¿Qué creerá mamá que hay dentro antes de abrirla?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_68909cfc_8",
+   "lang": "eu",
+   "style": "child",
+   "text": "galletas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_b6af5526_10",
+   "lang": "eu",
+   "style": "child",
+   "text": "calcetines",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_9591f846_7",
+   "lang": "eu",
+   "style": "child",
+   "text": "lápices",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_e5fcc16c_116",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Escuchad la palabra dividida en sílabas y quitad, añadid o girad la sílaba indicada para descubrir la palabra nueva.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_5b3ddfca_107",
+   "lang": "eu",
+   "style": "child",
+   "text": "Escribid cada sílaba en una tarjeta suelta: quitad la primera o dadles la vuelta físicamente sobre la mesa.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_f4a7b648_49",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Si a CA-MI-SA le quitamos CA, ¿qué palabra queda?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_62274823_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "MISA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_9040e25f_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "CAMI",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_53ba7b27_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "MESA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_bf674555_41",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Si a PE-LO-TA le quitamos TA, ¿qué queda?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_bcb9867b_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "PELO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_0b14a1cb_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "LOTA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_70a3942f_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "PATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_aa4bf5cf_51",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Si a SOL le añadimos A al final, ¿qué palabra sale?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_d8b50580_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "SOLA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_b261c64a_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "SALA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_e083754c_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "SOPA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_2845c672_51",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Si cambiamos el orden de PA-TO al revés, ¿qué sale?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_1f9149a7_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "TOPA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_86050607_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "POTA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_c7cc5e6b_139",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Escucha la palabra despacio y toca la forma escrita correcta. Presta atención a los grupos br/bl, pr/pl, tr/dr y pares g/j, c/z, ll/y, m/n.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_f69f1b08_102",
+   "lang": "eu",
+   "style": "child",
+   "text": "Alargad juntos el sonido de la segunda letra (b-rrr-azo vs b-lll-azo) sintiendo dónde vibra la lengua.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_a203f1e7_5",
+   "lang": "eu",
+   "style": "slow",
+   "text": "brazo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_b150a987_5",
+   "lang": "eu",
+   "style": "child",
+   "text": "BRAZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_24192b79_5",
+   "lang": "eu",
+   "style": "child",
+   "text": "BLAZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_48770bfd_5",
+   "lang": "eu",
+   "style": "child",
+   "text": "BARZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_d30123c1_5",
+   "lang": "eu",
+   "style": "slow",
+   "text": "plato",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_e2ed3f21_5",
+   "lang": "eu",
+   "style": "child",
+   "text": "PLATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_c9de6207_5",
+   "lang": "eu",
+   "style": "child",
+   "text": "PRATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_5a929627_5",
+   "lang": "eu",
+   "style": "child",
+   "text": "PALTO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_728b3cb4_4",
+   "lang": "eu",
+   "style": "slow",
+   "text": "tren",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_74f2a0f4_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "TREN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_88b2b584_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "DREN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_a6d4e86a_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "TERN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_f9ffc73c_6",
+   "lang": "eu",
+   "style": "slow",
+   "text": "jirafa",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_b6ee22bc_6",
+   "lang": "eu",
+   "style": "child",
+   "text": "JIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_b3aecb15_6",
+   "lang": "eu",
+   "style": "child",
+   "text": "GIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_c166b8d6_6",
+   "lang": "eu",
+   "style": "child",
+   "text": "LIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_6bed91f2_6",
+   "lang": "eu",
+   "style": "slow",
+   "text": "zapato",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_1ce644b2_6",
+   "lang": "eu",
+   "style": "child",
+   "text": "ZAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_fcc42893_6",
+   "lang": "eu",
+   "style": "child",
+   "text": "CAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_f1527526_6",
+   "lang": "eu",
+   "style": "child",
+   "text": "FAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_77ac8271_5",
+   "lang": "eu",
+   "style": "slow",
+   "text": "llave",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_188493d1_5",
+   "lang": "eu",
+   "style": "child",
+   "text": "LLAVE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_2b8d2f3a_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "YAVE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_5c4f76f7_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "LAFE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_cb976d00_4",
+   "lang": "eu",
+   "style": "slow",
+   "text": "mano",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_772db380_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "MANO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_58ba9398_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "NAMO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_b73056d7_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "MAMO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_b0ea8cbb_143",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Lee en voz alta la palabra inventada tal cual suena. Son listas graduadas de 1 a 3 para entrenar la lectura fonológica sin adivinar de memoria.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_44d22068_130",
+   "lang": "eu",
+   "style": "child",
+   "text": "Dad una palmada por cada sílaba antes de leerla seguida. Si hay cansancio al llegar a 5 intentos, haced una pausa de estiramiento.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_20511cda_4",
+   "lang": "eu",
+   "style": "slow",
+   "text": "mopa",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_773a863b_4",
+   "lang": "eu",
+   "style": "slow",
+   "text": "tilo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_447b312d_6",
+   "lang": "eu",
+   "style": "slow",
+   "text": "brapel",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_78358b4d_6",
+   "lang": "eu",
+   "style": "slow",
+   "text": "trilfo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_2acea612_8",
+   "lang": "eu",
+   "style": "slow",
+   "text": "plastemo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_09a5928d_8",
+   "lang": "eu",
+   "style": "slow",
+   "text": "droncula",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_5c445ec4_135",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Jugamos al semáforo: primero paramos, escuchamos y miramos la pantalla hasta que se ponga en verde. Solo entonces tocamos la respuesta.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_95fca604_122",
+   "lang": "eu",
+   "style": "child",
+   "text": "Haced el semáforo en la vida real antes de una tarea: manos quietas en rojo, ojos al frente en amarillo y acción en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_ebecd83a_55",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Toca la estrella azul cuando el semáforo esté en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_09972e41_13",
+   "lang": "eu",
+   "style": "child",
+   "text": "estrella azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_4ad53f40_12",
+   "lang": "eu",
+   "style": "child",
+   "text": "círculo rojo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_b3ee3729_17",
+   "lang": "eu",
+   "style": "child",
+   "text": "cuadrado amarillo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_494a0d04_46",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Toca la luna cuando el semáforo esté en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_05033d87_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "luna",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_e2363da1_3",
+   "lang": "eu",
+   "style": "child",
+   "text": "sol",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_8429f25d_4",
+   "lang": "eu",
+   "style": "child",
+   "text": "nube",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_72300c64_45",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Espera en silencio y toca el triángulo verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_bb7ad866_15",
+   "lang": "eu",
+   "style": "child",
+   "text": "triángulo verde",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_2a70f7df_15",
+   "lang": "eu",
+   "style": "child",
+   "text": "círculo naranja",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_4437be56_13",
+   "lang": "eu",
+   "style": "child",
+   "text": "cuadrado azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_d9da46d6_111",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Busca y toca todos los símbolos iguales al modelo grande. Ignora los dibujos que están ahí solo para despistar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_3fdae3d5_109",
+   "lang": "eu",
+   "style": "child",
+   "text": "Usad una regla o el dedo guía fila por fila, de izquierda a derecha, para mantener el foco sin saltar líneas.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_tutor_282a0baf_126",
+   "lang": "eu",
+   "style": "tutor",
+   "text": "Escucha la secuencia corta con atención y toca los dibujos en el mismo orden. Empezamos por un paso, luego dos y después tres.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_08381037_121",
+   "lang": "eu",
+   "style": "child",
+   "text": "Dad consignas cortas por casa o en clase pidiendo que el niño repita los pasos con los dedos (1, 2 y 3) antes de empezar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_9c89790e_16",
+   "lang": "eu",
+   "style": "child",
+   "text": "Guarda el lápiz.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_b8eebad4_16",
+   "lang": "eu",
+   "style": "slow",
+   "text": "guardar el lápiz",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_3050efc1_54",
+   "lang": "eu",
+   "style": "child",
+   "text": "Primero siéntate en la silla y después mira al frente.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_8d19aac5_20",
+   "lang": "eu",
+   "style": "slow",
+   "text": "sentarse en la silla",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_fcff8d4b_15",
+   "lang": "eu",
+   "style": "slow",
+   "text": "mirar al frente",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_child_557fae33_75",
+   "lang": "eu",
+   "style": "child",
+   "text": "Primero coge la mochila, luego guarda el libro y después ponte la chaqueta.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_23c0e423_16",
+   "lang": "eu",
+   "style": "slow",
+   "text": "coger la mochila",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_fcdcb00a_16",
+   "lang": "eu",
+   "style": "slow",
+   "text": "guardar el libro",
+   "source": "ejercicios"
+  },
+  {
+   "id": "eu_slow_573a0b80_19",
+   "lang": "eu",
+   "style": "slow",
+   "text": "ponerse la chaqueta",
    "source": "ejercicios"
   },
   {
@@ -28221,6 +31308,783 @@
    "lang": "en",
    "style": "slow",
    "text": "rojo, azul, verde, amarillo, verde, amarillo, rojo, azul, azul, verde, amarillo, rojo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_08f991de_101",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Look at the scenes together step by step. Then ask how the character feels based on what they wanted.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_f4c9d904_99",
+   "lang": "en",
+   "style": "child",
+   "text": "While reading a story at home, pause one scene and ask: \"what did they want and how did they feel?\"",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_0a7d9b9f_26",
+   "lang": "en",
+   "style": "tutor",
+   "text": "¿Cómo se siente Lúa ahora?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_5cf3da34_6",
+   "lang": "en",
+   "style": "child",
+   "text": "triste",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_7f4df999_8",
+   "lang": "en",
+   "style": "child",
+   "text": "contenta",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_6964a3db_7",
+   "lang": "en",
+   "style": "child",
+   "text": "dormida",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_4e039dc0_26",
+   "lang": "en",
+   "style": "tutor",
+   "text": "¿Cómo se siente Leo ahora?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_894e0957_8",
+   "lang": "en",
+   "style": "child",
+   "text": "contento",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_9baa0adf_8",
+   "lang": "en",
+   "style": "child",
+   "text": "asustado",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_c0c241ce_38",
+   "lang": "en",
+   "style": "tutor",
+   "text": "¿Cómo se siente Ana al no poder salir?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_6f5a12fc_13",
+   "lang": "en",
+   "style": "child",
+   "text": "desilusionada",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_b55d6f87_10",
+   "lang": "en",
+   "style": "child",
+   "text": "emocionada",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_2ea005b9_85",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Go through the three scenes slowly. Notice who was in the room when the object moved.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_df942086_118",
+   "lang": "en",
+   "style": "child",
+   "text": "Play with two cups and a doll: one character leaves, hide the object in the other cup, and ask where they think it is.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_76717054_37",
+   "lang": "en",
+   "style": "tutor",
+   "text": "¿Dónde buscará Lúa su pelota primero?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_175fabe4_15",
+   "lang": "en",
+   "style": "child",
+   "text": "en la caja azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_31ee9875_17",
+   "lang": "en",
+   "style": "child",
+   "text": "en la cesta verde",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_0a1426ea_13",
+   "lang": "en",
+   "style": "child",
+   "text": "en la ventana",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_fa87e22f_39",
+   "lang": "en",
+   "style": "tutor",
+   "text": "¿Dónde buscará Marcos su libro primero?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_34b1731c_13",
+   "lang": "en",
+   "style": "child",
+   "text": "en la mochila",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_92b458c0_11",
+   "lang": "en",
+   "style": "child",
+   "text": "en el cajón",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_8ec24750_12",
+   "lang": "en",
+   "style": "child",
+   "text": "en la puerta",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_a5751b82_107",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Discover together what is inside the container. Then think what someone who has not opened it will believe.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_776c6d4c_114",
+   "lang": "en",
+   "style": "child",
+   "text": "Put a block inside a tissue box at home and ask another family member what they think is inside before opening it.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_b4942600_53",
+   "lang": "en",
+   "style": "tutor",
+   "text": "¿Qué creerá tu amigo que hay dentro antes de abrirla?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_45acd3c6_18",
+   "lang": "en",
+   "style": "child",
+   "text": "lápices de colores",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_681f3065_8",
+   "lang": "en",
+   "style": "child",
+   "text": "cucharas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_9dafbd45_7",
+   "lang": "en",
+   "style": "child",
+   "text": "pelotas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_55571518_49",
+   "lang": "en",
+   "style": "tutor",
+   "text": "¿Qué creerá mamá que hay dentro antes de abrirla?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_68909cfc_8",
+   "lang": "en",
+   "style": "child",
+   "text": "galletas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_b6af5526_10",
+   "lang": "en",
+   "style": "child",
+   "text": "calcetines",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_9591f846_7",
+   "lang": "en",
+   "style": "child",
+   "text": "lápices",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_57ffb258_104",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Listen to the word split into syllables, then delete, add or flip the syllable to discover the new word.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_cf6a4013_102",
+   "lang": "en",
+   "style": "child",
+   "text": "Write each syllable on its own card: remove the first one or flip their order physically on the table.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_f4a7b648_49",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Si a CA-MI-SA le quitamos CA, ¿qué palabra queda?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_62274823_4",
+   "lang": "en",
+   "style": "child",
+   "text": "MISA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_9040e25f_4",
+   "lang": "en",
+   "style": "child",
+   "text": "CAMI",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_53ba7b27_4",
+   "lang": "en",
+   "style": "child",
+   "text": "MESA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_bf674555_41",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Si a PE-LO-TA le quitamos TA, ¿qué queda?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_bcb9867b_4",
+   "lang": "en",
+   "style": "child",
+   "text": "PELO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_0b14a1cb_4",
+   "lang": "en",
+   "style": "child",
+   "text": "LOTA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_70a3942f_4",
+   "lang": "en",
+   "style": "child",
+   "text": "PATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_aa4bf5cf_51",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Si a SOL le añadimos A al final, ¿qué palabra sale?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_d8b50580_4",
+   "lang": "en",
+   "style": "child",
+   "text": "SOLA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_b261c64a_4",
+   "lang": "en",
+   "style": "child",
+   "text": "SALA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_e083754c_4",
+   "lang": "en",
+   "style": "child",
+   "text": "SOPA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_2845c672_51",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Si cambiamos el orden de PA-TO al revés, ¿qué sale?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_1f9149a7_4",
+   "lang": "en",
+   "style": "child",
+   "text": "TOPA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_86050607_4",
+   "lang": "en",
+   "style": "child",
+   "text": "POTA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_04635d25_106",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Listen to the word slowly and tap the matching spelling. Notice blends and commonly confused letter pairs.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_c0e43617_85",
+   "lang": "en",
+   "style": "child",
+   "text": "Stretch the second sound together (b-rrr vs b-lll) and notice where the tongue moves.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_a203f1e7_5",
+   "lang": "en",
+   "style": "slow",
+   "text": "brazo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_b150a987_5",
+   "lang": "en",
+   "style": "child",
+   "text": "BRAZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_24192b79_5",
+   "lang": "en",
+   "style": "child",
+   "text": "BLAZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_48770bfd_5",
+   "lang": "en",
+   "style": "child",
+   "text": "BARZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_d30123c1_5",
+   "lang": "en",
+   "style": "slow",
+   "text": "plato",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_e2ed3f21_5",
+   "lang": "en",
+   "style": "child",
+   "text": "PLATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_c9de6207_5",
+   "lang": "en",
+   "style": "child",
+   "text": "PRATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_5a929627_5",
+   "lang": "en",
+   "style": "child",
+   "text": "PALTO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_728b3cb4_4",
+   "lang": "en",
+   "style": "slow",
+   "text": "tren",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_74f2a0f4_4",
+   "lang": "en",
+   "style": "child",
+   "text": "TREN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_88b2b584_4",
+   "lang": "en",
+   "style": "child",
+   "text": "DREN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_a6d4e86a_4",
+   "lang": "en",
+   "style": "child",
+   "text": "TERN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_f9ffc73c_6",
+   "lang": "en",
+   "style": "slow",
+   "text": "jirafa",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_b6ee22bc_6",
+   "lang": "en",
+   "style": "child",
+   "text": "JIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_b3aecb15_6",
+   "lang": "en",
+   "style": "child",
+   "text": "GIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_c166b8d6_6",
+   "lang": "en",
+   "style": "child",
+   "text": "LIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_6bed91f2_6",
+   "lang": "en",
+   "style": "slow",
+   "text": "zapato",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_1ce644b2_6",
+   "lang": "en",
+   "style": "child",
+   "text": "ZAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_fcc42893_6",
+   "lang": "en",
+   "style": "child",
+   "text": "CAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_f1527526_6",
+   "lang": "en",
+   "style": "child",
+   "text": "FAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_77ac8271_5",
+   "lang": "en",
+   "style": "slow",
+   "text": "llave",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_188493d1_5",
+   "lang": "en",
+   "style": "child",
+   "text": "LLAVE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_2b8d2f3a_4",
+   "lang": "en",
+   "style": "child",
+   "text": "YAVE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_5c4f76f7_4",
+   "lang": "en",
+   "style": "child",
+   "text": "LAFE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_cb976d00_4",
+   "lang": "en",
+   "style": "slow",
+   "text": "mano",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_772db380_4",
+   "lang": "en",
+   "style": "child",
+   "text": "MANO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_58ba9398_4",
+   "lang": "en",
+   "style": "child",
+   "text": "NAMO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_b73056d7_4",
+   "lang": "en",
+   "style": "child",
+   "text": "MAMO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_6a68401b_118",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Read the made-up word out loud just as it sounds. Graded levels 1 to 3 build decoding instead of guessing from memory.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_df3de1d5_93",
+   "lang": "en",
+   "style": "child",
+   "text": "Clap once per syllable before reading it smoothly. After 5 tries, take a quick stretch break.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_20511cda_4",
+   "lang": "en",
+   "style": "slow",
+   "text": "mopa",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_773a863b_4",
+   "lang": "en",
+   "style": "slow",
+   "text": "tilo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_447b312d_6",
+   "lang": "en",
+   "style": "slow",
+   "text": "brapel",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_78358b4d_6",
+   "lang": "en",
+   "style": "slow",
+   "text": "trilfo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_2acea612_8",
+   "lang": "en",
+   "style": "slow",
+   "text": "plastemo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_09a5928d_8",
+   "lang": "en",
+   "style": "slow",
+   "text": "droncula",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_a828b6b1_111",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Traffic light game: first we stop, listen and look until the light turns green. Only then do we tap the answer.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_e4c8bfe0_112",
+   "lang": "en",
+   "style": "child",
+   "text": "Use the traffic light before a task at home or class: quiet hands on red, eyes ahead on yellow, action on green.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_ebecd83a_55",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Toca la estrella azul cuando el semáforo esté en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_09972e41_13",
+   "lang": "en",
+   "style": "child",
+   "text": "estrella azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_b3ee3729_17",
+   "lang": "en",
+   "style": "child",
+   "text": "cuadrado amarillo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_494a0d04_46",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Toca la luna cuando el semáforo esté en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_05033d87_4",
+   "lang": "en",
+   "style": "child",
+   "text": "luna",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_8429f25d_4",
+   "lang": "en",
+   "style": "child",
+   "text": "nube",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_72300c64_45",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Espera en silencio y toca el triángulo verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_bb7ad866_15",
+   "lang": "en",
+   "style": "child",
+   "text": "triángulo verde",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_2a70f7df_15",
+   "lang": "en",
+   "style": "child",
+   "text": "círculo naranja",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_c76c1cf7_108",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Find and tap every symbol that matches the big model. Ignore the shapes that are only there to distract you.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_04e4e361_94",
+   "lang": "en",
+   "style": "child",
+   "text": "Use a ruler or guiding finger row by row, left to right, to keep focus without skipping lines.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_tutor_9e836e5a_121",
+   "lang": "en",
+   "style": "tutor",
+   "text": "Listen carefully to the short sequence and tap the pictures in the same order. We start with two steps and move to three.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_bc771826_107",
+   "lang": "en",
+   "style": "child",
+   "text": "Give short instructions at home or class and ask the child to count steps on their fingers (1, 2, 3) first.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_9c89790e_16",
+   "lang": "en",
+   "style": "child",
+   "text": "Guarda el lápiz.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_b8eebad4_16",
+   "lang": "en",
+   "style": "slow",
+   "text": "guardar el lápiz",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_3050efc1_54",
+   "lang": "en",
+   "style": "child",
+   "text": "Primero siéntate en la silla y después mira al frente.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_8d19aac5_20",
+   "lang": "en",
+   "style": "slow",
+   "text": "sentarse en la silla",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_fcff8d4b_15",
+   "lang": "en",
+   "style": "slow",
+   "text": "mirar al frente",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_child_557fae33_75",
+   "lang": "en",
+   "style": "child",
+   "text": "Primero coge la mochila, luego guarda el libro y después ponte la chaqueta.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_23c0e423_16",
+   "lang": "en",
+   "style": "slow",
+   "text": "coger la mochila",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_fcdcb00a_16",
+   "lang": "en",
+   "style": "slow",
+   "text": "guardar el libro",
+   "source": "ejercicios"
+  },
+  {
+   "id": "en_slow_573a0b80_19",
+   "lang": "en",
+   "style": "slow",
+   "text": "ponerse la chaqueta",
    "source": "ejercicios"
   },
   {
@@ -33950,6 +37814,797 @@
    "source": "ejercicios"
   },
   {
+   "id": "ca_tutor_c23920d8_100",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Mirad juntos las escenas paso a paso. Después pregunta qué siente el personaje según lo que deseaba.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_751ec54b_100",
+   "lang": "ca",
+   "style": "child",
+   "text": "En un cuento o en casa, parad una escena y preguntad: «¿qué quería y cómo se sintió al pasar esto?».",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_0a7d9b9f_26",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "¿Cómo se siente Lúa ahora?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_5cf3da34_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "triste",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_7f4df999_8",
+   "lang": "ca",
+   "style": "child",
+   "text": "contenta",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_6964a3db_7",
+   "lang": "ca",
+   "style": "child",
+   "text": "dormida",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_4e039dc0_26",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "¿Cómo se siente Leo ahora?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_894e0957_8",
+   "lang": "ca",
+   "style": "child",
+   "text": "contento",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_9baa0adf_8",
+   "lang": "ca",
+   "style": "child",
+   "text": "asustado",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_c0c241ce_38",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "¿Cómo se siente Ana al no poder salir?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_6f5a12fc_13",
+   "lang": "ca",
+   "style": "child",
+   "text": "desilusionada",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_b55d6f87_10",
+   "lang": "ca",
+   "style": "child",
+   "text": "emocionada",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_4da8ded7_103",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Recorred las tres escenas despacio. Fijaos en quién estaba en la habitación cuando se cambió el objeto.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_2496b09d_132",
+   "lang": "ca",
+   "style": "child",
+   "text": "Jugad con dos vasos y un muñeco: un personaje sale de la mesa, escondéis el objeto en el otro vaso y preguntáis dónde cree que está.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_76717054_37",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "¿Dónde buscará Lúa su pelota primero?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_175fabe4_15",
+   "lang": "ca",
+   "style": "child",
+   "text": "en la caja azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_31ee9875_17",
+   "lang": "ca",
+   "style": "child",
+   "text": "en la cesta verde",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_0a1426ea_13",
+   "lang": "ca",
+   "style": "child",
+   "text": "en la ventana",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_fa87e22f_39",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "¿Dónde buscará Marcos su libro primero?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_34b1731c_13",
+   "lang": "ca",
+   "style": "child",
+   "text": "en la mochila",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_92b458c0_11",
+   "lang": "ca",
+   "style": "child",
+   "text": "en el cajón",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_8ec24750_12",
+   "lang": "ca",
+   "style": "child",
+   "text": "en la puerta",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_db559f9a_105",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Descubrid juntos qué hay dentro del envase. Luego pensad qué creerá alguien que todavía no lo ha abierto.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_bc951c06_123",
+   "lang": "ca",
+   "style": "child",
+   "text": "En casa, meted un bloque dentro de una caja de pañuelos y preguntad a otro familiar qué cree que hay dentro antes de mirar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_b4942600_53",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "¿Qué creerá tu amigo que hay dentro antes de abrirla?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_45acd3c6_18",
+   "lang": "ca",
+   "style": "child",
+   "text": "lápices de colores",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_681f3065_8",
+   "lang": "ca",
+   "style": "child",
+   "text": "cucharas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_9dafbd45_7",
+   "lang": "ca",
+   "style": "child",
+   "text": "pelotas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_55571518_49",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "¿Qué creerá mamá que hay dentro antes de abrirla?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_68909cfc_8",
+   "lang": "ca",
+   "style": "child",
+   "text": "galletas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_b6af5526_10",
+   "lang": "ca",
+   "style": "child",
+   "text": "calcetines",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_9591f846_7",
+   "lang": "ca",
+   "style": "child",
+   "text": "lápices",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_e5fcc16c_116",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Escuchad la palabra dividida en sílabas y quitad, añadid o girad la sílaba indicada para descubrir la palabra nueva.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_5b3ddfca_107",
+   "lang": "ca",
+   "style": "child",
+   "text": "Escribid cada sílaba en una tarjeta suelta: quitad la primera o dadles la vuelta físicamente sobre la mesa.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_f4a7b648_49",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Si a CA-MI-SA le quitamos CA, ¿qué palabra queda?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_62274823_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "MISA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_9040e25f_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "CAMI",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_53ba7b27_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "MESA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_bf674555_41",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Si a PE-LO-TA le quitamos TA, ¿qué queda?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_bcb9867b_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "PELO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_0b14a1cb_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "LOTA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_70a3942f_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "PATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_aa4bf5cf_51",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Si a SOL le añadimos A al final, ¿qué palabra sale?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_d8b50580_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "SOLA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_b261c64a_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "SALA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_e083754c_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "SOPA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_2845c672_51",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Si cambiamos el orden de PA-TO al revés, ¿qué sale?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_1f9149a7_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "TOPA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_86050607_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "POTA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_c7cc5e6b_139",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Escucha la palabra despacio y toca la forma escrita correcta. Presta atención a los grupos br/bl, pr/pl, tr/dr y pares g/j, c/z, ll/y, m/n.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_f69f1b08_102",
+   "lang": "ca",
+   "style": "child",
+   "text": "Alargad juntos el sonido de la segunda letra (b-rrr-azo vs b-lll-azo) sintiendo dónde vibra la lengua.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_a203f1e7_5",
+   "lang": "ca",
+   "style": "slow",
+   "text": "brazo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_b150a987_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "BRAZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_24192b79_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "BLAZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_48770bfd_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "BARZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_d30123c1_5",
+   "lang": "ca",
+   "style": "slow",
+   "text": "plato",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_e2ed3f21_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "PLATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_c9de6207_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "PRATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_5a929627_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "PALTO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_728b3cb4_4",
+   "lang": "ca",
+   "style": "slow",
+   "text": "tren",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_74f2a0f4_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "TREN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_88b2b584_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "DREN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_a6d4e86a_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "TERN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_f9ffc73c_6",
+   "lang": "ca",
+   "style": "slow",
+   "text": "jirafa",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_b6ee22bc_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "JIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_b3aecb15_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "GIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_c166b8d6_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "LIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_6bed91f2_6",
+   "lang": "ca",
+   "style": "slow",
+   "text": "zapato",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_1ce644b2_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "ZAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_fcc42893_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "CAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_f1527526_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "FAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_77ac8271_5",
+   "lang": "ca",
+   "style": "slow",
+   "text": "llave",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_188493d1_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "LLAVE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_2b8d2f3a_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "YAVE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_5c4f76f7_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "LAFE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_cb976d00_4",
+   "lang": "ca",
+   "style": "slow",
+   "text": "mano",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_772db380_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "MANO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_58ba9398_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "NAMO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_b73056d7_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "MAMO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_b0ea8cbb_143",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Lee en voz alta la palabra inventada tal cual suena. Son listas graduadas de 1 a 3 para entrenar la lectura fonológica sin adivinar de memoria.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_44d22068_130",
+   "lang": "ca",
+   "style": "child",
+   "text": "Dad una palmada por cada sílaba antes de leerla seguida. Si hay cansancio al llegar a 5 intentos, haced una pausa de estiramiento.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_20511cda_4",
+   "lang": "ca",
+   "style": "slow",
+   "text": "mopa",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_773a863b_4",
+   "lang": "ca",
+   "style": "slow",
+   "text": "tilo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_447b312d_6",
+   "lang": "ca",
+   "style": "slow",
+   "text": "brapel",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_78358b4d_6",
+   "lang": "ca",
+   "style": "slow",
+   "text": "trilfo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_2acea612_8",
+   "lang": "ca",
+   "style": "slow",
+   "text": "plastemo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_09a5928d_8",
+   "lang": "ca",
+   "style": "slow",
+   "text": "droncula",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_5c445ec4_135",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Jugamos al semáforo: primero paramos, escuchamos y miramos la pantalla hasta que se ponga en verde. Solo entonces tocamos la respuesta.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_95fca604_122",
+   "lang": "ca",
+   "style": "child",
+   "text": "Haced el semáforo en la vida real antes de una tarea: manos quietas en rojo, ojos al frente en amarillo y acción en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_ebecd83a_55",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Toca la estrella azul cuando el semáforo esté en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_09972e41_13",
+   "lang": "ca",
+   "style": "child",
+   "text": "estrella azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_4ad53f40_12",
+   "lang": "ca",
+   "style": "child",
+   "text": "círculo rojo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_b3ee3729_17",
+   "lang": "ca",
+   "style": "child",
+   "text": "cuadrado amarillo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_494a0d04_46",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Toca la luna cuando el semáforo esté en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_05033d87_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "luna",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_8429f25d_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "nube",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_72300c64_45",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Espera en silencio y toca el triángulo verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_bb7ad866_15",
+   "lang": "ca",
+   "style": "child",
+   "text": "triángulo verde",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_2a70f7df_15",
+   "lang": "ca",
+   "style": "child",
+   "text": "círculo naranja",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_4437be56_13",
+   "lang": "ca",
+   "style": "child",
+   "text": "cuadrado azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_d9da46d6_111",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Busca y toca todos los símbolos iguales al modelo grande. Ignora los dibujos que están ahí solo para despistar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_3fdae3d5_109",
+   "lang": "ca",
+   "style": "child",
+   "text": "Usad una regla o el dedo guía fila por fila, de izquierda a derecha, para mantener el foco sin saltar líneas.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_tutor_282a0baf_126",
+   "lang": "ca",
+   "style": "tutor",
+   "text": "Escucha la secuencia corta con atención y toca los dibujos en el mismo orden. Empezamos por un paso, luego dos y después tres.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_08381037_121",
+   "lang": "ca",
+   "style": "child",
+   "text": "Dad consignas cortas por casa o en clase pidiendo que el niño repita los pasos con los dedos (1, 2 y 3) antes de empezar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_9c89790e_16",
+   "lang": "ca",
+   "style": "child",
+   "text": "Guarda el lápiz.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_b8eebad4_16",
+   "lang": "ca",
+   "style": "slow",
+   "text": "guardar el lápiz",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_3050efc1_54",
+   "lang": "ca",
+   "style": "child",
+   "text": "Primero siéntate en la silla y después mira al frente.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_8d19aac5_20",
+   "lang": "ca",
+   "style": "slow",
+   "text": "sentarse en la silla",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_fcff8d4b_15",
+   "lang": "ca",
+   "style": "slow",
+   "text": "mirar al frente",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_child_557fae33_75",
+   "lang": "ca",
+   "style": "child",
+   "text": "Primero coge la mochila, luego guarda el libro y después ponte la chaqueta.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_23c0e423_16",
+   "lang": "ca",
+   "style": "slow",
+   "text": "coger la mochila",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_fcdcb00a_16",
+   "lang": "ca",
+   "style": "slow",
+   "text": "guardar el libro",
+   "source": "ejercicios"
+  },
+  {
+   "id": "ca_slow_573a0b80_19",
+   "lang": "ca",
+   "style": "slow",
+   "text": "ponerse la chaqueta",
+   "source": "ejercicios"
+  },
+  {
    "id": "ca_child_fd1d2994_27",
    "lang": "ca",
    "style": "child",
@@ -39442,6 +44097,755 @@
    "lang": "es-DO",
    "style": "slow",
    "text": "rojo, azul, verde, amarillo, verde, amarillo, rojo, azul, azul, verde, amarillo, rojo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_c23920d8_100",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Mirad juntos las escenas paso a paso. Después pregunta qué siente el personaje según lo que deseaba.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_751ec54b_100",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "En un cuento o en casa, parad una escena y preguntad: «¿qué quería y cómo se sintió al pasar esto?».",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_0a7d9b9f_26",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "¿Cómo se siente Lúa ahora?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_5cf3da34_6",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "triste",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_7f4df999_8",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "contenta",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_6964a3db_7",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "dormida",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_4e039dc0_26",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "¿Cómo se siente Leo ahora?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_894e0957_8",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "contento",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_9baa0adf_8",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "asustado",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_c0c241ce_38",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "¿Cómo se siente Ana al no poder salir?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_6f5a12fc_13",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "desilusionada",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_b55d6f87_10",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "emocionada",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_4da8ded7_103",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Recorred las tres escenas despacio. Fijaos en quién estaba en la habitación cuando se cambió el objeto.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_2496b09d_132",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "Jugad con dos vasos y un muñeco: un personaje sale de la mesa, escondéis el objeto en el otro vaso y preguntáis dónde cree que está.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_76717054_37",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "¿Dónde buscará Lúa su pelota primero?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_175fabe4_15",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "en la caja azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_31ee9875_17",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "en la cesta verde",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_0a1426ea_13",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "en la ventana",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_fa87e22f_39",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "¿Dónde buscará Marcos su libro primero?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_34b1731c_13",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "en la mochila",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_92b458c0_11",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "en el cajón",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_8ec24750_12",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "en la puerta",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_db559f9a_105",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Descubrid juntos qué hay dentro del envase. Luego pensad qué creerá alguien que todavía no lo ha abierto.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_bc951c06_123",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "En casa, meted un bloque dentro de una caja de pañuelos y preguntad a otro familiar qué cree que hay dentro antes de mirar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_b4942600_53",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "¿Qué creerá tu amigo que hay dentro antes de abrirla?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_45acd3c6_18",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "lápices de colores",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_681f3065_8",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "cucharas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_9dafbd45_7",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "pelotas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_55571518_49",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "¿Qué creerá mamá que hay dentro antes de abrirla?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_68909cfc_8",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "galletas",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_b6af5526_10",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "calcetines",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_9591f846_7",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "lápices",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_e5fcc16c_116",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Escuchad la palabra dividida en sílabas y quitad, añadid o girad la sílaba indicada para descubrir la palabra nueva.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_5b3ddfca_107",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "Escribid cada sílaba en una tarjeta suelta: quitad la primera o dadles la vuelta físicamente sobre la mesa.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_f4a7b648_49",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Si a CA-MI-SA le quitamos CA, ¿qué palabra queda?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_62274823_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "MISA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_9040e25f_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "CAMI",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_53ba7b27_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "MESA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_bf674555_41",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Si a PE-LO-TA le quitamos TA, ¿qué queda?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_bcb9867b_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "PELO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_0b14a1cb_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "LOTA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_70a3942f_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "PATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_aa4bf5cf_51",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Si a SOL le añadimos A al final, ¿qué palabra sale?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_d8b50580_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "SOLA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_b261c64a_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "SALA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_e083754c_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "SOPA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_2845c672_51",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Si cambiamos el orden de PA-TO al revés, ¿qué sale?",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_1f9149a7_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "TOPA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_86050607_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "POTA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_b4d803e6_213",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Escucha la palabra despacio y toca la forma escrita correcta. En República Dominicana el seseo y el yeísmo son propios del habla: practica c/z y ll/y como ortografía visual, sin marcarlos como error al pronunciar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_f69f1b08_102",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "Alargad juntos el sonido de la segunda letra (b-rrr-azo vs b-lll-azo) sintiendo dónde vibra la lengua.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_a203f1e7_5",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "brazo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_b150a987_5",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "BRAZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_24192b79_5",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "BLAZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_48770bfd_5",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "BARZO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_e2ed3f21_5",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "PLATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_c9de6207_5",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "PRATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_5a929627_5",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "PALTO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_728b3cb4_4",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "tren",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_74f2a0f4_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "TREN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_88b2b584_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "DREN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_a6d4e86a_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "TERN",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_f9ffc73c_6",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "jirafa",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_b6ee22bc_6",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "JIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_b3aecb15_6",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "GIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_c166b8d6_6",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "LIRAFA",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_1ce644b2_6",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "ZAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_fcc42893_6",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "CAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_f1527526_6",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "FAPATO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_77ac8271_5",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "llave",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_188493d1_5",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "LLAVE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_2b8d2f3a_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "YAVE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_5c4f76f7_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "LAFE",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_772db380_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "MANO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_58ba9398_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "NAMO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_b73056d7_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "MAMO",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_b0ea8cbb_143",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Lee en voz alta la palabra inventada tal cual suena. Son listas graduadas de 1 a 3 para entrenar la lectura fonológica sin adivinar de memoria.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_44d22068_130",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "Dad una palmada por cada sílaba antes de leerla seguida. Si hay cansancio al llegar a 5 intentos, haced una pausa de estiramiento.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_20511cda_4",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "mopa",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_773a863b_4",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "tilo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_447b312d_6",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "brapel",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_78358b4d_6",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "trilfo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_2acea612_8",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "plastemo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_09a5928d_8",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "droncula",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_5c445ec4_135",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Jugamos al semáforo: primero paramos, escuchamos y miramos la pantalla hasta que se ponga en verde. Solo entonces tocamos la respuesta.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_95fca604_122",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "Haced el semáforo en la vida real antes de una tarea: manos quietas en rojo, ojos al frente en amarillo y acción en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_ebecd83a_55",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Toca la estrella azul cuando el semáforo esté en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_09972e41_13",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "estrella azul",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_b3ee3729_17",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "cuadrado amarillo",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_494a0d04_46",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Toca la luna cuando el semáforo esté en verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_8429f25d_4",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "nube",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_72300c64_45",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Espera en silencio y toca el triángulo verde.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_bb7ad866_15",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "triángulo verde",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_2a70f7df_15",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "círculo naranja",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_d9da46d6_111",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Busca y toca todos los símbolos iguales al modelo grande. Ignora los dibujos que están ahí solo para despistar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_3fdae3d5_109",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "Usad una regla o el dedo guía fila por fila, de izquierda a derecha, para mantener el foco sin saltar líneas.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_tutor_282a0baf_126",
+   "lang": "es-DO",
+   "style": "tutor",
+   "text": "Escucha la secuencia corta con atención y toca los dibujos en el mismo orden. Empezamos por un paso, luego dos y después tres.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_08381037_121",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "Dad consignas cortas por casa o en clase pidiendo que el niño repita los pasos con los dedos (1, 2 y 3) antes de empezar.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_9c89790e_16",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "Guarda el lápiz.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_b8eebad4_16",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "guardar el lápiz",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_3050efc1_54",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "Primero siéntate en la silla y después mira al frente.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_8d19aac5_20",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "sentarse en la silla",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_fcff8d4b_15",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "mirar al frente",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_child_557fae33_75",
+   "lang": "es-DO",
+   "style": "child",
+   "text": "Primero coge la mochila, luego guarda el libro y después ponte la chaqueta.",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_23c0e423_16",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "coger la mochila",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_fcdcb00a_16",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "guardar el libro",
+   "source": "ejercicios"
+  },
+  {
+   "id": "es-DO_slow_573a0b80_19",
+   "lang": "es-DO",
+   "style": "slow",
+   "text": "ponerse la chaqueta",
    "source": "ejercicios"
   },
   {

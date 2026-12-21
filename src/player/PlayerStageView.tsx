@@ -3,9 +3,10 @@
 // Agrupa las etapas por familia (Audición, Lenguaje, TEA, Dislexia) conservando
 // exactamente cada flujo clínico, ReactiveTile, Voz de casa y accesibilidad.
 // ============================================================================
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { V } from '../valeriaTheme';
+import { useVisualA11y } from '../valeriaCalmMode';
 import { BlockIcon } from '../ValeriaBlockIcons';
 import { ReactiveTile } from '../ui/ReactiveTile';
 import { FichaVisual } from '../ValeriaPictograms';
@@ -81,6 +82,26 @@ export const PlayerStageView: React.FC<PlayerStageViewProps> = ({
   selloCount, setSelloCount, selloCooldown, setSelloCooldown, launchManualBreak,
 }) => {
   const t = useT();
+  const a11y = useVisualA11y();
+  const [tomStep, setTomStep] = useState(0);
+  const [waitLeft, setWaitLeft] = useState(0);
+
+  useEffect(() => {
+    setTomStep(0);
+    setWaitLeft(ex.waitSec && ex.waitSec > 0 ? ex.waitSec : 0);
+  }, [ex, ex.choicePrompt, ex.waitSec, ex.tomSteps?.length]);
+
+  useEffect(() => {
+    if (waitLeft <= 0) return;
+    const id = setTimeout(() => setWaitLeft((n) => Math.max(0, n - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [waitLeft]);
+
+  useEffect(() => {
+    if (ex.stage === 'tom' && a11y.audioDesc && ex.tomSteps?.[tomStep]?.audioDesc) {
+      speakToChild(ex.tomSteps[tomStep].audioDesc);
+    }
+  }, [ex.stage, ex.tomSteps, tomStep, a11y.audioDesc]);
 
   return (
     <>
@@ -438,27 +459,253 @@ export const PlayerStageView: React.FC<PlayerStageViewProps> = ({
             />
           </View>
           {ex.promptDisplay === 'visible' && (
-            <View style={s.promptTextCard}>
-              <Text style={s.promptTextKicker}>{t.player.promptTextKicker}</Text>
-              <Text style={s.promptTextTxt}>«{ex.choicePrompt}»</Text>
+            <View style={[s.promptTextCard, { borderWidth: a11y.borderWidth, borderColor: a11y.border, backgroundColor: a11y.surface }]}>
+              <Text style={[s.promptTextKicker, { color: a11y.textSecondary }]}>{t.player.promptTextKicker}</Text>
+              <Text style={[s.promptTextTxt, { fontSize: Math.round(18 * a11y.fontScale), color: a11y.textPrimary }]}>«{ex.choicePrompt}»</Text>
             </View>
           )}
           {ex.promptDisplay === 'adulto' && <AdultOnlyPrompt word={ex.choicePrompt!} />}
-          <AnswerTileGrid
-            tiles={ex.options!}
-            answer={ex.optionAnswer!}
-            picked={choicePick}
-            size={78}
-            center
-            tileStyle={{ width: '30%', minWidth: 96 }}
-            onZoom={openZoom}
-            onPick={(i, isAns) => {
-              setChoicePick(i);
-              speakToChildSeq([ex.options![i].cap, isAns ? praisePhrase() : almostPhrase()]);
-            }}
-          />
+
+          {ex.syllableChips && ex.syllableChips.length > 0 && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginBottom: 14 }}>
+              {ex.syllableChips.map((chip, ci) => (
+                <View
+                  key={`${chip}-${ci}`}
+                  accessible
+                  accessibilityRole="text"
+                  accessibilityLabel={chip}
+                  style={{
+                    minWidth: 56,
+                    minHeight: 56,
+                    paddingHorizontal: 14,
+                    borderRadius: 14,
+                    borderWidth: a11y.borderWidth,
+                    borderColor: a11y.highContrast ? '#000000' : V.color.primary,
+                    backgroundColor: a11y.accentBg,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text style={{ fontSize: Math.round(22 * a11y.fontScale), fontWeight: '800', color: a11y.textPrimary }}>
+                    {chip}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {!!ex.waitSec && ex.waitSec > 0 && (
+            <View
+              accessible
+              accessibilityRole="text"
+              accessibilityLiveRegion="polite"
+              accessibilityLabel={waitLeft > 0 ? t.player.stopWaitCountdown(waitLeft) : t.player.stopGoTitle}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+                padding: 12,
+                borderRadius: 14,
+                marginBottom: 14,
+                borderWidth: a11y.borderWidth,
+                borderColor: waitLeft > 0 ? (waitLeft > 2 ? '#dc2626' : '#d97706') : '#15803d',
+                backgroundColor: waitLeft > 0 ? (waitLeft > 2 ? '#fee2e2' : '#fef3c7') : '#dcfce7',
+              }}
+            >
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: '#0f172a', backgroundColor: waitLeft > 2 ? '#dc2626' : '#fca5a5' }} />
+                <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: '#0f172a', backgroundColor: waitLeft > 0 && waitLeft <= 2 ? '#f59e0b' : '#fde68a' }} />
+                <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: '#0f172a', backgroundColor: waitLeft === 0 ? '#16a34a' : '#bbf7d0' }} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: Math.round(15 * a11y.fontScale), fontWeight: '800', color: '#0f172a' }}>
+                  {waitLeft > 0 ? t.player.stopWaitTitle : t.player.stopGoTitle}
+                </Text>
+                {waitLeft > 0 && (
+                  <Text style={{ fontSize: Math.round(13 * a11y.fontScale), fontWeight: '600', color: '#1e293b' }}>
+                    {t.player.stopWaitCountdown(waitLeft)}
+                  </Text>
+                )}
+              </View>
+            </View>
+          )}
+
+          <View
+            pointerEvents={waitLeft > 0 ? 'none' : 'auto'}
+            style={{ opacity: waitLeft > 0 ? 0.45 : 1 }}
+            accessibilityState={{ disabled: waitLeft > 0 }}
+          >
+            <AnswerTileGrid
+              tiles={ex.options!}
+              answer={ex.optionAnswer!}
+              picked={choicePick}
+              size={78}
+              center
+              tileStyle={{ width: '30%', minWidth: 96, minHeight: 96 }}
+              onZoom={openZoom}
+              onPick={(i, isAns) => {
+                if (waitLeft > 0) return;
+                setChoicePick(i);
+                speakToChildSeq([ex.options![i].cap, isAns ? praisePhrase() : almostPhrase()]);
+              }}
+            />
+          </View>
         </>
       )}
+
+      {ex.stage === 'tom' && ex.tomSteps && ex.tomSteps.length > 0 && (() => {
+        const steps = ex.tomSteps;
+        const idx = Math.min(tomStep, steps.length - 1);
+        const cur = steps[idx];
+        const isLast = idx >= steps.length - 1;
+        return (
+          <View style={{ gap: 12 }}>
+            <View
+              style={{
+                borderRadius: 18,
+                padding: 16,
+                borderWidth: a11y.borderWidth,
+                borderColor: a11y.border,
+                backgroundColor: a11y.surface,
+                alignItems: 'center',
+                gap: 10,
+              }}
+            >
+              <Text style={{ fontSize: Math.round(13 * a11y.fontScale), fontWeight: '800', color: a11y.textSecondary }}>
+                {t.player.tomStepProgress(idx + 1, steps.length)}
+              </Text>
+              <View
+                accessible
+                accessibilityRole="image"
+                accessibilityLabel={cur.audioDesc}
+                style={{ width: 96, height: 96, borderRadius: 24, backgroundColor: a11y.accentBg, borderWidth: a11y.borderWidth, borderColor: a11y.border, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Text allowFontScaling={false} style={{ fontSize: 56 }}>{cur.emoji}</Text>
+              </View>
+              <Text style={{ fontSize: Math.round(18 * a11y.fontScale), lineHeight: Math.round(25 * a11y.fontScale), fontWeight: '700', color: a11y.textPrimary, textAlign: 'center' }}>
+                {cur.text}
+              </Text>
+              <Pressable
+                onPress={() => speakToChild(cur.audioDesc)}
+                accessibilityRole="button"
+                accessibilityLabel={t.player.tomAudioDescBtn}
+                accessibilityHint={cur.audioDesc}
+                style={{
+                  minHeight: 48,
+                  paddingHorizontal: 16,
+                  borderRadius: 24,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  borderWidth: a11y.borderWidth,
+                  borderColor: V.color.primaryDark,
+                  backgroundColor: a11y.accentBg,
+                }}
+              >
+                <BlockIcon name="speaker" color={a11y.textPrimary} size={18} />
+                <Text style={{ fontSize: Math.round(14 * a11y.fontScale), fontWeight: '700', color: a11y.textPrimary }}>
+                  {t.player.tomAudioDescBtn}
+                </Text>
+              </Pressable>
+
+              <View style={{ flexDirection: 'row', gap: 10, width: '100%', marginTop: 4 }}>
+                <Pressable
+                  onPress={() => setTomStep((n) => Math.max(0, n - 1))}
+                  disabled={idx === 0}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: idx === 0 }}
+                  accessibilityLabel={t.player.tomPrevStep}
+                  style={{
+                    flex: 1,
+                    minHeight: 50,
+                    borderRadius: 12,
+                    borderWidth: a11y.borderWidth,
+                    borderColor: a11y.border,
+                    backgroundColor: '#f1f5f9',
+                    opacity: idx === 0 ? 0.45 : 1,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: 10,
+                  }}
+                >
+                  <Text style={{ fontSize: Math.round(14 * a11y.fontScale), fontWeight: '700', color: a11y.textPrimary, textAlign: 'center' }}>
+                    {t.player.tomPrevStep}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setTomStep((n) => Math.min(steps.length - 1, n + 1))}
+                  disabled={isLast}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: isLast }}
+                  accessibilityLabel={t.player.tomNextStep}
+                  style={{
+                    flex: 1,
+                    minHeight: 50,
+                    borderRadius: 12,
+                    borderWidth: a11y.borderWidth,
+                    borderColor: V.color.primaryDark,
+                    backgroundColor: V.color.primary,
+                    opacity: isLast ? 0.45 : 1,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: 10,
+                  }}
+                >
+                  <Text style={{ fontSize: Math.round(14 * a11y.fontScale), fontWeight: '800', color: '#FFFFFF', textAlign: 'center' }}>
+                    {t.player.tomNextStep}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+
+            {isLast && ex.choicePrompt && ex.options && (
+              <View style={{ gap: 10 }}>
+                <Text style={{ fontSize: Math.round(15 * a11y.fontScale), fontWeight: '800', color: a11y.textPrimary, textAlign: 'center' }}>
+                  {t.player.tomQuestionReady}
+                </Text>
+                <View style={{ alignItems: 'center' }}>
+                  <SpeakButton text={ex.choicePrompt} label={ex.choiceLabel ?? t.player.hearQuestion} voice="tutor" />
+                </View>
+                <Text style={{ fontSize: Math.round(17 * a11y.fontScale), fontWeight: '700', color: a11y.textPrimary, textAlign: 'center' }}>
+                  {ex.choicePrompt}
+                </Text>
+                <AnswerTileGrid
+                  tiles={ex.options}
+                  answer={ex.optionAnswer ?? 0}
+                  picked={choicePick}
+                  size={74}
+                  center
+                  tileStyle={{ width: '30%', minWidth: 96, minHeight: 96 }}
+                  onZoom={openZoom}
+                  onPick={(i, isAns) => {
+                    setChoicePick(i);
+                    speakToChildSeq([ex.options![i].cap, isAns ? praisePhrase() : almostPhrase()]);
+                  }}
+                />
+              </View>
+            )}
+
+            {!!ex.adultMediation && (
+              <View
+                style={{
+                  borderRadius: 14,
+                  padding: 12,
+                  borderWidth: a11y.borderWidth,
+                  borderColor: a11y.highContrast ? '#0f172a' : '#d97706',
+                  backgroundColor: a11y.highContrast ? '#fff9c4' : '#fef3c7',
+                }}
+              >
+                <Text style={{ fontSize: Math.round(13 * a11y.fontScale), fontWeight: '800', color: '#0f172a', marginBottom: 4 }}>
+                  {t.player.tomAdultGuideTitle}
+                </Text>
+                <Text style={{ fontSize: Math.round(13.5 * a11y.fontScale), lineHeight: Math.round(19 * a11y.fontScale), color: '#1e293b' }}>
+                  {ex.adultMediation}
+                </Text>
+              </View>
+            )}
+          </View>
+        );
+      })()}
 
       {ex.stage === 'plural' && (
         <>

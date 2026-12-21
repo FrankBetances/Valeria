@@ -45,10 +45,10 @@ const checks = [
       && /earSteps/.test(read('src/ValeriaAcademy/HipoacusiaBottomSheet.tsx'))
       && !/Canciones y Praxias/.test(read('src/i18n/strings.es.ts'));
   }],
-  ['R28 ACOPROS: la app no recita las canciones y cada cuento tiene una sola pregunta', () => {
+  ['R28 ACOPROS: la app no recita las canciones y los cuentos tienen 3 preguntas de comprensión', () => {
     const st = read('src/AventurasLua/Catalog/LuaStoriesCatalog.ts');
     return !/speakLuaToChildSeq\(song\.lyrics/.test(read('src/AventurasLua/Screens/LuaSongPlayerScreen.tsx'))
-      && (st.match(/\n        question: /g) || []).length === 10;
+      && (st.match(/\n        question: /g) || []).length === 30;
   }],
   ['R29 la cabecera fija de Academy es corta: sin «Empieza por aquí», reclamo ni aviso de idioma dentro', () => {
     const c = read('src/ValeriaAcademy/ValeriaAcademyScreen.tsx');

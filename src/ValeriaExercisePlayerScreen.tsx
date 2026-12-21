@@ -55,7 +55,7 @@ import { logStimulation, FollowArea } from './valeriaFollowUp';
 import { getExercisesForBlock } from './valeriaExerciseMeta';
 // Área del ejercicio para el registro de seguimiento: la del bloque que lo contiene (null si es desconocido).
 const areaForExercise = (id: string): FollowArea | null =>
-  (['audicion', 'lenguaje', 'tea', 'dislexia'] as const).find((b) => getExercisesForBlock(b).some((e) => e.id === id)) ?? null;
+  (['audicion', 'lenguaje', 'tea', 'dislexia', 'atencion'] as const).find((b) => getExercisesForBlock(b).some((e) => e.id === id)) ?? null;
 import { luaSessionReward, cancelSessionReward } from './valeriaLuaSession';
 import { BlockIcon } from './ValeriaBlockIcons';
 import { speakToChild, speakToChildSeq, speakWordSlow, stopSpeaking, praisePhrase, almostPhrase, normalizeSpeech } from './valeriaVoice';
@@ -66,7 +66,7 @@ import { ValeriaAdultChaosPanel } from './ValeriaAdultChaosPanel';
 import { ValeriaDistractorCat } from './ValeriaDistractorCat';
 import { ValeriaPragmaticBreakOverlay } from './ValeriaPragmaticBreak';
 import { releaseNoise } from './valeriaNoise';
-import { AUDICION_META, LENGUAJE_META, TEA_META, DISLEXIA_META } from './valeriaExerciseMeta';
+import { AUDICION_META, LENGUAJE_META, TEA_META, DISLEXIA_META, ATENCION_META } from './valeriaExerciseMeta';
 import { markBlockCompleted, trackUnknownExercise } from './valeriaTelemetry';
 import { getUiLang } from './valeriaUiLang';
 import { Exercise, DEFAULT_SESSION, dbFor, variantsFor, emoForLocale, sessionDoneLeadFor, touchImageHintFor, emotionQuestionFor } from './valeriaExerciseBank';
@@ -86,6 +86,7 @@ const AUD_IDS = new Set(AUDICION_META.map((m) => m.id));
 const LEN_IDS = new Set(LENGUAJE_META.map((m) => m.id));
 const TEA_IDS = new Set(TEA_META.map((m) => m.id));
 const DIX_IDS = new Set(DISLEXIA_META.map((m) => m.id));
+const AT_IDS = new Set(ATENCION_META.map((m) => m.id));
 
 
 // ----------------------------------------------------------------------------

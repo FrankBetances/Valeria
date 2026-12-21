@@ -27,7 +27,7 @@ import {
   AulaReturnPayload, packAulaForInforme, unpackAulaFromInforme,
 } from './valeriaAulaReturnCodec';
 
-export const FOLLOW_AREAS = ['audicion', 'lenguaje', 'tea', 'dislexia', 'pares', 'expansion', 'sensorial', 'escritura', 'aventuras', 'ra', 'tpr', 'steam'] as const;
+export const FOLLOW_AREAS = ['audicion', 'lenguaje', 'tea', 'dislexia', 'pares', 'expansion', 'sensorial', 'escritura', 'aventuras', 'ra', 'tpr', 'steam', 'atencion'] as const;
 export type FollowArea = typeof FOLLOW_AREAS[number];
 
 export const PASE_PREFIX = 'VALERIA-PASE1:';

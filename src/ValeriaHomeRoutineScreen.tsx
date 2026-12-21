@@ -50,6 +50,7 @@ const TARGET_FOR_AREA: Record<FollowArea, LaunchTarget> = {
   ra: { area: 'ra', route: 'ArCatalog' },
   tpr: { area: 'tpr', route: 'AventurasLuaHub' },
   steam: { area: 'steam', route: 'SteamWorlds' },
+  atencion: { area: 'atencion', route: 'BlockList', params: { block: 'atencion' } },
 };
 
 function defaultStarterAreas(fecha?: string): FollowArea[] {

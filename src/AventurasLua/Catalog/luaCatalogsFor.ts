@@ -23,9 +23,11 @@ import { LUA_ASSESSMENT_GL } from './gl/luaAssessmentGl';
 import { LUA_STORIES_GL } from './gl/luaStoriesGl';
 import { LUA_SONGS_GL } from './gl/luaSongsGl';
 import { LUA_GAMES_GL } from './gl/luaGamesGl';
+import { LUA_GAMES_ESDO } from './esDO/luaGamesEsDO';
+import { LUA_STORIES_ESDO } from './esDO/luaStoriesEsDO';
 
 /** Variedades con banco PROPIO neste módulo. O resto escoita castelán, e a
- *  pantalla e o README dinno. `es-DO` comparte texto co castelán. */
+ *  pantalla e o README dinno. `es-DO` parte do castelán con overrides léxicos. */
 export const LUA_BANK_LANGS = ['es', 'es-DO', 'gl'] as const;
 
 /** Lingua do banco que lle toca a unha variedade. */
@@ -56,6 +58,18 @@ export function luaAssessmentFor(loc: string): LuaAssessmentQuestion[] {
 
 // -------------------------------------------------------------------- contos
 export function luaStoriesFor(loc: string): LuaStory[] {
+  if (loc === 'es-DO') {
+    return LUA_STORIES_CATALOG.map((s) => {
+      const o = LUA_STORIES_ESDO[s.id];
+      if (!o) return s;
+      return {
+        ...s,
+        title: o.title ?? s.title,
+        paragraphs: o.paragraphs ?? s.paragraphs,
+        drawingPrompt: o.drawingPrompt ?? s.drawingPrompt,
+      };
+    });
+  }
   if (luaBankLangFor(loc) !== 'gl') return LUA_STORIES_CATALOG;
   return LUA_STORIES_CATALOG.map((s) => {
     const o = LUA_STORIES_GL[s.id];
@@ -104,12 +118,35 @@ export function luaSongsFor(loc: string): LuaSong[] {
         description: o.interactiveTask?.description ?? c.interactiveTask.description,
         elements: o.interactiveTask?.elements ?? c.interactiveTask.elements,
       },
+      exercises: c.exercises.map((ex, idx) => {
+        const xo = o.exercises?.[idx];
+        if (!xo) return ex;
+        return {
+          ...ex,
+          prompt: xo.prompt ?? ex.prompt,
+          hint: xo.hint ?? ex.hint,
+          options: ex.options.map((opt) => ({ ...opt, text: xo.options?.[opt.id] ?? opt.text })),
+        };
+      }),
     };
   });
 }
 
 // --------------------------------------------------------------------- xogos
 export function luaGamesFor(loc: string): LuaGame[] {
+  if (loc === 'es-DO') {
+    return LUA_GAMES_CATALOG.map((j) => {
+      const o = LUA_GAMES_ESDO[j.id];
+      if (!o) return j;
+      return {
+        ...j,
+        title: o.title ?? j.title,
+        subtitle: o.subtitle ?? j.subtitle,
+        instructions: o.instructions ?? j.instructions,
+        items: o.items ?? j.items,
+      };
+    });
+  }
   if (luaBankLangFor(loc) !== 'gl') return LUA_GAMES_CATALOG;
   return LUA_GAMES_CATALOG.map((j) => {
     const o = LUA_GAMES_GL[j.id];

@@ -17,7 +17,7 @@
 // ============================================================================
 import { BLOCKS, BLOCK_ORDER, type BlockKey } from '../valeriaBlocks';
 import {
-  getAudicionMeta, getLenguajeMeta, getTeaMeta, getDislexiaMeta, type ExerciseMeta,
+  getAudicionMeta, getLenguajeMeta, getTeaMeta, getDislexiaMeta, getAtencionMeta, type ExerciseMeta,
 } from '../valeriaExerciseMeta';
 import { AUDITORY_INTEGRATION_ACTIVITIES } from '../ValeriaSensory/sensoryCatalog';
 import { STEAM_WORLD_ORDER, type SteamWorldId } from '../steam/types';
@@ -38,7 +38,7 @@ export type AulaDestino =
 
 /** Área para el buscador del plan (P6): se filtra por esta etiqueta. */
 export type AulaArea =
-  | 'audicion' | 'lenguaje' | 'tea' | 'dislexia'
+  | 'audicion' | 'lenguaje' | 'tea' | 'dislexia' | 'atencion'
   | 'pares' | 'vocabulario' | 'sensorial' | 'escritura' | 'aventuras' | 'steam';
 
 export interface ActividadAula extends Actividad {
@@ -54,6 +54,7 @@ const metaFor = (key: BlockKey, lang: UiLang): ExerciseMeta[] => {
     case 'lenguaje': return getLenguajeMeta(lang);
     case 'tea': return getTeaMeta(lang);
     case 'dislexia': return getDislexiaMeta(lang);
+    case 'atencion': return getAtencionMeta(lang);
   }
 };
 

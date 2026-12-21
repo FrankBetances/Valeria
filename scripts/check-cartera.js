@@ -141,8 +141,8 @@ Module._load = function (req, parent) {
     name: 'Laura Gómez Fernández-Ruiz', role: 'atencion', centre: 'Centro de Atención Temprana Sur',
   });
   check(
-    nota300.length === 300 && Object.keys(todas).length === 12 && maximo.code.length <= follow.MAX_QR_CHARS,
-    `pase de 12 áreas y nota de 300 caracteres: ${maximo.code.length} caracteres (tope ${follow.MAX_QR_CHARS})`,
+    nota300.length === 300 && Object.keys(todas).length === codec.FOLLOW_AREAS.length && maximo.code.length <= follow.MAX_QR_CHARS,
+    `pase de ${codec.FOLLOW_AREAS.length} áreas y nota de 300 caracteres: ${maximo.code.length} caracteres (tope ${follow.MAX_QR_CHARS})`,
   );
   const sixWeeks = [];
   for (let w = 0; w < 6; w += 1) {

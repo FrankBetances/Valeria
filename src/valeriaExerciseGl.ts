@@ -393,6 +393,51 @@ export const EXERCISE_GL: Record<string, Partial<Exercise>> = {
     move: 'RAN da casa: percorrede unha estantería nomeando cada obxecto seguido, coma lendo unha liña.',
     ept: ['Aínda nomea con pausas longas ou perde a orde de lectura.', 'Nomea a matriz completa pero atáscase nalgúns debuxos ou precisa modelo.', 'Nomea toda a matriz seguida, fluída e en orde, aínda coa persecución do dedo.'],
   },
+  tea7: {
+    stageLabel: 'Teoría da Mente · Nivel 1: desexo e emoción',
+    choiceLabel: 'Escoitar a pregunta',
+    adultMediation: 'Pregunta primeiro «que quería Lúa?» e despois «conseguiuno?». Deixa un silencio de 5 segundos sen sinalar a resposta.',
+    ept: ['Identifica a emoción só se o adulto nomea a causa.', 'Relaciona desexo e emoción cunha pregunta guía.', 'Explica el só que sente o personaxe e por que.'],
+  },
+  tea8: {
+    stageLabel: 'Teoría da Mente · Nivel 2: falsa crenza de lugar',
+    choiceLabel: 'Escoitar a pregunta',
+    adultMediation: 'Fai dúas preguntas de control: «onde a deixou Lúa?» e «viu como Coco a movía?». Valora o razoamento.',
+    ept: ['Sinala sempre onde está o obxecto agora.', 'Lembra que Lúa non mirou cando recibe unha pista visual.', 'Anticipa que buscará na caixa azul e explica que non viu o cambio.'],
+  },
+  tea9: {
+    stageLabel: 'Teoría da Mente · Nivel 3: contido inesperado',
+    choiceLabel: 'Escoitar a pregunta',
+    adultMediation: 'Pecha a caixa antes de preguntar: «se só ve o debuxo de fóra, que pensará?». Convida a mirar a pista do envase.',
+    ept: ['Responde co que sabe tras abrila.', 'Rectifica cando o adulto sinala a tapa pechada.', 'Distingue o que sabe el do que crerá a outra persoa.'],
+  },
+  dx7: {
+    stageLabel: 'Manipulación silábica e fonémica',
+    choiceLabel: 'Escoitar o reto',
+    ept: ['Precisa axuda completa para separar ou quitar a sílaba.', 'Resolve o reto apoiándose en tarxetas de sílabas.', 'Manipula sílabas con soltura e di a palabra nova.'],
+  },
+  dx8: {
+    stageLabel: 'Correspondencia grafema-fonema gradual',
+    choiceLabel: 'Escoitar a palabra',
+    ept: ['Confunde o grupo consonántico ou o par ortográfico.', 'Elixe a grafía correcta tras alongar os sons.', 'Discrimina a forma correcta á primeira.'],
+  },
+  dx9: {
+    stageLabel: 'Pseudopalabras graduadas · validación adulta',
+    ept: ['Substitúe a pseudopalabra por unha palabra real.', 'Decodifícaa por sílabas con apoio do adulto.', 'Lea completa por ruta fonolóxica.'],
+  },
+  at1: {
+    stageLabel: 'Para, Mira e Actúa · Semáforo de resposta',
+    choiceLabel: 'Escoitar a consigna',
+    ept: ['Toca repetidamente antes de rematar a espera.', 'Espera cun recordatorio verbal tranquilo.', 'Espera a luz verde con calma e responde con precisión.'],
+  },
+  at2: {
+    stageLabel: 'Atención selectiva con distractores',
+    ept: ['Distráese ou marca varios distractores seguidos.', 'Atopa a maioría se o adulto sinala a fila.', 'Localiza todos os obxectivos mantendo o foco.'],
+  },
+  at3: {
+    stageLabel: 'Consignas secuenciais curtas (1, 2 e 3 pasos)',
+    ept: ['Lembra só un paso ou perde a orde.', 'Completa a secuencia con apoio visual ou repetición.', 'Segue todos os pasos en orde sen axuda.'],
+  },
 };
 
 // ---------------------------------------------------------------------------

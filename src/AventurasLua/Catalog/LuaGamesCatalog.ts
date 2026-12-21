@@ -57,6 +57,8 @@ export interface LuaGame {
   groups?: string[];
   /** Las pistas de 'clue_reveal', en orden de menor a mayor concreción. */
   clues?: string[];
+  /** En 'image_word', oculta el texto en la tarjeta del dibujo hasta emparejar. */
+  matchWord?: boolean;
   items: LuaGameItem[];
 }
 
@@ -71,7 +73,7 @@ export const LUA_GAMES_CATALOG: LuaGame[] = [
     instructions: 'Busca las parejas iguales y di el nombre en voz alta.',
     items: [
       { pic: 'perro', label: 'Perro' }, { pic: 'gato', label: 'Gato' },
-      { pic: 'pato', label: 'Pato' }, { pic: 'casa', label: 'Casa' },
+      { pic: 'pato', label: 'Pato' }, { pic: 'vaca', label: 'Vaca' },
     ],
   },
   {
@@ -83,21 +85,23 @@ export const LUA_GAMES_CATALOG: LuaGame[] = [
     ageBands: ['3-4', '4-5', '5-7'],
     instructions: 'Encuentra las parejas e imita el sonido de cada instrumento.',
     items: [
-      { pic: 'tambora', label: 'Tambora' }, { pic: 'pandereta', label: 'Pandereta' },
-      { pic: 'maracas', label: 'Maracas' }, { pic: 'casa', label: 'Casa' },
+      { pic: 'tambora', label: 'Tambor' }, { pic: 'pandereta', label: 'Pandereta' },
+      { pic: 'maracas', label: 'Maracas' }, { pic: 'guitarra', label: 'Guitarra' },
     ],
   },
   {
     id: 'lua_game_03',
     number: 3,
-    title: 'Frutas de mi isla',
+    title: 'Las frutas',
     subtitle: 'Une cada fruta con su nombre',
     kind: 'image_word',
+    matchWord: true,
     ageBands: ['2-3', '3-4', '4-5'],
     instructions: 'Nombra cada fruta en voz alta y únela con su nombre escrito.',
     items: [
-      { pic: 'mango', label: 'Mango' }, { pic: 'lechosa', label: 'Lechosa' },
-      { pic: 'chinola', label: 'Chinola' }, { pic: 'platano', label: 'Guineo' },
+      { pic: 'platano', label: 'Plátano' }, { pic: 'pera', label: 'Pera' },
+      { pic: 'fresa', label: 'Fresa' }, { pic: 'manzana', label: 'Manzana' },
+      { pic: 'naranja', label: 'Naranja' }, { pic: 'uvas', label: 'Uva' },
     ],
   },
   {
@@ -120,10 +124,10 @@ export const LUA_GAMES_CATALOG: LuaGame[] = [
     subtitle: 'Escribe la letra que falta',
     kind: 'word_completion',
     ageBands: ['5-7', '7-10'],
-    instructions: 'Escribe en la línea la letra que falta para completar el nombre del animal.',
+    instructions: 'Toca la letra que falta para completar el nombre del animal.',
     items: [
       { pic: 'gato', label: 'Gato', template: 'GA_O' },
-      { pic: 'perro', label: 'Perro', template: 'PE_O' },
+      { pic: 'perro', label: 'Perro', template: 'PE_RO' },
       { pic: 'vaca', label: 'Vaca', template: 'VA_A' },
       { pic: 'gallina', label: 'Gallina', template: 'GA_LINA' },
     ],
@@ -132,13 +136,15 @@ export const LUA_GAMES_CATALOG: LuaGame[] = [
     id: 'lua_game_06',
     number: 6,
     title: 'Cazadores de sonidos: el sonido /s/',
-    subtitle: 'Encierra las que empiezan por /s/',
+    subtitle: 'Toca las que empiezan por /s/',
     kind: 'sound_hunt',
     ageBands: ['4-5', '5-7'],
-    instructions: 'Encierra las imágenes cuyo nombre empieza con el sonido /s/.',
+    instructions: 'Toca las imágenes cuyo nombre empieza con el sonido /s/.',
     items: [
       { pic: 'sol', label: 'Sol', isTarget: true }, { pic: 'sapo', label: 'Sapo', isTarget: true },
       { pic: 'silla', label: 'Silla', isTarget: true }, { pic: 'sandia', label: 'Sandía', isTarget: true },
+      { pic: 'gato', label: 'Gato', isTarget: false }, { pic: 'pelota', label: 'Pelota', isTarget: false },
+      { pic: 'mesa', label: 'Mesa', isTarget: false }, { pic: 'casa', label: 'Casa', isTarget: false },
     ],
   },
   {

@@ -19,6 +19,7 @@ import {
   luaGamesFor,
 } from "../index";
 import { getLocale } from "../../valeriaLocale";
+import { useVisualA11y } from "../../valeriaCalmMode";
 
 interface Props {
   navigation: any;
@@ -26,6 +27,7 @@ interface Props {
 
 export const ValeriaAventurasLuaHubScreen: React.FC<Props> = ({ navigation }) => {
   const t = useT();
+  const a11y = useVisualA11y();
   const insets = useSafeAreaInsets();
   const [selectedBand, setSelectedBand] = useState<AgeBand | "all">("all");
 
@@ -92,7 +94,7 @@ export const ValeriaAventurasLuaHubScreen: React.FC<Props> = ({ navigation }) =>
       : t.luaHub.subtitle;
 
   return (
-    <View style={s.container}>
+    <View style={[s.container, { backgroundColor: a11y.bg }]}>
       {/* Cabecera común de los módulos (src/ui/ScreenHeader). Antes era una
           barra con «Atrás» y, debajo, una tarjeta que repetía el título. */}
       <ScreenHeader onBack={() => navigation.goBack()} backLabel={t.common.back}

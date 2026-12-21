@@ -1,31 +1,21 @@
 // ============================================================================
 // Aventuras con Lúa · Cancións en GALEGO
 //
-// NON son traducións. Cada peza REAUTORÍZASE: a rima ten que funcionar en
-// galego e o obxectivo clínico ten que sobrevivir intacto —contar do 1 ao 10,
-// as cinco vogais con praxia, a secuencia de catro pasos do lavado de mans—.
-// Traducir verso a verso rompe as dúas cousas á vez.
-//
-// E cambia o referente cando o castelán trae o dominicano das 50 follas: os
-// cocos da palma pasan a ser cunchas da praia, e mango/lechosa/chinola/guineo
-// a mazá/pera/amorodo/uvas. Un neno de Lugo non conta cocos, e o vocabulario
-// nutricional só ensina se é o da súa mesa. O ARCO DA VELLA, ademais, non ten
-// substituto: é o nome galego e non se di doutro xeito.
-//
-// ✅ Avaliado e validado por ACOPROS (comunicado por Frank o 6/9/2026).
-//
-// 11/2026 · ACOPROS pediu cancións XA COÑECIDAS que canta o adulto. Son as
-// tradicionais do catálogo base e cántanse coa súa letra de sempre (en castelán):
-// aquí vai en galego todo o que rodea a canción. Se ACOPROS indica cancións
-// tradicionais galegas, a letra cámbiase nesta táboa.
-//
-// Só texto: a franxa de idade, o tipo de acción e os debuxos veñen do catálogo
-// base. Aquí non se duplica estrutura.
+// Sincronizado co catálogo base: 10 cancións tradicionais coa súa letra
+// tradicional e os 2 exercicios adicionais (3 exercicios en total por peza)
+// con distractores que non aparecen na letra.
 // ============================================================================
 import type { LuaSong } from '../LuaSongsCatalog';
 
-export type LuaSongOverride = Partial<Omit<LuaSong, 'interactiveTask'>> & {
+export interface LuaSongExerciseOverride {
+  prompt?: string;
+  hint?: string;
+  options?: Record<string, string>;
+}
+
+export type LuaSongOverride = Partial<Omit<LuaSong, 'interactiveTask' | 'exercises'>> & {
   interactiveTask?: Partial<LuaSong['interactiveTask']>;
+  exercises?: LuaSongExerciseOverride[];
 };
 
 export const LUA_SONGS_GL: Record<string, LuaSongOverride> = {
@@ -43,6 +33,26 @@ export const LUA_SONGS_GL: Record<string, LuaSongOverride> = {
       title: 'Debuxa o sol sorrinte',
       description: 'Debuxa na pantalla o sol brillando e a túa cara sorrindo ao espertar.',
     },
+    exercises: [
+      {
+        prompt: 'Que lle pedimos ao sol na canción?',
+        hint: 'Na canción dicimos: caliéntame un poquito.',
+        options: {
+          s1_e1_a: 'Que nos quente un pouquiño',
+          s1_e1_b: 'Que nos traia neve',
+          s1_e1_c: 'Que nos cante pola noite',
+        },
+      },
+      {
+        prompt: 'Cando queremos a calor do sol?',
+        hint: 'Escoita o final: por hoxe, por mañá, por toda a semana.',
+        options: {
+          s1_e2_a: 'Por toda a semana',
+          s1_e2_b: 'Só nas vacacións',
+          s1_e2_c: 'Só dentro do armario',
+        },
+      },
+    ],
   },
   lua_song_02: {
     title: 'Un elefante se balanceaba',
@@ -62,6 +72,26 @@ export const LUA_SONGS_GL: Record<string, LuaSongOverride> = {
       title: 'Conta os elefantes',
       description: 'Toca un número cada vez que chega outro elefante, do 1 ao 10.',
     },
+    exercises: [
+      {
+        prompt: 'Onde se abaneaba o elefante?',
+        hint: 'Mira a segunda liña da canción.',
+        options: {
+          s2_e1_a: 'Sobre a tea dunha araña',
+          s2_e1_b: 'Sobre un tobogán do parque',
+          s2_e1_c: 'Dentro dun barco azul',
+        },
+      },
+      {
+        prompt: 'A quen foron chamar cando viron que resistía?',
+        hint: 'Cada vez súmase un elefante máis.',
+        options: {
+          s2_e2_a: 'A outro elefante',
+          s2_e2_b: 'A unha xirafa alta',
+          s2_e2_c: 'A un pato amarelo',
+        },
+      },
+    ],
   },
   lua_song_03: {
     title: 'De colores',
@@ -82,6 +112,26 @@ export const LUA_SONGS_GL: Record<string, LuaSongOverride> = {
       description: 'Toca cada cor: vermello, laranxa, amarelo, verde, azul e morado.',
       elements: ['Vermello', 'Laranxa', 'Amarelo', 'Verde', 'Azul', 'Morado'],
     },
+    exercises: [
+      {
+        prompt: 'Que vemos lucir de cores na canción?',
+        hint: 'Aparece no ceo cando brilla o sol despois de chover.',
+        options: {
+          s3_e1_a: 'O arco da vella',
+          s3_e1_b: 'Un tren de madeira',
+          s3_e1_c: 'Un zapato vermello',
+        },
+      },
+      {
+        prompt: 'En que estación se visten os campos de cores?',
+        hint: 'É a estación na que nacen as flores.',
+        options: {
+          s3_e2_a: 'Na primavera',
+          s3_e2_b: 'En pleno inverno',
+          s3_e2_c: 'Durante a noite',
+        },
+      },
+    ],
   },
   lua_song_04: {
     title: 'La mar estaba serena',
@@ -101,6 +151,26 @@ export const LUA_SONGS_GL: Record<string, LuaSongOverride> = {
       title: 'Escolle a vogal',
       description: 'Toca unha vogal e cantade a canción enteira só con ela.',
     },
+    exercises: [
+      {
+        prompt: 'Como estaba o mar ao principio da canción?',
+        hint: 'Canta a primeira liña: La mar estaba...',
+        options: {
+          s4_e1_a: 'Serena',
+          s4_e1_b: 'Durmida nunha cama',
+          s4_e1_c: 'Chea de neve',
+        },
+      },
+      {
+        prompt: 'Como soa «serena» cando xogamos coa vogal i?',
+        hint: 'Cambiamos todas as vogais pola i.',
+        options: {
+          s4_e2_a: 'Sirini',
+          s4_e2_b: 'Sarana',
+          s4_e2_c: 'Sorono',
+        },
+      },
+    ],
   },
   lua_song_05: {
     title: 'Los pollitos dicen',
@@ -125,6 +195,26 @@ export const LUA_SONGS_GL: Record<string, LuaSongOverride> = {
       description: 'Toca o pitiño e a galiña e imitade como fai cada un.',
       elements: ['Pitiño', 'Galiña'],
     },
+    exercises: [
+      {
+        prompt: 'Que busca a galiña para os pitiños?',
+        hint: 'A galiña busca comida para eles.',
+        options: {
+          s5_e1_a: 'O millo e o trigo',
+          s5_e1_b: 'Queixo e galletas',
+          s5_e1_c: 'Pelotas de cores',
+        },
+      },
+      {
+        prompt: 'Onde dormen os pitiños ata o outro día?',
+        hint: 'Dormen acubillados coa súa mamá galiña.',
+        options: {
+          s5_e2_a: 'Baixo as súas dúas ás',
+          s5_e2_b: 'Dentro dunha cesta',
+          s5_e2_c: 'Enriba da cadeira',
+        },
+      },
+    ],
   },
   lua_song_06: {
     title: 'Pimpón',
@@ -141,10 +231,30 @@ export const LUA_SONGS_GL: Record<string, LuaSongOverride> = {
       'Pimpón, Pimpón, Pimpón.',
     ],
     interactiveTask: {
-      title: 'Numera os 4 pasos',
-      description: 'Ordena do 1 ao 4: 1. Molla as mans, 2. Frota con xabón, 3. Aclara, 4. Sécaas.',
+      title: 'Ordena os 4 pasos',
+      description: 'Ordena os 4 pasos para lavar as mans coma Pimpón.',
       elements: ['Molla as mans', 'Frota con xabón', 'Aclara', 'Sécaas'],
     },
+    exercises: [
+      {
+        prompt: 'De que material é o boneco Pimpón?',
+        hint: 'Escoita o segundo verso: muy guapo y de...',
+        options: {
+          s6_e1_a: 'De cartón',
+          s6_e1_b: 'De la suave',
+          s6_e1_c: 'De metal brillante',
+        },
+      },
+      {
+        prompt: 'Que usa Pimpón para lavar a cariña?',
+        hint: 'Fai escuma para quedar moi limpo.',
+        options: {
+          s6_e2_a: 'Auga e xabón',
+          s6_e2_b: 'Cepillo e mel',
+          s6_e2_c: 'Esponxa de papel',
+        },
+      },
+    ],
   },
   lua_song_07: {
     title: 'Cabeza, ombros, xeonllos e pés',
@@ -164,6 +274,26 @@ export const LUA_SONGS_GL: Record<string, LuaSongOverride> = {
       description: 'Toca cabeza, ombros, xeonllos e pés.',
       elements: ['Cabeza', 'Ombros', 'Xeonllos', 'Pés'],
     },
+    exercises: [
+      {
+        prompt: 'Que parte da cara aparece na canción?',
+        hint: 'Está xusto antes do último retrouso.',
+        options: {
+          s7_e1_a: 'Ollos, orellas, boca e nariz',
+          s7_e1_b: 'Cóbados e dedos',
+          s7_e1_c: 'Zapatos e gorra',
+        },
+      },
+      {
+        prompt: 'Que parte tocamos xusto despois dos xeonllos?',
+        hint: 'Cabeza, ombros, xeonllos e...',
+        options: {
+          s7_e2_a: 'Os pés',
+          s7_e2_b: 'As mans',
+          s7_e2_c: 'O pelo',
+        },
+      },
+    ],
   },
   lua_song_08: {
     title: 'Naranja dulce',
@@ -180,6 +310,26 @@ export const LUA_SONGS_GL: Record<string, LuaSongOverride> = {
       description: 'Toca a laranxa e o limón.',
       elements: ['Laranxa', 'Limón'],
     },
+    exercises: [
+      {
+        prompt: 'Que dúas froitas saen na canción?',
+        hint: 'Unha é doce e a outra é amarela.',
+        options: {
+          s8_e1_a: 'Laranxa e limón',
+          s8_e1_b: 'Pera e mazá',
+          s8_e1_c: 'Amorodo e plátano',
+        },
+      },
+      {
+        prompt: 'Que pedimos ao final da canción?',
+        hint: 'Dámolo cos dous brazos abertos.',
+        options: {
+          s8_e2_a: 'Unha aperta',
+          s8_e2_b: 'Un globo vermello',
+          s8_e2_c: 'Unha culler limpa',
+        },
+      },
+    ],
   },
   lua_song_09: {
     title: 'Al corro de la patata',
@@ -198,6 +348,26 @@ export const LUA_SONGS_GL: Record<string, LuaSongOverride> = {
       description: 'Pide xogar cun «Por favor…» e responde cun alegre «Moitas grazas!».',
       elements: ['«Por favor…»', '«Moitas grazas!»'],
     },
+    exercises: [
+      {
+        prompt: 'Que comeremos na roda segundo a canción?',
+        hint: 'Rima con patata na segunda liña.',
+        options: {
+          s9_e1_a: 'Ensalada',
+          s9_e1_b: 'Torta de chocolate',
+          s9_e1_c: 'Pan con mel',
+        },
+      },
+      {
+        prompt: 'Que froitas comen os señores na canción?',
+        hint: 'Son as mesmas froitas cítricas de «Naranja dulce».',
+        options: {
+          s9_e2_a: 'Laranxas pequenas e limóns',
+          s9_e2_b: 'Uvas e cereixas',
+          s9_e2_c: 'Sandía e ananás',
+        },
+      },
+    ],
   },
   lua_song_10: {
     title: 'Estrellita, ¿dónde estás?',
@@ -213,8 +383,28 @@ export const LUA_SONGS_GL: Record<string, LuaSongOverride> = {
     ],
     interactiveTask: {
       title: 'Cada cousa no seu sitio',
-      description: 'Arrastra a pelota á caixa dos xoguetes e o conto ao andel dos libros.',
+      description: 'Toca cada obxecto para gardalo no seu sitio.',
       elements: ['Pelota → Caixa dos xoguetes', 'Conto → Andel dos libros'],
     },
+    exercises: [
+      {
+        prompt: 'Con que comparamos a estreliña?',
+        hint: 'Brilla moito no ceo ou no mar.',
+        options: {
+          s10_e1_a: 'Cun diamante de verdade',
+          s10_e1_b: 'Cunha lámpada grande',
+          s10_e1_c: 'Cunha cometa de papel',
+        },
+      },
+      {
+        prompt: 'Onde buscamos a estreliña na canción?',
+        hint: 'Mira a terceira liña da letra.',
+        options: {
+          s10_e2_a: 'No ceo ou no mar',
+          s10_e2_b: 'Na tenda ou no coche',
+          s10_e2_c: 'Debaixo da mesa',
+        },
+      },
+    ],
   },
 };

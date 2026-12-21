@@ -48,6 +48,7 @@ import { PressableScale } from 'pressto';
 import * as Haptics from 'expo-haptics';
 import { KidButton } from './ui/KidButton';
 import { FONT } from './ui/fonts';
+import { useVisualA11y } from './valeriaCalmMode';
 import { notify } from './ui/notify';
 
 // Título, etiqueta de protocolo, referencia larga y descripción. Todas son
@@ -57,10 +58,12 @@ const copyFor = (t: UiStrings, key: BlockKey) => ({
   lenguaje: { title: t.hub.languageTitle, label: t.hub.protocolLanguage, sub: t.hub.languageSub, ref: '' },
   tea: { title: t.hub.autismTitle, label: t.hub.protocolAutism, sub: t.hub.autismSub, ref: t.hub.refAutism },
   dislexia: { title: t.hub.dyslexiaTitle, label: t.hub.protocolDyslexia, sub: t.hub.dyslexiaSub, ref: t.hub.refDyslexia },
+  atencion: { title: t.hub.attentionTitle, label: t.hub.protocolAttention, sub: t.hub.attentionSub, ref: t.hub.refAttention },
 }[key]);
 
 export const ValeriaBlockListScreen: React.FC<{ navigation: any; route: any }> = ({ navigation, route }) => {
   const t = useT();
+  const a11y = useVisualA11y();
   const lang = getUiLang();
   const blockKey: BlockKey = route?.params?.block ?? 'audicion';
   const block = BLOCKS[blockKey];
@@ -81,7 +84,12 @@ export const ValeriaBlockListScreen: React.FC<{ navigation: any; route: any }> =
         const raw = await AsyncStorage.getItem(block.storageKey);
         if (raw) {
           const p = JSON.parse(raw);
-          if (Array.isArray(p) && p.length === list.length) setActive(p);
+          if (Array.isArray(p) && p.length === list.length) {
+            setActive(p);
+          } else if (Array.isArray(p) && p.length < list.length) {
+            // Conserva selecciones previas cuando se añaden ejercicios nuevos (p. ej. TEA 6->9, Dislexia 6->9).
+            setActive([...p.map(Boolean), ...new Array(list.length - p.length).fill(true)]);
+          }
         }
         const ficha = await readActivePatient();
         if (ficha) {
@@ -145,7 +153,7 @@ export const ValeriaBlockListScreen: React.FC<{ navigation: any; route: any }> =
   })();
 
   return (
-    <View style={s.flex}>
+    <View style={[s.flex, { backgroundColor: a11y.bg }]}>
       {/* Cabecera compacta. La v11 gastaba aquí 155 px fijos para un título, un
           subtítulo de estado y un chip; el estado vive ahora donde se actúa
           (la píldora del PIN) y el recuento, en el propio encabezado. */}

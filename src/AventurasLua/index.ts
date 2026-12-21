@@ -13,6 +13,7 @@ export * from './Screens/LuaAssessmentPlayerScreen';
 export * from './Screens/LuaStoryViewerScreen';
 export * from './Screens/LuaSongPlayerScreen';
 export * from './Screens/LuaGamePlayerScreen';
+export * from './Screens/LuaFreeDrawScreen';
 
 // Cuántas actividades ofrece el módulo. La tarjeta del hub llevaba un 60
 // literal —el número de preguntas— cuando el módulo trae 90 piezas, y no se

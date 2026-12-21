@@ -122,7 +122,7 @@ const cryptoMod = require(path.join(tmp, 'valeriaCrypto.js'));
       familyTag: '[Familia]', proTag: '[Profesional]', footer: 'Pie',
       areas: {
         audicion: 'A', lenguaje: 'Lenguaje', tea: 'T', dislexia: 'D', pares: 'Pares',
-        expansion: 'E', sensorial: 'S', escritura: 'Es', aventuras: 'Av', ra: 'RA', tpr: 'TPR', steam: 'ST',
+        expansion: 'E', sensorial: 'S', escritura: 'Es', aventuras: 'Av', ra: 'RA', tpr: 'TPR', steam: 'ST', atencion: 'At',
       },
     });
     assert.strictEqual(noConsent.ok, false);
@@ -135,7 +135,7 @@ const cryptoMod = require(path.join(tmp, 'valeriaCrypto.js'));
       familyTag: '[Familia]', proTag: '[Profesional]', footer: 'Pie',
       areas: {
         audicion: 'A', lenguaje: 'Lenguaje', tea: 'T', dislexia: 'D', pares: 'Pares',
-        expansion: 'E', sensorial: 'S', escritura: 'Es', aventuras: 'Av', ra: 'RA', tpr: 'TPR', steam: 'ST',
+        expansion: 'E', sensorial: 'S', escritura: 'Es', aventuras: 'Av', ra: 'RA', tpr: 'TPR', steam: 'ST', atencion: 'At',
       },
     });
     assert.strictEqual(yesConsent.ok, true);

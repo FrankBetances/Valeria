@@ -58,7 +58,9 @@ export type BlockIconName =
   // PM-06): manos juntas para cerrar el ensayo y punto por contacto visual.
   | 'handsTogether' | 'eyeContact'
   // Mundos STEAM de Construye con Lúa (Sets 0 a 6): una pieza de cada set.
-  | 'world_kit' | 'world_path' | 'world_sound' | 'world_ramp' | 'world_wind' | 'world_bridge' | 'world_garden';
+  | 'world_kit' | 'world_path' | 'world_sound' | 'world_ramp' | 'world_wind' | 'world_bridge' | 'world_garden'
+  // Bloque educativo de Atención y Control Inhibitorio (funciones ejecutivas).
+  | 'attention';
 
 interface Props { name: BlockIconName; color: string; size?: number; }
 
@@ -73,6 +75,7 @@ const LUCIDE: Partial<Record<BlockIconName, React.ComponentType<{ size?: number;
   language: MessagesSquare,
   autism: Infinity,
   dyslexia: BookOpenText,
+  attention: Timer,
   ar: ScanEye,
   streak: Flame,
   level: Trophy,

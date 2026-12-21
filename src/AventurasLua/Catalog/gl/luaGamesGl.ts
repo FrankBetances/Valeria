@@ -34,7 +34,7 @@ export const LUA_GAMES_GL: Record<string, LuaGameOverride> = {
     instructions: 'Busca as parellas iguais e di o nome en voz alta.',
     items: [
       { pic: 'perro', label: 'Can' }, { pic: 'gato', label: 'Gato' },
-      { pic: 'pato', label: 'Pato' }, { pic: 'casa', label: 'Casa' },
+      { pic: 'pato', label: 'Pato' }, { pic: 'vaca', label: 'Vaca' },
     ],
   },
   lua_game_02: {
@@ -43,16 +43,17 @@ export const LUA_GAMES_GL: Record<string, LuaGameOverride> = {
     instructions: 'Atopa as parellas e imita o son de cada instrumento.',
     items: [
       { pic: 'tambora', label: 'Tambor' }, { pic: 'pandereta', label: 'Pandeireta' },
-      { pic: 'maracas', label: 'Maracas' }, { pic: 'casa', label: 'Casa' },
+      { pic: 'maracas', label: 'Maracas' }, { pic: 'guitarra', label: 'Guitarra' },
     ],
   },
   lua_game_03: {
-    title: 'Froitas tropicais',
+    title: 'As froitas',
     subtitle: 'Une cada froita co seu nome',
     instructions: 'Nomea cada froita en voz alta e únea co seu nome escrito.',
     items: [
-      { pic: 'mango', label: 'Mango' }, { pic: 'lechosa', label: 'Papaia' },
-      { pic: 'chinola', label: 'Maracuxá' }, { pic: 'platano', label: 'Plátano' },
+      { pic: 'platano', label: 'Plátano' }, { pic: 'pera', label: 'Pera' },
+      { pic: 'fresa', label: 'Amorodo' }, { pic: 'manzana', label: 'Mazá' },
+      { pic: 'naranja', label: 'Laranxa' }, { pic: 'uvas', label: 'Uva' },
     ],
   },
   lua_game_04: {
@@ -69,7 +70,7 @@ export const LUA_GAMES_GL: Record<string, LuaGameOverride> = {
     // unha. Entra «pato», que ten debuxo propio e dá PA_O.
     title: 'Completa a palabra: animais',
     subtitle: 'Escribe a letra que falta',
-    instructions: 'Escribe na liña a letra que falta para completar o nome do animal.',
+    instructions: 'Toca a letra que falta para completar o nome do animal.',
     items: [
       { pic: 'gato', label: 'Gato', template: 'GA_O' },
       { pic: 'pato', label: 'Pato', template: 'PA_O' },
@@ -80,11 +81,13 @@ export const LUA_GAMES_GL: Record<string, LuaGameOverride> = {
   lua_game_06: {
     // «Silla» é «cadeira» e non empeza por /s/. Entra «semente».
     title: 'Cazadores de sons: o son /s/',
-    subtitle: 'Rodea as que empezan por /s/',
-    instructions: 'Rodea as imaxes cuxo nome empeza co son /s/.',
+    subtitle: 'Toca as que empezan por /s/',
+    instructions: 'Toca as imaxes cuxo nome empeza co son /s/.',
     items: [
       { pic: 'sol', label: 'Sol', isTarget: true }, { pic: 'sapo', label: 'Sapo', isTarget: true },
       { pic: 'semilla', label: 'Semente', isTarget: true }, { pic: 'sandia', label: 'Sandía', isTarget: true },
+      { pic: 'gato', label: 'Gato', isTarget: false }, { pic: 'pelota', label: 'Pelota', isTarget: false },
+      { pic: 'mesa', label: 'Mesa', isTarget: false }, { pic: 'casa', label: 'Casa', isTarget: false },
     ],
   },
   lua_game_07: {

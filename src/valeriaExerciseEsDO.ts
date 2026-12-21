@@ -86,6 +86,9 @@ export const EXERCISE_ESDO: Record<string, Partial<Exercise>> = {
     // «pilla-pilla» es peninsular; en RD el juego es atraparse («¡a que te cojo!»).
     read: 'El niño nombra cada dibujo EN VOZ ALTA y en orden de lectura (de izquierda a derecha), tocándolo al nombrarlo. El reto lúdico eres tú: persigue su dedo por la pantalla con el tuyo, como jugando a atraparse («¡a que te cojo!»). Sin cronómetros: si lo ves acelerado o frustrado, frena tu dedo o detén la persecución.',
   },
+  dx8: {
+    read: 'Escucha la palabra despacio y toca la forma escrita correcta. En República Dominicana el seseo y el yeísmo son propios del habla: practica c/z y ll/y como ortografía visual, sin marcarlos como error al pronunciar.',
+  },
 };
 
 // Sobrescrituras por RONDA (VARIANTS). Solo los ejercicios cuyas variantes

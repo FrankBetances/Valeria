@@ -386,6 +386,51 @@ export const EXERCISE_EU: Record<string, Partial<Exercise>> = {
     move: 'Etxeko RAN: errepasatu apalategi bat objektu bakoitza jarraian izendatuz, lerro bat irakurtzen bezala.',
     ept: ['Oraindik etenaldi luzeekin izendatzen du edo irakurketa-ordena galtzen du.', 'Matrize osoa izendatzen du baina marrazki batzuetan trabatzen da edo eredua behar du.', 'Matrize osoa jarraian izendatzen du, jarioz eta ordenan, hatzaren jazarpenarekin ere.'],
   },
+  tea7: {
+    stageLabel: 'Adimenaren Teoria · 1. maila: nahia eta emozioa',
+    choiceLabel: 'Galdera entzun',
+    adultMediation: 'Galdetu lehenik «zer nahi zuen Lúak?» eta gero «lortu al zuen?». Utzi 5 segundo isilik erantzuna seinalatu gabe.',
+    ept: ['Helduak kausa esaten badu bakarrik identifikatzen du emozioa.', 'Nahia eta emozioa lotzen ditu galdera gidari batekin.', 'Bakarrik azaltzen du zer sentitzen duen pertsonaiak eta zergatik.'],
+  },
+  tea8: {
+    stageLabel: 'Adimenaren Teoria · 2. maila: kokapen sinesmen okerra',
+    choiceLabel: 'Galdera entzun',
+    adultMediation: 'Egin bi kontrol-galdera: «non utzi zuen Lúak?» eta «ikusi al zuen Cocok mugitzen?». Baloratu arrazoiketa.',
+    ept: ['Beti objektua orain dagoen lekua seinalatzen du.', 'Pista bisualarekin gogoratzen du Lúak ez zuela ikusi.', 'Kaxa urdinean bilatuko duela aurreikusten du eta aldaketa ez zuela ikusi azaltzen du.'],
+  },
+  tea9: {
+    stageLabel: 'Adimenaren Teoria · 3. maila: ustekabeko edukia',
+    choiceLabel: 'Galdera entzun',
+    adultMediation: 'Itxi kaxa galdetu aurretik: «kanpoko irudia bakarrik ikusten badu, zer pentsatuko du?». Gonbidatu ontziaren pistari begiratzera.',
+    ept: ['Irekita dakienarekin erantzuten du.', 'Zuzentzen du helduak tapa itxia seinalatzen dionean.', 'Bereizten du berak dakiena eta beste pertsonak uste izango duena.'],
+  },
+  dx7: {
+    stageLabel: 'Silaba eta fonema manipulazioa',
+    choiceLabel: 'Erronka entzun',
+    ept: ['Laguntza osoa behar du silaba kentzeko edo bereizteko.', 'Silaba-txartelen laguntzarekin ebazten du.', 'Silabak erraz manipulatzen ditu eta hitz berria esaten du.'],
+  },
+  dx8: {
+    stageLabel: 'Grafema-fonema korrespondentzia mailakatua',
+    choiceLabel: 'Hitza entzun',
+    ept: ['Kontsonante-multzoa edo bikote ortografikoa nahasten du.', 'Soinuak luzatu ondoren aukeratzen du grafia zuzena.', 'Lehen saiakeran bereizten du forma zuzena.'],
+  },
+  dx9: {
+    stageLabel: 'Pseudohitz mailakatuak · helduaren egiaztapena',
+    ept: ['Pseudohitza benetako hitz batez ordezkatzen du.', 'Silabaka deskodetzen du helduaren laguntzarekin.', 'Bide fonologikotik osorik irakurtzen du.'],
+  },
+  at1: {
+    stageLabel: 'Gelditu, Begiratu eta Ekin · Erantzun semaforoa',
+    choiceLabel: 'Agindua entzun',
+    ept: ['Itxaronaldia amaitu aurretik behin eta berriz ukitzen du.', 'Ahozko abisu lasaiarekin itxaroten du.', 'Argi berdeari lasai itxaroten dio eta zuzen erantzuten du.'],
+  },
+  at2: {
+    stageLabel: 'Arreta hautakorra distraigarriekin',
+    ept: ['Distraitzen da edo hainbat distraigarri markatzen ditu.', 'Gehienak aurkitzen ditu helduak errenkada seinalatzen badu.', 'Helburu guztiak aurkitzen ditu arreta mantenduz.'],
+  },
+  at3: {
+    stageLabel: 'Sekuentzia-agindu laburrak (1, 2 eta 3 urrats)',
+    ept: ['Urrats bakarra gogoratzen du edo ordena galtzen du.', 'Laguntza bisualarekin edo errepikapenarekin osatzen du.', 'Urrats guztiak ordenan jarraitzen ditu laguntzarik gabe.'],
+  },
 };
 
 // ---------------------------------------------------------------------------

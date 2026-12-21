@@ -88,6 +88,9 @@ export const TEA_META_ES: ExerciseMeta[] = [
   { id: 'tea4', code: 'TEA-4', name: 'Cambio de plan', category: 'Aceptar un cambio en la rutina (lo lanza el adulto)' },
   { id: 'tea5', code: 'TEA-5', name: 'Ordenar con ruido', category: 'Clasificar con ruido de fondo (lo lanza el adulto)' },
   { id: 'tea6', code: 'TEA-6', name: 'Varias pistas a la vez', category: 'Fijarse en más de una pista' },
+  { id: 'tea7', code: 'TEA-7', name: 'Deseo y emoción (Nivel 1)', category: 'Teoría de la Mente: qué siente o quiere un personaje' },
+  { id: 'tea8', code: 'TEA-8', name: 'Cambio de lugar (Nivel 2)', category: 'Teoría de la Mente: falsa creencia de primer orden' },
+  { id: 'tea9', code: 'TEA-9', name: 'Contenido inesperado (Nivel 3)', category: 'Teoría de la Mente: qué cree quien no ha mirado' },
 ];
 
 // Módulo Dislexia (fonología + acceso léxico): validación fonológica plegada
@@ -99,6 +102,15 @@ export const DISLEXIA_META_ES: ExerciseMeta[] = [
   { id: 'dx4', code: 'DX-4', name: 'Palabras inventadas', category: 'Leer palabras que no existen · máx. 5 intentos' },
   { id: 'dx5', code: 'DX-5', name: 'b o d, p o q', category: 'Distinguir letras que giran' },
   { id: 'dx6', code: 'DX-6', name: 'Nombrar rápido', category: 'Decir en voz alta dibujos en orden' },
+  { id: 'dx7', code: 'DX-7', name: 'Juego de sílabas', category: 'Omisión, adición e inversión silábica' },
+  { id: 'dx8', code: 'DX-8', name: 'Grupos y pares de letras', category: 'br/bl, pr/pl, tr/dr y pares g/j, c/z, ll/y, m/n' },
+  { id: 'dx9', code: 'DX-9', name: 'Pseudopalabras graduadas', category: 'Lectura fonológica de nivel 1 a 3' },
+];
+
+export const ATENCION_META_ES: ExerciseMeta[] = [
+  { id: 'at1', code: 'AT-1', name: 'Para, Mira y Actúa', category: 'Semáforo de respuesta y espera guiada' },
+  { id: 'at2', code: 'AT-2', name: 'Atención selectiva', category: 'Buscar el objetivo entre distractores' },
+  { id: 'at3', code: 'AT-3', name: 'Consignas en orden', category: 'Secuencias cortas de 1, 2 y 3 pasos' },
 ];
 
 // Módulo de Realidad Aumentada (Gamificación Condicionada): la cámara frontal
@@ -159,6 +171,9 @@ export const TEA_META_EN: ExerciseMeta[] = [
   { id: 'tea4', code: 'TEA-4', name: 'Change of plan', category: 'Accepting a change in the routine (adult-led)' },
   { id: 'tea5', code: 'TEA-5', name: 'Sorting with noise', category: 'Sorting with background noise (adult-led)' },
   { id: 'tea6', code: 'TEA-6', name: 'Several clues at once', category: 'Noticing more than one clue' },
+  { id: 'tea7', code: 'TEA-7', name: 'Desire and feeling (Level 1)', category: 'Theory of Mind: what a character wants or feels' },
+  { id: 'tea8', code: 'TEA-8', name: 'Unexpected transfer (Level 2)', category: 'Theory of Mind: first-order false belief' },
+  { id: 'tea9', code: 'TEA-9', name: 'Unexpected contents (Level 3)', category: 'Theory of Mind: what someone who has not looked thinks' },
 ];
 
 export const DISLEXIA_META_EN: ExerciseMeta[] = [
@@ -168,6 +183,15 @@ export const DISLEXIA_META_EN: ExerciseMeta[] = [
   { id: 'dx4', code: 'DX-4', name: 'Made-up words', category: 'Reading words that do not exist · max 5 tries' },
   { id: 'dx5', code: 'DX-5', name: 'b or d, p or q', category: 'Telling apart letters that turn' },
   { id: 'dx6', code: 'DX-6', name: 'Quick naming', category: 'Naming pictures aloud in order' },
+  { id: 'dx7', code: 'DX-7', name: 'Syllable play', category: 'Deleting, adding and reversing syllables' },
+  { id: 'dx8', code: 'DX-8', name: 'Consonant blends and pairs', category: 'br/bl, pr/pl, tr/dr and g/j, c/z, ll/y, m/n' },
+  { id: 'dx9', code: 'DX-9', name: 'Graded pseudowords', category: 'Phonological decoding from level 1 to 3' },
+];
+
+export const ATENCION_META_EN: ExerciseMeta[] = [
+  { id: 'at1', code: 'AT-1', name: 'Stop, Look and Act', category: 'Response traffic light and guided waiting' },
+  { id: 'at2', code: 'AT-2', name: 'Selective attention', category: 'Finding the target among distractors' },
+  { id: 'at3', code: 'AT-3', name: 'Ordered steps', category: 'Short 1, 2 and 3-step instructions' },
 ];
 
 export const AR_META_EN: ExerciseMeta[] = [
@@ -221,6 +245,9 @@ export const TEA_META_CA: ExerciseMeta[] = [
   { id: 'tea4', code: 'TEA-4', name: 'Canvi de pla', category: 'Acceptar un canvi a la rutina (ho llança l’adult)' },
   { id: 'tea5', code: 'TEA-5', name: 'Ordenar amb soroll', category: 'Classificar amb soroll de fons (ho llança l’adult)' },
   { id: 'tea6', code: 'TEA-6', name: 'Diverses pistes alhora', category: 'Fixar-se en més d’una pista' },
+  { id: 'tea7', code: 'TEA-7', name: 'Desig i emoció (Nivell 1)', category: 'Teoria de la Ment: què sent o vol un personatge' },
+  { id: 'tea8', code: 'TEA-8', name: 'Canvi de lloc (Nivell 2)', category: 'Teoria de la Ment: falsa creença de primer ordre' },
+  { id: 'tea9', code: 'TEA-9', name: 'Contingut inesperat (Nivell 3)', category: 'Teoria de la Ment: què creu qui no ha mirat' },
 ];
 
 export const DISLEXIA_META_CA: ExerciseMeta[] = [
@@ -230,6 +257,15 @@ export const DISLEXIA_META_CA: ExerciseMeta[] = [
   { id: 'dx4', code: 'DX-4', name: 'Paraules inventades', category: 'Llegir paraules que no existeixen · màx. 5 intents' },
   { id: 'dx5', code: 'DX-5', name: 'b o d, p o q', category: 'Distingir lletres que giren' },
   { id: 'dx6', code: 'DX-6', name: 'Anomenar ràpid', category: 'Dir en veu alta dibuixos en ordre' },
+  { id: 'dx7', code: 'DX-7', name: 'Joc de síl·labes', category: 'Omissió, addició i inversió sil·làbica' },
+  { id: 'dx8', code: 'DX-8', name: 'Grups i parells de lletres', category: 'br/bl, pr/pl, tr/dr i parells g/j, c/z, ll/y, m/n' },
+  { id: 'dx9', code: 'DX-9', name: 'Pseudoparaules graduades', category: 'Lectura fonològica de nivell 1 a 3' },
+];
+
+export const ATENCION_META_CA: ExerciseMeta[] = [
+  { id: 'at1', code: 'AT-1', name: "Atura't, Mira i Actua", category: 'Semàfor de resposta i espera guiada' },
+  { id: 'at2', code: 'AT-2', name: 'Atenció selectiva', category: "Cercar l'objectiu entre distractors" },
+  { id: 'at3', code: 'AT-3', name: 'Consignes en ordre', category: "Seqüències curtes d'1, 2 i 3 passos" },
 ];
 
 export const AR_META_CA: ExerciseMeta[] = [
@@ -288,6 +324,9 @@ export const TEA_META_GL: ExerciseMeta[] = [
   { id: 'tea4', code: 'TEA-4', name: 'Cambio de plan', category: 'Aceptar un cambio na rutina (lánzao o adulto)' },
   { id: 'tea5', code: 'TEA-5', name: 'Ordenar con ruído', category: 'Clasificar con ruído de fondo (lánzao o adulto)' },
   { id: 'tea6', code: 'TEA-6', name: 'Varias pistas á vez', category: 'Fixarse en máis dunha pista' },
+  { id: 'tea7', code: 'TEA-7', name: 'Desexo e emoción (Nivel 1)', category: 'Teoría da Mente: que sente ou quere un personaxe' },
+  { id: 'tea8', code: 'TEA-8', name: 'Cambio de lugar (Nivel 2)', category: 'Teoría da Mente: falsa crenza de primeira orde' },
+  { id: 'tea9', code: 'TEA-9', name: 'Contido inesperado (Nivel 3)', category: 'Teoría da Mente: que cre quen non mirou' },
 ];
 
 export const DISLEXIA_META_GL: ExerciseMeta[] = [
@@ -297,6 +336,15 @@ export const DISLEXIA_META_GL: ExerciseMeta[] = [
   { id: 'dx4', code: 'DX-4', name: 'Palabras inventadas', category: 'Ler palabras que non existen · máx. 5 intentos' },
   { id: 'dx5', code: 'DX-5', name: 'b ou d, p ou q', category: 'Distinguir letras que xiran' },
   { id: 'dx6', code: 'DX-6', name: 'Nomear rápido', category: 'Dicir en voz alta debuxos en orde' },
+  { id: 'dx7', code: 'DX-7', name: 'Xogo de sílabas', category: 'Omisión, adición e inversión silábica' },
+  { id: 'dx8', code: 'DX-8', name: 'Grupos e pares de letras', category: 'br/bl, pr/pl, tr/dr e pares g/j, c/z, ll/y, m/n' },
+  { id: 'dx9', code: 'DX-9', name: 'Pseudopalabras graduadas', category: 'Lectura fonolóxica de nivel 1 a 3' },
+];
+
+export const ATENCION_META_GL: ExerciseMeta[] = [
+  { id: 'at1', code: 'AT-1', name: 'Para, Mira e Actúa', category: 'Semáforo de resposta e espera guiada' },
+  { id: 'at2', code: 'AT-2', name: 'Atención selectiva', category: 'Buscar o obxectivo entre distractores' },
+  { id: 'at3', code: 'AT-3', name: 'Consignas en orde', category: 'Secuencias curtas de 1, 2 e 3 pasos' },
 ];
 
 export const AR_META_GL: ExerciseMeta[] = [
@@ -313,6 +361,7 @@ export const AUDICION_META = AUDICION_META_ES;
 export const LENGUAJE_META = LENGUAJE_META_ES;
 export const TEA_META = TEA_META_ES;
 export const DISLEXIA_META = DISLEXIA_META_ES;
+export const ATENCION_META = ATENCION_META_ES;
 export const AR_META = AR_META_ES;
 
 // Helper getters
@@ -328,33 +377,37 @@ export const getTeaMeta = (lang: UiLang = 'es'): ExerciseMeta[] =>
 export const getDislexiaMeta = (lang: UiLang = 'es'): ExerciseMeta[] =>
   byLang({ es: DISLEXIA_META_ES, en: DISLEXIA_META_EN, ca: DISLEXIA_META_CA, gl: DISLEXIA_META_GL }, lang);
 
+export const getAtencionMeta = (lang: UiLang = 'es'): ExerciseMeta[] =>
+  byLang({ es: ATENCION_META_ES, en: ATENCION_META_EN, ca: ATENCION_META_CA, gl: ATENCION_META_GL }, lang);
+
 export const getArMeta = (lang: UiLang = 'es'): ExerciseMeta[] =>
   byLang({ es: AR_META_ES, en: AR_META_EN, ca: AR_META_CA, gl: AR_META_GL }, lang);
 
-export const getExercisesForBlock = (blockKey: 'audicion' | 'lenguaje' | 'tea' | 'dislexia', lang: UiLang = 'es'): ExerciseMeta[] => {
+export const getExercisesForBlock = (blockKey: 'audicion' | 'lenguaje' | 'tea' | 'dislexia' | 'atencion', lang: UiLang = 'es'): ExerciseMeta[] => {
   switch (blockKey) {
     case 'audicion': return getAudicionMeta(lang);
     case 'lenguaje': return getLenguajeMeta(lang);
     case 'tea': return getTeaMeta(lang);
     case 'dislexia': return getDislexiaMeta(lang);
+    case 'atencion': return getAtencionMeta(lang);
   }
 };
 
 // Índice por id para el player (DB de mini-juegos).
 export const META_BY_ID: Record<string, ExerciseMeta> = Object.fromEntries(
-  [...AUDICION_META_ES, ...LENGUAJE_META_ES, ...TEA_META_ES, ...DISLEXIA_META_ES, ...AR_META_ES].map((m) => [m.id, m]),
+  [...AUDICION_META_ES, ...LENGUAJE_META_ES, ...TEA_META_ES, ...DISLEXIA_META_ES, ...ATENCION_META_ES, ...AR_META_ES].map((m) => [m.id, m]),
 );
 
 export const META_BY_ID_EN: Record<string, ExerciseMeta> = Object.fromEntries(
-  [...AUDICION_META_EN, ...LENGUAJE_META_EN, ...TEA_META_EN, ...DISLEXIA_META_EN, ...AR_META_EN].map((m) => [m.id, m]),
+  [...AUDICION_META_EN, ...LENGUAJE_META_EN, ...TEA_META_EN, ...DISLEXIA_META_EN, ...ATENCION_META_EN, ...AR_META_EN].map((m) => [m.id, m]),
 );
 
 export const META_BY_ID_CA: Record<string, ExerciseMeta> = Object.fromEntries(
-  [...AUDICION_META_CA, ...LENGUAJE_META_CA, ...TEA_META_CA, ...DISLEXIA_META_CA, ...AR_META_CA].map((m) => [m.id, m]),
+  [...AUDICION_META_CA, ...LENGUAJE_META_CA, ...TEA_META_CA, ...DISLEXIA_META_CA, ...ATENCION_META_CA, ...AR_META_CA].map((m) => [m.id, m]),
 );
 
 export const META_BY_ID_GL: Record<string, ExerciseMeta> = Object.fromEntries(
-  [...AUDICION_META_GL, ...LENGUAJE_META_GL, ...TEA_META_GL, ...DISLEXIA_META_GL, ...AR_META_GL].map((m) => [m.id, m]),
+  [...AUDICION_META_GL, ...LENGUAJE_META_GL, ...TEA_META_GL, ...DISLEXIA_META_GL, ...ATENCION_META_GL, ...AR_META_GL].map((m) => [m.id, m]),
 );
 
 // Nombre, categoría y edad en el idioma de la INTERFAZ. Los lee tanto la lista
@@ -370,6 +423,7 @@ export const getMetaById = (lang: UiLang = 'es'): Record<string, ExerciseMeta> =
       ...getLenguajeMeta(lang),
       ...getTeaMeta(lang),
       ...getDislexiaMeta(lang),
+      ...getAtencionMeta(lang),
       ...getArMeta(lang),
     ].map((m) => [m.id, m]),
   );

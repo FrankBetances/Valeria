@@ -403,6 +403,51 @@ export const EXERCISE_CA: Record<string, Partial<Exercise>> = {
     move: 'RAN de casa: recorreu una prestatgeria anomenant cada objecte seguit, com si llegíssiu una línia.',
     ept: ['Encara anomena amb pauses llargues o perd l\'ordre de lectura.', 'Anomena la matriu sencera però s\'encalla en alguns dibuixos o necessita model.', 'Anomena tota la matriu seguida, fluida i en ordre, fins i tot amb la persecució del dit.'],
   },
+  tea7: {
+    stageLabel: 'Teoria de la Ment · Nivell 1: desig i emoció',
+    choiceLabel: 'Escoltar la pregunta',
+    adultMediation: 'Pregunta primer «què volia la Lúa?» i després «ho va aconseguir?». Deixa un silenci de 5 segons sense assenyalar la resposta.',
+    ept: ['Identifica l’emoció només si l’adult anomena la causa.', 'Relaciona desig i emoció amb una pregunta guia.', 'Explica tot sol què sent el personatge i per què.'],
+  },
+  tea8: {
+    stageLabel: 'Teoria de la Ment · Nivell 2: falsa creença de lloc',
+    choiceLabel: 'Escoltar la pregunta',
+    adultMediation: 'Fes dues preguntes de control: «on la va deixar la Lúa?» i «va veure com en Coco la movia?». Valora el raonament.',
+    ept: ['Assenyala sempre on és l’objecte ara.', 'Recorda que la Lúa no va mirar quan rep una pista visual.', 'Anticipa que buscarà a la caixa blava i explica que no va veure el canvi.'],
+  },
+  tea9: {
+    stageLabel: 'Teoria de la Ment · Nivell 3: contingut inesperat',
+    choiceLabel: 'Escoltar la pregunta',
+    adultMediation: 'Tanca la caixa abans de preguntar: «si només veu el dibuix de fora, què pensarà?». Convida a mirar la pista de l’envàs.',
+    ept: ['Respon amb el que sap després d’obrir-la.', 'Rectifica quan l’adult assenyala la tapa tancada.', 'Distingeix el que sap ell del que creurà l’altra persona.'],
+  },
+  dx7: {
+    stageLabel: 'Manipulació sil·làbica i fonèmica',
+    choiceLabel: 'Escoltar el repte',
+    ept: ['Necessita ajuda completa per separar o treure la síl·laba.', 'Resol el repte amb targetes de síl·labes.', 'Manipula síl·labes amb fluïdesa i diu la paraula nova.'],
+  },
+  dx8: {
+    stageLabel: 'Correspondència grafema-fonema gradual',
+    choiceLabel: 'Escoltar la paraula',
+    ept: ['Confon el grup consonàntic o el parell ortogràfic.', 'Tria la grafia correcta després d’allargar els sons.', 'Discrimina la forma correcta a la primera.'],
+  },
+  dx9: {
+    stageLabel: 'Pseudoparaules graduades · validació adulta',
+    ept: ['Substitueix la pseudoparaula per una paraula real.', 'La descodifica per síl·labes amb suport adult.', 'La llegeix completa per ruta fonològica.'],
+  },
+  at1: {
+    stageLabel: 'Atura’t, Mira i Actua · Semàfor de resposta',
+    choiceLabel: 'Escoltar la consigna',
+    ept: ['Toca repetidament abans d’acabar l’espera.', 'Espera amb un recordatori verbal tranquil.', 'Espera la llum verda amb calma i respon amb precisió.'],
+  },
+  at2: {
+    stageLabel: 'Atenció selectiva amb distractors',
+    ept: ['Es distreu o marca diversos distractors seguits.', 'Troba la majoria si l’adult assenyala la fila.', 'Localitza tots els objectius mantenint el focus.'],
+  },
+  at3: {
+    stageLabel: 'Consignes seqüencials curtes (1, 2 i 3 passos)',
+    ept: ['Recorda només un pas o perd l’ordre.', 'Completa la seqüència amb suport visual o repetició.', 'Segueix tots els passos en ordre sense ajuda.'],
+  },
 };
 
 // ---------------------------------------------------------------------------

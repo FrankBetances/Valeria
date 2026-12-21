@@ -423,8 +423,14 @@ export const FichaVisual: React.FC<{
     ?? PICTOGRAMS_BY_EMOJI[emoji?.trim()]
     ?? PICTOGRAMS_BY_EMOJI[(emoji ?? '').replace(/\ufe0f/g, '').trim()];
   const box = Math.round(size * 1.15);
+  const a11yLabel = (word || pic || emoji || '').replace(/-/g, ' ').trim();
   return (
-    <View style={{ width: box, height: box, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      accessible={!!a11yLabel}
+      accessibilityRole="image"
+      accessibilityLabel={a11yLabel || undefined}
+      style={{ width: box, height: box, alignItems: 'center', justifyContent: 'center' }}
+    >
       {Pic ? (
         <Pic size={box} />
       ) : (

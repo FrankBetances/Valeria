@@ -18,12 +18,12 @@
 import { STORAGE_KEYS } from './valeriaTheme';
 import { BlockIconName } from './ValeriaBlockIcons';
 import {
-  ExerciseMeta, AUDICION_META, LENGUAJE_META, TEA_META, DISLEXIA_META,
+  ExerciseMeta, AUDICION_META, LENGUAJE_META, TEA_META, DISLEXIA_META, ATENCION_META,
 } from './valeriaExerciseMeta';
 
-/** Bloques con lista prescribible. Pares Mínimos, Expansión y RA no están: su
- *  contenido no se prescribe desde esta pantalla. */
-export type BlockKey = 'audicion' | 'lenguaje' | 'tea' | 'dislexia';
+/** Bloques con lista configurable. Pares Mínimos, Expansión y RA no están: su
+ *  contenido no se configura desde esta pantalla. */
+export type BlockKey = 'audicion' | 'lenguaje' | 'tea' | 'dislexia' | 'atencion';
 
 export interface BlockDef {
   key: BlockKey;
@@ -54,7 +54,11 @@ export const BLOCKS: Record<BlockKey, BlockDef> = {
     key: 'dislexia', meta: DISLEXIA_META, storageKey: STORAGE_KEYS.dislexia,
     icon: 'dyslexia', accentBg: '#f3e8fd', accentFg: '#8b5cf6', byAge: false,
   },
+  atencion: {
+    key: 'atencion', meta: ATENCION_META, storageKey: STORAGE_KEYS.atencion,
+    icon: 'attention', accentBg: '#e6f7ec', accentFg: '#15803d', byAge: false,
+  },
 };
 
 /** Orden de aparición en el hub. */
-export const BLOCK_ORDER: BlockKey[] = ['audicion', 'lenguaje', 'tea', 'dislexia'];
+export const BLOCK_ORDER: BlockKey[] = ['audicion', 'lenguaje', 'tea', 'dislexia', 'atencion'];

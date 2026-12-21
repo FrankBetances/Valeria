@@ -1183,6 +1183,162 @@ test('Bloque 1.5 · Copia .valeria conserva lenguaAula y deleteFamilyPatient bor
   assert.equal(histLeft[0].pid, c2.record.pid);
 });
 
+test('Aventuras con Lúa · shuffleNotSolved, word_completion, sound_hunt, premio y es vs es-DO', () => {
+  const luaCatalogsFor = loadTs(path.join(ROOT, 'src/AventurasLua/Catalog/luaCatalogsFor.ts'));
+
+  // 1. shuffleNotSolved y sequenceDeck nunca coinciden con el orden resuelto
+  const steps = ['A', 'B', 'C', 'D'];
+  for (let seed = 1; seed <= 20; seed++) {
+    const sh = luaGameLogic.shuffleNotSolved(steps, seed * 97);
+    assert.equal(sh.length, 4);
+    assert.equal(sh.every((c, i) => c.expectedPos === i), false, `seed ${seed} salió ordenado`);
+  }
+
+  // 2. extractMissingLetter y buildLetterChoices (PE_RO -> R, GA_O -> T)
+  const perro = luaGameLogic.extractMissingLetter('Perro', 'PE_RO');
+  assert.equal(perro.targetLetter, 'R');
+  assert.equal(perro.blankIndex, 2);
+  const perroChoices = luaGameLogic.buildLetterChoices(perro.targetLetter, 42);
+  assert.equal(perroChoices.length, 6);
+  assert.equal(new Set(perroChoices).size, 6);
+  assert.ok(perroChoices.includes('R'));
+
+  const gato = luaGameLogic.extractMissingLetter('Gato', 'GA_O');
+  assert.equal(gato.targetLetter, 'T');
+  assert.ok(luaGameLogic.buildLetterChoices(gato.targetLetter, 99).includes('T'));
+
+  // 3. shuffleSoundHunt mezcla objetivos y distractores
+  const gamesEs = luaCatalogsFor.luaGamesFor('es');
+  const gameS = gamesEs.find((g) => g.id === 'lua_game_06');
+  assert.ok(gameS);
+  assert.ok(gameS.items.some((x) => x.isTarget === true));
+  assert.ok(gameS.items.some((x) => x.isTarget === false));
+  assert.ok(!/encierra/i.test(gameS.instructions));
+  assert.ok(/toca/i.test(gameS.instructions));
+  const mixedS = luaGameLogic.shuffleSoundHunt(gameS.items, 12345);
+  assert.equal(mixedS.length, gameS.items.length);
+
+  // 4. areAllQuestionsCorrect bloquea premio si falta respuesta o hay error
+  const qs = [
+    { id: 'q1', options: [{ id: 'a', isCorrect: true }, { id: 'b', isCorrect: false }] },
+    { id: 'q2', options: [{ id: 'c', isCorrect: false }, { id: 'd', isCorrect: true }] },
+  ];
+  assert.equal(luaGameLogic.areAllQuestionsCorrect(qs, {}), false);
+  assert.equal(luaGameLogic.areAllQuestionsCorrect(qs, { q1: 'a' }), false);
+  assert.equal(luaGameLogic.areAllQuestionsCorrect(qs, { q1: 'a', q2: 'c' }), false);
+  assert.equal(luaGameLogic.areAllQuestionsCorrect(qs, { q1: 'a', q2: 'd' }), true);
+
+  // 5. Separación estricta es vs es-DO
+  const g01Es = gamesEs.find((g) => g.id === 'lua_game_01');
+  assert.ok(!g01Es.items.some((x) => x.label === 'Casa'));
+  assert.ok(g01Es.items.some((x) => x.label === 'Vaca'));
+
+  const g02Es = gamesEs.find((g) => g.id === 'lua_game_02');
+  assert.ok(g02Es.items.some((x) => x.label === 'Tambor'));
+  assert.ok(!g02Es.items.some((x) => /tambora/i.test(x.label)));
+  assert.ok(!g02Es.items.some((x) => x.label === 'Casa'));
+  assert.ok(g02Es.items.some((x) => x.label === 'Guitarra'));
+
+  const g03Es = gamesEs.find((g) => g.id === 'lua_game_03');
+  assert.notEqual(g03Es.title, 'Frutas de mi isla');
+  assert.equal(g03Es.matchWord, true);
+  assert.deepEqual(
+    g03Es.items.map((x) => x.label),
+    ['Plátano', 'Pera', 'Fresa', 'Manzana', 'Naranja', 'Uva'],
+  );
+
+  const gamesDo = luaCatalogsFor.luaGamesFor('es-DO');
+  assert.ok(gamesDo.find((g) => g.id === 'lua_game_02').items.some((x) => x.label === 'Tambora'));
+  assert.equal(gamesDo.find((g) => g.id === 'lua_game_03').title, 'Frutas de mi isla');
+
+  const storiesEs = luaCatalogsFor.luaStoriesFor('es');
+  assert.equal(storiesEs.find((s) => s.id === 'lua_story_01').ageBand, '2-3');
+  assert.equal(storiesEs.find((s) => s.id === 'lua_story_02').title, 'El gato y la pelota');
+  const visibleStoriesEs = storiesEs.flatMap((s) => [
+    s.title,
+    s.drawingPrompt,
+    ...s.paragraphs,
+    ...s.newWords.flatMap((w) => [w.word, w.definition]),
+    ...s.comprehensionQuestions.flatMap((q) => [q.question, q.hint, ...q.options.map((o) => o.text)]),
+  ]);
+  assert.ok(visibleStoriesEs.every((txt) => !/gatico/i.test(txt)));
+
+  const storiesDo = luaCatalogsFor.luaStoriesFor('es-DO');
+  assert.equal(storiesDo.find((s) => s.id === 'lua_story_02').title, 'El gatico y la pelota');
+});
+
+test('Ampliación escolar · ToM (TEA-7..9), Dislexia (DX-7..9), Atención (AT-1..3) y accesibilidad visual', async () => {
+  clearMockStorage();
+  // 1. Preferencias de accesibilidad visual (alto contraste, tipografía ampliada, audiodescripción)
+  await valeriaCalmMode.setHighContrast(true);
+  await valeriaCalmMode.setLargeText(true);
+  await valeriaCalmMode.setAudioDesc(true);
+  await valeriaCalmMode.hydrateAccessibilityPrefs();
+  assert.equal(valeriaCalmMode.getHighContrast(), true);
+  assert.equal(valeriaCalmMode.getLargeText(), true);
+  assert.equal(valeriaCalmMode.getAudioDesc(), true);
+  await valeriaCalmMode.setHighContrast(false);
+  await valeriaCalmMode.setLargeText(false);
+  await valeriaCalmMode.setAudioDesc(false);
+
+  // 2. Nuevo bloque 'atencion' en BLOCKS, BLOCK_ORDER y FOLLOW_AREAS (append-only)
+  const blocks = loadTs(path.join(ROOT, 'src/valeriaBlocks.ts'));
+  assert.ok(blocks.BLOCK_ORDER.includes('atencion'));
+  assert.ok(blocks.BLOCKS.atencion);
+  assert.equal(valeriaCarteraCodec.FOLLOW_AREAS[12], 'atencion');
+
+  // 3. Round-trip PASE1 incluyendo frecuencia semanal del área 'atencion'
+  const sk = valeriaCrypto.ed25519.utils.randomSecretKey();
+  const pk = valeriaCrypto.ed25519.getPublicKey(sk);
+  const skB64 = valeriaCrypto.bytesToB64Url(sk);
+  const pubB64 = valeriaCrypto.bytesToB64Url(pk);
+  const linkKey = valeriaCrypto.randomBytes(32);
+  const pidHash = valeriaPatients.pidHashForLink('0123456789abcdef0123456789abcdef');
+  const built = valeriaCarteraCodec.buildPase({
+    pidHash,
+    linkKey,
+    skB64,
+    pubKey: pubB64,
+    counts: { tea: 2, dislexia: 3, atencion: 4 },
+    name: 'Equipo Escolar',
+    role: 'docente',
+  });
+  const env = valeriaCarteraCodec.parseEnvelope('PASE1', built.code);
+  assert.ok(env);
+  const opened = valeriaCarteraCodec.openPase(env, linkKey);
+  assert.ok(opened);
+  assert.equal(opened.counts.atencion, 4);
+  assert.equal(opened.counts.tea, 2);
+  assert.equal(opened.counts.dislexia, 3);
+
+  // 4. Metadatos en los 4 idiomas y ejercicios en DB
+  const metaMod = loadTs(path.join(ROOT, 'src/valeriaExerciseMeta.ts'));
+  const bankMod = loadTs(path.join(ROOT, 'src/valeriaExerciseBank.ts'));
+  for (const lang of ['es', 'en', 'ca', 'gl']) {
+    assert.ok(metaMod.getTeaMeta(lang).some((m) => m.id === 'tea7'));
+    assert.ok(metaMod.getTeaMeta(lang).some((m) => m.id === 'tea8'));
+    assert.ok(metaMod.getTeaMeta(lang).some((m) => m.id === 'tea9'));
+    assert.ok(metaMod.getDislexiaMeta(lang).some((m) => m.id === 'dx7'));
+    assert.ok(metaMod.getDislexiaMeta(lang).some((m) => m.id === 'dx8'));
+    assert.ok(metaMod.getDislexiaMeta(lang).some((m) => m.id === 'dx9'));
+    assert.equal(metaMod.getAtencionMeta(lang).length, 3);
+  }
+  const db = bankMod.dbForLocale('es');
+  for (const id of ['tea7', 'tea8', 'tea9']) {
+    assert.equal(db[id].stage, 'tom');
+    assert.ok(Array.isArray(db[id].tomSteps) && db[id].tomSteps.length >= 2);
+    assert.ok(db[id].adultMediation && db[id].adultMediation.length > 20);
+  }
+  assert.ok(Array.isArray(db.dx7.syllableChips) && db.dx7.syllableChips.length >= 2);
+  assert.equal(db.dx8.stage, 'choice');
+  assert.equal(db.dx9.stage, 'phrase');
+  assert.ok(db.at1.waitSec && db.at1.waitSec >= 3);
+  assert.equal(db.at2.stage, 'rotation');
+  assert.equal(db.at3.stage, 'order');
+});
+
+
+
 
 
 

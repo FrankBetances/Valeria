@@ -116,6 +116,7 @@ const FOLLOW_TO_AULA_AREA: Partial<Record<FollowArea, AulaArea>> = {
   lenguaje: 'lenguaje',
   tea: 'tea',
   dislexia: 'dislexia',
+  atencion: 'atencion',
   pares: 'pares',
   expansion: 'vocabulario',
   sensorial: 'sensorial',

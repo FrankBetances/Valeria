@@ -17,7 +17,7 @@ import { ScreenHeader } from './ui/ScreenHeader';
 import React, { useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { View, Text, Pressable, ScrollView, Switch, StyleSheet } from 'react-native';
-import { Hand, Sparkles } from 'lucide-react-native';
+import { Contrast, Hand, Sparkles, Type, Volume2 } from 'lucide-react-native';
 import { V } from './valeriaTheme';
 import { BlockIcon } from './ValeriaBlockIcons';
 import {
@@ -35,7 +35,8 @@ import { useT, UiStrings } from './i18n';
 import { FONT } from './ui/fonts';
 import { notify } from './ui/notify';
 import {
-  getCalmMode, getMotorAccess, hydrateAccessibilityPrefs, setCalmMode, setMotorAccess,
+  getAudioDesc, getCalmMode, getHighContrast, getLargeText, getMotorAccess,
+  hydrateAccessibilityPrefs, setAudioDesc, setCalmMode, setHighContrast, setLargeText, setMotorAccess,
 } from './valeriaCalmMode';
 
 export const ValeriaSettingsScreen: React.FC = () => {
@@ -47,6 +48,9 @@ export const ValeriaSettingsScreen: React.FC = () => {
   const [slots, setSlots] = useState<ReminderSlot[]>(ALL_REMINDER_SLOTS);
   const [calmOn, setCalmOn] = useState(getCalmMode);
   const [motorOn, setMotorOn] = useState(getMotorAccess);
+  const [hcOn, setHcOn] = useState(getHighContrast);
+  const [ltOn, setLtOn] = useState(getLargeText);
+  const [adOn, setAdOn] = useState(getAudioDesc);
   const [pinOpen, setPinOpen] = useState(false);
   const [pinTarget, setPinTarget] = useState<'export' | 'audit'>('export');
   const [exportOpen, setExportOpen] = useState(false);
@@ -58,6 +62,9 @@ export const ValeriaSettingsScreen: React.FC = () => {
         await hydrateAccessibilityPrefs();
         setCalmOn(getCalmMode());
         setMotorOn(getMotorAccess());
+        setHcOn(getHighContrast());
+        setLtOn(getLargeText());
+        setAdOn(getAudioDesc());
         setReminders(await remindersEnabled());
         setSlots(await loadReminderSlots());
       } catch (e) { /* noop */ }
@@ -112,6 +119,24 @@ export const ValeriaSettingsScreen: React.FC = () => {
     notify(next ? t.settings.motorAccessOnMsg : t.settings.motorAccessOffMsg);
   };
 
+  const toggleHighContrast = async (next: boolean) => {
+    setHcOn(next);
+    await setHighContrast(next);
+    notify(next ? t.settings.highContrastOnMsg : t.settings.highContrastOffMsg);
+  };
+
+  const toggleLargeText = async (next: boolean) => {
+    setLtOn(next);
+    await setLargeText(next);
+    notify(next ? t.settings.largeTextOnMsg : t.settings.largeTextOffMsg);
+  };
+
+  const toggleAudioDesc = async (next: boolean) => {
+    setAdOn(next);
+    await setAudioDesc(next);
+    notify(next ? t.settings.audioDescOnMsg : t.settings.audioDescOffMsg);
+  };
+
   return (
     <View style={s.flex}>
       <ScreenHeader backLabel={t.common.back} kicker="valeria+" icon="tabSettings" title={t.tabs.settings} />
@@ -163,14 +188,16 @@ export const ValeriaSettingsScreen: React.FC = () => {
             Créditos (texto blanco sobre translúcido). Aquí el fondo es claro. */}
         <View style={s.pickerWrap}><ValeriaUiLangPicker onLight /></View>
 
-        {/* ---- Accesibilidad sensorial y motora (E1, E4) ---- */}
+        {/* ---- Accesibilidad sensorial, motora y visual ---- */}
         <View style={{ height: V.space.md }} />
         <ListRow
           iconNode={Sparkles} accent="#6d4ae0" tint="#f0ebff"
           title={t.settings.calmModeTitle}
           subtitle={t.settings.calmModeSub}
           trailing={<Switch value={calmOn} onValueChange={toggleCalm}
+            accessibilityRole="switch"
             accessibilityLabel={t.settings.calmModeTitle}
+            accessibilityHint={t.settings.calmModeSub}
             trackColor={{ false: '#d1d5db', true: V.color.primary }} thumbColor="#ffffff" />}
         />
         <View style={{ height: V.space.md }} />
@@ -179,8 +206,43 @@ export const ValeriaSettingsScreen: React.FC = () => {
           title={t.settings.motorAccessTitle}
           subtitle={t.settings.motorAccessSub}
           trailing={<Switch value={motorOn} onValueChange={toggleMotor}
+            accessibilityRole="switch"
             accessibilityLabel={t.settings.motorAccessTitle}
+            accessibilityHint={t.settings.motorAccessSub}
             trackColor={{ false: '#d1d5db', true: V.color.primary }} thumbColor="#ffffff" />}
+        />
+        <View style={{ height: V.space.md }} />
+        <ListRow
+          iconNode={Contrast} accent="#0f172a" tint="#e2e8f0"
+          title={t.settings.highContrastTitle}
+          subtitle={t.settings.highContrastSub}
+          trailing={<Switch value={hcOn} onValueChange={toggleHighContrast}
+            accessibilityRole="switch"
+            accessibilityLabel={t.settings.highContrastTitle}
+            accessibilityHint={t.settings.highContrastSub}
+            trackColor={{ false: '#cbd5e1', true: '#0f172a' }} thumbColor="#ffffff" />}
+        />
+        <View style={{ height: V.space.md }} />
+        <ListRow
+          iconNode={Type} accent="#1d4ed8" tint="#dbeafe"
+          title={t.settings.largeTextTitle}
+          subtitle={t.settings.largeTextSub}
+          trailing={<Switch value={ltOn} onValueChange={toggleLargeText}
+            accessibilityRole="switch"
+            accessibilityLabel={t.settings.largeTextTitle}
+            accessibilityHint={t.settings.largeTextSub}
+            trackColor={{ false: '#cbd5e1', true: '#1d4ed8' }} thumbColor="#ffffff" />}
+        />
+        <View style={{ height: V.space.md }} />
+        <ListRow
+          iconNode={Volume2} accent="#15803d" tint="#dcfce7"
+          title={t.settings.audioDescTitle}
+          subtitle={t.settings.audioDescSub}
+          trailing={<Switch value={adOn} onValueChange={toggleAudioDesc}
+            accessibilityRole="switch"
+            accessibilityLabel={t.settings.audioDescTitle}
+            accessibilityHint={t.settings.audioDescSub}
+            trackColor={{ false: '#cbd5e1', true: '#15803d' }} thumbColor="#ffffff" />}
         />
 
         {/* ---- Seguimiento entre consultas: pauta, notas, otros centros, PIN ---- */}

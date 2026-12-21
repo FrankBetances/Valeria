@@ -139,6 +139,10 @@ export const STORAGE_KEYS = {
   apoyosPerfil: '@valeria_apoyos_perfil',      // Apoyos portables compartidos para el perfil activo (cifrado, sin PII)
   aulaRetorno: '@valeria_aula_retorno',        // Resúmenes VALERIA-AULA1 importados en el perfil familiar (cifrado, sin PII)
   aulaMicroRetos: '@valeria_aula_micro_retos_v1', // Modo aula: registro diario de micro-retos de aula sin pantalla (cifrado, sin PII)
+  atencion: '@valeria_prescripcion_atencion',  // Recomendaciones del módulo Atención y Control Inhibitorio (boolean[])
+  highContrast: '@valeria_high_contrast',      // Preferencia local de alto contraste visual (sin PII)
+  largeText: '@valeria_large_text',            // Preferencia local de tipografía ampliada (sin PII)
+  audioDesc: '@valeria_audio_desc',            // Preferencia local de audiodescripción de estímulos visuales (sin PII)
 };
 
 // Marca / mascota: la gata Lúa en píxel art. El componente reutilizable

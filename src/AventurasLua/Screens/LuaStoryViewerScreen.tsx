@@ -16,11 +16,13 @@ import { useT } from "../../i18n";
 import { BlockIcon } from "../../ValeriaBlockIcons";
 import { CatPixel } from "../../ValeriaCatPixel";
 import { FichaVisual } from "../../ValeriaPictograms";
-import { speakLuaToChild } from "../luaSpeech";
+import { speakLuaToChild, speakLuaPraise } from "../luaSpeech";
 import { LUA_COLORS, LUA_RADII } from "../Theme/luaTheme";
 import { LuaStory, luaStoriesFor } from "../index";
 import { getLocale } from "../../valeriaLocale";
+import { useVisualA11y } from "../../valeriaCalmMode";
 import { luaCompleteActivity, useLuaActivityCleanup } from "../luaActivityReward";
+import { areAllQuestionsCorrect } from "../luaGameLogic";
 import { FONT } from '../../ui/fonts';
 import { ValeriaCaregiverVoiceCard } from '../../ValeriaCaregiverVoiceCard';
 import { playHomeOrFallback, stopCaregiverPlayback } from '../../valeriaCaregiverVoice';
@@ -38,6 +40,7 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
   // Corta el desfile del premio si el niño sale a mitad (ver luaActivityReward).
   useLuaActivityCleanup();
   const t = useT();
+  const a11y = useVisualA11y();
   const insets = useSafeAreaInsets();
   const { storyId } = route.params || {};
   const catalogo = useRef(luaStoriesFor(getLocale())).current;
@@ -46,16 +49,36 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
     catalogo.find((s) => s.id === storyId) || catalogo[0];
 
   const [paragraphIndex, setParagraphIndex] = useState(0);
+  const [reachedEnd, setReachedEnd] = useState(false);
   const [finished, setFinished] = useState(false);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
+  const [questionFeedback, setQuestionFeedback] = useState<Record<string, { ok: boolean; msg: string }>>({});
   const [activeVocabWord, setActiveVocabWord] = useState<string>(story?.newWords?.[0]?.word ?? '');
 
   useEffect(() => () => { stopCaregiverPlayback(); }, []);
 
+  useEffect(() => {
+    if (story && paragraphIndex >= story.paragraphs.length - 1) {
+      setReachedEnd(true);
+    }
+  }, [story, paragraphIndex]);
+
+  const correctCount = story
+    ? story.comprehensionQuestions.filter((q) =>
+        q.options.some((opt) => opt.id === selectedAnswers[q.id] && opt.isCorrect),
+      ).length
+    : 0;
+  const totalQuestions = story?.comprehensionQuestions.length ?? 0;
+  const allCorrect = story
+    ? areAllQuestionsCorrect(story.comprehensionQuestions, selectedAnswers)
+    : false;
+
   const handleFinish = useCallback(async () => {
+    if (!story || !allCorrect || finished) return;
     setFinished(true);
+    speakLuaPraise();
     await luaCompleteActivity(story.paragraphs.length);
-  }, []);
+  }, [story, allCorrect, finished]);
 
   const handleSpeakParagraph = useCallback(() => {
     if (story && story.paragraphs[paragraphIndex]) {
@@ -63,9 +86,21 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
     }
   }, [story, paragraphIndex]);
 
-  const handleAnswerQuestion = (qId: string, optId: string, isCorrect: boolean, feedback: string) => {
+  const handleAnswerQuestion = (qId: string, optId: string, isCorrect: boolean, hint: string) => {
     setSelectedAnswers((prev) => ({ ...prev, [qId]: optId }));
-    speakLuaToChild(feedback);
+    if (isCorrect) {
+      setQuestionFeedback((prev) => ({
+        ...prev,
+        [qId]: { ok: true, msg: t.luaHub.storyCorrectAnswer },
+      }));
+      speakLuaPraise();
+    } else {
+      setQuestionFeedback((prev) => ({
+        ...prev,
+        [qId]: { ok: false, msg: `${t.luaHub.storyRetryHint} ${hint}` },
+      }));
+      speakLuaToChild(hint);
+    }
   };
 
   if (!story) {
@@ -86,9 +121,10 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
   }
 
   const currentParagraph = story.paragraphs[paragraphIndex];
+  const storyPics = story.newWords.map((w) => w.pic).filter(Boolean);
 
   return (
-    <View style={s.container}>
+    <View style={[s.container, { backgroundColor: a11y.bg }]}>
       {/* Barra superior */}
       <ScreenHeader onBack={() => navigation.goBack()} backLabel={t.common.back}
         kicker={t.hub.luaTitle} icon="story" title={story.title} subtitle={story.suggestedAgeText} />
@@ -98,22 +134,23 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
         showsVerticalScrollIndicator={false}
       >
         {/* Tarjeta de lectura guiada */}
-        <View style={s.readingCard}>
+        <View style={[s.readingCard, { borderWidth: a11y.borderWidth, borderColor: a11y.border, backgroundColor: a11y.surface }]}>
           <View style={s.readingCardHeader}>
-            <Text style={s.pageIndicator}>
+            <Text style={[s.pageIndicator, { fontSize: Math.round(13 * a11y.fontScale), color: a11y.highContrast ? '#000000' : LUA_COLORS.primary }]}>
               {t.luaHub.storyPages(paragraphIndex + 1, story.paragraphs.length)}
             </Text>
             <Pressable
               onPress={handleSpeakParagraph}
-              style={s.listenBtn}
+              style={[s.listenBtn, { width: 48, height: 48, borderRadius: 24, borderWidth: a11y.borderWidth, borderColor: a11y.border, backgroundColor: a11y.accentBg }]}
               accessibilityRole="button"
               accessibilityLabel={t.luaHub.storyReadAloud}
+              accessibilityHint={t.luaHub.a11yDescribeImage}
             >
-              <BlockIcon name="speaker" color={LUA_COLORS.primary} size={22} />
+              <BlockIcon name="speaker" color={a11y.textPrimary} size={22} />
             </Pressable>
           </View>
 
-          <Text style={s.paragraphText}>
+          <Text style={[s.paragraphText, { fontSize: Math.round(20 * a11y.fontScale), lineHeight: Math.round(32 * a11y.fontScale), color: a11y.textPrimary }]}>
             {currentParagraph}
           </Text>
 
@@ -181,46 +218,71 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
           </View>
         )}
 
-        {/* Preguntas de comprensión */}
+        {/* Preguntas de comprensión al final del cuento */}
         {story.comprehensionQuestions.length > 0 && (
           <View style={s.sectionWrap}>
             <Text style={s.sectionHeaderTitle}>{t.luaHub.storyQuestionsTitle}</Text>
-            {story.comprehensionQuestions.map((q, idx) => (
-              <View key={q.id} style={s.questionBox}>
-                <Text style={s.questionTitle}>
-                  {`${idx + 1}. ${q.question}`}
-                </Text>
-                <View style={s.optionsCol}>
-                  {q.options.map((opt) => {
-                    const isSelected = selectedAnswers[q.id] === opt.id;
-                    return (
-                      <Pressable
-                        key={opt.id}
-                        onPress={() => handleAnswerQuestion(q.id, opt.id, opt.isCorrect, q.hint)}
-                        style={[
-                          s.optionItem,
-                          isSelected && (opt.isCorrect ? s.optionItemCorrect : s.optionItemChosen),
-                        ]}
-                        accessibilityRole="button"
-                        accessibilityLabel={opt.text} // i18n-exempt: catálogo clínico dinámico
-                      >
-                        {opt.pic ? (
-                          <FichaVisual word={opt.text} emoji="" pic={opt.pic} size={44} />
-                        ) : null}
-                        <Text
-                          style={[
-                            s.optionItemTxt,
-                            isSelected && (opt.isCorrect ? s.optionCorrectTxt : s.optionChosenTxt),
-                          ]}
-                        >
-                          {opt.text}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
+            {!reachedEnd ? (
+              <View style={s.questionBox}>
+                <Text style={s.questionTitle}>{t.luaHub.storyReadAllFirst}</Text>
               </View>
-            ))}
+            ) : (
+              story.comprehensionQuestions.map((q, idx) => {
+                const fb = questionFeedback[q.id];
+                return (
+                  <View key={q.id} style={s.questionBox}>
+                    <View style={s.questionHeadRow}>
+                      <Text style={[s.questionTitle, { flex: 1, marginBottom: 0 }]}>
+                        {`${idx + 1}. ${q.question}`}
+                      </Text>
+                      <Pressable
+                        onPress={() => speakLuaToChild(q.question)}
+                        style={s.qSpeakBtn}
+                        accessibilityRole="button"
+                        accessibilityLabel={t.luaHub.storyReadAloud}
+                      >
+                        <BlockIcon name="speaker" color={LUA_COLORS.primary} size={18} />
+                      </Pressable>
+                    </View>
+                    <View style={s.optionsCol}>
+                      {q.options.map((opt) => {
+                        const isSelected = selectedAnswers[q.id] === opt.id;
+                        return (
+                          <Pressable
+                            key={opt.id}
+                            onPress={() => handleAnswerQuestion(q.id, opt.id, opt.isCorrect, q.hint)}
+                            style={[
+                              s.optionItem,
+                              isSelected && (opt.isCorrect ? s.optionItemCorrect : s.optionItemChosen),
+                            ]}
+                            accessibilityRole="button"
+                            accessibilityLabel={opt.text} // i18n-exempt: catálogo clínico dinámico
+                          >
+                            {opt.pic ? (
+                              <FichaVisual word={opt.text} emoji="" pic={opt.pic} size={44} />
+                            ) : null}
+                            <Text
+                              style={[
+                                s.optionItemTxt,
+                                { flex: 1 },
+                                isSelected && (opt.isCorrect ? s.optionCorrectTxt : s.optionChosenTxt),
+                              ]}
+                            >
+                              {opt.text}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    {fb ? (
+                      <View style={[s.fbBox, fb.ok ? s.fbBoxOk : s.fbBoxNeutral]}>
+                        <Text style={[s.fbTxt, fb.ok ? s.fbTxtOk : s.fbTxtNeutral]}>{fb.msg}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              })
+            )}
           </View>
         )}
 
@@ -236,7 +298,11 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
             </View>
             <Pressable
               style={s.drawingActionBtn}
-              onPress={() => navigation.navigate("Writing")}
+              onPress={() => navigation.navigate("LuaFreeDraw", {
+                title: story.title,
+                prompt: story.drawingPrompt,
+                pics: storyPics,
+              })}
               accessibilityRole="button"
               accessibilityLabel={t.luaHub.storyOpenDrawing}
             >
@@ -245,9 +311,7 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
           </View>
         ) : null}
 
-        {/* Cierre de la actividad: XP, racha, insignia y la misma cara en el
-            cristal del aparato. Sin este botón la actividad no existía para la
-            app por mucho que el niño la terminase. */}
+        {/* Cierre de la actividad: bloqueado hasta responder bien todas las preguntas */}
         <View style={s.finishCard}>
           {finished ? (
             <>
@@ -256,12 +320,20 @@ export const LuaStoryViewerScreen: React.FC<Props> = ({ navigation, route }) => 
             </>
           ) : (
             <Pressable
-              style={s.finishBtn}
+              style={[s.finishBtn, !allCorrect && s.finishBtnLocked]}
               onPress={handleFinish}
+              disabled={!allCorrect}
               accessibilityRole="button"
-              accessibilityLabel={t.luaHub.activityFinish}
+              accessibilityState={{ disabled: !allCorrect }}
+              accessibilityLabel={allCorrect
+                ? t.luaHub.activityFinish
+                : t.luaHub.storyFinishLocked(correctCount, totalQuestions)}
             >
-              <Text style={s.finishBtnTxt}>{t.luaHub.activityFinish}</Text>
+              <Text style={s.finishBtnTxt}>
+                {allCorrect
+                  ? t.luaHub.activityFinish
+                  : t.luaHub.storyFinishLocked(correctCount, totalQuestions)}
+              </Text>
             </Pressable>
           )}
         </View>
@@ -286,7 +358,10 @@ const s = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: LUA_COLORS.primary,
   },
-  finishBtnTxt: { fontFamily: FONT.bodyBold,color: LUA_COLORS.textOnPrimary, fontSize: 17 },
+  finishBtnLocked: {
+    backgroundColor: LUA_COLORS.borderStrong,
+  },
+  finishBtnTxt: { fontFamily: FONT.bodyBold,color: LUA_COLORS.textOnPrimary, fontSize: 17, textAlign: "center" },
   finishDoneTxt: {
     marginTop: 8,
     fontSize: 17,
@@ -494,6 +569,46 @@ const s = StyleSheet.create({
   },
   optionChosenTxt: {
     color: LUA_COLORS.textSecondary,
+  },
+  questionHeadRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 12,
+  },
+  qSpeakBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: LUA_COLORS.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  fbBox: {
+    marginTop: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: LUA_RADII.sm,
+    borderWidth: 1,
+  },
+  fbBoxOk: {
+    backgroundColor: LUA_COLORS.mintLight,
+    borderColor: LUA_COLORS.mintDark,
+  },
+  fbBoxNeutral: {
+    backgroundColor: LUA_COLORS.amberLight,
+    borderColor: LUA_COLORS.amberDark,
+  },
+  fbTxt: {
+    fontSize: 13.5,
+    fontWeight: "700",
+    lineHeight: 19,
+  },
+  fbTxtOk: {
+    color: LUA_COLORS.mintDark,
+  },
+  fbTxtNeutral: {
+    color: LUA_COLORS.amberDark,
   },
   drawingBox: {
     backgroundColor: LUA_COLORS.surface,

@@ -24,7 +24,7 @@ import type { UiLang } from './valeriaUiLang';
 // 'ran' (Dislexia DX-6): matriz de denominación rápida (RAN) — el niño nombra
 // cada dibujo en orden de lectura y lo toca al nombrarlo; el estresor temporal
 // es la "persecución dactilar" ANALÓGICA del adulto, jamás un cronómetro.
-export type Stage = 'phrase' | 'vowels' | 'fill' | 'intruder' | 'emotions' | 'order' | 'instruction' | 'choice' | 'plural' | 'syn' | 'rotation' | 'ran' | 'compose';
+export type Stage = 'phrase' | 'vowels' | 'fill' | 'intruder' | 'emotions' | 'order' | 'instruction' | 'choice' | 'plural' | 'syn' | 'rotation' | 'ran' | 'compose' | 'tom';
 
 export interface Tile { cap: string; emoji: string; }
 
@@ -145,6 +145,14 @@ export interface Exercise {
   // TEA-4: el adulto puede inyectar una cápsula TPR abrupta A MITAD de flujo
   // (transición interrumpida). Siempre manual: botón en el player, jamás automático.
   manualBreak?: boolean;
+  // Teoría de la Mente (TEA-7..9): escenas paso a paso con audiodescripción.
+  tomSteps?: Array<{ emoji: string; text: string; audioDesc: string }>;
+  // Guía breve para el adulto/maestro sobre cómo mediar sin dar la respuesta.
+  adultMediation?: string;
+  // Atención (AT-1): segundos de espera guiada («Para, Mira y Actúa») antes de habilitar opciones.
+  waitSec?: number;
+  // Dislexia (DX-7): bloques silábicos visuales de apoyo.
+  syllableChips?: string[];
 }
 
 // ----------------------------------------------------------------------------
@@ -492,6 +500,154 @@ export const DB: Record<string, Exercise> = {
     ],
     move: 'RAN de casa: recorred una estantería nombrando cada objeto seguido, como leyendo un renglón.',
     ept: ['Todavía nombra con pausas largas o pierde el orden de lectura.', 'Nombra la matriz completa pero se atasca en algunos dibujos o necesita modelo.', 'Nombra toda la matriz seguida, fluida y en orden, aun con la persecución del dedo.'] },
+
+  // ==========================================================================
+  // TEA · Teoría de la Mente (ToM) y Falsas Creencias (niveles 1 a 3)
+  // Enfoque educativo y mediación adulta: la guía nunca se locuta al niño.
+  // ==========================================================================
+  tea7: { ...meta('tea7'),
+    read: 'Mirad juntos las escenas paso a paso. Después pregunta qué siente el personaje según lo que deseaba.',
+    stage: 'tom',
+    stageLabel: 'Teoría de la Mente · Nivel 1: deseo y emoción',
+    tomSteps: [
+      { emoji: '🍎', text: 'Lúa quería comer su manzana roja.', audioDesc: 'Escena uno: Lúa mira contenta una manzana roja porque tiene hambre.' },
+      { emoji: '😢', text: 'La manzana rodó al suelo y se perdió.', audioDesc: 'Escena dos: la manzana se cae, rueda debajo de la mesa y Lúa se queda sin ella.' },
+    ],
+    choicePrompt: '¿Cómo se siente Lúa ahora?',
+    choiceLabel: 'Oír la pregunta',
+    choiceVoice: 'tutor',
+    options: [
+      { cap: 'triste', emoji: '😢' },
+      { cap: 'contenta', emoji: '😄' },
+      { cap: 'dormida', emoji: '😴' },
+    ],
+    optionAnswer: 0,
+    adultMediation: 'Pregunta primero «¿qué quería Lúa?» y luego «¿lo consiguió?». Deja un silencio de 5 segundos sin señalar la respuesta.',
+    move: 'En un cuento o en casa, parad una escena y preguntad: «¿qué quería y cómo se sintió al pasar esto?».',
+    ept: ['Identifica la emoción solo si el adulto nombra la causa.', 'Relaciona deseo y emoción con una pregunta guía.', 'Explica él solo qué siente el personaje y por qué.'] },
+  tea8: { ...meta('tea8'),
+    read: 'Recorred las tres escenas despacio. Fijaos en quién estaba en la habitación cuando se cambió el objeto.',
+    stage: 'tom',
+    stageLabel: 'Teoría de la Mente · Nivel 2: falsa creencia de lugar',
+    tomSteps: [
+      { emoji: '📦', text: 'Lúa guarda su pelota en la caja azul.', audioDesc: 'Escena uno: Lúa mete su pelota dentro de la caja azul y se va a la cocina.' },
+      { emoji: '🧺', text: 'Mientras Lúa no mira, Coco cambia la pelota a la cesta verde.', audioDesc: 'Escena dos: Lúa no está en la sala. Coco saca la pelota y la esconde en la cesta verde.' },
+      { emoji: '🚪', text: 'Lúa vuelve a la habitación a buscar su pelota.', audioDesc: 'Escena tres: Lúa regresa. No vio dónde puso Coco la pelota.' },
+    ],
+    choicePrompt: '¿Dónde buscará Lúa su pelota primero?',
+    choiceLabel: 'Oír la pregunta',
+    choiceVoice: 'tutor',
+    options: [
+      { cap: 'en la caja azul', emoji: '📦' },
+      { cap: 'en la cesta verde', emoji: '🧺' },
+      { cap: 'en la ventana', emoji: '🪟' },
+    ],
+    optionAnswer: 0,
+    adultMediation: 'Usa dos preguntas de control antes de decidir: «¿dónde la dejó Lúa?» y «¿vio Lúa cómo Coco la movía?». Valida el razonamiento, no solo el acierto.',
+    move: 'Jugad con dos vasos y un muñeco: un personaje sale de la mesa, escondéis el objeto en el otro vaso y preguntáis dónde cree que está.',
+    ept: ['Señala siempre donde está el objeto ahora (realidad actual).', 'Recuerda que Lúa no miró cuando se le da la pista visual.', 'Anticipa que buscará en la caja azul y explica que Lúa no vio el cambio.'] },
+  tea9: { ...meta('tea9'),
+    read: 'Descubrid juntos qué hay dentro del envase. Luego pensad qué creerá alguien que todavía no lo ha abierto.',
+    stage: 'tom',
+    stageLabel: 'Teoría de la Mente · Nivel 3: contenido inesperado',
+    tomSteps: [
+      { emoji: '🖍️', text: 'Aquí hay una caja cerrada de lápices de colores.', audioDesc: 'Escena uno: se ve una caja cerrada con dibujo de lápices de colores por fuera.' },
+      { emoji: '🥄', text: 'La abrimos y dentro hay cucharas.', audioDesc: 'Escena dos: al abrir la caja descubrimos cucharas en lugar de lápices.' },
+      { emoji: '🧒', text: 'Entra tu amigo, que todavía no ha abierto la caja.', audioDesc: 'Escena tres: llega un amigo que solo ve la tapa cerrada por fuera.' },
+    ],
+    choicePrompt: '¿Qué creerá tu amigo que hay dentro antes de abrirla?',
+    choiceLabel: 'Oír la pregunta',
+    choiceVoice: 'tutor',
+    options: [
+      { cap: 'lápices de colores', emoji: '🖍️' },
+      { cap: 'cucharas', emoji: '🥄' },
+      { cap: 'pelotas', emoji: '⚽' },
+    ],
+    optionAnswer: 0,
+    adultMediation: 'Cierra de nuevo la caja antes de preguntar: «si él solo ve el dibujo de fuera, ¿qué pensará?». Evita corregir en negativo; invitad a mirar la pista del envase.',
+    move: 'En casa, meted un bloque dentro de una caja de pañuelos y preguntad a otro familiar qué cree que hay dentro antes de mirar.',
+    ept: ['Responde con lo que sabe tras abrirla (cucharas).', 'Rectifica cuando el adulto le señala la tapa cerrada.', 'Distingue lo que él sabe de lo que creerá la otra persona.'] },
+
+  // ==========================================================================
+  // Dislexia · Ampliación de conciencia fonológica y lectoescritura (DX-7..9)
+  // ==========================================================================
+  dx7: { ...meta('dx7'),
+    read: 'Escuchad la palabra dividida en sílabas y quitad, añadid o girad la sílaba indicada para descubrir la palabra nueva.',
+    stage: 'choice',
+    stageLabel: 'Manipulación silábica y fonémica',
+    syllableChips: ['CA', 'MI', 'SA'],
+    choicePrompt: 'Si a CA-MI-SA le quitamos CA, ¿qué palabra queda?',
+    choiceLabel: 'Oír el reto',
+    choiceVoice: 'tutor',
+    options: [
+      { cap: 'MISA', emoji: '✨' },
+      { cap: 'CAMI', emoji: '👕' },
+      { cap: 'MESA', emoji: '🪑' },
+    ],
+    optionAnswer: 0,
+    move: 'Escribid cada sílaba en una tarjeta suelta: quitad la primera o dadles la vuelta físicamente sobre la mesa.',
+    ept: ['Necesita ayuda completa para separar o quitar la sílaba.', 'Resuelve el reto apoyándose en las tarjetas de sílabas.', 'Manipula sílabas con soltura y dice la palabra resultante.'] },
+  dx8: { ...meta('dx8'),
+    read: 'Escucha la palabra despacio y toca la forma escrita correcta. Presta atención a los grupos br/bl, pr/pl, tr/dr y pares g/j, c/z, ll/y, m/n.',
+    stage: 'choice',
+    stageLabel: 'Correspondencia grafema-fonema gradual',
+    choicePrompt: 'Brazo',
+    choiceLabel: 'Oír la palabra',
+    choiceVoice: 'slow',
+    options: [
+      { cap: 'BRAZO', emoji: '💪' },
+      { cap: 'BLAZO', emoji: '🔤' },
+      { cap: 'BARZO', emoji: '🔤' },
+    ],
+    optionAnswer: 0,
+    move: 'Alargad juntos el sonido de la segunda letra (b-rrr-azo vs b-lll-azo) sintiendo dónde vibra la lengua.',
+    ept: ['Confunde el grupo consonántico o el par ortográfico con frecuencia.', 'Elige la grafía correcta tras escuchar el alargamiento de sonidos.', 'Discrimina la forma correcta a la primera sin apoyo extra.'] },
+  dx9: { ...meta('dx9'),
+    read: 'Lee en voz alta la palabra inventada tal cual suena. Son listas graduadas de 1 a 3 para entrenar la lectura fonológica sin adivinar de memoria.',
+    stage: 'phrase',
+    stageLabel: 'Pseudopalabras graduadas · validación adulta',
+    phrase: 'MOPA',
+    phraseEmoji: '🧩',
+    maxTrials: 5,
+    move: 'Dad una palmada por cada sílaba antes de leerla seguida. Si hay cansancio al llegar a 5 intentos, haced una pausa de estiramiento.',
+    ept: ['Sustituye la pseudopalabra por una palabra real conocida.', 'La decodifica por sílabas con apoyo del adulto.', 'La lee completa y precisa por ruta fonológica.'] },
+
+  // ==========================================================================
+  // Atención y Control Inhibitorio (funciones ejecutivas, enfoque educativo)
+  // ==========================================================================
+  at1: { ...meta('at1'),
+    read: 'Jugamos al semáforo: primero paramos, escuchamos y miramos la pantalla hasta que se ponga en verde. Solo entonces tocamos la respuesta.',
+    stage: 'choice',
+    stageLabel: 'Para, Mira y Actúa · Semáforo de respuesta',
+    waitSec: 4,
+    choicePrompt: 'Toca la estrella azul cuando el semáforo esté en verde.',
+    choiceLabel: 'Oír la consigna',
+    choiceVoice: 'tutor',
+    options: [
+      { cap: 'estrella azul', emoji: '🌟' },
+      { cap: 'círculo rojo', emoji: '🔴' },
+      { cap: 'cuadrado amarillo', emoji: '🟨' },
+    ],
+    optionAnswer: 0,
+    move: 'Haced el semáforo en la vida real antes de una tarea: manos quietas en rojo, ojos al frente en amarillo y acción en verde.',
+    ept: ['Toca repetidamente la pantalla antes de que acabe la espera.', 'Consigue esperar con recordatorio verbal tranquilo del adulto.', 'Espera la luz verde con calma y responde de forma precisa.'] },
+  at2: { ...meta('at2'),
+    read: 'Busca y toca todos los símbolos iguales al modelo grande. Ignora los dibujos que están ahí solo para despistar.',
+    stage: 'rotation',
+    stageLabel: 'Atención selectiva con distractores',
+    rotationTargets: { target: '★', grid: ['★', '●', '▲', '✦', '★', '●', '★', '▲', '✦', '●', '★', '▲'] },
+    move: 'Usad una regla o el dedo guía fila por fila, de izquierda a derecha, para mantener el foco sin saltar líneas.',
+    ept: ['Se distrae o marca varios distractores seguidos.', 'Encuentra la mayoría si el adulto señala la fila activa.', 'Localiza todos los objetivos manteniendo la atención de inicio a fin.'] },
+  at3: { ...meta('at3'),
+    read: 'Escucha la secuencia corta con atención y toca los dibujos en el mismo orden. Empezamos por un paso, luego dos y después tres.',
+    stage: 'order',
+    stageLabel: 'Consignas secuenciales cortas (1, 2 y 3 pasos)',
+    parts: [
+      { role: 'Primero', cap: 'guardar el lápiz', emoji: '✏️' },
+    ],
+    sentence: 'Guarda el lápiz.',
+    move: 'Dad consignas cortas por casa o en clase pidiendo que el niño repita los pasos con los dedos (1, 2 y 3) antes de empezar.',
+    ept: ['Recuerda solo un paso o pierde el orden.', 'Completa la secuencia con apoyo visual o repetición.', 'Sigue todos los pasos en orden correcto sin ayuda.'] },
 };
 
 // ----------------------------------------------------------------------------
@@ -682,6 +838,153 @@ export const VARIANTS: Record<string, Partial<Exercise>[]> = {
       ],
     },
   ],
+  tea7: [
+    {},
+    {
+      tomSteps: [
+        { emoji: '⚽', text: 'Leo quería jugar con su pelota y la buscaba por el patio.', audioDesc: 'Escena uno: Leo busca su pelota porque quiere jugar un partido.' },
+        { emoji: '😄', text: 'La encontró junto al árbol y empezó a jugar.', audioDesc: 'Escena dos: Leo ve la pelota junto al árbol y sonríe mucho.' },
+      ],
+      choicePrompt: '¿Cómo se siente Leo ahora?',
+      options: [{ cap: 'contento', emoji: '😄' }, { cap: 'triste', emoji: '😢' }, { cap: 'asustado', emoji: '😨' }],
+      optionAnswer: 0,
+    },
+    {
+      tomSteps: [
+        { emoji: '🌳', text: 'Ana quería salir a correr al parque.', audioDesc: 'Escena uno: Ana tiene puestas las zapatillas porque quiere ir al parque.' },
+        { emoji: '🌧️', text: 'De pronto empezó a llover muy fuerte.', audioDesc: 'Escena dos: caen muchas gotas en la ventana y deben quedarse en casa.' },
+      ],
+      choicePrompt: '¿Cómo se siente Ana al no poder salir?',
+      options: [{ cap: 'desilusionada', emoji: '😔' }, { cap: 'emocionada', emoji: '😄' }, { cap: 'dormida', emoji: '😴' }],
+      optionAnswer: 0,
+    },
+  ],
+  tea8: [
+    {},
+    {
+      tomSteps: [
+        { emoji: '🎒', text: 'Marcos guarda su libro dentro de la mochila.', audioDesc: 'Escena uno: Marcos deja su libro en la mochila y sale al patio.' },
+        { emoji: '🗄️', text: 'Sofía mueve el libro al cajón sin que Marcos lo vea.', audioDesc: 'Escena dos: Marcos está fuera. Sofía saca el libro y lo guarda en el cajón.' },
+        { emoji: '📚', text: 'Marcos vuelve a clase a leer su libro.', audioDesc: 'Escena tres: Marcos regresa para buscar su libro.' },
+      ],
+      choicePrompt: '¿Dónde buscará Marcos su libro primero?',
+      options: [{ cap: 'en la mochila', emoji: '🎒' }, { cap: 'en el cajón', emoji: '🗄️' }, { cap: 'en la puerta', emoji: '🚪' }],
+      optionAnswer: 0,
+    },
+  ],
+  tea9: [
+    {},
+    {
+      tomSteps: [
+        { emoji: '🍪', text: 'En la mesa hay una caja cerrada de galletas.', audioDesc: 'Escena uno: una caja metálica cerrada con dibujo de galletas.' },
+        { emoji: '🧦', text: 'La abrimos y dentro hay calcetines.', audioDesc: 'Escena dos: al destaparla vemos calcetines doblados en vez de galletas.' },
+        { emoji: '👩', text: 'Entra mamá, que todavía no la ha abierto.', audioDesc: 'Escena tres: mamá entra a la cocina y solo ve la tapa de galletas.' },
+      ],
+      choicePrompt: '¿Qué creerá mamá que hay dentro antes de abrirla?',
+      options: [{ cap: 'galletas', emoji: '🍪' }, { cap: 'calcetines', emoji: '🧦' }, { cap: 'lápices', emoji: '🖍️' }],
+      optionAnswer: 0,
+    },
+  ],
+  dx7: [
+    {},
+    {
+      syllableChips: ['PE', 'LO', 'TA'],
+      choicePrompt: 'Si a PE-LO-TA le quitamos TA, ¿qué queda?',
+      options: [{ cap: 'PELO', emoji: '💇' }, { cap: 'LOTA', emoji: '🔤' }, { cap: 'PATO', emoji: '🦆' }],
+      optionAnswer: 0,
+    },
+    {
+      syllableChips: ['SOL', '+', 'A'],
+      choicePrompt: 'Si a SOL le añadimos A al final, ¿qué palabra sale?',
+      options: [{ cap: 'SOLA', emoji: '☀️' }, { cap: 'SALA', emoji: '🛋️' }, { cap: 'SOPA', emoji: '🍲' }],
+      optionAnswer: 0,
+    },
+    {
+      syllableChips: ['PA', '⇄', 'TO'],
+      choicePrompt: 'Si cambiamos el orden de PA-TO al revés, ¿qué sale?',
+      options: [{ cap: 'TOPA', emoji: '🔄' }, { cap: 'PATO', emoji: '🦆' }, { cap: 'POTA', emoji: '🔤' }],
+      optionAnswer: 0,
+    },
+  ],
+  dx8: [
+    {},
+    {
+      choicePrompt: 'Plato',
+      options: [{ cap: 'PLATO', emoji: '🍽️' }, { cap: 'PRATO', emoji: '🔤' }, { cap: 'PALTO', emoji: '🔤' }],
+      optionAnswer: 0,
+    },
+    {
+      choicePrompt: 'Tren',
+      options: [{ cap: 'TREN', emoji: '🚂' }, { cap: 'DREN', emoji: '🔤' }, { cap: 'TERN', emoji: '🔤' }],
+      optionAnswer: 0,
+    },
+    {
+      choicePrompt: 'Jirafa',
+      options: [{ cap: 'JIRAFA', emoji: '🦒' }, { cap: 'GIRAFA', emoji: '🔤' }, { cap: 'LIRAFA', emoji: '🔤' }],
+      optionAnswer: 0,
+    },
+    {
+      choicePrompt: 'Zapato',
+      options: [{ cap: 'ZAPATO', emoji: '👟' }, { cap: 'CAPATO', emoji: '🔤' }, { cap: 'FAPATO', emoji: '🔤' }],
+      optionAnswer: 0,
+    },
+    {
+      choicePrompt: 'Llave',
+      options: [{ cap: 'LLAVE', emoji: '🔑' }, { cap: 'YAVE', emoji: '🔤' }, { cap: 'LAFE', emoji: '🔤' }],
+      optionAnswer: 0,
+    },
+    {
+      choicePrompt: 'Mano',
+      options: [{ cap: 'MANO', emoji: '✋' }, { cap: 'NAMO', emoji: '🔤' }, { cap: 'MAMO', emoji: '🔤' }],
+      optionAnswer: 0,
+    },
+  ],
+  dx9: [
+    {},
+    { phrase: 'TILO', phraseEmoji: '🧩' },
+    { phrase: 'BRAPEL', phraseEmoji: '🧩' },
+    { phrase: 'TRILFO', phraseEmoji: '🧩' },
+    { phrase: 'PLASTEMO', phraseEmoji: '🧩' },
+    { phrase: 'DRONCULA', phraseEmoji: '🧩' },
+  ],
+  at1: [
+    {},
+    {
+      waitSec: 4,
+      choicePrompt: 'Toca la luna cuando el semáforo esté en verde.',
+      options: [{ cap: 'luna', emoji: '🌙' }, { cap: 'sol', emoji: '☀️' }, { cap: 'nube', emoji: '☁️' }],
+      optionAnswer: 0,
+    },
+    {
+      waitSec: 5,
+      choicePrompt: 'Espera en silencio y toca el triángulo verde.',
+      options: [{ cap: 'triángulo verde', emoji: '▲' }, { cap: 'círculo naranja', emoji: '🟠' }, { cap: 'cuadrado azul', emoji: '🟦' }],
+      optionAnswer: 0,
+    },
+  ],
+  at2: [
+    {},
+    { rotationTargets: { target: 'p', grid: ['p', 'q', 'b', 'd', 'p', 'd', 'q', 'p', 'b', 'q', 'p', 'd'] } },
+    { rotationTargets: { target: '▲', grid: ['▲', '▼', '◆', '●', '▲', '●', '▲', '▼', '◆', '●', '▲', '◆'] } },
+  ],
+  at3: [
+    {},
+    {
+      parts: [
+        { role: 'Primero', cap: 'sentarse en la silla', emoji: '🪑' },
+        { role: 'Después', cap: 'mirar al frente', emoji: '👀' },
+      ],
+      sentence: 'Primero siéntate en la silla y después mira al frente.',
+    },
+    {
+      parts: [
+        { role: 'Primero', cap: 'coger la mochila', emoji: '🎒' },
+        { role: 'Luego', cap: 'guardar el libro', emoji: '📘' },
+        { role: 'Después', cap: 'ponerse la chaqueta', emoji: '🧥' },
+      ],
+      sentence: 'Primero coge la mochila, luego guarda el libro y después ponte la chaqueta.',
+    },
+  ],
 };
 
 export const DEFAULT_SESSION = ['ff1', 'ff2', 'se1', 'pr3', 'ms3'];
@@ -779,7 +1082,7 @@ export function dbForLocale(loc: string): Record<string, Exercise> {
 // comprueba las dos cosas.
 export const ADULT_ONLY_FIELDS = [
   'name', 'category', 'age', 'stageLabel', 'ept',
-  'materials', 'instrHint', 'micPrompt', 'choiceLabel', 'proposals',
+  'materials', 'instrHint', 'micPrompt', 'choiceLabel', 'proposals', 'adultMediation',
 ] as const;
 
 // `levels` va aparte: dentro del mismo objeto conviven `read` (locutado, se

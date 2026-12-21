@@ -77,6 +77,7 @@ export const ValeriaHubV11Screen: React.FC<{ navigation: any }> = ({ navigation 
     lenguaje: BLOCKS.lenguaje.meta.length,
     tea: BLOCKS.tea.meta.length,
     dislexia: BLOCKS.dislexia.meta.length,
+    atencion: BLOCKS.atencion.meta.length,
   });
   const [game, setGame] = useState<GameState | null>(null);
   const [inventory, setInventory] = useState<LuaInventoryState>(createDefaultLuaInventory);
@@ -209,6 +210,10 @@ export const ValeriaHubV11Screen: React.FC<{ navigation: any }> = ({ navigation 
       key: 'dislexia', desc: t.hub.dyslexiaBrief, icon: BLOCKS.dislexia.icon, title: t.hub.dyslexiaTitle, hint: t.hub.dyslexiaSub, a11y: a11yFor('dislexia', t.hub.dyslexiaA11y),
       bg: BLOCKS.dislexia.accentBg, fg: BLOCKS.dislexia.accentFg, meta: metaFor('dislexia'), progress: progressFor('dislexia'), onPress: () => openBlock('dislexia'),
     },
+    {
+      key: 'atencion', desc: t.hub.attentionBrief, icon: BLOCKS.atencion.icon, title: t.hub.attentionTitle, hint: t.hub.attentionSub, a11y: a11yFor('atencion', t.hub.attentionA11y),
+      bg: BLOCKS.atencion.accentBg, fg: BLOCKS.atencion.accentFg, meta: metaFor('atencion'), progress: progressFor('atencion'), onPress: () => openBlock('atencion'),
+    },
     // La Pizarra Mágica va junto a Dislexia porque es su continuación motora:
     // el mismo par crítico b/d que se discrimina en pantalla se traza aquí.
     {
@@ -246,7 +251,7 @@ export const ValeriaHubV11Screen: React.FC<{ navigation: any }> = ({ navigation 
   const GROUPS: { title: string; keys: string[] }[] = [
     { title: t.hub.sectionStart, keys: ['aventuras_lua', 'sensory'] },
     { title: t.hub.sectionSpeech, keys: ['pairs', 'semantic', 'audicion', 'lenguaje', 'tea'] },
-    { title: t.hub.sectionReading, keys: ['dislexia', 'writing'] },
+    { title: t.hub.sectionReading, keys: ['dislexia', 'atencion', 'writing'] },
     { title: t.hub.sectionBuild, keys: ['steam', 'ar'] },
   ];
   const placed = new Set(GROUPS.flatMap((g) => g.keys));

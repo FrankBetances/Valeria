@@ -98,8 +98,10 @@ import {
   LuaStoryViewerScreen,
   LuaSongPlayerScreen,
   LuaGamePlayerScreen,
+  LuaFreeDrawScreen,
   AgeBand,
 } from './AventurasLua';
+import type { PictoKey } from './ValeriaPixelArt';
 
 export type ValeriaStackParamList = {
   Welcome: undefined;
@@ -147,6 +149,7 @@ export type ValeriaStackParamList = {
   LuaStoryViewer: { storyId: string };
   LuaSongPlayer: { songId: string };
   LuaGamePlayer: { gameId: string };
+  LuaFreeDraw: { title?: string; prompt?: string; pics?: PictoKey[] } | undefined;
   SteamWorlds: undefined;
   SteamWorld: { worldId: SteamWorldId; mode?: 'LUA_SOLO' | 'SET_SOLO' | 'SET_WITH_LUA' };
   ArCatalog: undefined;
@@ -213,6 +216,7 @@ export const ValeriaNavigator: React.FC = () => (
     <Stack.Screen name="LuaStoryViewer" component={LuaStoryViewerScreen} />
     <Stack.Screen name="LuaSongPlayer" component={LuaSongPlayerScreen} />
     <Stack.Screen name="LuaGamePlayer" component={LuaGamePlayerScreen} />
+    <Stack.Screen name="LuaFreeDraw" component={LuaFreeDrawScreen} />
     {/* Mundos STEAM (plan §4 R5): una tarjeta de la rejilla abre los siete. */}
     <Stack.Screen name="SteamWorlds" component={ValeriaSteamWorldsScreen as any} />
     <Stack.Screen name="SteamWorld" component={ValeriaSteamWorldScreen as any} />
