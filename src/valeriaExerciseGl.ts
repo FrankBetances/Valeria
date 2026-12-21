@@ -417,6 +417,7 @@ export const EXERCISE_GL: Record<string, Partial<Exercise>> = {
     ept: ['Precisa axuda completa para separar ou quitar a sílaba.', 'Resolve o reto apoiándose en tarxetas de sílabas.', 'Manipula sílabas con soltura e di a palabra nova.'],
   },
   dx8: {
+    read: 'Escoita a palabra amodo e toca a forma escrita correcta. Fíxate ben nos grupos de consoantes e nos pares de letras parecidos.',
     stageLabel: 'Correspondencia grafema-fonema gradual',
     choiceLabel: 'Escoitar a palabra',
     ept: ['Confunde o grupo consonántico ou o par ortográfico.', 'Elixe a grafía correcta tras alongar os sons.', 'Discrimina a forma correcta á primeira.'],
