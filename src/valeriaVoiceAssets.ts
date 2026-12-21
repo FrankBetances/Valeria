@@ -1,7 +1,7 @@
 // ============================================================================
 // Valeria+ · Mapa id → asset de voz neuronal — ARCHIVO GENERADO, NO EDITAR
 // Regenerado por scripts/build-voice-asset-map.js (tubería de Fase 2,
-// .github/workflows/voice-assets.yml). Cobertura: 5608/6473 locuciones
+// .github/workflows/voice-assets.yml). Cobertura: 5609/6473 locuciones
 // del corpus; lo no cubierto cae a expo-speech en runtime.
 // ============================================================================
 
@@ -11,12 +11,12 @@ export const VOICE_ASSETS_VERSION = "ca-matxa-tts+en-ljspeech+es-sharvard+eu-aho
 // ---------------------------------------------------------------------------
 // Por qué esto es un CARGADOR y no un mapa
 // ---------------------------------------------------------------------------
-// Un objeto literal con 5608 require() no es un objeto: son
-// 5608 MÓDULOS de Metro ejecutados, cada uno registrando su
+// Un objeto literal con 5609 require() no es un objeto: son
+// 5609 MÓDULOS de Metro ejecutados, cada uno registrando su
 // descriptor de asset —nombre, hash y la lista de hashes por escala— en el
 // registro de assets de React Native. Y ocurría en el ARRANQUE, porque
-// valeriaVoice entra por el grafo de App.tsx: 5608 ejecuciones de
-// módulo y 5608 objetos antes del primer frame, en una pantalla
+// valeriaVoice entra por el grafo de App.tsx: 5609 ejecuciones de
+// módulo y 5609 objetos antes del primer frame, en una pantalla
 // donde la app todavía no ha locutado nada.
 //
 // Aquí el literal vive DENTRO de una función. Hermes compila los cuerpos de
@@ -5165,6 +5165,7 @@ function init(): void {
   reg("gl_tutor_ba4ccf44_60", 3.62, () => require('../assets/voice/gl_tutor_ba4ccf44_60.m4a'));
   reg("gl_tutor_ba6193b5_249", 14.67, () => require('../assets/voice/gl_tutor_ba6193b5_249.m4a'));
   reg("gl_tutor_bb097e41_61", 3.58, () => require('../assets/voice/gl_tutor_bb097e41_61.m4a'));
+  reg("gl_tutor_be24e0dd_125", 7.45, () => require('../assets/voice/gl_tutor_be24e0dd_125.m4a'));
   reg("gl_tutor_bf674555_41", 2.23, () => require('../assets/voice/gl_tutor_bf674555_41.m4a'));
   reg("gl_tutor_c0c241ce_38", 1.99, () => require('../assets/voice/gl_tutor_c0c241ce_38.m4a'));
   reg("gl_tutor_c18823d9_57", 3.77, () => require('../assets/voice/gl_tutor_c18823d9_57.m4a'));
