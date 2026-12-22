@@ -32,7 +32,7 @@
 // `scripts/check-no-background-audio.js`, que falla si alguien pone
 // `shouldPlayInBackground: true` con el permiso retirado.
 // ============================================================================
-const { withAndroidManifest } = require('expo/config-plugins');
+const { withAndroidManifest, withInfoPlist } = require('expo/config-plugins');
 
 const TOOLS_NS = 'http://schemas.android.com/tools';
 
@@ -50,8 +50,8 @@ const SERVICES = [
   'expo.modules.audio.service.AudioRecordingService',
 ];
 
-const withValeriaNoBackgroundAudio = (config) =>
-  withAndroidManifest(config, (cfg) => {
+const withValeriaNoBackgroundAudio = (config) => {
+  config = withAndroidManifest(config, (cfg) => {
     const manifest = cfg.modResults.manifest;
 
     // Sin el espacio de nombres `tools`, `tools:node` es un atributo cualquiera
@@ -87,5 +87,22 @@ const withValeriaNoBackgroundAudio = (config) =>
 
     return cfg;
   });
+
+  // iOS: equivalente a Android para evitar rechazo por Guideline 2.5.4 si
+  // expo-audio inyecta `UIBackgroundModes: ["audio"]` sin reproducción en fondo.
+  config = withInfoPlist(config, (cfg) => {
+    if (Array.isArray(cfg.modResults.UIBackgroundModes)) {
+      const remaining = cfg.modResults.UIBackgroundModes.filter((m) => m !== 'audio');
+      if (remaining.length > 0) {
+        cfg.modResults.UIBackgroundModes = remaining;
+      } else {
+        delete cfg.modResults.UIBackgroundModes;
+      }
+    }
+    return cfg;
+  });
+
+  return config;
+};
 
 module.exports = withValeriaNoBackgroundAudio;
