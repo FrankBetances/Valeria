@@ -58,7 +58,6 @@
       "./plugins/withValeriaAgeSignals",
       "./plugins/withValeriaPinCrypto",
       "./plugins/withValeriaPermissionStrings",
-      "./plugins/withValeriaNoBackgroundAudio",
       "expo-asset",
       [
         "expo-audio",
@@ -67,13 +66,17 @@
           "enableBackgroundRecording": false
         }
       ],
+      "./plugins/withValeriaNoBackgroundAudio",
       "expo-status-bar",
       "expo-font",
       "expo-secure-store"
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "health.earlify.valeria"
+      "bundleIdentifier": "health.earlify.valeria",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "eu.futureforkids.valeria",
