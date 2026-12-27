@@ -1993,7 +1993,7 @@ export const CA: UiStrings = {
 
   steam: {
     hubTileTitle: 'Construeix amb la Lúa',
-    hubTileDesc: 'Set mons STEAM amb peces i la Lúa.',
+    hubTileDesc: 'Quinze mons STEAM amb peces i la Lúa.',
     hubTileMeta: (n: number): string => `${n} mons`,
     hubTileA11y: (n: number): string => `Construeix amb la Lúa: ${n} mons STEAM amb peces i la Lúa`,
     hubTileHint: 'Obre els mons, els seus reptes per edat i el perfil d’adaptació.',

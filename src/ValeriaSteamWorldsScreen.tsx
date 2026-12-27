@@ -1,4 +1,4 @@
-// Construye con Lúa · los siete mundos STEAM (plan §1 capa 1 y capa 3, §4 R5).
+// Construye con Lúa · los quince mundos STEAM (plan §1 capa 1 y capa 3, §4 R5).
 // Se entra desde una sola tarjeta de la rejilla de ejercicios: los bloques de
 // siempre no se desplazan (CLAUDE.md, regla S4). Aquí viven también el perfil
 // de adaptación —lo cambia el adulto con PIN— y la recomendación que se deriva.
@@ -13,19 +13,15 @@ import { useT } from './i18n';
 import { ScreenHeader } from './ui/ScreenHeader';
 import { V } from './valeriaTheme';
 import { getUiLang } from './valeriaUiLang';
-import { BlockIcon, BlockIconName } from './ValeriaBlockIcons';
+import { BlockIcon } from './ValeriaBlockIcons';
+import { WORLD_ICON } from './steam/worldIcons';
 import { ProPinModal } from './ValeriaProPin';
 import { steamScreenStyles as base } from './ValeriaSteamWorldScreen';
 import { STEAM_WORLDS } from './steam/worlds';
 import { LUA_SOLO_ACTIVITIES } from './steam/luaSolo';
 import { ADAPTATION_PROFILES, adjustmentsFor, loadAdaptationProfile, saveAdaptationProfile } from './steam/profiles';
-import type { AdaptationProfileId, SteamWorldId } from './steam/types';
+import type { AdaptationProfileId } from './steam/types';
 import { FONT } from './ui/fonts';
-
-const WORLD_ICON: Record<SteamWorldId, BlockIconName> = {
-  S0: 'world_kit', S1: 'world_path', S2: 'world_sound', S3: 'world_ramp',
-  S4: 'world_wind', S5: 'world_bridge', S6: 'world_garden',
-};
 
 export const ValeriaSteamWorldsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const t = useT();

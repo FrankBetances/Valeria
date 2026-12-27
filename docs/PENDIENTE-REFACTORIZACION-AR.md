@@ -68,7 +68,9 @@ bloquea, se dice en la primera línea y se construye todo lo demás igual, con e
 - **Comprobado en ordenador** (`scripts/ar-prueba`): 51 fotos sintéticas de las piezas reales, también con el lector minificado como
   en la versión de publicación. **No probado** con piezas impresas ni en una tableta.
 - **Sin marca, lo confirma el adulto:** amigos, bolas, fichas y piezas pequeñas o curvas; y los accesorios del muñeco.
-- Los 35 retos S0–S6 de Construye con Lúa son de los sets anteriores y no se han tocado.
+- **Retos de Construye con Lúa** (27/12/2026): 75, cinco por set de S0 a S14, con los dos juegos por edad de
+  `lua-construye/docs/FICHAS_SETS_V2`. Los 35 de los sets anteriores se han quitado. Las palabras y los tramos de edad de las
+  fichas siguen pendientes de revisar por logopedia. `K-LOMO-G` ya no aparece en ningún reto.
 
 ## Lo que sigue pendiente
 
@@ -76,7 +78,7 @@ bloquea, se dice en la primera línea y se construye todo lo demás igual, con e
 2. ~~La cámara de piezas (etapa B)~~ **Escrita el 27/12/2026**, ver arriba. Lo que había: hoy todo lo que no es L01/L07 lo confirma el adulto, también dentro de las escenas. Se conecta cuando
    el banco D2 decida el marcador (`docs/banco-d2/`), sin rehacer las pantallas.
 3. ~~S8–S11 solo tienen `conjunto.stl`~~ **Cerrado el 17/11/2026** (rama `claude/exciting-volta-v190y9`, sin merge, **no visto en Android**): `lua-construye` sets-v3 parte S8–S11 en piezas 1:1 y `scripts/build-ar-set-models.py` lee ahora el `montaje_v2.json` de cada set (pasos 1–3 con sus piezas, también en S8–S11) y la Lúa V5 r3 de `lua-firmware/cad/lua-v5-r3` con su bandeja.
-4. Decisiones abiertas: `K-LOMO-G` en los retos viejos de S0 y `tracked_object` en S3.
+4. ~~`K-LOMO-G` en los retos viejos de S0 y `tracked_object` en S3~~ **Sin objeto desde el 27/12/2026**: esos retos ya no están.
 
 ## Compromiso
 

@@ -1,5 +1,8 @@
 # Banco D2 · qué marcador llevan las piezas
 
+> **Cerrado (27/12/2026).** Se eligió AprilTag 36h11 y las marcas vigentes están en `docs/marcas-ra/`. Lo de abajo es de los
+> sets anteriores: `scripts/d2-banco/marcadores.json` se queda como registro y ya no se exporta desde los mundos.
+
 Fase 4 del [plan de integración RA v3.0](../PLAN-INTEGRACION-AR-LUA-CONSTRUYE.md) (§2.3 y §8).
 D2 está abierta en `lua-construye` (`docs/SETS.md` §A): sin ella no hay RA sobre los sets, y
 34 de los 35 retos piden el detector de marcador (`node scripts/check-steam-ar-needs.js`).
@@ -32,10 +35,9 @@ menos, pero **no está simulado** y también obliga a renumerar los IDs.
   los siete mundos (cambio de contenido, con su gate). ArUco `4x4_1000` admite los IDs reales.
 - **El id 9 es `K-LOMO-G`**, que ya no se imprime con Lúa V5 (cubo, decisiones 27 y 28 de
   `lua-firmware`). Su hoja sale porque el manifiesto de S0 aún lo declara. No se prueba.
-- Las hojas se regeneran desde los manifiestos; no se editan a mano:
+- Las hojas salen de `scripts/d2-banco/marcadores.json`; no se editan a mano:
 
 ```bash
-node scripts/d2-banco/exportar-marcadores.js
 python3 -I scripts/d2-banco/generar_hojas.py docs/banco-d2
 ```
 

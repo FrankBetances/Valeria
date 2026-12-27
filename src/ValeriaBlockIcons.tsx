@@ -16,7 +16,7 @@
 // ============================================================================
 import React from 'react';
 import {
-  AudioLines, Headphones, Angry, ArrowLeftRight, AudioWaveform, Award, Baby, BatteryMedium, Bell, Blocks, BookOpen, BookOpenText, Car, Cat, ChartLine, Check, ChevronRight, CirclePlay, Cloud, Compass, Construction, DoorOpen, Droplet, Droplets, Drum, Ear, Eraser, Eye, EyeOff, Fan, Filter, Flame, Folder, Frown, Gamepad2, GraduationCap, Hand, Handshake, Heart, Hourglass, Infinity, Info, Laugh, LayoutGrid, Lightbulb, Lock, Magnet, Meh, MessagesSquare, Mic, Music, Package, PencilLine, PersonStanding, Play, Plus, Printer, RotateCcw, Route, ScanEye, ScanFace, School, Shapes, ShoppingCart, SlidersHorizontal, Smile, Sprout, Square, Stethoscope, Timer, TrendingUp, TriangleAlert, Trophy, Users, Volume2, VolumeOff, Wind, X, ZoomIn,
+  AudioLines, Headphones, Angry, ArrowLeftRight, AudioWaveform, Award, Baby, BatteryMedium, Bell, Blocks, BookOpen, BookOpenText, Car, Cat, ChartLine, Check, ChevronRight, CirclePlay, Cloud, Compass, DoorOpen, Drama, Droplet, Droplets, Drum, Ear, Eraser, Eye, EyeOff, Fan, Filter, FireExtinguisher, Flame, Folder, Frown, Gamepad2, GraduationCap, Hand, Handshake, Heart, Hourglass, House, Infinity, Info, Laugh, LayoutGrid, Lightbulb, Lock, Magnet, Meh, MessagesSquare, Mic, Music, Package, PawPrint, PencilLine, PersonStanding, Play, Plus, Printer, RotateCcw, Route, ScanEye, ScanFace, School, Shapes, Ship, ShoppingCart, Siren, SlidersHorizontal, Smile, Sprout, Square, Stethoscope, Store, Timer, TrainFront, TreePalm, TrendingUp, TriangleAlert, Trophy, Users, Volume2, VolumeOff, Wind, X, ZoomIn,
 } from 'lucide-react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
@@ -57,8 +57,9 @@ export type BlockIconName =
   // Los dos «sellos», que eran un mismo 🤝 para dos cosas distintas (ACOPROS,
   // PM-06): manos juntas para cerrar el ensayo y punto por contacto visual.
   | 'handsTogether' | 'eyeContact'
-  // Mundos STEAM de Construye con Lúa (Sets 0 a 6): una pieza de cada set.
-  | 'world_kit' | 'world_path' | 'world_sound' | 'world_ramp' | 'world_wind' | 'world_bridge' | 'world_garden'
+  // Mundos de Construye con Lúa (sets S0 a S14): lo que se juega en cada uno.
+  | 'world_kit' | 'world_path' | 'world_sound' | 'world_ramp' | 'world_wind' | 'world_ship' | 'world_garden'
+  | 'world_house' | 'world_rescue' | 'world_fire' | 'world_vet' | 'world_train' | 'world_theatre' | 'world_market' | 'world_island'
   // Bloque educativo de Atención y Control Inhibitorio (funciones ejecutivas).
   | 'attention';
 
@@ -146,8 +147,16 @@ const LUCIDE: Partial<Record<BlockIconName, React.ComponentType<{ size?: number;
   world_sound: Drum,
   world_ramp: TrendingUp,
   world_wind: Fan,
-  world_bridge: Construction,
+  world_ship: Ship,
   world_garden: Sprout,
+  world_house: House,
+  world_rescue: Siren,
+  world_fire: FireExtinguisher,
+  world_vet: PawPrint,
+  world_train: TrainFront,
+  world_theatre: Drama,
+  world_market: Store,
+  world_island: TreePalm,
 };
 
 export const BlockIcon: React.FC<Props> = ({ name, color, size = 26 }) => {
@@ -807,16 +816,6 @@ export const BlockIcon: React.FC<Props> = ({ name, color, size = 26 }) => {
           <Path d="M3 8.5h10a2.8 2.8 0 1 0-2.8-2.8" {...common} />
           <Path d="M3 12.5h14.5a2.8 2.8 0 1 1-2.8 2.8" {...common} />
           <Path d="M3 16.5h7" {...common} />
-        </>
-      )}
-
-      {/* Set 5 · viga sobre el fulcro con una masa a cada lado. */}
-      {name === 'world_bridge' && (
-        <>
-          <Path d="M3 10h18" {...common} />
-          <Path d="M12 10l-4 10h8z" {...common} />
-          <Rect x="4" y="5" width="4" height="5" rx="1" {...common} />
-          <Rect x="16.5" y="7" width="3.5" height="3" rx="1" {...common} />
         </>
       )}
 

@@ -2078,7 +2078,7 @@ export const GL: UiStrings = {
 
   steam: {
     hubTileTitle: 'Constrúe con Lúa',
-    hubTileDesc: 'Sete mundos STEAM con pezas e Lúa.',
+    hubTileDesc: 'Quince mundos STEAM con pezas e Lúa.',
     hubTileMeta: (n: number): string => `${n} mundos`,
     hubTileA11y: (n: number): string => `Constrúe con Lúa: ${n} mundos STEAM con pezas e Lúa`,
     hubTileHint: 'Abre os mundos, os seus retos por idade e o perfil de adaptación.',

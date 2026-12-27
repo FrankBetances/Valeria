@@ -413,8 +413,8 @@ jobs:
       - name: Comprobar el vocabulario educativo
         run: node scripts/check-regulatory-vocabulary.js
 
-      # Plan STEAM §4 R1–R2: los mundos S0–S6, sus cinco retos por edad, el
-      # replay sintético del motor y la paridad de caras con protocol.json v1.
+      # Los mundos S0–S14: cinco retos por edad, los mismos momentos que la
+      # escena de RA de cada set y la paridad de caras con protocol.json v1.
       - name: Comprobar los mundos STEAM
         run: node scripts/check-steam-manifests.js
 

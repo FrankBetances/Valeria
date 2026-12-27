@@ -2106,7 +2106,7 @@ export const ES = {
 
   steam: {
     hubTileTitle: 'Construye con Lúa',
-    hubTileDesc: 'Siete mundos STEAM con piezas y Lúa.',
+    hubTileDesc: 'Quince mundos STEAM con piezas y Lúa.',
     hubTileMeta: (n: number): string => `${n} mundos`,
     hubTileA11y: (n: number): string => `Construye con Lúa: ${n} mundos STEAM con piezas y Lúa`,
     hubTileHint: 'Abre los mundos, sus retos por edad y el perfil de adaptación.',

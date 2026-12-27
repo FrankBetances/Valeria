@@ -2035,7 +2035,7 @@ export const EN: UiStrings = {
 
   steam: {
     hubTileTitle: 'Build with Lúa',
-    hubTileDesc: 'Seven STEAM worlds with pieces and Lúa.',
+    hubTileDesc: 'Fifteen STEAM worlds with pieces and Lúa.',
     hubTileMeta: (n: number): string => `${n} worlds`,
     hubTileA11y: (n: number): string => `Build with Lúa: ${n} STEAM worlds with pieces and Lúa`,
     hubTileHint: 'Opens the worlds, their challenges by age and the adaptation profile.',

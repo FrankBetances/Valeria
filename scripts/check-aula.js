@@ -73,7 +73,9 @@ const mem = new Map();
 const secure = new Map();
 const origLoad = Module._load;
 const rnStub = new Proxy(function () {}, {
-  get: (_t, k) => (k === '__esModule' ? false : k === 'Platform' ? { OS: 'android' } : rnStub),
+  get: (_t, k) => (k === '__esModule' ? false : k === 'Platform' ? { OS: 'android' }
+    // Sin módulos nativos: un simulacro que nunca contesta dejaba el gate a medias y en verde.
+    : k === 'NativeModules' ? {} : rnStub),
   apply: () => rnStub,
   construct: () => rnStub,
 });
@@ -473,7 +475,7 @@ async function main() {
     const types = load('src/steam/types.ts');
     const nav = read('src/AppNavigator.tsx');
     const rutas = new Set([...nav.matchAll(/<Stack\.Screen name="(\w+)"/g)].map((m) => m[1]));
-    const idsBloque = new Set([...meta.AUDICION_META_ES, ...meta.LENGUAJE_META_ES, ...meta.TEA_META_ES, ...meta.DISLEXIA_META_ES].map((m) => m.id));
+    const idsBloque = new Set([...meta.AUDICION_META_ES, ...meta.LENGUAJE_META_ES, ...meta.TEA_META_ES, ...meta.DISLEXIA_META_ES, ...meta.ATENCION_META_ES].map((m) => m.id));
     const idsSens = new Set(sensory.AUDITORY_INTEGRATION_ACTIVITIES.map((a) => a.id));
     const iconos = new Set([...read('src/ValeriaBlockIcons.tsx').matchAll(/'([A-Za-z_]+)'/g)].map((m) => m[1]));
     const ids = new Set();
@@ -494,7 +496,7 @@ async function main() {
     }
     const es = cat.buildAulaCatalog('es');
     for (const t of ['pares', 'expansion', 'escritura', 'aventura']) assert(es.some((a) => a.tipo === t), `falta ${t}`);
-    assert.strictEqual(es.filter((a) => a.tipo === 'steam').length, 7);
+    assert.strictEqual(es.filter((a) => a.tipo === 'steam').length, 15);
     assert.strictEqual(es.filter((a) => a.tipo === 'sensorial').length, idsSens.size);
     const sin = cat.filtrarPorApoyos(es, ['sin_ruido']);
     assert(!sin.some((a) => a.id === 'bloque:tea5') && !sin.some((a) => a.id === 'sensorial:ISA-06') && sin.length < es.length);
@@ -558,4 +560,11 @@ async function main() {
   if (failed) { console.error(`\n${failed} comprobación(es) fallida(s)`); process.exit(1); }
   console.log('\nModo aula: todas las comprobaciones en verde.');
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+let acabado = false;
+process.on('exit', (code) => {
+  if (code === 0 && !acabado) {
+    console.error(`✗ check-aula se ha parado a medias. Lo último: ${results[results.length - 1] ?? 'nada'}`);
+    process.exitCode = 1;
+  }
+});
+main().then(() => { acabado = true; }).catch((e) => { console.error(e); process.exit(1); });

@@ -1,4 +1,4 @@
-// Validador de los manifiestos S0–S6 (plan §2.3, §4 R1). Lo corre
+// Validador de los mundos S0–S14. Lo corre
 // scripts/check-steam-manifests.js en CI; la app no valida al arrancar,
 // para que un error de contenido no tumbe la pantalla de inicio.
 import {
@@ -41,9 +41,9 @@ export function validateWorldManifest(manifest: WorldManifest): SteamValidationI
   const path = manifest.id;
   const issues: SteamValidationIssue[] = [];
   if (!(STEAM_WORLD_ORDER as readonly string[]).includes(manifest.id)) {
-    issues.push({ path, message: 'El mundo no es S0–S6.' });
+    issues.push({ path, message: 'El mundo no es S0–S14.' });
   }
-  for (const key of ['title', 'phenomenon', 'targetAudienceContext'] as const) {
+  for (const key of ['title', 'phenomenon'] as const) {
     issues.push(...textIssues(manifest[key], `${path}.${key}`));
   }
   issues.push(...textIssues(manifest.story.anticipationMicroStory, `${path}.story.anticipationMicroStory`));
@@ -55,17 +55,6 @@ export function validateWorldManifest(manifest: WorldManifest): SteamValidationI
     if (eventIds.has(event.id)) issues.push({ path: `${path}.events[${i}]`, message: `Evento repetido: ${event.id}.` });
     eventIds.add(event.id);
     issues.push(...validateWorldEvent(event, `${path}.events[${i}]`));
-  });
-
-  const markers = new Set<number>();
-  manifest.pieces.forEach((piece) => {
-    if (piece.instanceMarkerIds.length !== piece.quantity) {
-      issues.push({ path: `${path}.pieces.${piece.code}`, message: 'Hace falta un marcador por instancia (plan §0.1 A2).' });
-    }
-    piece.instanceMarkerIds.forEach((id) => {
-      if (markers.has(id)) issues.push({ path: `${path}.pieces.${piece.code}`, message: `Marcador ${id} repetido en el mundo.` });
-      markers.add(id);
-    });
   });
 
   // Escalera completa: cinco retos, uno por franja y estadio (v2.1).

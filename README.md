@@ -61,6 +61,7 @@ dislexia o TEA. Nombrar la condición sirve para encontrar el contenido; no es u
 | **Expansión semántica** | Vocabulario con imagen, voz y acción |
 | **Integración sensorial auditiva** | Exposición sonora graduada que configura el adulto; parar nunca resta |
 | **Pizarra Mágica** | Trazos guiados |
+| **Construye con Lúa** | Quince mundos, uno por set (S0 a S14), con cinco retos por edad de 0 a 6 años sacados de la ficha de cada set |
 | **Realidad Aumentada** | Los quince sets de Construye con Lúa sobre la mesa: la cámara reconoce el set, sus piezas y a Lúa por sus marcas ([hoja para imprimir](docs/marcas-ra/marcas-lua-v6-y-sets.pdf)); el adulto siempre puede confirmar con un toque |
 
 ### Seguimiento entre consultas y coordinación AT ↔ Familia ↔ Aula

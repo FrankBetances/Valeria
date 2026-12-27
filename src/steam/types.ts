@@ -1,7 +1,7 @@
 // Contratos del motor STEAM (T0-B).
 // AdultText: lo que lee el adulto (UiLang: es, en, ca, gl).
 // ChildSpeechMap: lo que oye el niño (Locale: es, gl, eu, es-DO, en-US, ca).
-// Mundos S0–S6, esquema de docs/PLAN-REFACTOR-STEAM.md §2.3.
+// Mundos S0–S14: los quince sets v2.0 de Construye con Lúa.
 import type { Locale } from '../valeriaLocale';
 import type { UiLang } from '../valeriaUiLang';
 
@@ -92,19 +92,17 @@ export type HapticPattern =
 
 /**
  * Modalidad de RA (PLAN-INTEGRACION-AR-LUA-CONSTRUYE v3.0 §2.1). En los retos
- * S0–S6 no se elige: SET_WITH_LUA es SET_SOLO con Lúa enlazada. LUA_SOLO son
+ * de los mundos no se elige: SET_WITH_LUA es SET_SOLO con Lúa enlazada. LUA_SOLO son
  * las actividades sin set.
  */
 export type SteamArMode = 'LUA_SOLO' | 'SET_SOLO' | 'SET_WITH_LUA';
 
-/** Los siete mundos del plan (Sets 0 a 6 de Construye con Lúa). */
-export type SteamWorldId = 'S0' | 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6';
+/** Los quince sets v2.0 de Construye con Lúa, en su orden. */
+export const STEAM_WORLD_ORDER = ['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'S11', 'S12', 'S13', 'S14'] as const;
+export type SteamWorldId = (typeof STEAM_WORLD_ORDER)[number];
 
-/** Orden canónico de despliegue (plan §4): S0 + S1 → S5 → S3 → S6 → S2 → S4. */
-export const STEAM_WORLD_ORDER = ['S0', 'S1', 'S5', 'S3', 'S6', 'S2', 'S4'] as const satisfies readonly SteamWorldId[];
-
-export type WorldEventId = `S${0 | 1 | 2 | 3 | 4 | 5 | 6}.${string}`;
-export type WorldChallengeId = `S${0 | 1 | 2 | 3 | 4 | 5 | 6}-C${1 | 2 | 3 | 4 | 5}`;
+export type WorldEventId = `S${number}.${string}`;
+export type WorldChallengeId = `${SteamWorldId}-C${1 | 2 | 3 | 4 | 5}`;
 export type ChallengeNumber = 1 | 2 | 3 | 4 | 5;
 export type AgeBand = '0-2' | '2-3' | '3-4' | '4-5' | '5-6';
 
@@ -145,6 +143,8 @@ export interface WorldEventSpec {
   pauseBeforeReactionMs?: number;
   reaction: {
     expression: LuaSemanticExpression;
+    /** Si está, la cara de Lúa es la de este ánimo (MOOD) y no la de `expression`. */
+    mood?: 0 | 1 | 2 | 3 | 4;
     pictoKey?: string;
     awardFamily?: number;
     light: LightPattern;
@@ -184,7 +184,6 @@ export interface WorldChallengeSpec {
   ageBand: AgeBand;
   neuroStage: NeuroStage;
   estimatedMinutes: number;
-  scale: 'G' | 'E' | 'G+E';
   skillAxes: SkillAxis[];
   targetEvents: WorldEventId[];
   cycle: TripartiteCycle;
@@ -192,44 +191,17 @@ export interface WorldChallengeSpec {
   qualitativeObservation: AdultText;
 }
 
-export interface WorldPieceSpec {
-  code: string;
-  name: AdultText;
-  quantity: number;
-  scale: 'G' | 'E' | 'FABRICANTE';
-  instanceMarkerIds: number[];
-  detectionMethod: DetectionMethod;
-  safetyNotes: AdultText;
-}
-
 export interface WorldManifest {
   id: SteamWorldId;
-  orderIndex: number;
   title: AdultText;
-  subtitleEn: string;
   phenomenon: AdultText;
-  ageRange: string;
-  scaleSummary: 'G' | 'E' | 'G/E';
-  prioritySpatialCategories: SpatialCategory[];
-  skillAxes: SkillAxis[];
-  supportedProfiles: AdaptationProfileId[];
-  targetAudienceContext: AdultText;
-  udlPathways: {
-    representation: AdultText;
-    engagement: AdultText;
-    expression: AdultText;
-  };
   tabletStandSpec: {
     heightCm: number;
     tiltDeg: number;
     cameraMode: 'rear_tabletop' | 'front_praxias_only' | 'none_adult_tap';
-    luaOrientation: 'child_sees_back' | 'child_sees_front';
   };
-  pieces: WorldPieceSpec[];
   events: WorldEventSpec[];
   challenges: WorldChallengeSpec[];
-  modelCards: { id: string; title: AdultText; targetPieces: string[] }[];
-  revealLayer: { id: string; description: AdultText; maxGlbKb: 100 };
   warmupLinks: {
     songIds: string[];
     gameIds: string[];

@@ -217,7 +217,7 @@ export const ValeriaNavigator: React.FC = () => (
     <Stack.Screen name="LuaSongPlayer" component={LuaSongPlayerScreen} />
     <Stack.Screen name="LuaGamePlayer" component={LuaGamePlayerScreen} />
     <Stack.Screen name="LuaFreeDraw" component={LuaFreeDrawScreen} />
-    {/* Mundos STEAM (plan §4 R5): una tarjeta de la rejilla abre los siete. */}
+    {/* Mundos STEAM (plan §4 R5): una tarjeta de la rejilla abre los quince. */}
     <Stack.Screen name="SteamWorlds" component={ValeriaSteamWorldsScreen as any} />
     <Stack.Screen name="SteamWorld" component={ValeriaSteamWorldScreen as any} />
     <Stack.Screen name="SteamChallenge" component={ValeriaSteamChallengeScreen as any} />

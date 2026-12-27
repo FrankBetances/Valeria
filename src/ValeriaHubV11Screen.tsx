@@ -222,7 +222,7 @@ export const ValeriaHubV11Screen: React.FC<{ navigation: any }> = ({ navigation 
       bg: '#fdf0e2', fg: '#c2701f', meta: t.hub.writingBadge(WRITING_EXERCISES.length),
       onPress: () => navigation.navigate('Writing'),
     },
-    // Construye con Lúa: los siete mundos STEAM (plan §4 R5) en UNA tarjeta,
+    // Construye con Lúa: los quince mundos STEAM (plan §4 R5) en UNA tarjeta,
     // al final de la rejilla y antes de la RA. Decisión de Frank del 2/11/2026:
     // los bloques de siempre no se desplazan ni se esconden. Los mundos y el
     // perfil de adaptación viven en su propia pantalla (SteamWorlds).

@@ -6,8 +6,8 @@
 // scripts/check-steam-ar-needs.js lo contrasta con el Kotlin en los dos
 // sentidos: no se puede declarar un detector que no está, ni olvidar uno que
 // ya está. Que el módulo lo tenga NO significa que la pantalla de retos lo use:
-// los 35 retos se juegan con adult_tap. `marker` (27/12/2026) lo usan las escenas
-// de los sets v2.0 (arSetActivities.ts), no estos retos, que son de los sets viejos.
+// los 75 retos se confirman con adult_tap. `marker` lo usa la escena de RA del mismo
+// set (arSetActivities.ts), que comparte con ellos los momentos.
 import type {
   DetectionMethod,
   SteamArMode,

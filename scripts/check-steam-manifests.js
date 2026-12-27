@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /* ============================================================================
- * Valeria+ · Mundos STEAM S0–S6 (docs/PLAN-REFACTOR-STEAM.md §4 R1–R2)
+ * Valeria+ · Mundos de Construye con Lúa, S0–S14
  *   node scripts/check-steam-manifests.js
  *
- * Falla si un manifiesto rompe validator.ts (adult_tap en todo evento, luz y
- * háptico apagados en turno verbal o error, un marcador por instancia, cinco
- * retos en la escalera I1–I5, eventos que existen, AdultText es/en/ca/gl), si
- * el replay sintético (positiva, negativa y oclusión parcial por mundo) no da
- * lo esperado o tarda 300 ms o más, si una expresión de Lúa no cae en las 28
- * caras de protocol.json v1, o si un texto usa el vocabulario de §7.2.
+ * Falla si un mundo rompe validator.ts (adult_tap en todo evento, luz y
+ * háptico apagados en turno verbal o error, cinco retos en la escalera I1–I5,
+ * eventos que existen, AdultText es/en/ca/gl); si sus momentos no son los de
+ * la escena de RA del mismo set o queda alguno sin reto; si un cuento, una
+ * canción o un juego enlazado no existe en alguna lengua; si el estabilizador
+ * de la cámara confirma con menos fotogramas de los suyos o con la mano
+ * delante; si una expresión de Lúa no cae en las 28 caras de protocol.json v1,
+ * o si un texto usa el vocabulario vetado (§7.2).
  * ========================================================================== */
 const path = require('path');
 const fs = require('fs');
@@ -16,10 +18,6 @@ const Module = require('module');
 const ts = require('typescript');
 
 const ROOT = path.join(__dirname, '..');
-const WORLDS = ['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
-const FILES = { S0: 's0_kit', S1: 's1_camino', S2: 's2_sonido', S3: 's3_rampas', S4: 's4_soplo', S5: 's5_puente', S6: 's6_jardin' };
-const REPLAY_BUDGET_MS = 300;
-
 const UB = '(?:(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_])|(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_]))';
 function uRe(re) {
   return new RegExp(re.source.replace(/\\b/g, UB), re.flags.includes('u') ? re.flags : `${re.flags}u`);
@@ -123,14 +121,15 @@ const { STEAM_WORLDS } = loadTs('src/steam/worlds/index.ts');
 const { validateWorldManifest } = loadTs('src/steam/validator.ts');
 const { STEAM_WORLD_ORDER } = loadTs('src/steam/types.ts');
 const { translateExpression, LUA_OFFICIAL_FACES } = loadTs('src/steam/engine/LuaLink.ts');
-const { runSyntheticReplay } = loadTs('src/steam/engine/ObservationReplay.ts');
+const { EventStabilizer, VISUAL_STABLE_FRAMES } = loadTs('src/steam/engine/EventStabilizer.ts');
+const { AR_SET_ACTIVITIES } = loadTs('src/steam/arSetActivities.ts');
 const { applyTurnGate } = loadTs('src/steam/engine/TurnGate.ts');
 const { steamCapsules } = loadTs('src/ValeriaAcademy/steamCapsules.ts');
 
-// 1 · Los siete mundos, en el orden canónico del plan.
+// 1 · Los quince mundos, en su orden.
 const ids = STEAM_WORLDS.map((w) => w.id).join(',');
-if (ids !== STEAM_WORLD_ORDER.join(',')) fail(`Orden de mundos ${ids}; el plan pide ${STEAM_WORLD_ORDER.join(',')}.`);
-if (WORLDS.some((w) => !STEAM_WORLDS.find((m) => m.id === w))) fail('Falta algún mundo de S0 a S6.');
+if (ids !== STEAM_WORLD_ORDER.join(',')) fail(`Orden de mundos ${ids}; se esperaba ${STEAM_WORLD_ORDER.join(',')}.`);
+if (STEAM_WORLDS.length !== 15) fail(`Hay ${STEAM_WORLDS.length} mundos; los sets v2.0 son 15.`);
 
 // 2 · Validador del plan sobre cada manifiesto.
 let challenges = 0;
@@ -142,22 +141,41 @@ for (const manifest of STEAM_WORLDS) {
   }
 }
 
-// 3 · Replay de cada mundo (lo que el propio manifiesto declara) y replay sintético del motor.
-for (const w of WORLDS) {
-  const mod = loadTs(`src/steam/worlds/${FILES[w]}.ts`);
-  try { mod.assertReplay(); } catch (e) { fail(`${w} replay: ${e.message}`); }
-  const polarities = new Set((mod.REPLAY_CASES || []).map((c) => c.polarity));
-  for (const p of ['positive', 'negative', 'partial_occlusion']) {
-    if (!polarities.has(p)) fail(`${w}: falta el caso de replay ${p}.`);
+// 3 · Cada mundo y la escena de RA de su set comparten los momentos, y todos se juegan en algún reto.
+for (const w of STEAM_WORLDS) {
+  const scene = AR_SET_ACTIVITIES.find((x) => x.id === w.id);
+  const mine = w.events.map((e) => e.id).join(',');
+  const theirs = scene ? scene.events.map((e) => e.id).join(',') : '';
+  if (mine !== theirs) fail(`${w.id}: momentos ${mine}; la escena de RA tiene ${theirs}.`);
+  w.events.forEach((e) => {
+    if (!w.challenges.some((c) => c.targetEvents.includes(e.id))) fail(`${e.id}: no lo usa ningún reto.`);
+    if (e.methods.includes('marker') !== Boolean(scene?.events.find((x) => x.id === e.id)?.auto)) fail(`${e.id}: la cámara no hace en el reto lo mismo que en la escena.`);
+  });
+}
+
+// 3b · Cuentos, canciones y juegos enlazados: existen en las cuatro lenguas.
+{
+  const { luaGamesFor, luaSongsFor, luaStoriesFor } = loadTs('src/AventurasLua/Catalog/luaCatalogsFor.ts');
+  for (const locale of ['es-ES', 'en-US', 'ca-ES', 'gl-ES']) {
+    const has = (list, id) => list.some((x) => x.id === id);
+    for (const w of STEAM_WORLDS) {
+      if (!has(luaStoriesFor(locale), w.story.storyId)) fail(`${w.id} (${locale}): no existe ${w.story.storyId}.`);
+      w.warmupLinks.songIds.forEach((id) => { if (!has(luaSongsFor(locale), id)) fail(`${w.id} (${locale}): no existe ${id}.`); });
+      w.warmupLinks.gameIds.forEach((id) => { if (!has(luaGamesFor(locale), id)) fail(`${w.id} (${locale}): no existe ${id}.`); });
+    }
   }
 }
-const t0 = process.hrtime.bigint();
-const results = runSyntheticReplay();
-const ms = Number(process.hrtime.bigint() - t0) / 1e6;
-results.filter((r) => !r.passed).forEach((r) => fail(`Replay ${r.id}: ${r.reason}.`));
-if (ms >= REPLAY_BUDGET_MS) fail(`El replay sintético tarda ${ms.toFixed(1)} ms (presupuesto < ${REPLAY_BUDGET_MS} ms).`);
-const replayed = new Set(results.map((r) => r.worldId));
-WORLDS.forEach((w) => { if (!replayed.has(w)) fail(`El replay sintético no cubre ${w}.`); });
+
+// 3c · El estabilizador: diez fotogramas seguidos, y un fotograma tapado rompe la racha.
+{
+  const seen = { method: 'marker', markerId: 1, timestamp: 0 };
+  const feed = (frames) => { const s = new EventStabilizer(); return frames.map((f) => s.push(f)).filter((d) => d.risingEdge).length; };
+  const n = VISUAL_STABLE_FRAMES;
+  if (feed(Array(n).fill(seen)) !== 1) fail('Estabilizador: una marca quieta no se confirma una sola vez.');
+  if (feed(Array(n - 1).fill(seen)) !== 0) fail('Estabilizador: confirma antes de tiempo.');
+  if (feed([...Array(n - 1).fill(seen), null, ...Array(n - 1).fill(seen)]) !== 0) fail('Estabilizador: la mano delante no rompe la racha.');
+  if (feed([{ method: 'adult_tap', timestamp: 0 }]) !== 1) fail('Estabilizador: el toque del adulto no se confirma al momento.');
+}
 
 // 4 · Paridad con protocol.json v1: 28 caras, cada una con un opcode real.
 const protocol = JSON.parse(fs.readFileSync(path.join(ROOT, 'firmware/lua/protocol.json'), 'utf8'));
@@ -233,4 +251,4 @@ if (fails.length) {
   fails.forEach((f) => console.error(`  · ${f}`));
   process.exit(1);
 }
-console.log(`✓ Mundos STEAM: ${STEAM_WORLDS.length} mundos en orden canónico, ${challenges} retos en la escalera I1–I5, replay de ${results.length} trazas en ${ms.toFixed(1)} ms, 28 caras de protocol.json v1, TurnGate y vocabulario educativo en verde.`);
+console.log(`✓ Mundos de Construye con Lúa: ${STEAM_WORLDS.length} mundos, ${challenges} retos en la escalera I1–I5, momentos iguales a los de la RA, enlaces en cuatro lenguas, 28 caras de protocol.json v1, TurnGate y vocabulario educativo en verde.`);

@@ -1,525 +1,115 @@
-// Set 1 · Camino. Manifiesto del plan §2.3 con sus cinco retos.
-// El grafo vale si es continuo y cada giro es recto o de 90°, como el motor.
-import { PICTO_KEYS } from '../../ValeriaPixelArt';
-import {
-  evaluateChallenge,
-  type ChallengeInput,
-  type PathGraph,
-} from '../engine/ChallengeEvaluator';
-import { framesRequired, VISUAL_STABLE_FRAMES } from '../engine/EventStabilizer';
-import { translateExpression } from '../engine/LuaLink';
-import type { TracePolarity } from '../engine/ObservationReplay';
-import { byNumber, onLadder, retosS1 } from './retos';
-import type {
-  AdultText,
-  DetectionMethod,
-  TripartiteCycle,
-  WorldEventSpec,
-  WorldManifest,
-  WorldPieceSpec,
-} from '../types';
+// S1 · El camino de Lúa y las puertas sorpresa.
+// Los juegos son los de lua-construye/docs/FICHAS_SETS_V2: el Reto 1 de cada edad va en
+// «hacer» y el Reto 2 en «montar».
+import { mundo } from './mundo';
 
-function adult(es: string, en: string, ca: string, gl: string): AdultText {
-  return { es, en, ca, gl };
-}
-
-
-function picto(key: (typeof PICTO_KEYS)[number]): (typeof PICTO_KEYS)[number] {
-  return key;
-}
-
-const SAFE: AdultText = adult(
-  'Pieza de mesa. La coloca y la guarda la persona adulta.',
-  'Table piece. The adult places it and puts it away.',
-  'Peça de taula. La posa i la desa la persona adulta.',
-  'Peza de mesa. Colócaa e gárdaa a persoa adulta.',
-);
-
-function piece(
-  code: string,
-  name: AdultText,
-  quantity: number,
-  instanceMarkerIds: number[],
-): WorldPieceSpec {
-  return {
-    code,
-    name,
-    quantity,
-    scale: 'G',
-    instanceMarkerIds,
-    detectionMethod: 'marker',
-    safetyNotes: SAFE,
-  };
-}
-
-function ev(input: WorldEventSpec): WorldEventSpec {
-  if (!input.methods.includes('adult_tap')) throw new Error(`${input.id}: falta adult_tap.`);
-  if (input.isErrorOrBlockedState === true) {
-    if (input.reaction.light !== 'APAGADO' || input.reaction.haptic !== 'APAGADO') {
-      throw new Error(`${input.id}: el camino cortado va con luz y háptico apagados.`);
-    }
-  }
-  return input;
-}
-
-const EVENTS: WorldEventSpec[] = [
-  ev({
-    id: 'S1.LUA_EN_INICIO',
-    title: adult('En el inicio', 'At the start', 'A l’inici', 'No inicio'),
-    childAction: adult(
-      'El niño pone a Lúa, o la ficha de salida, sobre la baldosa INICIO.',
-      'The child puts Lúa, or the start token, on the INICIO tile.',
-      'El nen posa la Lúa, o la fitxa de sortida, sobre la rajola INICIO.',
-      'O neno pon a Lúa, ou a ficha de saída, sobre a lousa INICIO.',
-    ),
-    methods: ['marker', 'adult_tap'],
-    turn: 'motor',
-    reaction: {
-      expression: 'atenta',
-      pictoKey: picto('senalar'),
-      light: 'DIR_DELANTE',
-      haptic: 'APAGADO',
-      screenOverlay: 'NONE',
-    },
-    word: {
-      englishTpr: 'Connect the path!',
-      adultHint: adult('Primero va el inicio.', 'First comes the start.', 'Primer va l’inici.', 'Primeiro vai o inicio.'),
-      spatialCategory: 'position',
-    },
-  }),
-  ev({
-    id: 'S1.LUA_AVANZA',
-    title: adult('Avanza', 'Moves ahead', 'Avança', 'Avanza'),
-    childAction: adult(
-      'El niño desliza el patín por la ranura hasta la baldosa siguiente.',
-      'The child slides the skate along the groove to the next tile.',
-      'El nen fa lliscar el patí per la ranura fins a la rajola següent.',
-      'O neno desliza o patín pola rañura ata a lousa seguinte.',
-    ),
-    methods: ['marker', 'adult_tap'],
-    turn: 'motor',
-    reaction: {
-      expression: 'animo',
-      pictoKey: picto('correr'),
-      light: 'DIR_DELANTE',
-      haptic: 'APAGADO',
-      screenOverlay: 'NONE',
-    },
-    word: {
-      englishTpr: 'Connect the path!',
-      adultHint: adult('Después de una baldosa, la siguiente.', 'After one tile, the next.', 'Després d’una rajola, la següent.', 'Despois dunha lousa, a seguinte.'),
-      spatialCategory: 'position',
-    },
-  }),
-  ev({
-    id: 'S1.LUA_GIRA',
-    title: adult('Gira', 'Turns', 'Gira', 'Xira'),
-    childAction: adult(
-      'El niño coloca la curva y gira el patín un cuarto de vuelta.',
-      'The child places the curve and turns the skate a quarter turn.',
-      'El nen col·loca la corba i gira el patí un quart de volta.',
-      'O neno coloca a curva e xira o patín un cuarto de volta.',
-    ),
-    methods: ['marker', 'adult_tap'],
-    turn: 'motor',
-    reaction: {
-      expression: 'animo',
-      pictoKey: picto('senalar'),
-      light: 'DIR_IZQ',
-      haptic: 'APAGADO',
-      screenOverlay: 'NONE',
-    },
-    word: {
-      englishTpr: 'Turn!',
-      adultHint: adult(
-        'Gira a la izquierda. La ficha de la derecha usa la luz hacia el otro lado.',
-        'Turn left. The right-hand token uses the light toward the other side.',
-        'Gira a l’esquerra. La fitxa de la dreta fa servir la llum cap a l’altre costat.',
-        'Xira á esquerda. A ficha da dereita usa a luz cara ao outro lado.',
-      ),
-      spatialCategory: 'orientation',
-    },
-  }),
-  ev({
-    id: 'S1.CAMINO_ROTO',
-    title: adult('Camino cortado', 'Path broken', 'Camí tallat', 'Camiño cortado'),
-    childAction: adult(
-      'Falta una baldosa. El niño espera sin empujar al vacío.',
-      'A tile is missing. The child waits and does not push into the gap.',
-      'Falta una rajola. El nen espera sense empènyer al buit.',
-      'Falta unha lousa. O neno agarda sen empurrar ao baleiro.',
-    ),
-    methods: ['marker', 'adult_tap'],
-    turn: 'motor',
-    isErrorOrBlockedState: true,
-    reaction: {
-      expression: 'espera_serena',
-      light: 'APAGADO',
-      haptic: 'APAGADO',
-      screenOverlay: 'NONE',
-    },
-    word: {
-      englishTpr: 'Connect the path!',
-      adultHint: adult(
-        'Si falta un tramo, se espera. No es un fallo: el río de luz se detiene en el borde.',
-        'If a stretch is missing, wait. It is not a miss: the river of light stops at the edge.',
-        'Si falta un tram, s’espera. No és una errada: el riu de llum s’atura a la vora.',
-        'Se falta un tramo, agárdase. Non é un fallo: o río de luz detense no bordo.',
-      ),
-      spatialCategory: 'pattern',
-    },
-  }),
-  ev({
-    id: 'S1.LLEGA_META',
-    title: adult('Llega a la meta', 'Reaches the goal', 'Arriba a la meta', 'Chega á meta'),
-    childAction: adult(
-      'El niño lleva el patín hasta la baldosa META.',
-      'The child brings the skate to the META tile.',
-      'El nen porta el patí fins a la rajola META.',
-      'O neno leva o patín ata a lousa META.',
-    ),
-    methods: ['marker', 'adult_tap'],
-    turn: 'motor',
-    reaction: {
-      expression: 'celebra_exito',
-      pictoKey: picto('estrella'),
-      awardFamily: 0,
-      light: 'DIR_DELANTE',
-      haptic: 'CELEBRA_CORTO',
-      screenOverlay: 'NONE',
-    },
-    word: {
-      englishTpr: 'Connect the path!',
-      adultHint: adult('Al final está la meta.', 'The goal is at the end.', 'Al final hi ha la meta.', 'Ao final está a meta.'),
-      spatialCategory: 'pattern',
-    },
-  }),
-];
-
-const CYCLE_SOLO: TripartiteCycle = {
-  observa: {
-    phenomenonTrigger: adult(
-      'Une dos baldosas rectas. El río de luz las recorre. Separa la segunda unos dos centímetros: el flujo se detiene en el borde. Espera cinco segundos en silencio.',
-      'Join two straight tiles. The river of light runs across them. Separate the second by about two centimetres: the flow stops at the edge. Wait five seconds in silence.',
-      'Uneix dues rajoles rectes. El riu de llum les recorre. Separa la segona uns dos centímetres: el flux s’atura a la vora. Espera cinc segons en silenci.',
-      'Une dúas lousas rectas. O río de luz recórreas. Separa a segunda uns dous centímetros: o fluxo detense no bordo. Agarda cinco segundos en silencio.',
-    ),
-    socraticQuestion: adult(
-      '¿Por qué se para la luz cuando separas la baldosa?',
-      'Why does the light stop when you pull the tile apart?',
-      'Per què s’atura la llum quan separes la rajola?',
-      'Por que se detén a luz cando separas a lousa?',
-    ),
-    mandatorySilenceSec: 5,
-  },
-  experimenta: {
-    adultStepByStep: adult(
-      'Alterna baldosas lisas y rugosas. Antes de encajar cada una, el niño la toca con la palma. Prueba después una curva de un cuarto de vuelta. Tú confirmas con el botón.',
-      'Alternate smooth and rough tiles. Before each one clicks in, the child feels it with the palm. Then try a quarter-turn curve. You confirm with the button.',
-      'Alterna rajoles llises i rugoses. Abans d’encaixar-ne cadascuna, el nen la toca amb el palmell. Després prova una corba d’un quart de volta. Tu confirmes amb el botó.',
-      'Alterna lousas lisas e rugosas. Antes de encaixar cada unha, o neno tócaa coa palma. Proba despois unha curva dun cuarto de volta. Ti confirmas co botón.',
-    ),
-    hints: {
-      level1Socratic: adult(
-        '¿Esta baldosa es lisa o rugosa?',
-        'Is this tile smooth or rough?',
-        'Aquesta rajola és llisa o rugosa?',
-        'Esta lousa é lisa ou rugosa?',
-      ),
-      level2PhysicalModel: adult(
-        'Junta las ranuras hasta que no quede hueco y el patín pase sin saltar.',
-        'Join the grooves until there is no gap and the skate passes without a jump.',
-        'Ajunta les ranures fins que no quedi buit i el patí passi sense saltar.',
-        'Xunta as rañuras ata que non quede oco e o patín pase sen saltar.',
-      ),
-    },
-  },
-  construye: {
-    tangibleMakeChallenge: adult(
-      'Copia una tarjeta de modelo: un tramo continuo con un desvío en T, de INICIO a META.',
-      'Copy a model card: one continuous stretch with a T branch, from INICIO to META.',
-      'Copia una targeta de model: un tram continu amb una desviació en T, d’INICIO a META.',
-      'Copia unha tarxeta de modelo: un tramo continuo cun desvío en T, de INICIO a META.',
-    ),
-    transferQuestion: adult(
-      'Si quitas una baldosa del medio, ¿la luz llega a la meta?',
-      'If you take out a tile from the middle, does the light reach the goal?',
-      'Si treus una rajola del mig, la llum arriba a la meta?',
-      'Se quitas unha lousa do medio, a luz chega á meta?',
-    ),
-  },
-};
-
-const CYCLE_WITH_LUA: TripartiteCycle = {
-  observa: {
-    phenomenonTrigger: adult(
-      'Pon a Lúa en INICIO, con el patín de dos pivotes en la ranura. El niño la ve de espaldas: su izquierda es la izquierda de Lúa. Espera cinco segundos en silencio.',
-      'Put Lúa on INICIO, with the two-pivot skate in the groove. The child sees her from behind: the child’s left is Lúa’s left. Wait five seconds in silence.',
-      'Posa la Lúa a INICIO, amb el patí de dos pivots a la ranura. El nen la veu d’esquena: la seva esquerra és l’esquerra de la Lúa. Espera cinc segons en silenci.',
-      'Pon a Lúa en INICIO, co patín de dous pivotes na rañura. O neno véa de costas: a súa esquerda é a esquerda de Lúa. Agarda cinco segundos en silencio.',
-    ),
-    socraticQuestion: adult(
-      'Si falta una baldosa, ¿Lúa sigue o espera?',
-      'If a tile is missing, does Lúa go on or wait?',
-      'Si falta una rajola, la Lúa continua o espera?',
-      'Se falta unha lousa, Lúa segue ou agarda?',
-    ),
-    mandatorySilenceSec: 5,
-  },
-  experimenta: {
-    adultStepByStep: adult(
-      'El niño desliza a Lúa: primero recto, después un giro a la izquierda, al final la meta. Si el camino se corta, Lúa espera serena. Tú confirmas cada tramo con el botón.',
-      'The child slides Lúa: first straight, then a left turn, and at the end the goal. If the path breaks, Lúa waits calmly. You confirm each stretch with the button.',
-      'El nen fa lliscar la Lúa: primer recte, després un gir a l’esquerra, al final la meta. Si el camí es talla, la Lúa espera serena. Tu confirmes cada tram amb el botó.',
-      'O neno desliza a Lúa: primeiro recto, despois un xiro á esquerda, ao final a meta. Se o camiño se corta, Lúa agarda serena. Ti confirmas cada tramo co botón.',
-    ),
-    hints: {
-      level1Socratic: adult(
-        '¿Qué va primero, el giro o la meta?',
-        'What comes first, the turn or the goal?',
-        'Què va primer, el gir o la meta?',
-        'Que vai primeiro, o xiro ou a meta?',
-      ),
-      level2PhysicalModel: adult(
-        'Acompaña el patín con dos dedos por la ranura, sin levantarlo, hasta que las baldosas se toquen.',
-        'Guide the skate with two fingers along the groove, without lifting it, until the tiles touch.',
-        'Acompanya el patí amb dos dits per la ranura, sense aixecar-lo, fins que les rajoles es toquin.',
-        'Acompaña o patín con dous dedos pola rañura, sen levantalo, ata que as lousas se toquen.',
-      ),
-    },
-  },
-  construye: {
-    tangibleMakeChallenge: adult(
-      'Tiende un camino con desvío en T para que Lúa salga de INICIO y llegue a META sin saltos.',
-      'Lay a path with a T branch so Lúa leaves INICIO and reaches META without jumps.',
-      'Estén un camí amb desviació en T perquè la Lúa surti d’INICIO i arribi a META sense salts.',
-      'Tende un camiño con desvío en T para que Lúa saia de INICIO e chegue a META sen saltos.',
-    ),
-    transferQuestion: adult(
-      'Tu izquierda y la de Lúa, cuando la miras de espaldas, ¿son la misma?',
-      'When you look at Lúa from behind, is your left the same as hers?',
-      'La teva esquerra i la de la Lúa, quan la mires d’esquena, són la mateixa?',
-      'A túa esquerda e a de Lúa, cando a miras de costas, son a mesma?',
-    ),
-  },
-};
-
-export const MANIFEST: WorldManifest = {
+export const MANIFEST = mundo({
   id: 'S1',
-  orderIndex: 1,
-  title: adult(
-    'El camino de Lúa',
-    'Lúa’s path',
-    'El camí de la Lúa',
-    'O camiño de Lúa',
-  ),
-  subtitleEn: 'A path reaches the goal only when every groove is joined',
-  phenomenon: adult(
-    'El caudal va de INICIO a META si las ranuras quedan empalmadas, sin saltos, y los giros son de un cuarto de vuelta.',
-    'The flow goes from INICIO to META when the grooves are joined, with no gaps, and the turns are a quarter turn.',
-    'El cabal va d’INICIO a META si les ranures queden empalmades, sense salts, i els girs són d’un quart de volta.',
-    'O caudal vai de INICIO a META se as rañuras quedan empalmadas, sen saltos, e os xiros son dun cuarto de volta.',
-  ),
-  ageRange: '0-6',
-  scaleSummary: 'G',
-  prioritySpatialCategories: ['position', 'orientation', 'pattern'],
-  skillAxes: ['morphosyntax_narrative', 'lexicon_semantics'],
-  supportedProfiles: ['hearing_ic', 'autism_tea', 'dyslexia', 'speech_motricity'],
-  targetAudienceContext: adult(
-    'Familia y aula, de 0 a 6 años. La persona adulta maneja la tableta.',
-    'Home and classroom, ages 0 to 6. The adult handles the tablet.',
-    'Família i aula, de 0 a 6 anys. La persona adulta fa servir la tauleta.',
-    'Familia e aula, de 0 a 6 anos. A persoa adulta manexa a tableta.',
-  ),
-  udlPathways: {
-    representation: adult(
-      'El camino se ve en las baldosas, se siente liso o rugoso y se dice en orden: primero, después, al final.',
-      'The path is seen in the tiles, felt as smooth or rough, and said in order: first, next, at the end.',
-      'El camí es veu a les rajoles, es nota llis o rugós i es diu en ordre: primer, després, al final.',
-      'O camiño vese nas lousas, séntese liso ou rugoso e dise en orde: primeiro, despois, ao final.',
-    ),
-    engagement: adult(
-      'La persona adulta elige la tarjeta de modelo. Parar a mitad de camino también cuenta.',
-      'The adult chooses the model card. Stopping halfway also counts.',
-      'La persona adulta tria la targeta de model. Aturar-se a mig camí també compta.',
-      'A persoa adulta escolle a tarxeta de modelo. Parar a metade do camiño tamén conta.',
-    ),
-    expression: adult(
-      'El niño encaja, desliza o señala. El adulto confirma con el botón. No hace falta una frase larga.',
-      'The child fits, slides, or points. The adult confirms with the button. A long sentence is not required.',
-      'El nen encaixa, llisca o assenyala. L’adult confirma amb el botó. No cal una frase llarga.',
-      'O neno encaixa, desliza ou sinala. A persoa adulta confirma co botón. Non fai falta unha frase longa.',
-    ),
-  },
-  tabletStandSpec: {
-    heightCm: 22,
-    tiltDeg: 55,
-    cameraMode: 'rear_tabletop',
-    luaOrientation: 'child_sees_back',
-  },
-  pieces: [
-    piece('S1-REC-LIS-G', adult('Baldosa lisa', 'Smooth tile', 'Rajola llisa', 'Lousa lisa'), 6, [11, 111, 112, 113, 114, 115]),
-    piece('S1-REC-RUG-G', adult('Baldosa rugosa', 'Rough tile', 'Rajola rugosa', 'Lousa rugosa'), 4, [12, 121, 122, 123]),
-    piece('S1-CUR-G', adult('Curva de un cuarto', 'Quarter curve', 'Corba d’un quart', 'Curva dun cuarto'), 2, [13, 131]),
-    piece('S1-TEE-G', adult('Cruce en T', 'T junction', 'Cruïlla en T', 'Cruzamento en T'), 1, [14]),
-    piece('S1-FIC-AVANZA', adult('Ficha avanza', 'Move-ahead token', 'Fitxa avança', 'Ficha avanza'), 1, [15]),
-    piece('S1-FIC-GIRA-IZQ', adult('Ficha gira a la izquierda', 'Turn-left token', 'Fitxa gira a l’esquerra', 'Ficha xira á esquerda'), 1, [16]),
-    piece('S1-FIC-GIRA-DCHA', adult('Ficha gira a la derecha', 'Turn-right token', 'Fitxa gira a la dreta', 'Ficha xira á dereita'), 1, [17]),
-    piece('S1-FIC-SALTA', adult('Ficha salta', 'Jump token', 'Fitxa salta', 'Ficha salta'), 1, [18]),
-    piece('S1-FIC-PARA', adult('Ficha para', 'Stop token', 'Fitxa para', 'Ficha para'), 1, [19]),
+  phenomenon: ['Un camino es un plan que se puede tocar. Si falta una baldosa, Lúa no llega: hay que mirar, pensar y probar otra.', 'A path is a plan you can touch. If a tile is missing, Lúa does not get there: look, think and try another.', 'Un camí és un pla que es pot tocar. Si falta una rajola, la Lúa no hi arriba: cal mirar, pensar i provar-ne una altra.', 'Un camiño é un plan que se pode tocar. Se falta unha lousa, Lúa non chega: hai que mirar, pensar e probar outra.'],
+  closing: ['Lúa se baja en el parque y mira el camino desde el final. Las baldosas se recogen de una en una, al revés de como vinieron.', 'Lúa gets off at the park and looks at the path from the end. The tiles are put away one by one, in reverse order.', 'La Lúa baixa al parc i mira el camí des del final. Les rajoles es recullen d’una en una, al revés de com van venir.', 'Lúa baixa no parque e mira o camiño desde o final. As lousas recóllense dunha en unha, ao revés de como viñeron.'],
+  storyId: 'lua_story_03',
+  songIds: ['lua_song_09'],
+  gameIds: ['lua_game_16', 'lua_game_15'],
+  links: [
+    { route: 'BlockList', blockParam: 'lenguaje', connectionReason: ['En la mesa se sigue con las órdenes cortas y con dónde está cada cosa.', 'At the table you go on with short instructions and where things are.', 'A la taula es continua amb les ordres curtes i amb on és cada cosa.', 'Na mesa séguese coas ordes curtas e con onde está cada cousa.'] },
   ],
-  events: EVENTS,
-  challenges: byNumber([
-    onLadder(
-    {
-      id: 'S1-C1',
-      number: 1,
-      title: adult('Del inicio a la meta', 'From start to goal', 'De l’inici a la meta', 'Do inicio á meta'),
-      ageBand: '3-4',
-      neuroStage: 'I4',
-      estimatedMinutes: 12,
-      scale: 'G',
-      skillAxes: ['morphosyntax_narrative', 'lexicon_semantics'],
-      targetEvents: ['S1.LUA_EN_INICIO', 'S1.LUA_AVANZA', 'S1.LUA_GIRA', 'S1.CAMINO_ROTO', 'S1.LLEGA_META'],
-      cycle: CYCLE_WITH_LUA,
-      achievementCriterion: adult(
-        'Hay un camino continuo de INICIO a META, con giros rectos o de un cuarto de vuelta. El adulto confirma con el botón.',
-        'There is a continuous path from INICIO to META, with straight joins or quarter turns. The adult confirms with the button.',
-        'Hi ha un camí continu d’INICIO a META, amb unions rectes o quarts de volta. L’adult confirma amb el botó.',
-        'Hai un camiño continuo de INICIO a META, con xiros rectos ou dun cuarto de volta. A persoa adulta confirma co botón.',
-      ),
-      qualitativeObservation: adult(
-        'Anota si el niño repara el corte antes de seguir o si empuja hacia el hueco.',
-        'Note whether the child repairs the gap before going on, or pushes toward the hole.',
-        'Anota si el nen repara el tall abans de continuar o si empeny cap al buit.',
-        'Anota se o neno repara o corte antes de seguir ou se empurra cara ao oco.',
-      ),
+  events: {
+    'S1.SALE': {
+      category: 'deictics', light: 'DIR_DELANTE', tpr: 'Go, Lúa, go!',
+      childAction: ['Lúa avanza por la primera baldosa.', 'Lúa moves along the first tile.', 'La Lúa avança per la primera rajola.', 'Lúa avanza pola primeira lousa.'],
+      adultHint: ['Di «vamos» y arranca con un brrr largo.', 'Say “let’s go” and set off with a long vroom.', 'Digues «som-hi» i arrenca amb un brrr llarg.', 'Di «imos» e arrinca cun brrr longo.'],
     },
-      4,
-    ),
-    ...retosS1(CYCLE_SOLO),
-  ]),
-  modelCards: [
-    {
-      id: 'S1-CARD-1',
-      title: adult('Tarjeta de camino 1', 'Path card 1', 'Targeta de camí 1', 'Tarxeta de camiño 1'),
-      targetPieces: ['S1-REC-LIS-G', 'S1-CUR-G', 'S1-TEE-G'],
+    'S1.CURVA': {
+      category: 'orientation', light: 'DIR_DCHA', tpr: 'Turn right!',
+      childAction: ['Lúa llega a la curva y gira.', 'Lúa reaches the bend and turns.', 'La Lúa arriba al revolt i gira.', 'Lúa chega á curva e xira.'],
+      adultHint: ['Di «gira» mientras gira, no antes.', 'Say “turn” while she turns, not before.', 'Digues «gira» mentre gira, no abans.', 'Di «xira» mentres xira, non antes.'],
     },
-  ],
-  revealLayer: {
-    id: 'set_camino',
-    description: adult(
-      'Corriente de luz turquesa sobre las baldosas unidas. Se detiene con un remolino suave donde falta un tramo.',
-      'A turquoise stream of light over the joined tiles. It stops in a soft swirl where a stretch is missing.',
-      'Corrent de llum turquesa sobre les rajoles unides. S’atura amb un remolí suau on falta un tram.',
-      'Corrente de luz turquesa sobre as lousas unidas. Detense cun remuíño suave onde falta un tramo.',
-    ),
-    maxGlbKb: 100,
+    'S1.PEZ': {
+      category: 'position', picto: 'pez', tpr: 'Open the door. A fish!',
+      childAction: ['Alguien abre la puerta y aparece el pez.', 'Someone opens the door and the fish appears.', 'Algú obre la porta i apareix el peix.', 'Alguén abre a porta e aparece o peixe.'],
+      adultHint: ['Pregunta «¿qué hay detrás?» y abre la boca de sorpresa.', 'Ask “what is behind it?” and open your mouth in surprise.', 'Pregunta «què hi ha darrere?» i obre la boca de sorpresa.', 'Pregunta «que hai detrás?» e abre a boca de sorpresa.'],
+    },
+    'S1.PARQUE': {
+      category: 'position', picto: 'arbol', haptic: 'CELEBRA_CORTO', tpr: 'We are here!',
+      childAction: ['Lúa llega al final del camino.', 'Lúa reaches the end of the path.', 'La Lúa arriba al final del camí.', 'Lúa chega ao final do camiño.'],
+      adultHint: ['Di «hemos llegado» y recorre el camino con el dedo.', 'Say “we made it” and trace the path with your finger.', 'Digues «hem arribat» i ressegueix el camí amb el dit.', 'Di «chegamos» e percorre o camiño co dedo.'],
+    },
   },
-  warmupLinks: {
-    songIds: ['lua_song_02'],
-    gameIds: ['lua_game_16', 'lua_game_15'],
-  },
-  story: {
-    storyId: 'lua_story_03',
-    anticipationMicroStory: adult(
-      'Lúa quiere ir de visita. El camino solo existe si las baldosas se dan la mano.',
-      'Lúa wants to go visiting. The path exists only if the tiles hold hands.',
-      'La Lúa vol anar de visita. El camí només existeix si les rajoles s’agafen.',
-      'Lúa quere ir de visita. O camiño só existe se as lousas se dan a man.',
-    ),
-    closingMicroStory: adult(
-      'Lúa ya llegó. Las baldosas vuelven al cajón, primero las curvas y después las rectas.',
-      'Lúa has arrived. The tiles go back in the box, curves first and then the straight ones.',
-      'La Lúa ja ha arribat. Les rajoles tornen a la capsa, primer les corbes i després les rectes.',
-      'Lúa xa chegou. As lousas volven á caixa, primeiro as curvas e despois as rectas.',
-    ),
-  },
-  tabletopPracticeLinks: [
+  retos: [
     {
-      route: 'BlockList',
-      blockParam: 'lenguaje',
-      connectionReason: adult(
-        'En la mesa se practica el orden: primero, después y al final, con objetos grandes.',
-        'At the table the order is practiced: first, next, and at the end, with large objects.',
-        'A la taula es practica l’ordre: primer, després i al final, amb objectes grans.',
-        'Na mesa practícase a orde: primeiro, despois e ao final, con obxectos grandes.',
-      ),
+      title: ['Una puerta y un pez', 'A door and a fish', 'Una porta i un peix', 'Unha porta e un peixe'],
+      minutes: 4,
+      axes: ['sensory_regulation', 'lexicon_semantics'],
+      events: ['S1.SALE', 'S1.PEZ'],
+      mira: ['Para a Lúa delante de la puerta cerrada y mírala con curiosidad.', 'Stop Lúa in front of the closed door and look at it curiously.', 'Atura la Lúa davant de la porta tancada i mira-la amb curiositat.', 'Para a Lúa diante da porta pechada e mírana con curiosidade.'],
+      pregunta: ['¿Abrimos?', 'Shall we open it?', 'Obrim?', 'Abrimos?'],
+      hacer: ['Abrir una puerta y descubrir el pez.', 'Open a door and discover the fish.', 'Obrir una porta i descobrir el peix.', 'Abrir unha porta e descubrir o peixe.'],
+      como: ['Abre un poquito tú y deja el resto para su mano. Al salir el pez, haz glub, glub.', 'Open it a tiny bit and leave the rest for their hand. When the fish appears, go glub, glub.', 'Obre-la una miqueta tu i deixa la resta per a la seva mà. Quan surti el peix, fes glub, glub.', 'Abre un pouquiño ti e deixa o resto para a súa man. Ao saír o peixe, fai glub, glub.'],
+      pista1: ['¿Qué hay ahí?', 'What is in there?', 'Què hi ha aquí?', 'Que hai aí?'],
+      pista2: ['Pon su mano sobre la tuya y abrid juntos.', 'Put their hand on yours and open it together.', 'Posa la seva mà sobre la teva i obriu junts.', 'Pon a súa man sobre a túa e abride xuntos.'],
+      montar: ['Pasar los dedos por la baldosa lisa y por la rugosa.', 'Run your fingers over the smooth tile and the rough one.', 'Passar els dits per la rajola llisa i per la rugosa.', 'Pasar os dedos pola lousa lisa e pola rugosa.'],
+      yEnCasa: ['¿Qué hay en casa que rasque un poquito?', 'What at home feels a little rough?', 'Què hi ha a casa que rasqui una miqueta?', 'Que hai na casa que raspe un pouquiño?'],
+      logro: ['Abre, señala o mira la puerta, y toca las dos baldosas.', 'They open, point to or look at the door, and touch both tiles.', 'Obre, assenyala o mira la porta, i toca les dues rajoles.', 'Abre, sinala ou mira a porta, e toca as dúas lousas.'],
+    },
+    {
+      title: ['Vamos… ¡y para!', 'Go… and stop!', 'Som-hi… i para!', 'Imos… e para!'],
+      minutes: 5,
+      axes: ['interaction_pragmatics', 'lexicon_semantics'],
+      events: ['S1.SALE', 'S1.PARQUE'],
+      mira: ['Une dos baldosas y pon a Lúa al principio, lista para salir.', 'Join two tiles and put Lúa at the start, ready to go.', 'Uneix dues rajoles i posa la Lúa al principi, a punt de sortir.', 'Une dúas lousas e pon a Lúa ao principio, lista para saír.'],
+      pregunta: ['¿Vamos o paramos?', 'Go or stop?', 'Anem o parem?', 'Imos ou paramos?'],
+      hacer: ['Llevar a Lúa por dos baldosas y parar.', 'Take Lúa along two tiles and stop.', 'Portar la Lúa per dues rajoles i parar.', 'Levar a Lúa por dúas lousas e parar.'],
+      como: ['Di para con la mano abierta y paraos los dos, también tú.', 'Say stop with an open hand and both of you stop, you too.', 'Digues para amb la mà oberta i atureu-vos tots dos, tu també.', 'Di para coa man aberta e parádevos os dous, ti tamén.'],
+      pista1: ['¿Hasta dónde llega Lúa?', 'How far does Lúa go?', 'Fins on arriba la Lúa?', 'Ata onde chega Lúa?'],
+      pista2: ['Pon tu mano al final de la segunda baldosa, como una barrera.', 'Put your hand at the end of the second tile, like a barrier.', 'Posa la mà al final de la segona rajola, com una barrera.', 'Pon a man ao final da segunda lousa, coma unha barreira.'],
+      montar: ['Meter a Ovillo por el túnel y buscarlo al otro lado.', 'Send Ovillo through the tunnel and look for him on the other side.', 'Fer passar l’Ovillo pel túnel i buscar-lo a l’altra banda.', 'Meter a Ovillo polo túnel e buscalo do outro lado.'],
+      yEnCasa: ['¿Por dónde sale el agua de la bañera?', 'Where does the bath water go?', 'Per on surt l’aigua de la banyera?', 'Por onde sae a auga da bañeira?'],
+      logro: ['Para a Lúa cuando se dice para, aunque se pase un poco.', 'They stop Lúa when someone says stop, even if a little late.', 'Atura la Lúa quan es diu para, encara que es passi una mica.', 'Para a Lúa cando se di para, aínda que se pase un pouco.'],
+    },
+    {
+      title: ['Un camino con curva', 'A path with a bend', 'Un camí amb revolt', 'Un camiño con curva'],
+      minutes: 6,
+      axes: ['lexicon_semantics', 'morphosyntax_narrative'],
+      events: ['S1.SALE', 'S1.CURVA', 'S1.PARQUE'],
+      mira: ['Pon la cama lejos y a Lúa bostezando al otro lado, sin camino.', 'Put the bed far away and Lúa yawning on the other side, with no path.', 'Posa el llit lluny i la Lúa badallant a l’altra banda, sense camí.', 'Pon a cama lonxe e a Lúa bocexando do outro lado, sen camiño.'],
+      pregunta: ['¿Cómo llega Lúa a la cama?', 'How can Lúa get to bed?', 'Com arriba la Lúa al llit?', 'Como chega Lúa á cama?'],
+      hacer: ['Hacer un camino con curva hasta la cama.', 'Make a path with a bend to the bed.', 'Fer un camí amb revolt fins al llit.', 'Facer un camiño con curva ata a cama.'],
+      como: ['Deja rectas y curvas a la vista. Si el camino no llega, no lo arregles: pregunta por dónde vamos.', 'Leave straight and curved tiles in sight. If the path does not reach, do not fix it: ask which way we go.', 'Deixa rectes i corbes a la vista. Si el camí no hi arriba, no l’arreglis: pregunta per on anem.', 'Deixa rectas e curvas á vista. Se o camiño non chega, non o arranxes: pregunta por onde imos.'],
+      pista1: ['¿Aquí va una recta o una curva?', 'Straight tile or curved one here?', 'Aquí va una recta o una corba?', 'Aquí vai unha recta ou unha curva?'],
+      pista2: ['Dibuja el giro en el aire con el dedo, encima de la mesa.', 'Draw the turn in the air with your finger, over the table.', 'Dibuixa el gir a l’aire amb el dit, damunt de la taula.', 'Debuxa o xiro no aire co dedo, enriba da mesa.'],
+      montar: ['Decir qué hay detrás de la puerta antes de abrirla.', 'Say what is behind the door before opening it.', 'Dir què hi ha darrere de la porta abans d’obrir-la.', 'Dicir que hai detrás da porta antes de abrila.'],
+      yEnCasa: ['¿Cuántas curvas hay de tu cama a la cocina?', 'How many turns are there from your bed to the kitchen?', 'Quants revolts hi ha del teu llit a la cuina?', 'Cantas curvas hai da túa cama á cociña?'],
+      logro: ['El camino gira y Lúa llega, o el niño dice qué falta para llegar.', 'The path turns and Lúa arrives, or the child says what is missing.', 'El camí gira i la Lúa hi arriba, o l’infant diu què falta per arribar.', 'O camiño xira e Lúa chega, ou a crianza di que falta para chegar.'],
+    },
+    {
+      title: ['Avanza, para, salta', 'Forward, stop, jump', 'Avança, para, salta', 'Avanza, para, salta'],
+      minutes: 7,
+      axes: ['morphosyntax_narrative', 'interaction_pragmatics'],
+      events: ['S1.SALE', 'S1.CURVA', 'S1.PARQUE'],
+      mira: ['Pon tres fichas de orden en fila y toca la primera sin decir nada.', 'Put three command cards in a row and touch the first without a word.', 'Posa tres fitxes d’ordre en fila i toca la primera sense dir res.', 'Pon tres fichas de orde en fila e toca a primeira sen dicir nada.'],
+      pregunta: ['¿Qué hace Lúa primero?', 'What does Lúa do first?', 'Què fa la Lúa primer?', 'Que fai Lúa primeiro?'],
+      hacer: ['Seguir una fila de tres fichas de orden.', 'Follow a row of three command cards.', 'Seguir una fila de tres fitxes d’ordre.', 'Seguir unha fila de tres fichas de orde.'],
+      como: ['Se dice mientras se hace: primero avanza, luego para, al final salta.', 'Say it while doing it: first forward, then stop, at the end jump.', 'Es diu mentre es fa: primer avança, després para, al final salta.', 'Dise mentres se fai: primeiro avanza, logo para, ao final salta.'],
+      pista1: ['¿Cuál hemos hecho ya y cuál toca?', 'Which have we done and which is next?', 'Quina hem fet ja i quina toca?', 'Cal fixemos xa e cal toca?'],
+      pista2: ['Da la vuelta a cada ficha cuando esté hecha.', 'Turn each card over once it is done.', 'Gira cada fitxa quan estigui feta.', 'Dálle a volta a cada ficha cando estea feita.'],
+      montar: ['Dar instrucciones a un adulto con los ojos cerrados.', 'Give instructions to an adult with their eyes closed.', 'Donar instruccions a un adult amb els ulls tancats.', 'Dar instrucións a un adulto cos ollos pechados.'],
+      yEnCasa: ['Dime tres pasos para lavarnos los dientes.', 'Tell me three steps for brushing our teeth.', 'Digue’m tres passos per rentar-nos les dents.', 'Dime tres pasos para lavar os dentes.'],
+      logro: ['Sigue las tres fichas en orden, o se da cuenta de cuál se saltó.', 'They follow the three cards in order, or notice which one was skipped.', 'Segueix les tres fitxes en ordre, o s’adona de quina s’ha saltat.', 'Segue as tres fichas en orde, ou decátase de cal saltou.'],
+    },
+    {
+      title: ['Primero el plan', 'Plan first', 'Primer el pla', 'Primeiro o plan'],
+      minutes: 8,
+      axes: ['morphosyntax_narrative', 'graphomotor'],
+      events: ['S1.SALE', 'S1.CURVA', 'S1.PEZ', 'S1.PARQUE'],
+      mira: ['Enseña la salida y el parque, y tapa las baldosas con un paño.', 'Show the start and the park, and cover the tiles with a cloth.', 'Ensenya la sortida i el parc, i tapa les rajoles amb un drap.', 'Ensina a saída e o parque, e tapa as lousas cun pano.'],
+      pregunta: ['¿Cómo sería el camino antes de hacerlo?', 'What would the path be like before we make it?', 'Com seria el camí abans de fer-lo?', 'Como sería o camiño antes de facelo?'],
+      hacer: ['Planear el camino con fichas antes de tocar las baldosas.', 'Plan the path with cards before touching the tiles.', 'Planejar el camí amb fitxes abans de tocar les rajoles.', 'Planear o camiño con fichas antes de tocar as lousas.'],
+      como: ['Primero las fichas, después las baldosas. Al final se compara si salió como estaba pensado.', 'First the cards, then the tiles. At the end, compare whether it came out as planned.', 'Primer les fitxes, després les rajoles. Al final es compara si ha sortit com estava pensat.', 'Primeiro as fichas, despois as lousas. Ao final compárase se saíu como estaba pensado.'],
+      pista1: ['¿Qué pasa si cambiamos esta ficha?', 'What happens if we change this card?', 'Què passa si canviem aquesta fitxa?', 'Que pasa se cambiamos esta ficha?'],
+      pista2: ['Recorre el plan con el dedo y coloca solo la primera baldosa.', 'Trace the plan with your finger and place only the first tile.', 'Ressegueix el pla amb el dit i col·loca només la primera rajola.', 'Percorre o plan co dedo e coloca só a primeira lousa.'],
+      montar: ['Contar el viaje entero: primero, luego, al final.', 'Tell the whole trip: first, then, at the end.', 'Explicar el viatge sencer: primer, després, al final.', 'Contar a viaxe enteira: primeiro, logo, ao final.'],
+      yEnCasa: ['¿Por dónde fuimos la última vez que salimos de casa?', 'Which way did we go last time we left home?', 'Per on vam anar l’última vegada que vam sortir de casa?', 'Por onde fomos a última vez que saímos da casa?'],
+      logro: ['Hay un plan antes de montar y sabe decir en qué cambió.', 'There is a plan before building and they can say how it changed.', 'Hi ha un pla abans de muntar i sap dir en què ha canviat.', 'Hai un plan antes de montar e sabe dicir en que cambiou.'],
     },
   ],
-  academyCapsuleId: 'STEAM-S1',
-};
-
-function path(headings: readonly [number, number, number, number], breakLink: boolean): PathGraph {
-  const [a, b, c, d] = ['inicio', 'recta', 'curva', 'meta'];
-  const [ha, hb, hc, hd] = headings;
-  return {
-    startId: a,
-    goalId: d,
-    nodes: [
-      { id: a, headingDeg: ha, links: [b] },
-      { id: b, headingDeg: hb, links: breakLink ? [a] : [a, c] },
-      { id: c, headingDeg: hc, links: [b, d] },
-      { id: d, headingDeg: hd, links: [c] },
-    ],
-  };
-}
-
-const POSITIVE: ChallengeInput = { kind: 'path', worldId: 'S1', graph: path([0, 0, 90, 90], false) };
-const NEGATIVE: ChallengeInput = { kind: 'path', worldId: 'S1', graph: path([0, 0, 45, 45], false) };
-
-export interface FoundationalReplayCase {
-  readonly id: string;
-  readonly polarity: TracePolarity;
-  readonly frames: number;
-  readonly observation: { method: DetectionMethod; pieceCode?: string; markerId?: number };
-  readonly challenge: ChallengeInput;
-}
-
-export const REPLAY_CASES: readonly FoundationalReplayCase[] = [
-  {
-    id: 'S1-positiva',
-    polarity: 'positive',
-    frames: VISUAL_STABLE_FRAMES,
-    observation: { method: 'marker', pieceCode: 'S1-REC-LIS-G', markerId: 11 },
-    challenge: POSITIVE,
-  },
-  {
-    id: 'S1-negativa',
-    polarity: 'negative',
-    frames: VISUAL_STABLE_FRAMES,
-    observation: { method: 'marker', pieceCode: 'S1-REC-LIS-G', markerId: 11 },
-    challenge: NEGATIVE,
-  },
-  {
-    id: 'S1-oclusion-parcial',
-    polarity: 'partial_occlusion',
-    frames: VISUAL_STABLE_FRAMES - 1,
-    observation: { method: 'marker', pieceCode: 'S1-REC-LIS-G', markerId: 11 },
-    challenge: POSITIVE,
-  },
-  {
-    id: 'S1-adult-tap',
-    polarity: 'positive',
-    frames: framesRequired('adult_tap'),
-    observation: { method: 'adult_tap' },
-    challenge: POSITIVE,
-  },
-];
-
-/** La comprueba scripts/check-steam-manifests.js, no la carga de la app. */
-export function assertReplay(): void {
-  for (const item of REPLAY_CASES) {
-    const verdict = evaluateChallenge(item.challenge);
-    if (verdict.ok !== (item.polarity !== 'negative')) {
-      throw new Error(`${item.id}: el motor responde ${verdict.reason}.`);
-    }
-  }
-  if (translateExpression('espera_serena').index !== 0 || translateExpression('celebra_exito').index !== 9) {
-    throw new Error('S1: la espera y la meta no coinciden con las caras del motor.');
-  }
-  if (translateExpression('animo').index !== 2) {
-    throw new Error('S1: avanzar y girar tienen que ir a la cara #2.');
-  }
-}
-
+});

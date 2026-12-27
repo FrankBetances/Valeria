@@ -10,7 +10,7 @@
 //   sensorial  AUDITORY_INTEGRATION_ACTIVITIES (ISA-01…06)             → SensoryExercise {exerciseId}
 //   escritura  Grafomotricidad                                         → Writing
 //   aventura   Aventuras con Lúa                                       → AventurasLuaHub
-//   steam      STEAM_WORLD_ORDER (S0…S6)                               → SteamWorld {worldId}
+//   steam      STEAM_WORLD_ORDER (S0…S14)                              → SteamWorld {worldId}
 //
 // Quedan fuera AR-1…AR-6 (cámara y escena nativa, otro flujo). Las actividades
 // «lo lanza el adulto» sí entran: en el aula el docente es quien las lanza.
@@ -21,6 +21,7 @@ import {
 } from '../valeriaExerciseMeta';
 import { AUDITORY_INTEGRATION_ACTIVITIES } from '../ValeriaSensory/sensoryCatalog';
 import { STEAM_WORLD_ORDER, type SteamWorldId } from '../steam/types';
+import { WORLD_ICON } from '../steam/worldIcons';
 import { steamWorld } from '../steam/worlds';
 import { CATALOGUES } from '../i18n/catalog';
 import type { UiLang } from '../valeriaUiLang';
@@ -65,11 +66,6 @@ const metaFor = (key: BlockKey, lang: UiLang): ExerciseMeta[] => {
  */
 const RUIDO_BLOQUE = new Set(['ra1', 'ra2', 'ra3', 'ra4', 'ra5', 'tea5']);
 const RUIDO_SENSORIAL = new Set(['ISA-05', 'ISA-06']);
-
-const WORLD_ICON: Record<SteamWorldId, string> = {
-  S0: 'world_kit', S1: 'world_path', S2: 'world_sound', S3: 'world_ramp',
-  S4: 'world_wind', S5: 'world_bridge', S6: 'world_garden',
-};
 
 /** Catálogo completo en el idioma de interfaz pedido. Los ids no dependen del idioma. */
 export function buildAulaCatalog(lang: UiLang = 'es'): ActividadAula[] {

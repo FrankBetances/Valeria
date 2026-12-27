@@ -50,6 +50,7 @@ export const ValeriaSteamWorldScreen: React.FC<{ navigation: any; route: { param
     if (link.route === 'Writing') return t.hub.writingTitle;
     if (link.blockParam === 'audicion') return t.hub.hearingTitle;
     if (link.blockParam === 'dislexia') return t.hub.dyslexiaTitle;
+    if (link.blockParam === 'tea') return t.hub.autismTitle;
     return t.hub.languageTitle;
   };
   const openTabletop = (link: TabletopRoute) => {

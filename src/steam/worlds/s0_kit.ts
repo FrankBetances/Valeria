@@ -1,471 +1,115 @@
-// Set 0 · Kit común. Manifiesto del plan §2.3 con sus cinco retos.
-// La secuencia causal es la que ya acepta el motor: cabeza, zócalo, placa.
-import { PICTO_KEYS } from '../../ValeriaPixelArt';
-import {
-  CAUSAL_SEQUENCES,
-  evaluateChallenge,
-  type ChallengeInput,
-} from '../engine/ChallengeEvaluator';
-import { framesRequired, VISUAL_STABLE_FRAMES } from '../engine/EventStabilizer';
-import { translateExpression } from '../engine/LuaLink';
-import type { TracePolarity } from '../engine/ObservationReplay';
-import { byNumber, onLadder, retosS0 } from './retos';
-import type {
-  AdultText,
-  DetectionMethod,
-  TripartiteCycle,
-  WorldEventSpec,
-  WorldManifest,
-  WorldPieceSpec,
-} from '../types';
+// S0 · Kit base y amigos de Lúa.
+// Los juegos son los de lua-construye/docs/FICHAS_SETS_V2: el Reto 1 de cada edad va en
+// «hacer» y el Reto 2 en «montar».
+import { mundo } from './mundo';
 
-function adult(es: string, en: string, ca: string, gl: string): AdultText {
-  return { es, en, ca, gl };
-}
-
-
-function picto(key: (typeof PICTO_KEYS)[number]): (typeof PICTO_KEYS)[number] {
-  return key;
-}
-
-const SAFE: AdultText = adult(
-  'Pieza de mesa. La coloca y la guarda la persona adulta.',
-  'Table piece. The adult places it and puts it away.',
-  'Peça de taula. La posa i la desa la persona adulta.',
-  'Peza de mesa. Colócaa e gárdaa a persoa adulta.',
-);
-
-function piece(
-  code: string,
-  name: AdultText,
-  quantity: number,
-  scale: WorldPieceSpec['scale'],
-  instanceMarkerIds: number[],
-  detectionMethod: DetectionMethod,
-): WorldPieceSpec {
-  return { code, name, quantity, scale, instanceMarkerIds, detectionMethod, safetyNotes: SAFE };
-}
-
-function ev(input: WorldEventSpec): WorldEventSpec {
-  if (!input.methods.includes('adult_tap')) {
-    throw new Error(`${input.id}: falta adult_tap.`);
-  }
-  return input;
-}
-
-const S0_ORDER = CAUSAL_SEQUENCES.S0[0];
-
-const EVENTS: WorldEventSpec[] = [
-  ev({
-    id: 'S0.CABEZA_ENCAJADA',
-    title: adult('Cabeza encajada', 'Head seated', 'Cap encaixat', 'Cabeza encaixada'),
-    childAction: adult(
-      'El niño gira la llave hasta que baja en el hueco.',
-      'The child turns the key until it drops into the slot.',
-      'El nen gira la clau fins que baixa al buit.',
-      'O neno xira a chave ata que baixa no oco.',
-    ),
-    methods: ['marker', 'occlusion', 'adult_tap'],
-    turn: 'motor',
-    reaction: {
-      expression: 'expectante',
-      light: 'TENUE_CUATRO',
-      haptic: 'APAGADO',
-      screenOverlay: 'NONE',
-    },
-    word: {
-      englishTpr: 'Fit it in!',
-      adultHint: adult(
-        'Delante: la llave mira al frente y entra. Detrás: no entra.',
-        'Front: the key faces forward and fits. Back: it does not fit.',
-        'Davant: la clau mira endavant i entra. Darrere: no entra.',
-        'Diante: a chave mira á fronte e entra. Detrás: non entra.',
-      ),
-      spatialCategory: 'orientation',
-    },
-  }),
-  ev({
-    id: 'S0.LUA_EN_ZOCALO',
-    title: adult('Lúa en el zócalo', 'Lúa in the socket', 'Lúa al sòcol', 'Lúa no zócolo'),
-    childAction: adult(
-      'El niño asienta el cuerpo en la cuna del zócalo.',
-      'The child seats the body in the socket cradle.',
-      'El nen asseu el cos al bressol del sòcol.',
-      'O neno asenta o corpo no berce do zócolo.',
-    ),
-    methods: ['marker', 'occlusion', 'adult_tap'],
-    turn: 'motor',
-    reaction: {
-      expression: 'atenta',
-      light: 'TENUE_CUATRO',
-      haptic: 'CELEBRA_CORTO',
-      screenOverlay: 'NONE',
-    },
-    word: {
-      englishTpr: 'Fit it in!',
-      adultHint: adult(
-        'Dentro de la cuna. Fuera, todavía no está sentada.',
-        'Inside the cradle. Outside, she is not seated yet.',
-        'Dins del bressol. Fora, encara no està asseguda.',
-        'Dentro do berce. Fóra, aínda non está sentada.',
-      ),
-      spatialCategory: 'position',
-    },
-  }),
-  ev({
-    id: 'S0.PLACA_LEIDA',
-    title: adult('Placa leída', 'Plate read', 'Placa llegida', 'Placa lida'),
-    childAction: adult(
-      'El niño desliza una placa de identidad en el zócalo.',
-      'The child slides an identity plate into the socket.',
-      'El nen fa lliscar una placa d’identitat al sòcol.',
-      'O neno desliza unha placa de identidade no zócolo.',
-    ),
-    methods: ['marker', 'occlusion', 'adult_tap'],
-    turn: 'motor',
-    reaction: {
-      expression: 'celebra_corta',
-      pictoKey: picto('estrella'),
-      light: 'TENUE_CUATRO',
-      haptic: 'APAGADO',
-      screenOverlay: 'NONE',
-    },
-    word: {
-      englishTpr: 'Match the shape!',
-      adultHint: adult(
-        'Cada placa tiene un relieve distinto: inicio, meta, escucha, receptor, frontal, nivel, jardín.',
-        'Each plate has its own relief: start, goal, listen, catcher, front, level, garden.',
-        'Cada placa té un relleu propi: inici, meta, escolta, receptor, frontal, nivell, jardí.',
-        'Cada placa ten un relevo propio: inicio, meta, escoita, receptor, frontal, nivel, xardín.',
-      ),
-      spatialCategory: 'shapes',
-    },
-  }),
-];
-
-const CYCLE_SOLO: TripartiteCycle = {
-  observa: {
-    phenomenonTrigger: adult(
-      'Desliza la placa JARDIN en el zócalo K-ZOCALO-G, con el relieve hacia la mesa. El contorno del encaje se ilumina. Espera cinco segundos en silencio.',
-      'Slide the JARDIN plate into socket K-ZOCALO-G, relief toward the table. The fit outline lights up. Wait five seconds in silence.',
-      'Fes lliscar la placa JARDIN al sòcol K-ZOCALO-G, amb el relleu cap a la taula. El contorn de l’encaix s’il·lumina. Espera cinc segons en silenci.',
-      'Desliza a placa JARDIN no zócolo K-ZOCALO-G, co relevo cara á mesa. O contorno do encaixe acéndese. Agarda cinco segundos en silencio.',
-    ),
-    socraticQuestion: adult(
-      '¿Entra en cualquier sentido o solo en uno?',
-      'Does it fit either way, or only one way?',
-      'Entra de qualsevol manera o només d’una?',
-      'Entra en calquera sentido ou só nun?',
-    ),
-    mandatorySilenceSec: 5,
-  },
-  experimenta: {
-    adultStepByStep: adult(
-      'Ofrece las siete placas, una a una. El niño las toca y las encaja. Tú confirmas cada encaje con el botón.',
-      'Offer the seven plates, one by one. The child feels them and fits them. You confirm each fit with the button.',
-      'Ofereix les set plaques, una a una. El nen les toca i les encaixa. Tu confirmes cada encaix amb el botó.',
-      'Ofrece as sete placas, unha a unha. O neno tócaas e encaíxaas. Ti confirmas cada encaixe co botón.',
-    ),
-    hints: {
-      level1Socratic: adult(
-        '¿Por dónde entra esta placa?',
-        'Which way does this plate go in?',
-        'Per on entra aquesta placa?',
-        'Por onde entra esta placa?',
-      ),
-      level2PhysicalModel: adult(
-        'Gira la placa hasta que el relieve coincida con el hueco y empújala.',
-        'Turn the plate until the relief matches the slot, then push it in.',
-        'Gira la placa fins que el relleu coincideixi amb el buit i empeny-la.',
-        'Xira a placa ata que o relevo coincida co oco e empúxaa.',
-      ),
-    },
-  },
-  construye: {
-    tangibleMakeChallenge: adult(
-      'Coloca los dos zócalos a tres módulos de distancia y empareja las placas INICIO y META.',
-      'Place the two sockets three modules apart and match the INICIO and META plates.',
-      'Col·loca els dos sòcols a tres mòduls de distància i aparella les plaques INICIO i META.',
-      'Coloca os dous zócolos a tres módulos de distancia e emparella as placas INICIO e META.',
-    ),
-    transferQuestion: adult(
-      '¿Qué otra placa pondrías al lado de INICIO si mañana hay un camino?',
-      'Which other plate would you put next to INICIO if there is a path tomorrow?',
-      'Quina altra placa posaries al costat d’INICIO si demà hi ha un camí?',
-      'Que outra placa porías ao lado de INICIO se mañá hai un camiño?',
-    ),
-  },
-};
-
-const CYCLE_WITH_LUA: TripartiteCycle = {
-  observa: {
-    phenomenonTrigger: adult(
-      'Asienta a Lúa en el zócalo K-ZOCALO-G. La llave asimétrica solo baja mirando al frente. Espera cinco segundos en silencio.',
-      'Seat Lúa in socket K-ZOCALO-G. The asymmetric key drops in only when it faces forward. Wait five seconds in silence.',
-      'Assenta la Lúa al sòcol K-ZOCALO-G. La clau asimètrica només baixa mirant endavant. Espera cinc segons en silenci.',
-      'Asenta a Lúa no zócolo K-ZOCALO-G. A chave asimétrica só baixa mirando á fronte. Agarda cinco segundos en silencio.',
-    ),
-    socraticQuestion: adult(
-      '¿Hacia dónde mira Lúa cuando la llave encaja?',
-      'Which way is Lúa facing when the key fits?',
-      'Cap on mira la Lúa quan la clau encaixa?',
-      'Cara a onde mira Lúa cando a chave encaixa?',
-    ),
-    mandatorySilenceSec: 5,
-  },
-  experimenta: {
-    adultStepByStep: adult(
-      'Encaja la cabeza, asienta el cuerpo y lee una placa. La cara de Lúa cambia en el cristal o en la tableta. Tú confirmas con el botón.',
-      'Fit the head, seat the body, and read a plate. Lúa’s face changes on the device or on the tablet. You confirm with the button.',
-      'Encaixa el cap, asseu el cos i llegeix una placa. La cara de la Lúa canvia al cristall o a la tauleta. Tu confirmes amb el botó.',
-      'Encaixa a cabeza, asenta o corpo e le unha placa. A cara de Lúa cambia no cristal ou na tableta. Ti confirmas co botón.',
-    ),
-    hints: {
-      level1Socratic: adult(
-        '¿La llave mira hacia delante o hacia atrás?',
-        'Does the key face forward or back?',
-        'La clau mira endavant o endarrere?',
-        'A chave mira cara a diante ou cara a atrás?',
-      ),
-      level2PhysicalModel: adult(
-        'Gira a Lúa hasta que la llave baje en el hueco y el cuerpo quede sentado.',
-        'Turn Lúa until the key drops into the slot and the body sits down.',
-        'Gira la Lúa fins que la clau baixi al buit i el cos quedi assegut.',
-        'Xira a Lúa ata que a chave baixe no oco e o corpo quede sentado.',
-      ),
-    },
-  },
-  construye: {
-    tangibleMakeChallenge: adult(
-      'Con Lúa en el zócalo, pon la placa INICIO delante y la placa META al final de tres módulos.',
-      'With Lúa in the socket, put the INICIO plate in front and the META plate at the end of three modules.',
-      'Amb la Lúa al sòcol, posa la placa INICIO davant i la placa META al final de tres mòduls.',
-      'Con Lúa no zócolo, pon a placa INICIO diante e a placa META ao final de tres módulos.',
-    ),
-    transferQuestion: adult(
-      'Si Lúa mira atrás, ¿la llave entra en el zócalo?',
-      'If Lúa faces back, does the key fit in the socket?',
-      'Si la Lúa mira endarrere, la clau entra al sòcol?',
-      'Se Lúa mira atrás, a chave entra no zócolo?',
-    ),
-  },
-};
-
-export const MANIFEST: WorldManifest = {
+export const MANIFEST = mundo({
   id: 'S0',
-  orderIndex: 0,
-  title: adult(
-    'Kit de Lúa',
-    'Lúa’s kit',
-    'Kit de la Lúa',
-    'Kit de Lúa',
-  ),
-  subtitleEn: 'Common kit: asymmetric key and seven identity plates',
-  phenomenon: adult(
-    'La llave asimétrica entra solo mirando al frente. Cada placa de identidad tiene un relieve distinto.',
-    'The asymmetric key fits only when it faces forward. Each identity plate has its own relief.',
-    'La clau asimètrica entra només mirant endavant. Cada placa d’identitat té un relleu propi.',
-    'A chave asimétrica entra só mirando á fronte. Cada placa de identidade ten un relevo propio.',
-  ),
-  ageRange: '0-6',
-  scaleSummary: 'G',
-  prioritySpatialCategories: ['orientation', 'shapes'],
-  skillAxes: ['lexicon_semantics', 'interaction_pragmatics'],
-  supportedProfiles: ['hearing_ic', 'autism_tea', 'dyslexia', 'speech_motricity'],
-  targetAudienceContext: adult(
-    'Familia y aula, de 0 a 6 años. La persona adulta maneja la tableta.',
-    'Home and classroom, ages 0 to 6. The adult handles the tablet.',
-    'Família i aula, de 0 a 6 anys. La persona adulta fa servir la tauleta.',
-    'Familia e aula, de 0 a 6 anos. A persoa adulta manexa a tableta.',
-  ),
-  udlPathways: {
-    representation: adult(
-      'El encaje se ve en el relieve, se oye al asentarse y se nombra con una palabra corta.',
-      'The fit is seen in the relief, heard when it seats, and named with one short word.',
-      'L’encaix es veu al relleu, se sent en assentar-se i s’anomena amb una paraula curta.',
-      'O encaixe vese no relevo, óese ao asentar e nómease cunha palabra curta.',
-    ),
-    engagement: adult(
-      'La persona adulta marca el ritmo. Parar y guardar las placas es parte del juego.',
-      'The adult sets the pace. Stopping and putting the plates away is part of the play.',
-      'La persona adulta marca el ritme. Aturar-se i desar les plaques forma part del joc.',
-      'A persoa adulta marca o ritmo. Parar e gardar as placas forma parte do xogo.',
-    ),
-    expression: adult(
-      'El niño encaja, señala o mira. Nadie tiene que hablar para seguir. El adulto confirma con el botón.',
-      'The child fits, points, or looks. Nobody has to speak to continue. The adult confirms with the button.',
-      'El nen encaixa, assenyala o mira. Ningú no ha de parlar per continuar. L’adult confirma amb el botó.',
-      'O neno encaixa, sinala ou mira. Ninguén ten que falar para seguir. A persoa adulta confirma co botón.',
-    ),
-  },
-  tabletStandSpec: {
-    heightCm: 22,
-    tiltDeg: 55,
-    cameraMode: 'rear_tabletop',
-    luaOrientation: 'child_sees_back',
-  },
-  pieces: [
-    piece('K-ZOCALO-G', adult('Zócalo universal', 'Universal socket', 'Sòcol universal', 'Zócolo universal'), 2, 'G', [1, 101], 'marker'),
-    piece('K-PLACA-INICIO', adult('Placa inicio', 'Start plate', 'Placa inici', 'Placa inicio'), 1, 'G', [2], 'marker'),
-    piece('K-PLACA-META', adult('Placa meta', 'Goal plate', 'Placa meta', 'Placa meta'), 1, 'G', [3], 'marker'),
-    piece('K-PLACA-ESCUCHA', adult('Placa escucha', 'Listen plate', 'Placa escolta', 'Placa escoita'), 1, 'G', [4], 'marker'),
-    piece('K-PLACA-RECEPTOR', adult('Placa receptor', 'Catcher plate', 'Placa receptor', 'Placa receptor'), 1, 'G', [5], 'marker'),
-    piece('K-PLACA-FRONTAL', adult('Placa frontal', 'Front plate', 'Placa frontal', 'Placa frontal'), 1, 'G', [6], 'marker'),
-    piece('K-PLACA-NIVEL', adult('Placa nivel', 'Level plate', 'Placa nivell', 'Placa nivel'), 1, 'G', [7], 'marker'),
-    piece('K-PLACA-JARDIN', adult('Placa jardín', 'Garden plate', 'Placa jardí', 'Placa xardín'), 1, 'G', [8], 'marker'),
-    piece('K-LOMO-G', adult('Lomo con marcador', 'Marked back', 'Llom amb marcador', 'Lombo con marcador'), 1, 'G', [9], 'marker'),
-    piece('K-PATIN-G', adult('Patín de dos pivotes', 'Two-pivot skate', 'Patí de dos pivots', 'Patín de dous pivotes'), 1, 'G', [10], 'marker'),
+  phenomenon: ['Lo que no se ve sigue estando. Detrás de la puerta hay alguien aunque nadie lo vea, y vuelve cuando se le llama.', 'What you cannot see is still there. Someone is behind the door even if nobody sees them, and they come back when called.', 'El que no es veu continua sent-hi. Darrere la porta hi ha algú encara que ningú el vegi, i torna quan el criden.', 'O que non se ve segue estando. Detrás da porta hai alguén aínda que ninguén o vexa, e volve cando o chaman.'],
+  closing: ['Cada amigo vuelve a su sitio y la puerta se cierra despacio. Hasta luego, Miga. Hasta luego, Pío.', 'Each friend goes back to their place and the door closes slowly. See you later, Miga. See you later, Pío.', 'Cada amic torna al seu lloc i la porta es tanca a poc a poc. Fins després, Miga. Fins després, Pío.', 'Cada amigo volve ao seu sitio e a porta pecha amodo. Ata logo, Miga. Ata logo, Pío.'],
+  storyId: 'lua_story_02',
+  songIds: ['lua_song_10'],
+  gameIds: ['lua_game_23'],
+  links: [
+    { route: 'BlockList', blockParam: 'lenguaje', connectionReason: ['En la mesa se sigue con lo mismo: llamar, pedir, dentro y fuera.', 'At the table the same goes on: calling, asking, inside and outside.', 'A la taula es continua amb el mateix: cridar, demanar, dins i fora.', 'Na mesa séguese co mesmo: chamar, pedir, dentro e fóra.'] },
   ],
-  events: EVENTS,
-  challenges: byNumber([
-    onLadder(
-    {
-      id: 'S0-C1',
-      number: 1,
-      title: adult('Encajar y leer la placa', 'Fit and read the plate', 'Encaixar i llegir la placa', 'Encaixar e ler a placa'),
-      ageBand: '3-4',
-      neuroStage: 'I4',
-      estimatedMinutes: 10,
-      scale: 'G',
-      skillAxes: ['lexicon_semantics', 'interaction_pragmatics'],
-      targetEvents: [...S0_ORDER],
-      cycle: CYCLE_WITH_LUA,
-      achievementCriterion: adult(
-        'La cabeza encaja, Lúa queda en el zócalo y una placa queda leída, en ese orden. El adulto confirma con el botón.',
-        'The head fits, Lúa sits in the socket, and one plate is read, in that order. The adult confirms with the button.',
-        'El cap encaixa, la Lúa queda al sòcol i una placa queda llegida, en aquest ordre. L’adult confirma amb el botó.',
-        'A cabeza encaixa, Lúa queda no zócolo e unha placa queda lida, nesa orde. A persoa adulta confirma co botón.',
-      ),
-      qualitativeObservation: adult(
-        'Anota si la llave entra al primer giro o después de probar el otro sentido.',
-        'Note whether the key fits on the first turn or after trying the other way.',
-        'Anota si la clau entra al primer gir o després de provar l’altre sentit.',
-        'Anota se a chave entra ao primeiro xiro ou despois de probar o outro sentido.',
-      ),
+  events: {
+    'S0.PUERTA': {
+      category: 'position', tpr: 'Open the door!',
+      childAction: ['La puerta se abre y sale un amigo.', 'The door opens and a friend comes out.', 'La porta s’obre i surt un amic.', 'A porta ábrese e sae un amigo.'],
+      adultHint: ['Di «hola» y espera: igual contesta con la mano o con los ojos.', 'Say “hello” and wait: they may answer with a hand or with their eyes.', 'Digues «hola» i espera: potser contesta amb la mà o amb els ulls.', 'Di «ola» e agarda: ao mellor contesta coa man ou cos ollos.'],
     },
-      4,
-    ),
-    ...retosS0(CYCLE_SOLO),
-  ]),
-  modelCards: [
+    'S0.QUESO': {
+      category: 'position', picto: 'queso', tpr: 'Give Miga the cheese.',
+      childAction: ['Alguien le acerca el queso a Miga.', 'Someone brings Miga the cheese.', 'Algú acosta el formatge a la Miga.', 'Alguén achégalle o queixo a Miga.'],
+      adultHint: ['Di «mmm, queso» y después «Miga quiere queso».', 'Say “mmm, cheese” and then “Miga wants cheese”.', 'Digues «mmm, formatge» i després «la Miga vol formatge».', 'Di «mmm, queixo» e despois «Miga quere queixo».'],
+    },
+    'S0.NIDO': {
+      category: 'position', picto: 'pajaro', tpr: 'Put Pío in the nest.',
+      childAction: ['Pío queda dentro del nido.', 'Pío ends up inside the nest.', 'En Pío queda dins del niu.', 'Pío queda dentro do niño.'],
+      adultHint: ['Di «pío, pío» y luego «dentro».', 'Say “tweet, tweet” and then “in”.', 'Digues «piu, piu» i després «dins».', 'Di «pío, pío» e logo «dentro».'],
+    },
+    'S0.CASA': {
+      category: 'quantity', light: 'TENUE_CUATRO', tpr: 'Everybody home!',
+      childAction: ['Todos los amigos están en casa.', 'All the friends are home.', 'Tots els amics són a casa.', 'Todos os amigos están na casa.'],
+      adultHint: ['Señala a cada uno y di su nombre, despacio.', 'Point to each one and say their name, slowly.', 'Assenyala cadascun i digues el seu nom, a poc a poc.', 'Sinala cada un e di o seu nome, amodo.'],
+    },
+  },
+  retos: [
     {
-      id: 'S0-CARD-PLACAS',
-      title: adult('Las siete placas', 'The seven plates', 'Les set plaques', 'As sete placas'),
-      targetPieces: [
-        'K-PLACA-INICIO',
-        'K-PLACA-META',
-        'K-PLACA-ESCUCHA',
-        'K-PLACA-RECEPTOR',
-        'K-PLACA-FRONTAL',
-        'K-PLACA-NIVEL',
-        'K-PLACA-JARDIN',
-      ],
+      title: ['¿Quién hay detrás?', 'Who is behind the door?', 'Qui hi ha al darrere?', 'Quen hai detrás?'],
+      minutes: 4,
+      axes: ['interaction_pragmatics', 'auditory_perception'],
+      events: ['S0.PUERTA', 'S0.QUESO'],
+      mira: ['Esconde a Miga tras la puerta y da dos toques suaves.', 'Hide Miga behind the door and knock softly twice.', 'Amaga la Miga darrere la porta i fes dos tocs suaus.', 'Agocha a Miga tras a porta e dá dous toques suaves.'],
+      pregunta: ['¿Quién hay?', 'Who is there?', 'Qui hi ha?', 'Quen hai?'],
+      hacer: ['Tirar de la puerta y encontrar a Miga.', 'Pull the door and find Miga.', 'Estirar la porta i trobar la Miga.', 'Tirar da porta e atopar a Miga.'],
+      como: ['Deja la puerta un poco abierta para que se pueda tirar de ella. Cuando aparezca, saluda con mucha alegría.', 'Leave the door slightly open so it can be pulled. When she appears, greet her with lots of joy.', 'Deixa la porta una mica oberta perquè es pugui estirar. Quan aparegui, saluda amb molta alegria.', 'Deixa a porta un pouco aberta para que se poida tirar dela. Cando apareza, saúda con moita alegría.'],
+      pista1: ['¿Dónde está Miga?', 'Where is Miga?', 'On és la Miga?', 'Onde está Miga?'],
+      pista2: ['Asoma una oreja de Miga por la puerta y vuelve a esconderla.', 'Let one of Miga’s ears peek out and hide it again.', 'Fes sortir una orella de la Miga per la porta i torna-la a amagar.', 'Asoma unha orella de Miga pola porta e volve agochala.'],
+      montar: ['Hacer rodar a Ovillo y escuchar cómo suena.', 'Roll Ovillo and listen to how it sounds.', 'Fer rodar l’Ovillo i escoltar com sona.', 'Facer rodar a Ovillo e escoitar como soa.'],
+      yEnCasa: ['¿A quién buscamos ahora detrás del cojín?', 'Who shall we look for behind the cushion now?', 'A qui busquem ara darrere el coixí?', 'A quen buscamos agora detrás do coxín?'],
+      logro: ['Tira de la puerta, la mira o te pide que la abras.', 'They pull the door, look at it or ask you to open it.', 'Estira la porta, la mira o et demana que l’obris.', 'Tira da porta, mírana ou pídeche que a abras.'],
+    },
+    {
+      title: ['Hola, Pío', 'Hello, Pío', 'Hola, Pío', 'Ola, Pío'],
+      minutes: 5,
+      axes: ['interaction_pragmatics', 'lexicon_semantics'],
+      events: ['S0.PUERTA', 'S0.NIDO'],
+      mira: ['Pío da vueltas en tu mano y no encuentra dónde posarse.', 'Pío flies around in your hand and cannot find where to land.', 'En Pío fa voltes a la teva mà i no troba on posar-se.', 'Pío dá voltas na túa man e non atopa onde pousar.'],
+      pregunta: ['¿Dónde duerme Pío?', 'Where does Pío sleep?', 'On dorm en Pío?', 'Onde dorme Pío?'],
+      hacer: ['Meter a Pío en el nido y decirle hola.', 'Put Pío in the nest and say hello to him.', 'Posar en Pío al niu i dir-li hola.', 'Meter a Pío no niño e dicirlle ola.'],
+      como: ['Sujeta el nido y deja que lo meta con su mano. El saludo puede ser con la mano.', 'Hold the nest and let them put him in. The greeting can be a wave.', 'Aguanta el niu i deixa que el posi amb la seva mà. La salutació pot ser amb la mà.', 'Suxeita o niño e deixa que o meta coa súa man. O saúdo pode ser coa man.'],
+      pista1: ['¿Aquí, en el nido, o aquí, en la mesa?', 'Here, in the nest, or here, on the table?', 'Aquí, al niu, o aquí, a la taula?', 'Aquí, no niño, ou aquí, na mesa?'],
+      pista2: ['Mete tu dedo en el nido y di: dentro. Después ofrécele a Pío.', 'Put your finger in the nest and say: in. Then hand over Pío.', 'Posa el dit dins del niu i digues: dins. Després ofereix-li en Pío.', 'Mete o dedo no niño e di: dentro. Despois ofrécelle a Pío.'],
+      montar: ['Pedir otra vez, con palabra, gesto o mirada.', 'Ask for more, with a word, a gesture or a look.', 'Demanar una altra vegada, amb paraula, gest o mirada.', 'Pedir outra vez, con palabra, xesto ou mirada.'],
+      yEnCasa: ['¿Qué más quieres que hagamos otra vez?', 'What else do you want us to do again?', 'Què més vols que fem una altra vegada?', 'Que máis queres que fagamos outra vez?'],
+      logro: ['Pide otra vez a su manera y espera a que pase.', 'They ask for more in their own way and wait for it.', 'Demana una altra vegada a la seva manera i espera que passi.', 'Pide outra vez á súa maneira e agarda a que pase.'],
+    },
+    {
+      title: ['La torre de los amigos', 'The friends’ tower', 'La torre dels amics', 'A torre dos amigos'],
+      minutes: 6,
+      axes: ['lexicon_semantics', 'interaction_pragmatics'],
+      events: ['S0.PUERTA', 'S0.CASA'],
+      mira: ['Pon un pilar de pie y a Ovillo mirando hacia arriba.', 'Stand a pillar up, with Ovillo looking at the top.', 'Posa un pilar dret i l’Ovillo mirant cap amunt.', 'Pon un piar de pé e a Ovillo mirando cara arriba.'],
+      pregunta: ['¿Cómo sube Ovillo hasta allí?', 'How can Ovillo get up there?', 'Com puja l’Ovillo fins allà?', 'Como sobe Ovillo ata alí?'],
+      hacer: ['Construir una torre de tres pilares y poner a un amigo encima.', 'Build a tower of three pillars and put a friend on top.', 'Construir una torre de tres pilars i posar-hi un amic a dalt.', 'Construír unha torre de tres piares e poñer un amigo enriba.'],
+      como: ['Tú sujetas el de abajo. Si se cae, se cuenta la caída y se vuelve a empezar.', 'You hold the bottom one. If it falls, tell the tale of the fall and start again.', 'Tu aguantes el de baix. Si cau, s’explica la caiguda i es torna a començar.', 'Ti suxeitas o de abaixo. Se cae, cóntase a caída e vólvese comezar.'],
+      pista1: ['¿Falta uno más o ya llega?', 'One more, or is it tall enough?', 'En falta un altre o ja hi arriba?', 'Falta un máis ou xa chega?'],
+      pista2: ['Pon tú el segundo pilar y deja el tercero en su mano.', 'Place the second pillar yourself and leave the third in their hand.', 'Posa tu el segon pilar i deixa el tercer a la seva mà.', 'Pon ti o segundo piar e deixa o terceiro na súa man.'],
+      montar: ['Decir quién está dentro y quién está fuera.', 'Say who is inside and who is outside.', 'Dir qui és dins i qui és fora.', 'Dicir quen está dentro e quen está fóra.'],
+      yEnCasa: ['¿Quién está dentro de casa ahora mismo?', 'Who is inside our home right now?', 'Qui és dins de casa ara mateix?', 'Quen está dentro da casa agora mesmo?'],
+      logro: ['Coloca los tres pilares, con ayuda si la pide, y dice o señala dentro y fuera.', 'They stack the three pillars, with help if they ask, and say or point to inside and outside.', 'Col·loca els tres pilars, amb ajuda si la demana, i diu o assenyala dins i fora.', 'Coloca os tres piares, con axuda se a pide, e di ou sinala dentro e fóra.'],
+    },
+    {
+      title: ['La cara del dado', 'The face on the die', 'La cara del dau', 'A cara do dado'],
+      minutes: 7,
+      axes: ['interaction_pragmatics', 'morphosyntax_narrative'],
+      events: ['S0.QUESO', 'S0.NIDO', 'S0.CASA'],
+      mira: ['Tira el dado y pon tú la cara que ha salido, sin decir cuál es.', 'Roll the die and make the face it shows, without saying which one.', 'Tira el dau i fes tu la cara que ha sortit, sense dir quina és.', 'Tira o dado e pon ti a cara que saíu, sen dicir cal é.'],
+      pregunta: ['¿Qué me pasa?', 'What is wrong with me?', 'Què em passa?', 'Que me pasa?'],
+      hacer: ['Tirar el dado, copiar la cara y contar cuándo se pone uno así.', 'Roll the die, copy the face and tell when you feel like that.', 'Tirar el dau, copiar la cara i explicar quan ens posem així.', 'Tirar o dado, copiar a cara e contar cando se pon un así.'],
+      como: ['Cuenta tú primero una vez tuya, corta y de verdad. Después le toca.', 'Tell one of your own first, short and true. Then it is their turn.', 'Explica tu primer una vegada teva, curta i de veritat. Després li toca.', 'Conta ti primeiro unha vez túa, curta e de verdade. Despois tócalle.'],
+      pista1: ['¿Esa cara es de querer jugar o de querer un abrazo?', 'Is that a face that wants to play or wants a hug?', 'Aquesta cara és de voler jugar o de voler una abraçada?', 'Esa cara é de querer xogar ou de querer un abrazo?'],
+      pista2: ['Poned la cara los dos frente a un espejo.', 'Make the face together in front of a mirror.', 'Feu la cara tots dos davant d’un mirall.', 'Poñede a cara os dous diante dun espello.'],
+      montar: ['Seguir dos pasos: primero el nido, luego Pío.', 'Follow two steps: first the nest, then Pío.', 'Seguir dos passos: primer el niu, després en Pío.', 'Seguir dous pasos: primeiro o niño, logo Pío.'],
+      yEnCasa: ['¿Qué te pone a ti la cara contenta?', 'What makes your face happy?', 'Què et fa posar la cara contenta?', 'Que che pon a ti a cara contenta?'],
+      logro: ['Copia la cara y cuenta algo, aunque sean dos palabras.', 'They copy the face and tell something, even just two words.', 'Copia la cara i explica alguna cosa, encara que siguin dues paraules.', 'Copia a cara e conta algo, aínda que sexan dúas palabras.'],
+    },
+    {
+      title: ['Ovillo vive aquí', 'Ovillo lives here', 'L’Ovillo viu aquí', 'Ovillo vive aquí'],
+      minutes: 8,
+      axes: ['morphosyntax_narrative', 'interaction_pragmatics'],
+      events: ['S0.PUERTA', 'S0.QUESO', 'S0.NIDO', 'S0.CASA'],
+      mira: ['Abre la puerta y saca a Ovillo de casa de Miga, muy extrañado.', 'Open the door and take Ovillo out of Miga’s house, looking puzzled.', 'Obre la porta i treu l’Ovillo de casa de la Miga, molt estranyat.', 'Abre a porta e saca a Ovillo da casa de Miga, moi estrañado.'],
+      pregunta: ['¿Qué hace Ovillo aquí?', 'What is Ovillo doing here?', 'Què fa l’Ovillo aquí?', 'Que fai Ovillo aquí?'],
+      hacer: ['Inventar por qué Ovillo vive en casa de Miga.', 'Make up why Ovillo lives at Miga’s house.', 'Inventar per què l’Ovillo viu a casa de la Miga.', 'Inventar por que Ovillo vive na casa de Miga.'],
+      como: ['Todas las razones valen. Pregunta y después qué pasó, y apunta el final.', 'Every reason is good. Ask what happened next, and write down the ending.', 'Totes les raons valen. Pregunta i després què va passar, i apunta el final.', 'Todas as razóns valen. Pregunta e despois que pasou, e apunta o final.'],
+      pista1: ['¿Se perdió, vino de visita o tenía frío?', 'Did he get lost, come to visit or feel cold?', 'Es va perdre, va venir de visita o tenia fred?', 'Perdeuse, veu de visita ou tiña frío?'],
+      pista2: ['Mueve a los dos amigos mientras cuentas el principio y dale los muñecos.', 'Move the two friends as you tell the beginning, then hand them over.', 'Mou els dos amics mentre expliques el principi i dona-li els ninots.', 'Move os dous amigos mentres contas o principio e dálle os bonecos.'],
+      montar: ['Ser el adulto: esconder, preguntar y dar la pista.', 'Be the adult: hide, ask and give the clue.', 'Fer d’adult: amagar, preguntar i donar la pista.', 'Ser o adulto: agochar, preguntar e dar a pista.'],
+      yEnCasa: ['¿Con quién vivirías tú una semana entera?', 'Who would you live with for a whole week?', 'Amb qui viuries tu una setmana sencera?', 'Con quen vivirías ti unha semana enteira?'],
+      logro: ['Da una razón y la sostiene cuando le preguntas y después qué.', 'They give a reason and keep it going when you ask what came next.', 'Dona una raó i la manté quan li preguntes i després què.', 'Dá unha razón e mantena cando lle preguntas e despois que.'],
     },
   ],
-  revealLayer: {
-    id: 'set_kit_s0',
-    description: adult(
-      'Contorno luminoso del encaje y símbolo de la placa al entrar en el zócalo.',
-      'Lit outline of the fit and the plate symbol as it enters the socket.',
-      'Contorn lluminós de l’encaix i símbol de la placa en entrar al sòcol.',
-      'Contorno luminoso do encaixe e símbolo da placa ao entrar no zócolo.',
-    ),
-    maxGlbKb: 100,
-  },
-  warmupLinks: {
-    songIds: ['lua_song_10'],
-    gameIds: ['lua_game_08'],
-  },
-  story: {
-    storyId: 'lua_story_02',
-    anticipationMicroStory: adult(
-      'Lúa busca el hueco que tiene su misma forma. Solo uno la deja sentarse.',
-      'Lúa looks for the slot that matches her shape. Only one lets her sit.',
-      'La Lúa busca el buit que té la seva forma. Només un la deixa seure.',
-      'Lúa busca o oco que ten a súa forma. Só un a deixa sentar.',
-    ),
-    closingMicroStory: adult(
-      'Cada placa vuelve a su sitio. El zócalo queda vacío y la mesa, despejada.',
-      'Each plate goes back to its place. The socket is empty and the table is clear.',
-      'Cada placa torna al seu lloc. El sòcol queda buit i la taula, neta.',
-      'Cada placa volta ao seu sitio. O zócolo queda baleiro e a mesa, despexada.',
-    ),
-  },
-  tabletopPracticeLinks: [
-    {
-      route: 'BlockList',
-      blockParam: 'lenguaje',
-      connectionReason: adult(
-        'En la mesa se vuelven a nombrar delante, detrás, dentro y fuera, con piezas grandes.',
-        'At the table, front, back, inside, and outside are named again, with large pieces.',
-        'A la taula es tornen a anomenar davant, darrere, dins i fora, amb peces grans.',
-        'Na mesa vólvense nomear diante, detrás, dentro e fóra, con pezas grandes.',
-      ),
-    },
-  ],
-  academyCapsuleId: 'STEAM-S0',
-};
-
-const POSITIVE: ChallengeInput = { kind: 'causal', worldId: 'S0', states: S0_ORDER };
-const NEGATIVE: ChallengeInput = {
-  kind: 'causal',
-  worldId: 'S0',
-  states: ['S0.PLACA_LEIDA', 'S0.LUA_EN_ZOCALO', 'S0.CABEZA_ENCAJADA'],
-};
-
-export interface FoundationalReplayCase {
-  readonly id: string;
-  readonly polarity: TracePolarity;
-  readonly frames: number;
-  readonly observation: { method: DetectionMethod; pieceCode?: string; markerId?: number };
-  readonly challenge: ChallengeInput;
-}
-
-export const REPLAY_CASES: readonly FoundationalReplayCase[] = [
-  {
-    id: 'S0-positiva',
-    polarity: 'positive',
-    frames: VISUAL_STABLE_FRAMES,
-    observation: { method: 'marker', pieceCode: 'K-ZOCALO-G', markerId: 1 },
-    challenge: POSITIVE,
-  },
-  {
-    id: 'S0-negativa',
-    polarity: 'negative',
-    frames: VISUAL_STABLE_FRAMES,
-    observation: { method: 'marker', pieceCode: 'K-ZOCALO-G', markerId: 1 },
-    challenge: NEGATIVE,
-  },
-  {
-    id: 'S0-oclusion-parcial',
-    polarity: 'partial_occlusion',
-    frames: VISUAL_STABLE_FRAMES - 1,
-    observation: { method: 'marker', pieceCode: 'K-ZOCALO-G', markerId: 1 },
-    challenge: POSITIVE,
-  },
-  {
-    id: 'S0-adult-tap',
-    polarity: 'positive',
-    frames: framesRequired('adult_tap'),
-    observation: { method: 'adult_tap' },
-    challenge: POSITIVE,
-  },
-];
-
-/** La comprueba scripts/check-steam-manifests.js, no la carga de la app. */
-export function assertReplay(): void {
-  for (const item of REPLAY_CASES) {
-    const verdict = evaluateChallenge(item.challenge);
-    const wantOk = item.polarity !== 'negative';
-    if (verdict.ok !== wantOk) {
-      throw new Error(`${item.id}: el motor responde ${verdict.reason}.`);
-    }
-  }
-  if (translateExpression('expectante').index !== 16) {
-    throw new Error('S0: la cabeza encajada tiene que ir a la cara #16.');
-  }
-  if (translateExpression('atenta').index !== 1 || translateExpression('celebra_corta').index !== 4) {
-    throw new Error('S0: zócalo y placa no coinciden con las caras del motor.');
-  }
-}
-
+});

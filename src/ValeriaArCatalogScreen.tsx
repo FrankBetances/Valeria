@@ -9,17 +9,12 @@ import { ScreenHeader } from './ui/ScreenHeader';
 import { ListRow } from './ui/ListRow';
 import { V } from './valeriaTheme';
 import { getUiLang } from './valeriaUiLang';
-import type { BlockIconName } from './ValeriaBlockIcons';
+import { WORLD_ICON } from './steam/worldIcons';
 import { FONT } from './ui/fonts';
 import { canOpenArScene, openArScene } from './valeriaArBridge';
 import { buildArFindSpec } from './steam/arScenes';
 import { AR_TAP_ACTIVITIES } from './steam/arActivities';
-import type { SteamArMode } from './steam/types';
-
-const SET_ICON: Partial<Record<string, BlockIconName>> = {
-  S0: 'world_kit', S1: 'world_path', S2: 'world_sound', S3: 'world_ramp',
-  S4: 'world_wind', S5: 'world_bridge', S6: 'world_garden',
-};
+import type { SteamArMode, SteamWorldId } from './steam/types';
 
 const SETS = AR_TAP_ACTIVITIES.filter((x) => x.group === 'SET');
 
@@ -51,7 +46,7 @@ export const ValeriaArCatalogScreen: React.FC<{ navigation: any }> = ({ navigati
   const confirms = (act: (typeof AR_TAP_ACTIVITIES)[number]) => (act.events.some((e) => e.auto) ? t.ar.catAuto : t.ar.catTap);
 
   const setRows = (mode: SteamArMode) => SETS.map((act) => (
-    <ListRow key={`${mode}-${act.id}`} index={row++} icon={SET_ICON[act.id] ?? 'game'}
+    <ListRow key={`${mode}-${act.id}`} index={row++} icon={WORLD_ICON[act.id as SteamWorldId]}
       title={`${act.id} · ${act.title[lang]}`}
       subtitle={`${act.summary[lang]}\n${confirms(act)} · ${t.steam.luaSoloAges(act.ages)}`}
       accessibilityLabel={t.ar.catRowA11y(act.title[lang])}

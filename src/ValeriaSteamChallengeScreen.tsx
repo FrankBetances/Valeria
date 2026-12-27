@@ -31,7 +31,7 @@ const LOUD: readonly LuaSemanticExpression[] = ['celebra_corta', 'celebra_nivel'
 
 function calmed(event: WorldEventSpec): WorldEventSpec {
   const expression = LOUD.includes(event.reaction.expression) ? 'calma' : event.reaction.expression;
-  return { ...event, reaction: { ...event.reaction, expression, awardFamily: undefined, light: 'APAGADO', haptic: 'APAGADO' } };
+  return { ...event, reaction: { ...event.reaction, expression, mood: event.reaction.mood === 4 ? 0 : event.reaction.mood, awardFamily: undefined, light: 'APAGADO', haptic: 'APAGADO' } };
 }
 
 interface Reaction {
@@ -110,6 +110,8 @@ export const ValeriaSteamChallengeScreen: React.FC<{
       bleConnected: isLuaLinked(),
       worldId: world.id,
       event,
+      mood: event.reaction.mood,
+      useMoodAsFace: event.reaction.mood !== undefined,
       neuroStage: challenge.neuroStage,
       ageBand: challenge.ageBand,
       lang,
@@ -133,7 +135,7 @@ export const ValeriaSteamChallengeScreen: React.FC<{
 
   const markAchieved = () => {
     const goal = events.find((e) => e.reaction.expression === 'celebra_exito') ?? events[events.length - 1];
-    if (goal) react({ ...goal, reaction: { ...goal.reaction, expression: 'celebra_exito' } });
+    if (goal) react({ ...goal, reaction: { ...goal.reaction, expression: 'celebra_exito', mood: undefined } });
     if (!achieved) void logStimulation('steam');
     setAchieved(true);
   };

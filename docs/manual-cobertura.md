@@ -33,9 +33,9 @@ Inventario completo de pantallas registradas en [`src/AppNavigator.tsx`](../src/
 | `LuaStoryViewer` | `AventurasLua/Screens/LuaStoryScreen` | Cap. 4 · Aventuras con Lúa (cuento ilustrado) | `50-aventuras-lua-cuento-ilustrado.png` |
 | `LuaSongPlayer` | `AventurasLua/Screens/LuaSongScreen` | Cap. 4 · Aventuras con Lúa (canción) | `62-aventuras-cancion.png` |
 | `LuaGamePlayer` | `AventurasLua/Screens/LuaGameScreen` | Cap. 4 · Aventuras con Lúa (minijuegos) | `45-aventuras-lua-memorama.png`, `47-aventuras-lua-frutas-de-mi-isla.png`, `48-aventuras-lua-palabra-secreta.png` |
-| `SteamWorlds` | `ValeriaSteamWorldsScreen` | Cap. 4 · Mundos STEAM | `50-ra-catalogo.png`, `52-ra-set-sin-arcore.png` |
-| `SteamWorld` | `ValeriaSteamWorldScreen` | Cap. 4 · Escenarios STEAM | `51-ra-set-mesa.png`, `54-ra-modelo-S1-paso1.png` |
-| `SteamChallenge` | `ValeriaSteamChallengeScreen` | Cap. 4 · Retos STEAM | `54-ra-modelo-S1-paso3.png`, `54-ra-modelo-S3-paso3.png` |
+| `SteamWorlds` | `ValeriaSteamWorldsScreen` | Cap. 4 · Construye con Lúa: los retos | `55-retos-mundos.png` |
+| `SteamWorld` | `ValeriaSteamWorldScreen` | Cap. 4 · Construye con Lúa: los retos | `56-retos-por-edad.png` |
+| `SteamChallenge` | `ValeriaSteamChallengeScreen` | Cap. 4 · Construye con Lúa: los retos | `57-reto-pasos.png` |
 | `SteamLuaSolo` | `ValeriaSteamLuaSoloScreen` | Cap. 4 · Acompaña a Lúa | `52-ra-set-sin-arcore.png` |
 | `ArCatalog` | `ValeriaArCatalogScreen` | Cap. 4 · Realidad Aumentada | `50-ra-catalogo.png` |
 | `ArActivity` | `ValeriaArActivityScreen` | Cap. 4 · Realidad Aumentada con cámara | `53-ra-lua-mesa.png` (*Pantalla nativa: captura pendiente de aparato* para la detección facial en vivo) |

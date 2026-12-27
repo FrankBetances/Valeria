@@ -8,7 +8,7 @@
  *   1. NATIVE_AR_DETECTORS (src/steam/arNeeds.ts) coincide con lo que importa
  *      el Kotlin de android-native/valeria-ar, en los dos sentidos.
  *   2. Todo método de un evento es un detector conocido.
- *   3. Cada uno de los 35 retos tiene sus necesidades calculadas: modalidades
+ *   3. Cada uno de los 75 retos tiene sus necesidades calculadas: modalidades
  *      de set, ningún detector descartado ni pendiente marcado como nativo.
  * ========================================================================== */
 const path = require('path');
@@ -104,7 +104,7 @@ for (const world of STEAM_WORLDS) {
     if (needs.discarded.length) tally.descartados += 1;
   }
 }
-if (tally.retos !== 35) fail(`Hay ${tally.retos} retos; el plan cuenta 35 (S0–S6 × 5).`);
+if (tally.retos !== 75) fail(`Hay ${tally.retos} retos; se esperaban 75 (S0–S14 × 5).`);
 
 // 4 · Solo Lúa (plan v3.0 §4). Cada actividad abre un ejercicio nativo que
 // existe, sin los dos vetados: AR-2 es VRA digitalizado (L06 retirada por
