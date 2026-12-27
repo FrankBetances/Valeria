@@ -21,6 +21,7 @@ import { Button } from '../components/ui/button';
 import { Text as UiText } from '../components/ui/text';
 import { useT } from '../i18n';
 import { getUiLang } from '../valeriaUiLang';
+import { tituloDeRegistro } from '../ValeriaObjetivos';
 import type { Alumno, Registro } from './aulaTypes';
 import { buildAulaCatalog } from './aulaCatalog';
 import { readAlumnos, readAulaNombre, readRegistros } from './aulaStore';
@@ -71,7 +72,7 @@ export const AulaInformeScreen: React.FC<{ navigation: any; route?: { params?: P
         alias: al.alias,
         resumen: resumen(regs, al.pid, desde, hasta),
         ayuda: ay ? { nombre: a.ayudas[ay.ayuda], n: ay.n } : null,
-        actividades: actividadesTrabajadas(regs, al.pid, desde, hasta).map((x) => porId.get(x.actividadId) ?? x.actividadId),
+        actividades: actividadesTrabajadas(regs, al.pid, desde, hasta).map((x) => porId.get(x.actividadId) ?? tituloDeRegistro(x.actividadId, getUiLang()) ?? x.actividadId),
       };
     }),
   }), [aula, desde, hasta, ahora, elegidos, regs, a, porId]);

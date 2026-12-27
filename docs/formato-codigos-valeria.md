@@ -159,3 +159,33 @@ VALERIA-INFORME1:<pidHash>.<nonce>.<ct>.<sig>   firma la familia
 ```
 
 `d` es el día desde el que cuenta el informe (días desde 1970). `a` es la cabecera común `[posición del área, veces recomendadas]`, con los módulos de la última semana. `w` lleva, por semana (hasta 6), `[lunes en días desde 1970, [hechas, …]]` en el orden de `a`. `n` y `l` solo aparecen si hay valor. La cartera guarda hasta 26 informes por perfil y no duplica por `i`.
+
+---
+
+## 6. `VALERIA-OBJETIVO1:` (objetivos compartidos)
+
+Código compacto que lleva hasta dos objetivos de la consulta o del aula a casa (`plan`) y de vuelta (`vuelta`). Implementado en `src/valeriaObjetivosCodec.ts`.
+
+`VALERIA-OBJETIVO1:<JSON en Base64URL>.<suma en Base64URL>`
+
+La suma son los 8 primeros bytes de SHA-256 sobre `VALERIA-OBJETIVO1|<JSON en Base64URL>`. Detecta copias incompletas o alteradas; **no cifra ni firma**, así que no demuestra quién lo generó. Por eso el plan se enseña y el adulto decide si lo empieza.
+
+Plan, de la consulta (`q: "c"`) o del aula (`q: "a"`):
+
+```json
+{ "v": 1, "k": "p", "f": 20814, "q": "a", "g": 1, "o": [[5, 1, 3, 4, "<id de ejercicio>"]] }
+```
+
+Cada elemento de `o` es `[posición en el catálogo, escalón 1 a 3, veces conseguidas, veces pedidas, …hasta 4 ejercicios]`. `g` es opcional: el colegio ha leído lo que contó la familia y da las gracias.
+
+Vuelta, de casa al aula o a la consulta:
+
+```json
+{ "v": 1, "k": "r", "f": 20814, "o": [[5, 1, 4, 3, 2, 1, 0]] }
+```
+
+Cada elemento es `[posición, escalón, días jugados, solo, con ayuda, todavía no, no encaja 0 o 1]`.
+
+`f` son los días desde 1970. No viajan nombre, alias, edad ni el texto que el adulto escribe con sus palabras. Un ejercicio que no pertenece a ese objetivo se descarta, y una clave desconocida invalida el código entero.
+
+**El orden de `OBJETIVOS` en `src/ValeriaObjetivos/objetivosCatalogo.ts` no se cambia: los nuevos se añaden al final.** El código viaja con la posición y puede estar impreso en papel en casa de una familia.

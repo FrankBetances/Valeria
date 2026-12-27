@@ -120,6 +120,12 @@ export async function eliminarAlumno(pid: string): Promise<boolean> {
     const rutinas = (await readRutinas()).map((r) => ({ ...r, alumnos: r.alumnos.filter((x) => x !== pid) }));
     await writeEncryptedJSON(STORAGE_KEYS.aulaRutinas, rutinas);
   });
+  await withLock(STORAGE_KEYS.objetivosAula, async () => {
+    const mapa = await readEncryptedJSON<Record<string, unknown>>(STORAGE_KEYS.objetivosAula).catch(() => null);
+    if (!mapa || !(pid in mapa)) return;
+    const { [pid]: _fuera, ...resto } = mapa;
+    await writeEncryptedJSON(STORAGE_KEYS.objetivosAula, resto);
+  });
   try { await AsyncStorage.removeItem(`${STORAGE_KEYS.aulaJuego}_${pidHashForLink(pid)}`); } catch (e) { /* noop */ }
   await withLock(STORAGE_KEYS.aulaHistorial, async () => {
     const hist = await readAulaSessionHistory<{ pid?: string }>();

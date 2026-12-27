@@ -26,6 +26,7 @@ import { Text as UiText } from '../components/ui/text';
 import { ValeriaQRCode } from '../ValeriaQRCode';
 import { useT } from '../i18n';
 import { getUiLang } from '../valeriaUiLang';
+import { tituloDeRegistro } from '../ValeriaObjetivos';
 import { levelFor, loadStudentGame } from '../valeriaGamification';
 import { apoyosToBitmask } from '../valeriaApoyosCodec';
 import {
@@ -97,7 +98,7 @@ export const AulaSeguimientoScreen: React.FC<{ navigation: any; route?: { params
     return () => { vivo = false; };
   }, [alumno?.pid]);
 
-  const tituloDe = (id: string): string => porId.get(id)?.titulo ?? id;
+  const tituloDe = (id: string): string => porId.get(id)?.titulo ?? tituloDeRegistro(id, getUiLang()) ?? id;
 
   // ── Cabecera y pestañas ───────────────────────────────────────────────────
   const cabecera = (

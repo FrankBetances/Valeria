@@ -28,6 +28,8 @@ import {
   buildMemoramaPrintHtml, buildMontessoriLettersPrintHtml, buildSequencesPrintHtml,
 } from './valeriaPrintSheets';
 
+import { ObjetivoCasaCard } from './ValeriaObjetivos/ObjetivoCasaCard';
+
 type TabKey = 'today' | 'micro' | 'print';
 type MomentFilter = 'all' | MicroRetoMomento;
 
@@ -157,6 +159,7 @@ export const ValeriaHomeRoutineScreen: React.FC<{
       <ScrollView style={s.flex} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         {tab === 'today' && (
           <>
+            <ObjetivoCasaCard navigation={navigation} />
             <Animated.View entering={enterAt(0)} style={s.card}>
               <View style={s.rowHead}>
                 <View style={s.iconBadge}><SunMedium size={20} color="#0b1220" strokeWidth={2.4} /></View>

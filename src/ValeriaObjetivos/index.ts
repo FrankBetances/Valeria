@@ -38,6 +38,31 @@ export const objetivoPorId = (id: string): ObjetivoSpec | undefined => OBJETIVOS
 export const textoObjetivo = (id: string, lang: UiLang = 'es'): ObjetivoTexto | undefined => TEXTOS[lang].textos[id];
 export const nombreFamilia = (f: FamiliaObjetivo, lang: UiLang = 'es'): string => TEXTOS[lang].familias[f];
 
+export const EDADES_OBJETIVO = EDADES;
+
+const COLOR_PUERTA: Record<FamiliaObjetivo, string> = {
+  comunicar: '#7fe3dd', convivir: '#ffd23f', entender: '#ffc58a', palabras: '#a8e6a1',
+  frases: '#c7b8ff', escuchar: '#ffb3c8', leer: '#7fe3dd', calma: '#a8e6a1',
+};
+/** Color de cada puerta: el mismo en las pantallas y en la hoja de papel. */
+export const puertaColor = (f: FamiliaObjetivo): string => COLOR_PUERTA[f];
+
+/** Franja a partir de los años cumplidos. Sirve para ordenar lo que se ofrece, no para medir. */
+export const franjaDeAnyos = (anyos: number): AgeBand => EDADES[Math.max(0, Math.min(4, Math.floor(anyos) - 1))];
+
+/** Franja a partir de la fecha de nacimiento del perfil familiar (AAAA-MM-DD). */
+export function franjaDeFecha(fecha: string | undefined, ahora = new Date()): AgeBand | undefined {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(fecha ?? '');
+  if (!m) return undefined;
+  const cumplido = ahora.getMonth() + 1 > Number(m[2]) || (ahora.getMonth() + 1 === Number(m[2]) && ahora.getDate() >= Number(m[3]));
+  const anyos = ahora.getFullYear() - Number(m[1]) - (cumplido ? 0 : 1);
+  return anyos >= 0 && anyos < 120 ? franjaDeAnyos(anyos) : undefined;
+}
+
+/** Nombre legible de un registro de objetivo (`objetivo:pide_ayuda`); `undefined` si no lo es. */
+export const tituloDeRegistro = (actividadId: string, lang: UiLang = 'es'): string | undefined =>
+  (actividadId.startsWith('objetivo:') ? textoObjetivo(actividadId.slice(9), lang)?.titulo : undefined);
+
 /** Objetivos que se ofrecen hasta esa edad, los más cercanos a ella primero. */
 export function objetivosPara(filtro: { edad?: AgeBand; familia?: FamiliaObjetivo } = {}): ObjetivoSpec[] {
   const tope = filtro.edad ? EDADES.indexOf(filtro.edad) : EDADES.length - 1;
@@ -113,9 +138,9 @@ export function opcionesDe(objetivoId: string, filtro: FiltroOpciones = {}): Opc
       }
     }
   }
-  const deAula = getAulaMicroRetos(lang);
+  const microAula = getAulaMicroRetos(lang);
   for (const id of spec.aula) {
-    const m = deAula.find((x) => x.id === id);
+    const m = microAula.find((x) => x.id === id);
     if (m) out.push({ id, titulo: m.titulo, donde: 'aula', momento: m.rutina, destino: { name: 'AulaMicroRetos' } });
   }
   const deCasa = getMicroRetos(lang);
@@ -129,14 +154,29 @@ export function opcionesDe(objetivoId: string, filtro: FiltroOpciones = {}): Opc
 // ── Sesión del aula en un toque ─────────────────────────────────────────────
 export const MAX_PASOS_OBJETIVO = 3;
 
-const actividadesDe = (spec: ObjetivoSpec, catalogo: readonly Actividad[]): Actividad[] => {
-  const ids = [...spec.app, ...spec.retos.map((r) => `steam:${r.split('-')[0]}`)]
-    .map((id) => (/^(cuento|cancion|juego):/.test(id) ? 'aventura' : id));
-  return [...new Set(ids)]
+/** Id del catálogo del aula que abre ese ejercicio: un cuento va a Aventuras y un reto, a su set. */
+const deAula = (id: string): string =>
+  (/^(cuento|cancion|juego):/.test(id) ? 'aventura' : /^S\d+-C\d+$/.test(id) ? `steam:${id.split('-')[0]}` : id);
+
+const actividadesDe = (spec: ObjetivoSpec, catalogo: readonly Actividad[], elegidas?: readonly string[]): Actividad[] => {
+  const ids = [...new Set([...spec.app, ...spec.retos].map(deAula))];
+  // Lo que marcó el adulto; si nada de eso se abre en la sesión, lo de siempre.
+  const suyas = ids.filter((id) => elegidas?.some((x) => deAula(x) === id));
+  return (suyas.length ? suyas : ids)
     .map((id) => catalogo.find((a) => a.id === id))
     .filter((a): a is Actividad => !!a)
     .map(({ id, tipo, ref, titulo, icono }) => ({ id, tipo, ref, titulo, icono }));
 };
+
+/** Actividades del aula de un objetivo, para que el docente marque las que quiere. */
+export function actividadesDeObjetivo(
+  objetivoId: string, filtro: { apoyos?: readonly Apoyo[]; lang?: UiLang; sinSets?: boolean } = {},
+): Actividad[] {
+  const spec = objetivoPorId(objetivoId);
+  if (!spec) return [];
+  return actividadesDe(spec, filtrarPorApoyos(buildAulaCatalog(filtro.lang ?? 'es'), filtro.apoyos ?? []))
+    .filter((a) => !filtro.sinSets || a.tipo !== 'steam');
+}
 
 /**
  * Sesión preparada con uno o varios objetivos: reparte los pasos por turnos
@@ -144,12 +184,12 @@ const actividadesDe = (spec: ObjetivoSpec, catalogo: readonly Actividad[]): Acti
  */
 export function sesionDeObjetivos(
   objetivoIds: readonly string[],
-  opciones: { id: string; alumnos: string[]; modo?: ModoSesion; apoyos?: readonly Apoyo[]; lang?: UiLang },
+  opciones: { id: string; alumnos: string[]; modo?: ModoSesion; apoyos?: readonly Apoyo[]; lang?: UiLang; ejercicios?: readonly string[] },
 ): Sesion | undefined {
-  const { id, alumnos, modo = 'turnos', apoyos = [], lang = 'es' } = opciones;
+  const { id, alumnos, modo = 'turnos', apoyos = [], lang = 'es', ejercicios } = opciones;
   const specs = objetivoIds.map(objetivoPorId).filter((o): o is ObjetivoSpec => !!o);
   const catalogo = filtrarPorApoyos(buildAulaCatalog(lang), apoyos);
-  const colas = specs.map((o) => actividadesDe(o, catalogo));
+  const colas = specs.map((o) => actividadesDe(o, catalogo, ejercicios));
   const pasos: Actividad[] = [];
   const largo = Math.max(0, ...colas.map((c) => c.length));
   for (let i = 0; i < largo && pasos.length < MAX_PASOS_OBJETIVO; i += 1) {
@@ -160,7 +200,7 @@ export function sesionDeObjetivos(
   }
   if (!pasos.length) return undefined;
   const titulo = specs.map((o) => textoObjetivo(o.id, lang)?.titulo).filter(Boolean).join(' · ');
-  return { id, titulo, pasos, alumnos, modo };
+  return { id, titulo, pasos, alumnos, modo, objetivos: specs.map((o) => o.id) };
 }
 
 // ── Asignar y seguir ────────────────────────────────────────────────────────
@@ -178,17 +218,22 @@ export const cambiarEscalon = (a: ObjetivoAsignado, escalon: Escalon, ahora = ne
 
 export type Propuesta = 'sin_datos' | 'sigue' | 'sube' | 'baja' | 'otro_lugar';
 
+/** Los últimos registros de este escalón, del más nuevo al más antiguo (tantos como `intentos`). */
+export function ultimosDe(a: ObjetivoAsignado, registros: readonly Registro[], pid: string): Registro[] {
+  const desde = Date.parse(a.desde);
+  return registros
+    .filter((r) => r.pid === pid && r.actividadId === PREFIJO_REGISTRO + a.objetivoId && Date.parse(r.fecha) >= desde)
+    .sort((x, y) => Date.parse(y.fecha) - Date.parse(x.fecha))
+    .slice(0, a.intentos);
+}
+
 /**
  * Lo que la app PROPONE con los últimos registros de este escalón. Pide
  * registros de dos días distintos, para no decidir por un buen o un mal rato.
  * La regla es de diseño, no una medida validada: nunca cambia nada sola.
  */
 export function propuesta(a: ObjetivoAsignado, registros: readonly Registro[], pid: string): Propuesta {
-  const desde = Date.parse(a.desde);
-  const ultimos = registros
-    .filter((r) => r.pid === pid && r.actividadId === PREFIJO_REGISTRO + a.objetivoId && Date.parse(r.fecha) >= desde)
-    .sort((x, y) => Date.parse(y.fecha) - Date.parse(x.fecha))
-    .slice(0, a.intentos);
+  const ultimos = ultimosDe(a, registros, pid);
   const dias = new Set(ultimos.map((r) => new Date(r.fecha).toDateString())).size;
   if (ultimos.length < a.intentos || dias < 2) return 'sin_datos';
   if (ultimos.filter((r) => r.resultado === 'logrado').length >= a.logros) return a.escalon < 3 ? 'sube' : 'otro_lugar';

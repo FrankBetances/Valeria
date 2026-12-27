@@ -12,10 +12,11 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Reanimated from 'react-native-reanimated';
 import { BarChart } from 'react-native-gifted-charts';
-import { BookmarkPlus, ChevronDown, ChevronUp, FileText, Link2, Minus, Plus, QrCode, Share2, Trash2, X } from 'lucide-react-native';
+import { BookmarkPlus, ChevronDown, ChevronUp, FileText, Link2, Minus, Plus, QrCode, Share2, Target, Trash2, X } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
+import { ListRow } from '../ui/ListRow';
 import { enterAt } from '../ui/motion';
 import { notify } from '../ui/notify';
 import { useT } from '../i18n';
@@ -372,6 +373,15 @@ export const CarteraPacienteScreen: React.FC<{ navigation: any; route: { params:
             placeholder={c.addEdadPh} placeholderTextColor="#6b7280" style={s.input} accessibilityLabel={c.edadLabel} />
           <Text style={s.muted}>{c.identityNote}</Text>
         </Reanimated.View>
+
+        {/* El objetivo compartido: el mismo para la consulta, el colegio y la casa. */}
+        {!!entry && (
+          <ListRow
+            index={1} iconNode={Target} accent="#8a5a00" tint="#fff3c4"
+            title={t.objetivos.carteraTitle} subtitle={t.objetivos.carteraSub}
+            onPress={() => navigation.navigate('Objetivos', { ambito: 'centro', id })}
+          />
+        )}
 
         {/* 2 · Pauta, plantillas, ámbitos, apoyos portables, revisión, nota y pase */}
         <Reanimated.View entering={enterAt(1)} style={s.card}>

@@ -10,10 +10,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { Check, FileDown, QrCode, Share2, Trash2 } from 'lucide-react-native';
+import { Check, FileDown, QrCode, Share2, Target, Trash2 } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
+import { ListRow } from '../ui/ListRow';
 import { enterAt } from '../ui/motion';
 import { Button } from '../components/ui/button';
 import { Text as UiText } from '../components/ui/text';
@@ -232,6 +233,14 @@ export const AulaAlumnoScreen: React.FC<{ navigation: any; route?: { params?: { 
           </View>
           {error ? <Text style={s.err} role="alert">{error}</Text> : <Text style={s.hint}>{a.aliasHint}</Text>}
         </Animated.View>
+        {editando && (
+          <View style={s.objetivos}>
+            <ListRow
+              iconNode={Target} accent="#8a5a00" tint="#fff3c4" title={t.objetivos.alumnoTitle} subtitle={t.objetivos.hubSub}
+              onPress={() => navigation.navigate('Objetivos', { ambito: 'aula', id: pid })}
+            />
+          </View>
+        )}
 
         {/* Grupo o clase (opcional, sin datos personales) */}
         <View style={[s.card, { marginTop: 12 }]}>
@@ -526,6 +535,7 @@ const s = StyleSheet.create({
   checkOn: { backgroundColor: '#00756f', borderColor: '#00756f' },
   notice: { marginTop: 18 },
   delete: { marginTop: 22 },
+  objetivos: { marginTop: 12 },
   footer: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14, backgroundColor: V.color.pageBg, borderTopWidth: 1, borderTopColor: '#ece5d8' },
 });
 

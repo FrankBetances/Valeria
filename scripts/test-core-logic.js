@@ -73,6 +73,7 @@ Module.prototype.require = function patchedRequire(id) {
     }
     for (const ext of ['.ts', '.tsx', '.js', '.jsx']) {
       if (fs.existsSync(base + ext)) return loadTs(base + ext);
+      if (fs.existsSync(path.join(base, `index${ext}`))) return loadTs(path.join(base, `index${ext}`));
     }
   }
   return originalRequire.apply(this, arguments);
@@ -1342,3 +1343,126 @@ test('Ampliación escolar · ToM (TEA-7..9), Dislexia (DX-7..9), Atención (AT-1
 
 
 
+
+// ── Objetivos compartidos (centro, aula y casa) ─────────────────────────────
+const objetivos = loadTs(path.join(ROOT, 'src/ValeriaObjetivos/index.ts'));
+const objetivosStore = loadTs(path.join(ROOT, 'src/ValeriaObjetivos/objetivosStore.ts'));
+const seguimiento = loadTs(path.join(ROOT, 'src/valeriaFollowUp.ts'));
+const objetivosCodec = loadTs(path.join(ROOT, 'src/valeriaObjetivosCodec.ts'));
+
+test('Objetivos · catálogo: el orden no cambia y todo ejercicio citado existe', () => {
+  // El código VALERIA-OBJETIVO1 manda la POSICIÓN: lo nuevo se añade siempre al final.
+  const ORDEN = 'mira_conmigo pide_quiere pide_ayuda dice_no elige responde_nombre espera_turno imita juega_companero dice_siente piensa_otro sigue_uno sigue_varios entiende_donde contesta_quien sigue_cuento palabras_dia agrupa describe acciones adivina dos_palabras quien_hace uno_muchos cuenta_orden explica adapta_habla oye_sonidos de_donde parecidas escucha_ruido mira_boca pide_repetir silabas primer_sonido junta_sonidos letras_giran lee_seguido traza sabe_despues acepta_cambio vuelve_calma para_piensa busca_fija termina_recoge'.split(' ');
+  assert.deepEqual(objetivos.OBJETIVOS.slice(0, ORDEN.length).map((o) => o.id), ORDEN);
+  for (const o of objetivos.OBJETIVOS) {
+    const citados = [...o.app, ...o.retos, ...o.aula, ...o.casa];
+    assert.deepEqual(objetivos.opcionesDe(o.id).map((x) => x.id).sort(), [...citados].sort(), `${o.id}: ejercicio inexistente`);
+    assert.ok(o.casa.length, `${o.id}: sin nada para casa`);
+    assert.ok(objetivos.sesionDeObjetivos([o.id], { id: 'x', alumnos: ['p'] })?.pasos.length, `${o.id}: sin sesión`);
+    for (const lang of ['es', 'en', 'ca', 'gl']) {
+      const x = objetivos.textoObjetivo(o.id, lang);
+      assert.ok(x && x.escalones.length === 3 && x.enCasa && x.enClase && x.muestro && x.espero && x.amplio, `${o.id} (${lang}): texto incompleto`);
+    }
+  }
+});
+
+test('Objetivos · código: ida y vuelta, alterado, sin datos personales y dentro del QR', () => {
+  const { codificarPlan, codificarVuelta, leerCodigoObjetivo, OBJETIVO_PREFIX } = objetivosCodec;
+  const ahora = new Date('2026-12-20T10:00:00Z');
+  const spec = (id) => objetivos.objetivoPorId(id);
+  const items = ['pide_ayuda', 'espera_turno'].map((objetivoId) => ({
+    objetivoId, escalon: 2, logros: 3, intentos: 4, ejercicios: [...spec(objetivoId).app, ...spec(objetivoId).casa].slice(0, 4),
+  }));
+  const c = codificarPlan({ de: 'aula', items, saludo: true, ahora });
+  assert.deepEqual(leerCodigoObjetivo(c), { tipo: 'plan', de: 'aula', fecha: '2026-12-20', saludo: true, items });
+  // Llega igual por enlace, dentro de un mensaje o partido en dos líneas.
+  assert.ok(leerCodigoObjetivo(`valeria://nota?c=${encodeURIComponent(c)}`));
+  assert.ok(leerCodigoObjetivo(`Hola, esta semana:\n${c}\nGracias`));
+  // Una letra cambiada, un campo de más o un prefijo ajeno: nada.
+  const i = OBJETIVO_PREFIX.length + 5;
+  assert.equal(leerCodigoObjetivo(c.slice(0, i) + (c[i] === 'A' ? 'B' : 'A') + c.slice(i + 1)), null);
+  assert.equal(leerCodigoObjetivo('VALERIA-NOTA3:abc.def'), null);
+  assert.equal(leerCodigoObjetivo(''), null);
+  const firmar = (obj) => {
+    const b = valeriaCrypto.bytesToB64Url(Buffer.from(JSON.stringify(obj)));
+    return `${OBJETIVO_PREFIX}${b}.${nodeCrypto.createHash('sha256').update(`VALERIA-OBJETIVO1|${b}`).digest().subarray(0, 8).toString('base64url')}`;
+  };
+  assert.ok(leerCodigoObjetivo(firmar({ v: 1, k: 'p', f: 20800, q: 'a', o: [[2, 1, 3, 4]] })));
+  assert.equal(leerCodigoObjetivo(firmar({ v: 1, k: 'p', f: 20800, q: 'a', nombre: 'Ana', o: [[2, 1, 3, 4]] })), null);
+  assert.equal(leerCodigoObjetivo(firmar({ v: 1, k: 'p', f: 20800, q: 'a', o: [[2, 9, 3, 4]] })), null);
+  // La conducta escrita por el adulto no viaja aunque se la pasen.
+  const conTexto = codificarPlan({ de: 'aula', items: [{ ...items[0], conducta: 'Ana pide ayuda' }], ahora });
+  assert.ok(!Buffer.from(conTexto.slice(OBJETIVO_PREFIX.length).split('.')[0], 'base64url').toString().includes('Ana'));
+  const v = [{ objetivoId: 'pide_ayuda', escalon: 1, dias: 5, solo: 4, ayuda: 2, todavia: 1, noEncaja: true }];
+  assert.deepEqual(leerCodigoObjetivo(codificarVuelta({ items: v, ahora })).items, [{ ...v[0], fecha: '2026-12-20' }]);
+  // El peor caso de verdad: los dos objetivos con los ejercicios de id más largo.
+  const largo = [...objetivos.OBJETIVOS].map((o) => ({
+    objetivoId: o.id, escalon: 3, logros: 4, intentos: 5,
+    ejercicios: [...o.app, ...o.retos, ...o.aula, ...o.casa].sort((a, b) => b.length - a.length).slice(0, 4),
+  })).sort((a, b) => b.ejercicios.join('').length - a.ejercicios.join('').length).slice(0, 2);
+  const enlace = seguimiento.NOTE_URL_PREFIX + encodeURIComponent(codificarPlan({ de: 'centro', items: largo, saludo: true, ahora }));
+  assert.ok(enlace.length <= seguimiento.MAX_QR_CHARS, `no cabe en el QR: ${enlace.length}`);
+});
+
+test('Objetivos · propuesta: sube, sigue o baja según lo apuntado, y nunca sola', () => {
+  const a = objetivos.asignar('pide_quiere', new Date('2026-12-01'));
+  const r = (d, resultado) => ({ pid: 'p', actividadId: 'objetivo:pide_quiere', fecha: `2026-12-0${d}`, resultado });
+  const bien = [r(2, 'logrado'), r(2, 'logrado'), r(3, 'logrado'), r(3, 'no_logrado')];
+  const mal = [r(2, 'no_logrado'), r(2, 'no_logrado'), r(3, 'logrado'), r(3, 'no_logrado')];
+  const tipos = [[a, []], [a, bien], [{ ...a, escalon: 2 }, mal], [{ ...a, escalon: 3 }, bien]].map(([x, rs]) => objetivos.propuesta(x, rs, 'p'));
+  assert.equal(new Set(tipos.map((x) => JSON.stringify(x))).size, 4, JSON.stringify(tipos));
+  assert.equal(a.escalon, 1);
+});
+
+test('Objetivos · plan a casa, vuelta al aula, copia y borrado', async () => {
+  clearMockStorage();
+  valeriaCrypto.__resetMasterKeyCache?.();
+  const aulaStore = loadTs(path.join(ROOT, 'src/ValeriaAula/aulaStore.ts'));
+  const cartera = loadTs(path.join(ROOT, 'src/valeriaCartera.ts'));
+  const { STORAGE_KEYS } = loadTs(path.join(ROOT, 'src/valeriaTheme.ts'));
+  const al = await aulaStore.crearAlumno({ alias: 'Conejo', avatar: { icon: 'rabbit', color: '#7fe3dd' }, lingua: 'es' });
+  const aula = { ambito: 'aula', id: al.pid };
+  const casa = { ambito: 'casa' };
+
+  // Sin perfil en casa no se guarda nada, y se dice.
+  assert.equal(await objetivosStore.ponerObjetivo(casa, 'pide_ayuda'), 'error');
+  const nene = await valeriaPatients.saveActivePatient({ nombre: 'Vera', fecha: '2022-09-01' });
+  await valeriaPatients.upsertFamilyPatient(nene.record);
+
+  // Dos como mucho: el tercero no entra ni borra a nadie.
+  assert.equal(await objetivosStore.ponerObjetivo(aula, 'pide_ayuda', { conducta: 'Vera me da el bote' }), 'ok');
+  assert.equal(await objetivosStore.ponerObjetivo(aula, 'espera_turno'), 'ok');
+  assert.equal(await objetivosStore.ponerObjetivo(aula, 'elige'), 'lleno');
+  const enAula = await objetivosStore.leerFicha(aula);
+  assert.deepEqual(enAula.activos.map((x) => x.objetivoId), ['pide_ayuda', 'espera_turno']);
+
+  // Del aula a casa.
+  const plan = objetivosCodec.leerCodigoObjetivo(objetivosCodec.codificarPlan({ de: 'aula', items: enAula.activos }));
+  assert.equal((await objetivosStore.recibirPlan(casa, plan)).puestos.length, 2);
+  const r1 = await objetivosStore.apuntar(casa, 'pide_ayuda', 'logrado');
+  const r2 = await objetivosStore.apuntar(casa, 'pide_ayuda', 'con_ayuda');
+  assert.ok(r1 && r2 && r1.pid === 'casa');
+  assert.equal(await objetivosStore.desapuntar(casa, r2), true);
+
+  // De casa al aula: solo números.
+  const fichaCasa = await objetivosStore.leerFicha(casa);
+  assert.equal(fichaCasa.activos.some((x) => x.conducta), false);
+  const vuelta = objetivosCodec.leerCodigoObjetivo(objetivosCodec.codificarVuelta({ items: objetivosStore.vueltaDe(fichaCasa) }));
+  assert.equal(await objetivosStore.recibirVuelta(aula, vuelta), 2);
+  const { casa: dicho } = (await objetivosStore.leerFicha(aula)).activos[0];
+  assert.equal(dicho.dias, 1); assert.equal(dicho.solo, 1); assert.equal(dicho.ayuda, 0);
+
+  // Lo guardado va cifrado.
+  for (const [k, v] of Object.entries(mockStorage)) if (k.includes('objetivos')) assert.ok(!/pide_ayuda|Vera/.test(v), k);
+
+  // Al borrar al alumno, al niño de la cartera o el perfil, se va lo suyo.
+  await aulaStore.eliminarAlumno(al.pid);
+  assert.equal((await objetivosStore.leerFicha(aula)).activos.length, 0);
+  const idC = (await cartera.addPatientUnlinked({ alias: 'Marea', edad: '4 años' })).entry.id;
+  assert.equal(await objetivosStore.ponerObjetivo({ ambito: 'centro', id: idC }, 'elige'), 'ok');
+  assert.equal(await cartera.removeFromCartera(idC), true);
+  assert.equal((await objetivosStore.leerFicha({ ambito: 'centro', id: idC })).activos.length, 0);
+  assert.ok(Object.keys(mockStorage).some((k) => k.startsWith(STORAGE_KEYS.objetivosCasa)));
+  await valeriaPatients.deleteFamilyPatient(nene.record.pid);
+  assert.ok(!Object.keys(mockStorage).some((k) => k.startsWith(STORAGE_KEYS.objetivosCasa)));
+});

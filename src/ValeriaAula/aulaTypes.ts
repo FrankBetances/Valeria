@@ -65,6 +65,8 @@ export interface Sesion {
   /** `pid` de los alumnos asignados. */
   alumnos: string[];
   modo: ModoSesion;
+  /** Objetivos compartidos que se trabajan: al acabar, se apuntan en un toque. */
+  objetivos?: string[];
 }
 
 export type DiaSemana = 0 | 1 | 2 | 3 | 4 | 5 | 6;

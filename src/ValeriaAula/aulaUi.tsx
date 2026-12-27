@@ -86,7 +86,7 @@ export const Chip: React.FC<{
 /** Aviso de datos: visible pero sobrio (una línea de icono y texto sobre fondo suave). */
 export const DataNotice: React.FC<{ text: string }> = ({ text }) => (
   <View style={s.notice} accessibilityRole="text">
-    <Info size={18} color={V.color.textSecondary} strokeWidth={2.2} />
+    <View style={s.noticeIcon}><Info size={18} color={V.color.textSecondary} strokeWidth={2.2} /></View>
     <Text style={s.noticeTxt}>{text}</Text>
   </View>
 );
@@ -129,6 +129,7 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: 14,
     backgroundColor: '#eef3f2', borderWidth: 1, borderColor: '#dbe4e2',
   },
+  noticeIcon: { width: 18, height: 18 },
   noticeTxt: { flexShrink: 1, fontFamily: FONT.bodyBold, fontSize: 14, lineHeight: 19, color: V.color.textSecondary },
   secWrap: { marginTop: 22, marginBottom: 10, marginLeft: 4 },
   sec: { fontFamily: FONT.bodyBlack, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', color: V.color.textSecondary },

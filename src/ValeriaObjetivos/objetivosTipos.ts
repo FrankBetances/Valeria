@@ -61,3 +61,27 @@ export interface ObjetivoAsignado {
   /** El adulto puede escribir la conducta con sus palabras (máximo 120 caracteres). */
   conSusPalabras?: string;
 }
+
+/** Lo que la familia devuelve de un objetivo: solo recuentos. */
+export interface VueltaCasa {
+  dias: number;
+  solo: number;
+  ayuda: number;
+  todavia: number;
+  /** La familia dice que no les encaja y pide otro. */
+  noEncaja?: boolean;
+  /** AAAA-MM-DD en que se hizo el código. */
+  fecha: string;
+}
+
+/** Objetivo en marcha en un aparato: en el aula, en casa o en la cartera del profesional. */
+export interface ObjetivoActivo extends ObjetivoAsignado {
+  /** Ejercicios que marcó el adulto. Ausente = los que propone la app. */
+  ejercicios?: string[];
+  /** Quién lo mandó, si llegó por código. */
+  origen?: 'centro' | 'aula';
+  casa?: VueltaCasa;
+  noEncaja?: boolean;
+  /** El docente ya leyó la vuelta de casa y saluda. */
+  saludo?: boolean;
+}

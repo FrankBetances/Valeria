@@ -41,6 +41,7 @@ import { appendRegistro, readAlumnos, readAulaGrupo, readRutinas } from './aulaS
 import { beginStudentTurn, endAulaSession, onAulaUnlock, setActiveAulaSupports } from './aulaSession';
 import { ActIcon, Avatar } from './aulaUi';
 import { luaDice } from './aulaVoz';
+import { ApuntarObjetivos } from '../ValeriaObjetivos/ApuntarObjetivos';
 import {
   Agenda, HoldToExit, RegistroSheet, Sheet, StarBurst, StarsPill, TransitionArc, type EstadoPaso, type PasoAgenda,
 } from './aulaSesionParts';
@@ -61,6 +62,7 @@ export const AulaSesionScreen: React.FC<{ navigation: any; route?: { params?: Pa
   const [modo, setModo] = useState<ModoSesion>('turnos');
   const [pasos, setPasos] = useState<Actividad[]>([]);
   const [alumnos, setAlumnos] = useState<Alumno[]>([]);
+  const [objetivos, setObjetivos] = useState<string[]>([]);
 
   const catalogo = useMemo(() => buildAulaCatalog(getUiLang()), [t]);
   const porId = useMemo(() => new Map(catalogo.map((x) => [x.id, x])), [catalogo]);
@@ -73,7 +75,7 @@ export const AulaSesionScreen: React.FC<{ navigation: any; route?: { params?: Pa
       const ses = params?.sesion ?? ru.find((r) => r.id === params?.rutinaId);
       if (!vivo) return;
       if (!ses || ses.pasos.length === 0) { setCarga('error'); return; }
-      setTitulo(ses.titulo); setModo(ses.modo); setPasos(ses.pasos);
+      setTitulo(ses.titulo); setModo(ses.modo); setPasos(ses.pasos); setObjetivos(ses.objetivos ?? []);
       setAlumnos(ses.alumnos.map((pid) => al.find((x) => x.pid === pid)).filter((x): x is Alumno => !!x));
       setCarga('listo');
     })();
@@ -451,6 +453,7 @@ export const AulaSesionScreen: React.FC<{ navigation: any; route?: { params?: Pa
               </View>
             </View>
           ))}
+          {objetivos.length > 0 && <ApuntarObjetivos alumnos={participantes} objetivos={objetivos} />}
           <Pressable onPress={() => void guardarYVolver()} accessibilityRole="button" accessibilityLabel={a.finalSave} style={[s.go, { marginTop: 18 }]}>
             <Text style={s.goTxt} numberOfLines={2}>{a.finalSave}</Text>
           </Pressable>

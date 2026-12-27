@@ -5,7 +5,7 @@ export const OBJETIVOS_EN: ObjetivosIdioma = {
   familias: {
     comunicar: 'Asking and telling',
     convivir: 'Play and get along',
-    entender: 'Understanding',
+    entender: 'Understand',
     palabras: 'Words',
     frases: 'Sentences and stories',
     escuchar: 'Listening',
@@ -109,7 +109,7 @@ export const OBJETIVOS_EN: ObjetivosIdioma = {
       seNota: 'Waits while another plays and goes on when it is their turn.',
       escalones: [
         'Waits a moment with your hand as the signal.',
-        'Waits for one person\'s turn while looking at the card.',
+        'Waits for one person’s turn while looking at the card.',
         'Waits in a small group and tells others: your turn.',
       ],
       muestro: 'I put down a block and say: my turn.',
@@ -348,7 +348,7 @@ export const OBJETIVOS_EN: ObjetivosIdioma = {
       paraQue: 'Everyone understands a sentence that is in order.',
       seNota: 'Says a sentence with who, what they do and to what.',
       escalones: [
-        'Orders two pictures: who and does what.',
+        'Puts two pictures in order: who, and what they do.',
         'Says the sentence with the pictures in front.',
         'Says it without pictures and changes one part.',
       ],
@@ -378,14 +378,14 @@ export const OBJETIVOS_EN: ObjetivosIdioma = {
       paraQue: 'Telling what happened connects home and school.',
       seNota: 'Tells two or three things in order: first, next, last.',
       escalones: [
-        'Orders three pictures of something they did.',
+        'Puts three pictures of something they did in order.',
         'Tells it with pictures and your help to link the parts.',
         'Tells it to someone who was not there.',
       ],
       muestro: 'I say first we go up, then we go down, and I point.',
       espero: 'I say and then, and wait.',
       amplio: 'If they say park, I say: first we went to the park.',
-      enClase: 'At day\'s end, the group puts three morning photos in order.',
+      enClase: 'At day’s end, the group puts three morning photos in order.',
       enCasa: 'At dinner, let them tell about school using the weekly sheet.',
     },
     explica: {
@@ -481,16 +481,16 @@ export const OBJETIVOS_EN: ObjetivosIdioma = {
     mira_boca: {
       titulo: 'Watches the speaker',
       paraQue: 'The face and mouth also show what we say.',
-      seNota: 'Looks at the speaker\'s face to understand better.',
+      seNota: 'Looks at the speaker’s face to understand better.',
       escalones: [
         'Looks at your face when you are at eye level.',
         'Knows a vowel or a word from the mouth and voice.',
-        'Looks for the speaker\'s face within a group.',
+        'Looks for the speaker’s face within a group.',
       ],
       muestro: 'I sit facing them, with light on my face, and say: mama.',
       espero: 'I say the word slowly and wait for them to look at me.',
       amplio: 'If they say oo, I say: oo, moon.',
-      enClase: 'Sit in a circle, so everyone can see each other\'s faces.',
+      enClase: 'Sit in a circle, so everyone can see each other’s faces.',
       enCasa: 'Make faces in the bathroom mirror: ah, oh, oo.',
     },
     pide_repetir: {

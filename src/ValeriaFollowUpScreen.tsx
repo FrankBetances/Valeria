@@ -9,6 +9,7 @@
 // · El resumen para otros centros marca quién escribe cada nota y solo incluye
 //   notas de la familia si el adulto lo confirma expresamente.
 // ============================================================================
+import { OBJETIVO_PREFIX } from './valeriaObjetivosCodec';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator, View, Text, Pressable, ScrollView, StyleSheet, TextInput, Switch, Share, Alert, Platform,
@@ -194,6 +195,12 @@ export const ValeriaFollowUpScreen: React.FC<{
       notify(f.importBad);
       return;
     }
+    if (clean.startsWith(OBJETIVO_PREFIX)) {
+      setStatusBanner(null);
+      setImportText('');
+      navigation.navigate('ObjetivosCasa', { incomingCode: clean });
+      return;
+    }
     if (clean.startsWith(AULA_RETURN_PREFIX)) {
       const preview = decodeAulaReturnCode(clean);
       if (!preview) {
@@ -285,7 +292,7 @@ export const ValeriaFollowUpScreen: React.FC<{
     }
     setImportText('');
     await reload();
-  }, [f, t, reload]);
+  }, [f, t, reload, navigation]);
 
   const onConfirmAulaImport = async () => {
     if (!pendingAula) return;

@@ -239,6 +239,12 @@ export async function removeFromCartera(id: string): Promise<boolean> {
   if (!saved) return false;
   if (result) await deleteSecureItem(`${LINK_SK_PREFIX}${result}`);
   await clearConsultationNotesForEntry(id);
+  await withLock(STORAGE_KEYS.objetivosCartera, async () => {
+    const mapa = await readEnc<Record<string, unknown>>(STORAGE_KEYS.objetivosCartera, {});
+    if (!mapa || !(id in mapa)) return;
+    const { [id]: _fuera, ...resto } = mapa;
+    await writeEnc(STORAGE_KEYS.objetivosCartera, resto);
+  });
   return true;
 }
 

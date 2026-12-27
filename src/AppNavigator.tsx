@@ -102,6 +102,13 @@ import {
   AgeBand,
 } from './AventurasLua';
 import type { PictoKey } from './ValeriaPixelArt';
+import { ObjetivosScreen } from './ValeriaObjetivos/ObjetivosScreen';
+import { ObjetivoDetalleScreen } from './ValeriaObjetivos/ObjetivoDetalleScreen';
+import { ObjetivoApuntarScreen } from './ValeriaObjetivos/ObjetivoApuntarScreen';
+import { ObjetivoCompartirScreen } from './ValeriaObjetivos/ObjetivoCompartirScreen';
+import { ObjetivosCasaScreen } from './ValeriaObjetivos/ObjetivosCasaScreen';
+import type { ParamsObjetivo } from './ValeriaObjetivos/objetivosUi';
+import { OBJETIVO_PREFIX } from './valeriaObjetivosCodec';
 
 export type ValeriaStackParamList = {
   Welcome: undefined;
@@ -119,6 +126,12 @@ export type ValeriaStackParamList = {
   Cartera: { incomingCode?: string } | undefined;
   CarteraPaciente: { id: string };
   HomeRoutine: { tab?: 'today' | 'micro' | 'print' } | undefined;
+  // Objetivos compartidos: las mismas pantallas para el aula, la casa y la cartera.
+  Objetivos: ParamsObjetivo | undefined;
+  ObjetivoDetalle: ParamsObjetivo;
+  ObjetivoApuntar: ParamsObjetivo;
+  ObjetivoCompartir: ParamsObjetivo;
+  ObjetivosCasa: { incomingCode?: string } | undefined;
   LuaInfo: undefined;
   PatientSelect: undefined;
   FichaRegistro: undefined;
@@ -180,6 +193,11 @@ export const ValeriaNavigator: React.FC = () => (
     <Stack.Screen name="Cartera" component={CarteraScreen as any} />
     <Stack.Screen name="CarteraPaciente" component={CarteraPacienteScreen as any} />
     <Stack.Screen name="HomeRoutine" component={ValeriaHomeRoutineScreen} />
+    <Stack.Screen name="Objetivos" component={ObjetivosScreen as any} />
+    <Stack.Screen name="ObjetivoDetalle" component={ObjetivoDetalleScreen as any} />
+    <Stack.Screen name="ObjetivoApuntar" component={ObjetivoApuntarScreen as any} />
+    <Stack.Screen name="ObjetivoCompartir" component={ObjetivoCompartirScreen as any} />
+    <Stack.Screen name="ObjetivosCasa" component={ObjetivosCasaScreen as any} />
     <Stack.Screen name="LuaInfo" component={ValeriaLuaScreen} />
     <Stack.Screen name="PatientSelect" component={ValeriaPatientSelectScreen} />
     <Stack.Screen name="FichaRegistro" component={ValeriaFichaRegistroScreen} />
@@ -299,6 +317,7 @@ export const ValeriaApp: React.FC = () => {
     if (navigationRef.isReady()) {
       // Un informe de la familia lo abre la cartera del profesional; el resto, el seguimiento.
       if (incomingCode.replace(/\s+/g, '').startsWith(INFORME_PREFIX)) navigationRef.navigate('Cartera', { incomingCode });
+      else if (incomingCode.trim().startsWith(OBJETIVO_PREFIX)) navigationRef.navigate('ObjetivosCasa', { incomingCode });
       else navigationRef.navigate('FollowUp', { incomingCode });
     }
   };

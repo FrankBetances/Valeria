@@ -21,6 +21,7 @@
 //   · Si la ficha activa indica audífono o implante, el Test de Ling sigue
 //     yendo antes del player (esa regla vive en la lista y en el player).
 // ============================================================================
+import { ObjetivoCasaCard } from './ValeriaObjetivos/ObjetivoCasaCard';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, Pressable, SectionList, StyleSheet, Modal } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -316,6 +317,7 @@ export const ValeriaHubV11Screen: React.FC<{ navigation: any }> = ({ navigation 
                 </Pressable>
               </View>
             )}
+            <ObjetivoCasaCard navigation={navigation} />
           </View>
         )}
         renderSectionHeader={({ section }) => (

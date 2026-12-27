@@ -53,6 +53,7 @@ const FOLLOW_KEY_BASES = [
   STORAGE_KEYS.paseSeguimiento,
   STORAGE_KEYS.apoyosPerfil,
   STORAGE_KEYS.aulaRetorno,
+  STORAGE_KEYS.objetivosCasa,
 ] as const;
 
 export function followKeyPrefixForPid(pid: string): string {

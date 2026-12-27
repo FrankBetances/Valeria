@@ -44,7 +44,7 @@ dislexia o TEA. Nombrar la condición sirve para encontrar el contenido; no es u
 | --- | --- |
 | **Familia** | Practica lo que el profesional ha recomendado, ve lo hecho frente a lo recomendado (con la tarjeta «Esta semana te toca» en la pantalla de inicio), le envía su informe de seguimiento y le escribe dudas u observaciones |
 | **Profesional** (logopeda, otorrino, atención temprana, docente u otro; con su propio PIN) | Elige qué actividades se practican, lleva su **cartera** de perfiles (solo alias y edad), manda a cada familia un pase con las veces por semana, la revisión y una nota, recibe sus informes de seguimiento y ajusta los retos durante la sesión |
-| **Docente** (modo aula; se registra la primera vez y entra con un PIN de 4 cifras, el mismo de su cartera) | Prepara sesiones para varios alumnos, registra qué ayuda necesitó cada uno y comparte el avance con el equipo y la familia |
+| **Docente** (modo aula; se registra la primera vez y entra con un PIN de 4 cifras, el mismo de su cartera) | Elige un objetivo para cada alumno, prepara sesiones para varios, registra qué ayuda necesitó cada uno y comparte el avance con el equipo y la familia |
 | **Otros centros** | Leen el resumen de estimulación en casa, solo si la familia lo autoriza |
 | **Lúa**, la gata | Acompaña y celebra en cada módulo; no puntúa ni evalúa |
 
@@ -78,6 +78,15 @@ El seguimiento funciona en los dos sentidos y sin servidor: del profesional a la
 - **Copia cifrada de perfil (`.valeria`):** exportación e importación local protegida por frase secreta para cambiar de dispositivo sin nube (conserva ficha, lengua de escolarización, apoyos del perfil, resúmenes de aula importados, pautas, historial y notas; sin claves de profesionales).
 - **Un PIN por profesional:** el mismo abre la edición profesional, Seguimiento y la cartera; sin PIN maestro y con bloqueo progresivo tras intentos fallidos. En modo familia solo se ve lo recomendado.
 
+### Objetivos compartidos entre la consulta, el aula y la casa
+
+Un mismo objetivo pequeño para los tres sitios, con ejercicios que ya están en la aplicación y sin escribir informes.
+
+- **Cuarenta y cinco objetivos en ocho puertas:** pedir y decir, jugar y convivir, entender, palabras, frases y contar, escuchar, camino a leer, calma y cambios. Cada uno dice en qué se nota, tiene tres escalones y trae ejercicios de la aplicación, una idea de clase y otra de casa sin pantalla. En castellano, galego, català e English.
+- **En el aula:** se elige el objetivo, **«Preparar la sesión»** monta el plan y se apunta con un toque. Lúa propone subir, bajar o seguir igual a partir de lo apuntado; decide siempre el adulto.
+- **En casa:** la familia ve una idea al día con tres gestos (muestro, espero, amplío), marca cómo fue y puede decir que no le encaja.
+- **El código `VALERIA-OBJETIVO1:`** lleva el objetivo a casa y trae de vuelta cómo fue, sin nombres y sin servidor. También se imprime en una hoja A4 en el idioma de la familia.
+
 ### Práctica en casa y rutinas sin pantalla
 
 - **Rutina de hoy (de 5 a 10 minutos):** desde «Esta semana te toca» o desde el acceso familiar de la pantalla de inicio se encadenan de 2 a 3 actividades pendientes con una cápsula TPR intermedia.
@@ -99,7 +108,7 @@ Para maestras y maestros de educación especial (PT, AL, aula TEA o específica)
 - **No hay servidor, ni cuentas, ni SDK de terceros.** La aplicación no hace llamadas de red propias; en Android usa la API Play Age Signals exclusivamente en memoria al arrancar para comprobar el acompañamiento adulto.
 - Perfiles (incluida la lengua de escolarización, si se indica), sesiones, notas, consentimientos, apoyos compartidos, resúmenes de aula importados, micro-retos en casa y en aula, cédulas de anticipación, plantillas y notas privadas de cartera, y grabaciones opcionales de **Voz de casa** se guardan **cifrados en el aparato** (`XChaCha20-Poly1305`) y desaparecen al desinstalar o al borrar los datos de la aplicación desde los ajustes de Android (no hay borrado de un perfil suelto; retirar el consentimiento de Voz de casa borra sus grabaciones).
 - Las preferencias de accesibilidad (**Modo Calma** y **Acceso Motor**) viven únicamente en el almacenamiento local del dispositivo.
-- **Códigos compactos `VALERIA-APOYOS1` y `VALERIA-AULA1`:** nunca contienen nombre real, apellidos, fecha de nacimiento, correo, teléfono ni diagnóstico; llevan una suma de comprobación SHA-256 que detecta si el código llega alterado (no son códigos cifrados ni firmados) y solo salen del aparato por acción explícita del adulto.
+- **Códigos compactos `VALERIA-APOYOS1`, `VALERIA-AULA1` y `VALERIA-OBJETIVO1`:** nunca contienen nombre real, apellidos, fecha de nacimiento, correo, teléfono ni diagnóstico; llevan una suma de comprobación SHA-256 que detecta si el código llega alterado (no son códigos cifrados ni firmados) y solo salen del aparato por acción explícita del adulto.
 - **No se guarda ni se envía audio del niño ni imagen de cámara**: el reconocimiento de voz se procesa en el turno y se descarta; la cámara de RA solo produce números y funciona únicamente en primer plano.
 - En la **cartera del profesional** solo se guardan el alias y la edad de cada perfil (ni nombre completo, ni fecha de nacimiento, ni contacto, ni patología), más la pauta, sus plantillas, sus notas privadas de consulta, los informes recibidos y la clave del vínculo; todo cifrado en su aparato, que se borra con «Quitar de la cartera» o al borrar los datos de la aplicación.
 - En el **modo aula** solo se guarda un alias por alumno, nunca datos de salud ni de contacto, cifrado y aparte de los perfiles de las familias; el centro educativo es el responsable de esos datos.

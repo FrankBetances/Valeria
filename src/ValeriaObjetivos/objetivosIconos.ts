@@ -1,0 +1,56 @@
+// Valeria+ · Objetivos compartidos · Un icono propio por objetivo (R20).
+import {
+  AudioLines, BookHeart, BookOpenText, Boxes, CalendarDays, CircleQuestionMark, Combine, Compass, Copy, CopyPlus, Eye, FlipHorizontal2, Footprints, GalleryHorizontalEnd, Hand, Handshake, Heart, HeartHandshake, Hourglass, LifeBuoy, Lightbulb, Link2, ListOrdered, MapPin, MessageCirclePlus, MessagesSquare, Music, OctagonPause, PackageCheck, Palette, PencilLine, Pointer, Puzzle, Repeat2, Scale, ScanFace, Scissors, Search, Shuffle, Smile, Split, TrafficCone, UserRoundCheck, Volume2, Wind,
+} from 'lucide-react-native';
+
+import type React from 'react';
+
+type Icono = React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+
+export const ICONO_OBJETIVO: Record<string, Icono> = {
+  mira_conmigo: Eye,
+  pide_quiere: Hand,
+  pide_ayuda: LifeBuoy,
+  dice_no: OctagonPause,
+  elige: Split,
+  responde_nombre: Smile,
+  espera_turno: Hourglass,
+  imita: Copy,
+  juega_companero: Handshake,
+  dice_siente: Heart,
+  piensa_otro: HeartHandshake,
+  sigue_uno: Pointer,
+  sigue_varios: ListOrdered,
+  entiende_donde: MapPin,
+  contesta_quien: CircleQuestionMark,
+  sigue_cuento: BookHeart,
+  palabras_dia: MessageCirclePlus,
+  agrupa: Boxes,
+  describe: Palette,
+  acciones: Footprints,
+  adivina: Puzzle,
+  dos_palabras: Link2,
+  quien_hace: UserRoundCheck,
+  uno_muchos: CopyPlus,
+  cuenta_orden: GalleryHorizontalEnd,
+  explica: Lightbulb,
+  adapta_habla: MessagesSquare,
+  oye_sonidos: Music,
+  de_donde: Compass,
+  parecidas: Scale,
+  escucha_ruido: AudioLines,
+  mira_boca: ScanFace,
+  pide_repetir: Repeat2,
+  silabas: Scissors,
+  primer_sonido: Volume2,
+  junta_sonidos: Combine,
+  letras_giran: FlipHorizontal2,
+  lee_seguido: BookOpenText,
+  traza: PencilLine,
+  sabe_despues: CalendarDays,
+  acepta_cambio: Shuffle,
+  vuelve_calma: Wind,
+  para_piensa: TrafficCone,
+  busca_fija: Search,
+  termina_recoge: PackageCheck,
+};

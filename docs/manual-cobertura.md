@@ -44,6 +44,11 @@ Inventario completo de pantallas registradas en [`src/AppNavigator.tsx`](../src/
 | `AulaAlumno` | `ValeriaAula/AulaAlumnoScreen` | Cap. 9 · Dar de alta a los alumnos | `aula-alumno-es-390.png` |
 | `AulaPlan` | `ValeriaAula/AulaPlanScreen` | Cap. 9 · Preparar el plan de la sesión | `aula-plan-es-390.png`, `aula-plan-autonomo-es-390.png` |
 | `AulaSesion` | `ValeriaAula/AulaSesionScreen` | Cap. 9 · Turnos, pizarra y rincón autónomo | `aula-sesion-turnos-es-390.png`, `aula-sesion-transicion-es-390.png`, `aula-sesion-registro-es-390.png`, `aula-sesion-docente-es-390.png`, `aula-sesion-pizarra-turno-es-390.png`, `aula-sesion-pizarra-estrellas-es-390.png`, `aula-sesion-autonomo-es-390.png`, `aula-sesion-autonomo-pulsando-es-390.png`, `aula-sesion-autonomo-fin-es-390.png` |
+| `Objetivos` | `ValeriaObjetivos/ObjetivosScreen` | Cap. 9 · Objetivos y Cap. 5b · Objetivo compartido | `objetivos-quien-es-390.png`, `objetivos-elegir-es-390.png` |
+| `ObjetivoDetalle` | `ValeriaObjetivos/ObjetivoDetalleScreen` | Cap. 9 · Objetivos | `objetivos-detalle-es-390.png` |
+| `ObjetivoApuntar` | `ValeriaObjetivos/ObjetivoApuntarScreen` | Cap. 9 · Objetivos | `objetivos-apuntar-es-390.png` |
+| `ObjetivoCompartir` | `ValeriaObjetivos/ObjetivoCompartirScreen` | Cap. 5b · Objetivo compartido | `objetivos-codigo-es-390.png` |
+| `ObjetivosCasa` | `ValeriaObjetivos/ObjetivosCasaScreen` | Cap. 3 · El objetivo de la semana en casa | `objetivos-casa-llega-es-390.png`, `objetivos-casa-es-390.png` |
 | `AulaSeguimiento` | `ValeriaAula/AulaSeguimientoScreen` | Cap. 9 · Seguimiento por alumno y por grupo | `aula-seguimiento-alumno-es-390.png`, `aula-seguimiento-grupo-es-390.png`, `aula-seguimiento-vacio-es-390.png`, `aula-nota-casa-es-390.png` |
 | `AulaInforme` | `ValeriaAula/AulaInformeScreen` | Cap. 9 · Informe del periodo | `aula-informe-es-390.png` |
 | `Academy` (`dominio: 'aula'`) | `AcademyDomainScreen` | Cap. 9 · Formación «En el aula» | `aula-formacion-es-390.png` |

@@ -239,7 +239,7 @@ export const OBJETIVOS_GL: ObjetivosIdioma = {
       enCasa: 'Mirade unha foto da familia e preguntade quen é, un cada vez.',
     },
     sigue_cuento: {
-      titulo: 'Goza e entende un conto',
+      titulo: 'Goza dun conto e enténdeo',
       paraQue: 'Conversar durante o conto ensina máis que preguntar ao final.',
       seNota: 'Sinala, completa ou comenta algo mentres lle les.',
       escalones: [
@@ -475,7 +475,7 @@ export const OBJETIVOS_GL: ObjetivosIdioma = {
       muestro: 'Achégome, míroo e digo: pan.',
       espero: 'Dígoo unha vez e agardo. Se fai falta, achégome máis.',
       amplio: 'Se di pan, digo: pan con tomate.',
-      enClase: 'Ratiños con ruído suave, sempre avisando antes e con saída a un lugar tranquilo.',
+      enClase: 'Momentos curtos con ruído suave, sempre avisando antes e con saída a un lugar tranquilo.',
       enCasa: 'Apaga a tele para falar, e outro día xogade cunha canción moi baixiña de fondo.',
     },
     mira_boca: {
@@ -560,7 +560,7 @@ export const OBJETIVOS_GL: ObjetivosIdioma = {
       escalones: [
         'Busca a letra igual á do modelo.',
         'Distingue dúas parecidas cunha pista.',
-        'Leas ben dentro dunha palabra.',
+        'Recoñéceas ben dentro dunha palabra.',
       ],
       muestro: 'Trazo o b na mesa e digo o seu son.',
       espero: 'Ensino dúas letras e agardo a que sinale.',

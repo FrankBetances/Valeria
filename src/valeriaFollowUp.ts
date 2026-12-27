@@ -1928,6 +1928,8 @@ export interface PatientExportBundle {
   apoyosPerfil?: ProfileSupportsMeta | null;
   /** Resúmenes agregados compartidos desde el aula. Ausente en copias anteriores. */
   aulaReturns?: AulaReturnRecord[];
+  /** Objetivos compartidos de casa y lo apuntado. Ausente en copias anteriores. */
+  objetivosCasa?: Record<string, unknown> | null;
 }
 
 export async function exportPatientBundle(passphrase: string): Promise<{
@@ -1941,7 +1943,7 @@ export async function exportPatientBundle(passphrase: string): Promise<{
   if (passphrase.trim().length < 6) return { ok: false, reason: 'short_passphrase' };
 
   try {
-    const [historial, ling, plan, stimulation, notes, consent, linksPublic, pase, apoyosPerfil, aulaReturns] = await Promise.all([
+    const [historial, ling, plan, stimulation, notes, consent, linksPublic, pase, apoyosPerfil, aulaReturns, objetivosCasa] = await Promise.all([
       readSessionHistory(),
       readLingHistory(),
       loadPlan(),
@@ -1952,6 +1954,7 @@ export async function exportPatientBundle(passphrase: string): Promise<{
       loadPaseMeta(),
       loadProfileSupportsMeta(),
       loadAulaReturns(),
+      readEnc<Record<string, unknown> | null>(k(STORAGE_KEYS.objetivosCasa, followKeyPrefixForPid(patient.pid)), null),
     ]);
 
     const bundle: PatientExportBundle = {
@@ -1968,6 +1971,7 @@ export async function exportPatientBundle(passphrase: string): Promise<{
       pase,
       ...(apoyosPerfil ? { apoyosPerfil } : {}),
       ...(aulaReturns.length ? { aulaReturns } : {}),
+      ...(objetivosCasa ? { objetivosCasa } : {}),
     };
     const sealed = await sealWithPassphrase(bundle, passphrase);
     const safeName = (patient.nombre || 'perfil')
@@ -2028,6 +2032,9 @@ export async function importPatientBundle(raw: string, passphrase: string): Prom
     }
     if (Array.isArray(bundle.aulaReturns) && bundle.aulaReturns.length) {
       await writeEnc(k(STORAGE_KEYS.aulaRetorno, prefix), bundle.aulaReturns.slice(-24));
+    }
+    if (bundle.objetivosCasa && typeof bundle.objetivosCasa === 'object' && !Array.isArray(bundle.objetivosCasa)) {
+      await writeEnc(k(STORAGE_KEYS.objetivosCasa, prefix), bundle.objetivosCasa);
     }
     const okHist = await writeEncryptedJSON(
       STORAGE_KEYS.historial,

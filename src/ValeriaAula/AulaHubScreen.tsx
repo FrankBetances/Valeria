@@ -11,7 +11,7 @@ import { ActivityIndicator, BackHandler, Pressable, ScrollView, StyleSheet, Text
 import Animated from 'react-native-reanimated';
 import { PressableScale } from 'pressto';
 import * as Haptics from 'expo-haptics';
-import { CalendarDays, ChartLine, GraduationCap, ListChecks, Pencil, Plus, Lock, Play, Sparkles, Users } from 'lucide-react-native';
+import { CalendarDays, ChartLine, GraduationCap, ListChecks, Pencil, Plus, Lock, Play, Sparkles, Target, Users } from 'lucide-react-native';
 import { V } from '../valeriaTheme';
 import { FONT } from '../ui/fonts';
 import { ScreenHeader } from '../ui/ScreenHeader';
@@ -226,27 +226,32 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         {/* 3 · Accesos */}
         <SectionLabel>{a.accesosTitle}</SectionLabel>
         <ListRow
-          index={1} iconNode={CalendarDays} accent="#00756f" tint="#e6f9f8"
+          index={1} iconNode={Target} accent="#8a5a00" tint="#fff3c4"
+          title={t.objetivos.hubTitle} subtitle={t.objetivos.hubSub}
+          onPress={() => navigation.navigate('Objetivos', { ambito: 'aula' })}
+        />
+        <ListRow
+          index={2} iconNode={CalendarDays} accent="#00756f" tint="#e6f9f8"
           title={a.rutinasTitle} subtitle={a.rutinasSub(rutinas.length)}
           onPress={() => navigation.navigate('AulaPlan', { ver: 'rutinas' })}
         />
         <ListRow
-          index={2} iconNode={ChartLine} accent="#6d4ae0" tint="#f0ebff"
+          index={3} iconNode={ChartLine} accent="#6d4ae0" tint="#f0ebff"
           title={a.seguimientoTitle} subtitle={a.seguimientoSub}
           onPress={() => navigation.navigate('AulaSeguimiento')}
         />
         <ListRow
-          index={3} iconNode={ListChecks} accent="#0f766e" tint="#ccfbf1"
+          index={4} iconNode={ListChecks} accent="#0f766e" tint="#ccfbf1"
           title={a.cedulasHubTitle} subtitle={a.cedulasHubSub}
           onPress={() => navigation.navigate('AulaCedulas')}
         />
         <ListRow
-          index={4} iconNode={Sparkles} accent="#00756f" tint="#e6f9f8"
+          index={5} iconNode={Sparkles} accent="#00756f" tint="#e6f9f8"
           title={a.microHubTitle} subtitle={a.microHubSub}
           onPress={() => navigation.navigate('AulaMicroRetos')}
         />
         <ListRow
-          index={5} iconNode={GraduationCap} accent="#b4400a" tint="#fff1e6"
+          index={6} iconNode={GraduationCap} accent="#b4400a" tint="#fff1e6"
           title={a.formacionTitle} subtitle={a.formacionSub}
           onPress={() => navigation.navigate('Academy', { dominio: 'aula' })}
         />
@@ -256,7 +261,7 @@ export const AulaHubScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             un botón suelto debajo (Button en R46, Pressable después) quedaba tapado por «Formación».
             Como fila de la lista se mueve igual que las demás y no puede solaparse. */}
         <ListRow
-          index={6} iconNode={Lock} accent="#4b5563" tint="#eef1e0"
+          index={7} iconNode={Lock} accent="#4b5563" tint="#eef1e0"
           title={a.exitBtn}
           onPress={() => navigation.navigate('AulaPin', { para: 'salir' })}
         />
