@@ -1,0 +1,3 @@
+// El espejo de Maven Central de Google, primero: en CI y en la nube el central corta por exceso de peticiones.
+pluginManagement { repositories { maven { url = 'https://maven-central.storage-download.googleapis.com/maven2' }; gradlePluginPortal() } }
+rootProject.name = 'ar-prueba'

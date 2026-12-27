@@ -1,9 +1,8 @@
 // Realidad Aumentada · catálogo por sets (docs/PENDIENTE-REFACTORIZACION-AR.md,
 // 8/11/2026). Sustituye al menú de AR-1…AR-6. Tres modalidades: Solo Lúa,
-// cada set por su cuenta y cada set con Lúa. Lo que abre la cámara pasa por el
-// lanzador de siempre (consentimiento, aptitud); lo demás se juega con el botón
-// del adulto hasta que la cámara reconozca las piezas.
-import React from 'react';
+// cada set por su cuenta y cada set con Lúa. Desde el 27/12/2026 son los quince
+// sets v2.0 y «¿Qué set es?» abre el que la cámara reconozca por sus marcas.
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useT } from './i18n';
 import { ScreenHeader } from './ui/ScreenHeader';
@@ -12,55 +11,70 @@ import { V } from './valeriaTheme';
 import { getUiLang } from './valeriaUiLang';
 import type { BlockIconName } from './ValeriaBlockIcons';
 import { FONT } from './ui/fonts';
-import { STEAM_WORLDS } from './steam/worlds';
+import { canOpenArScene, openArScene } from './valeriaArBridge';
+import { buildArFindSpec } from './steam/arScenes';
 import { AR_TAP_ACTIVITIES } from './steam/arActivities';
-import type { SteamArMode, SteamWorldId } from './steam/types';
+import type { SteamArMode } from './steam/types';
 
-const WORLD_ICON: Record<SteamWorldId, BlockIconName> = {
+const SET_ICON: Partial<Record<string, BlockIconName>> = {
   S0: 'world_kit', S1: 'world_path', S2: 'world_sound', S3: 'world_ramp',
   S4: 'world_wind', S5: 'world_bridge', S6: 'world_garden',
 };
 
-/** S0…S6 y S8…S11, en orden de número. */
-const SET_ORDER = ['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S8', 'S9', 'S10', 'S11'] as const;
+const SETS = AR_TAP_ACTIVITIES.filter((x) => x.group === 'SET');
 
 /** Total de actividades del catálogo: lo usa la tarjeta del hub. */
 export const AR_CATALOG_COUNT = AR_TAP_ACTIVITIES.filter((x) => x.group === 'LUA').length
-  + SET_ORDER.length * 2;
+  + SETS.length * 2;
 
 export const ValeriaArCatalogScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const t = useT();
   const lang = getUiLang();
+  const [finding, setFinding] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
   let row = 0;
 
-  const setRows = (mode: SteamArMode) => SET_ORDER.map((id) => {
-    const world = STEAM_WORLDS.find((w) => w.id === id);
-    const tap = AR_TAP_ACTIVITIES.find((x) => x.id === id);
-    const title = world ? world.title[lang] : tap!.title[lang];
-    const sub = world ? `${t.steam.worldMeta(world.challenges.length)}\n${t.ar.catTap}` : `${tap!.summary[lang]}\n${t.ar.catTap} · ${t.steam.luaSoloAges(tap!.ages)}`;
-    return (
-      <ListRow key={`${mode}-${id}`} index={row++} icon={world ? WORLD_ICON[world.id] : 'game'}
-        title={`${id} · ${title}`} subtitle={sub}
-        accessibilityLabel={t.ar.catRowA11y(title)}
-        onPress={() => (world
-          ? navigation.navigate('SteamWorld', { worldId: world.id, mode })
-          : navigation.navigate('ArActivity', { id, mode }))} />
-    );
-  });
+  const find = async () => {
+    if (finding) return;
+    if (!canOpenArScene()) { setNote(t.ar.sceneUnavailable); return; }
+    setFinding(true);
+    setNote(null);
+    const res = await openArScene(buildArFindSpec(lang, { title: t.ar.catFind, closeLabel: t.ar.sceneClose, markHint: t.ar.sceneMark }), () => {});
+    setFinding(false);
+    const id = res.target === 'LUA' ? 'L02' : res.target;
+    if (res.outcome === 'found' && id) navigation.navigate('ArActivity', { id, mode: 'SET_SOLO' });
+    else if (res.outcome === 'denied') setNote(t.ar.sceneDenied);
+    else setNote(res.outcome === 'aborted' || res.outcome === 'completed' ? t.ar.catFindNone : t.ar.sceneUnavailable);
+  };
+
+  // Solo se dice «cámara» donde la cámara confirma algún paso.
+  const confirms = (act: (typeof AR_TAP_ACTIVITIES)[number]) => (act.events.some((e) => e.auto) ? t.ar.catAuto : t.ar.catTap);
+
+  const setRows = (mode: SteamArMode) => SETS.map((act) => (
+    <ListRow key={`${mode}-${act.id}`} index={row++} icon={SET_ICON[act.id] ?? 'game'}
+      title={`${act.id} · ${act.title[lang]}`}
+      subtitle={`${act.summary[lang]}\n${confirms(act)} · ${t.steam.luaSoloAges(act.ages)}`}
+      accessibilityLabel={t.ar.catRowA11y(act.title[lang])}
+      onPress={() => navigation.navigate('ArActivity', { id: act.id, mode })} />
+  ));
 
   return (
     <View style={s.root}>
       <ScreenHeader onBack={() => navigation.goBack()} backLabel={t.steam.back}
         icon="ar" title={t.hub.arTitle} subtitle={t.ar.catSub} />
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={[s.section, { marginTop: 0 }]}>{t.ar.catLuaSolo}</Text>
+        <ListRow index={row++} icon="ar" title={t.ar.catFind} subtitle={t.ar.catFindSub}
+          accessibilityLabel={t.ar.catFind} onPress={() => { void find(); }} />
+        {note && <Text style={s.note}>{note}</Text>}
+
+        <Text style={s.section}>{t.ar.catLuaSolo}</Text>
         {/* Las dos actividades de cámara FRONTAL (L01 y L07) ya no se ofrecen aquí
             (Frank, 10/11/2026): la RA se juega con la cámara trasera y los sets, y su
             Prueba de Aptitud cerraba el paso en teléfonos capaces. El código sigue. */}
         {AR_TAP_ACTIVITIES.filter((x) => x.group === 'LUA').map((act) => (
           <ListRow key={act.id} index={row++} icon="lua"
             title={act.title[lang]}
-            subtitle={`${act.summary[lang]}\n${t.ar.catTap} · ${t.steam.luaSoloAges(act.ages)}`}
+            subtitle={`${act.summary[lang]}\n${confirms(act)} · ${t.steam.luaSoloAges(act.ages)}`}
             accessibilityLabel={t.ar.catRowA11y(act.title[lang])}
             onPress={() => navigation.navigate('ArActivity', { id: act.id })} />
         ))}
@@ -79,6 +93,7 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: V.color.pageBg },
   scroll: { padding: V.space.lg, paddingBottom: 48 },
   section: { fontFamily: FONT.bodyBlack, fontSize: 12, color: V.color.textSecondary, letterSpacing: 0.6, marginTop: V.space.lg, marginBottom: V.space.sm },
+  note: { fontFamily: FONT.bodyBlack, fontSize: 13.5, lineHeight: 19, color: V.color.textPrimary, marginTop: V.space.xs },
 });
 
 export default ValeriaArCatalogScreen;

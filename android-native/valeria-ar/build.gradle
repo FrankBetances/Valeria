@@ -142,6 +142,16 @@ dependencies {
     // --- Señal facial: 478 landmarks + 52 blendshapes ARKit + matriz 4×4 ---
     implementation 'com.google.mediapipe:tasks-vision:0.10.29'
 
+    // --- Marcas AprilTag de los sets y de Lúa V6 (paquete marks, 27/12/2026) ---
+    // Java puro, Apache-2.0: ni NDK ni .so por arquitectura (OpenCV pesa 117 MB). Solo el lector de
+    // cuadros: fuera las matrices dispersas y complejas, que no usa, y trove4j, que es LGPL.
+    implementation('org.boofcv:boofcv-recognition:1.6.0') {
+        exclude group: 'net.sf.trove4j'
+        exclude group: 'org.ejml', module: 'ejml-cdense'
+        exclude group: 'org.ejml', module: 'ejml-zdense'
+        exclude group: 'org.ejml', module: 'ejml-fsparse'
+    }
+
     // --- Escena 3D: Filament directo (ver cabecera) ---
     def filamentVersion = '1.72.1'
     implementation "com.google.android.filament:filament-android:$filamentVersion"

@@ -1,6 +1,6 @@
 // Realidad Aumentada · una actividad que se juega con el botón del adulto
-// (L02–L05 y S8–S11). El adulto confirma lo que pasa en la mesa y Lúa pone la
-// cara: en el aparato si está enlazada, en la tableta si no. Al salir, IDLE.
+// (L02–L05 y los quince sets). El adulto o la cámara confirman lo que pasa en la
+// mesa y Lúa pone la cara: en el aparato si está enlazada, en la tableta si no. Al salir, IDLE.
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useT } from './i18n';
@@ -56,16 +56,18 @@ export const ValeriaArActivityScreen: React.FC<{ navigation: any; route: { param
   return (
     <View style={base.root}>
       <ScreenHeader onBack={() => navigation.goBack()} backLabel={t.steam.back}
-        kicker={kicker} icon={act.group === 'LUA' ? 'lua' : 'game'} title={act.title[lang]} subtitle={act.summary[lang]} />
+        kicker={kicker} icon={act.group === 'LUA' ? 'lua' : 'game'} title={act.title[lang]} subtitle={act.group === 'LUA' ? act.summary[lang] : undefined} />
       <ScrollView contentContainerStyle={base.scroll} showsVerticalScrollIndicator={false}>
         <View style={base.noteCard}>
+          {act.group === 'SET' && <Text style={[base.body, s.story]}>{act.summary[lang]}</Text>}
           {act.group === 'SET' && <Text style={base.bodyStrong}>{withLua ? t.ar.catModeLua : t.ar.catModeSolo}</Text>}
           {withLua && <Text style={[base.body, act.group === 'SET' && s.gap]}>{linked ? t.steam.luaLinked : t.steam.luaMirror}</Text>}
-          {!withLua && <Text style={[base.body, s.gap]}>{t.ar.catTap}</Text>}
+          {!withLua && <Text style={[base.body, s.gap]}>{act.events.some((e) => e.auto) ? t.ar.catAuto : t.ar.catTap}</Text>}
         </View>
 
         <ArSceneLaunch sceneId={act.id} title={act.title[lang]} withLua={withLua} events={act.events}
-          onEvent={(eventId, faceId) => { noteRaLogged(); setFace({ eventId, faceId }); }} />
+          onEvent={(eventId, faceId) => { noteRaLogged(); setFace({ eventId, faceId }); }}
+          onOther={(id) => navigation.replace('ArActivity', { id, mode: route.params.mode ?? 'SET_SOLO' })} />
 
         <Text style={base.section}>{t.steam.eventsKicker}</Text>
         <Text style={[base.body, s.note]}>{t.steam.eventsNote}</Text>
@@ -100,6 +102,7 @@ export const ValeriaArActivityScreen: React.FC<{ navigation: any; route: { param
 const s = StyleSheet.create({
   step: { fontFamily: FONT.bodyBlack, fontSize: 15.5, color: V.color.textPrimary, marginTop: V.space.lg, marginBottom: 4 },
   hintTitle: { fontFamily: FONT.bodyBlack, fontSize: 13.5, color: V.color.textPrimary, marginTop: V.space.sm },
+  story: { marginBottom: 6 },
   gap: { marginTop: V.space.sm },
   note: { marginBottom: V.space.sm },
 });

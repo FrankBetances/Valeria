@@ -44,7 +44,8 @@ const RULES = [
   },
   { id: 'paciente', re: uRe(/\b(pacientes?|pacients?|patients?)\b/gi) },
   { id: 'desensibilizacion', re: uRe(/\b(desensibilizaci[oó]n(?:es)?|desensibilitzaci[oó]|desensitiz\w*)\b/gi) },
-  { id: 'SOR', re: uRe(/\bSOR\b/g) },
+  // En los sets, «S1-SOR-PEZ» y «S11-VAG-SOR» son códigos de pieza de lua-construye (sorpresa).
+  { id: 'SOR', re: /(?<!\bS\d{1,2}-(?:VAG-)?)\bSOR\b/gu },
   { id: 'diagnostico', re: uRe(/\b(diagn[oóò]sti\w*|diagnos\w*)\b/gi) },
   { id: 'evaluacion-clinica', re: uRe(/evaluaci[oó]n cl[ií]nica|avaluaci[oó] cl[ií]nica|clinical evaluation/gi) },
   { id: 'PRT', re: uRe(/\bPRT\b/g) },

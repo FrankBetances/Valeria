@@ -58,3 +58,14 @@
 # View, TransformManager y el cargador de glTF de gltfio).
 -keep class com.google.android.filament.** { *; }
 -dontwarn com.google.android.filament.**
+
+# BoofCV (marcas AprilTag, paquete marks). El diccionario de la familia es un .txt que
+# se busca por el nombre del paquete, y las imágenes se crean por reflexión: sin estas
+# dos reglas el lector falla SOLO en la versión de publicación. Lo comprueba
+# scripts/ar-prueba/minificado.sh, que pasa las fotos por el lector ya minificado.
+-keepnames class boofcv.factory.fiducial.**
+-keep class boofcv.struct.image.** { <init>(...); }
+# Lo que se excluye en build.gradle porque el lector de cuadros no lo toca.
+-dontwarn org.ejml.**
+-dontwarn gnu.trove.**
+-dontwarn lombok.Generated

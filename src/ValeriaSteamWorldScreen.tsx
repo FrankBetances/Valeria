@@ -14,16 +14,14 @@ import { luaGamesFor, luaSongsFor, luaStoriesFor } from './AventurasLua';
 import { steamCapsuleFor } from './ValeriaAcademy/steamCapsules';
 import { adjustmentsFor, loadAdaptationProfile } from './steam/profiles';
 import { steamWorld } from './steam/worlds';
-import type { AdaptationProfileId, SteamArMode, SteamWorldId, WorldManifest } from './steam/types';
-import { isLuaLinked } from './valeriaLuaSession';
+import type { AdaptationProfileId, SteamWorldId, WorldManifest } from './steam/types';
 import { FONT } from './ui/fonts';
 import { ListRow } from './ui/ListRow';
 import { AdultFold } from './ui/AdultFold';
-import { ArSceneLaunch } from './ValeriaArSceneLaunch';
 
 type TabletopRoute = WorldManifest['tabletopPracticeLinks'][number];
 
-export const ValeriaSteamWorldScreen: React.FC<{ navigation: any; route: { params: { worldId: SteamWorldId; mode?: SteamArMode } } }> = ({
+export const ValeriaSteamWorldScreen: React.FC<{ navigation: any; route: { params: { worldId: SteamWorldId } } }> = ({
   navigation,
   route,
 }) => {
@@ -74,19 +72,6 @@ export const ValeriaSteamWorldScreen: React.FC<{ navigation: any; route: { param
         kicker={t.steam.hubTileTitle} title={world.title[lang]} />
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        {/* Modalidad elegida en el catálogo de RA: «solo el set» o «set con Lúa». */}
-        {route.params.mode && (
-          <View style={s.noteCard}>
-            <Text style={s.bodyStrong}>{route.params.mode === 'SET_WITH_LUA' ? t.ar.catModeLua : t.ar.catModeSolo}</Text>
-            {route.params.mode === 'SET_WITH_LUA' && (
-              <Text style={[s.body, { marginTop: V.space.sm }]}>{isLuaLinked() ? t.steam.luaLinked : t.steam.luaMirror}</Text>
-            )}
-          </View>
-        )}
-        {route.params.mode && (
-          <ArSceneLaunch sceneId={world.id} title={world.title[lang]} withLua={route.params.mode === 'SET_WITH_LUA'}
-            events={world.events.map((ev) => ({ id: ev.id, title: ev.title, prompt: ev.childAction, expression: ev.reaction.expression }))} />
-        )}
         <Text style={[s.section, { marginTop: 0 }]}>{t.steam.challengesKicker}</Text>
         {world.challenges.map((c, i) => (
           <ListRow key={c.id} index={i}

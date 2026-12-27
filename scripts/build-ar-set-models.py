@@ -1,196 +1,300 @@
 #!/usr/bin/env python3
-"""Valeria+ · Modelos 3D de los sets para la RA (10/11/2026; sets-v3 y Lúa V5 r3 desde el 17/11/2026).
+"""Valeria+ · Modelos 3D y marcas de los sets y de Lúa para la RA (Lúa V6 y sets v2.0, 27/12/2026).
 
-Fuente única: `lua-construye` (piezas STL de cada set y su montaje medido,
-`sets/<set>/montaje_v2.json`, con la matriz de cada pieza y los pasos) y
-`lua-firmware` (muñeco Lúa V5 r3, `cad/lua-v5-r3/montaje`). De ahí salen:
+Fuente única: `lua-construye` (cad/v2/set_sNN.py: los sólidos de cada set y su montaje,
+`escena()`) y `lua-firmware` (Lúa V6: stl_v6/montaje, stl_v6/lista.json y la marca de la nuca
+de stl_v6/sets/interfaz-construye-v6.json). De ahí salen:
   · android-native/valeria-ar/src/main/assets/sets/*.vmesh  (mallas, metros)
-  · src/steam/arSetModels.generated.ts                      (pasos por set)
+  · src/steam/arSetModels.generated.ts                      (pasos, colores y marcas)
+  · docs/marcas-ra/marcas.json                              (marcas: las lee la hoja imprimible)
 
 Uso:  python3 scripts/build-ar-set-models.py --construye ../lua-construye --firmware ../lua-firmware
+Necesita: manifold3d==3.5.4 numpy scipy pillow trimesh embreex meshoptimizer
 No inventa geometría: cada pieza, color y posición sale de esos repositorios.
 Ejes de salida (ancla de ARCore): X = x, Y = z (arriba), Z = −y, en metros.
+
+El número de cada marca NO cambia al regenerar: está en hojas ya impresas. Una pieza nueva
+coge el siguiente libre de su set y nunca se reordena.
 """
-import argparse, ast, json, math, os, struct, sys
+import argparse, glob, importlib, json, math, os, pickle, re, struct, subprocess, sys
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--construye', required=True)
 ap.add_argument('--firmware', required=True)
+ap.add_argument('--cache', help='fichero donde guardar los montajes leídos, para repetir sin volver a calcular los sólidos')
 args = ap.parse_args()
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+AQUI = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(AQUI)
 OUT_MESH = os.path.join(ROOT, 'android-native/valeria-ar/src/main/assets/sets')
 OUT_TS = os.path.join(ROOT, 'src/steam/arSetModels.generated.ts')
-os.makedirs(OUT_MESH, exist_ok=True)
-for _viejo in os.listdir(OUT_MESH):          # sin mallas de una generación anterior en el APK
-    if _viejo.endswith('.vmesh'): os.remove(os.path.join(OUT_MESH, _viejo))
-C, F = args.construye, args.firmware
+OUT_MARCAS = os.path.join(ROOT, 'docs/marcas-ra/marcas.json')
+C, F = os.path.abspath(args.construye), os.path.abspath(args.firmware)
+sys.path[:0] = [AQUI, C, os.path.join(C, 'cad/v2')]
+import meshoptimizer                  # noqa: E402
+import trimesh                        # noqa: E402
+import ar_marcas                      # noqa: E402
 
-def read_stl(path):
-    b = open(path, 'rb').read()
-    n = struct.unpack('<I', b[80:84])[0]
-    assert len(b) == 84 + n * 50, f'STL no binario: {path}'
-    rec = np.frombuffer(b, dtype=np.dtype([('n', '<f4', 3), ('v', '<f4', (3, 3)), ('a', '<u2')]), count=n, offset=84)
-    return rec['v'].astype(np.float64)  # (n, 3, 3) mm
+N_SETS = 15
+CARAS_MAX = 900                      # triángulos por pieza: en RA no se ve más y el APK lo nota
+CARAS_LUA = 2000
+IDS_POR_SET = 20                      # S0: 20–39, S1: 40–59 … S14: 300–319. Lúa: 0–19
 
-def cluster(tris, cell):
-    """Simplificación por rejilla: quita el detalle de roscas que no se ve en RA."""
-    q = np.round(tris / cell).astype(np.int64)
-    keep = ~((q[:, 0] == q[:, 1]).all(1) | (q[:, 1] == q[:, 2]).all(1) | (q[:, 0] == q[:, 2]).all(1))
-    return (q[keep] * cell).astype(np.float64)
+# Lo que se mueve al jugar: personajes, bolas, cargas, fichas. Va en el último paso y no fija el set.
+SUELTAS = re.compile(r'^PJ-(?!NIDO)|^K-(FIC|NFC|LLAVE)|-(BOL|BOLA|COF-\d+|CAR|FRU|LLA|PIS|CMD|DAD|DADO|MON|TIT|TURNO|SOR|DEST|MEG|LUPA|CUCH|OLLA|'
+                     r'ROPA|MANTA|ESPUMA|GOTA|REG|SEM(?!-)|BOQ|RIT|BAQ|OTO|TER|CEP|TIR|CUE|CAT|PIE|FRE|LIM|ZAN|PAN|TOM|SIL|LLA-\w+|COC|AMB|CAM|LOC|VAG|MAR|CAJON)-')
 
-def write_vmesh(name, tris_mm):
-    """tris_mm en ejes del set (Z arriba). Sale en ejes del ancla, metros, con normal plana."""
-    t = tris_mm / 1000.0
+
+def tris(v, f): return np.asarray(v)[:, :3].astype(float)[np.asarray(f)]
+
+
+_E = np.array([[math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)]
+               for e in (-1.2, -0.6, 0.0, 0.5, 1.0, 1.45) for a in np.arange(0, 2 * math.pi, math.pi / 5)])
+
+
+def simplifica(v, f, n):
+    """La piel de la pieza, con `n` triángulos como mucho: roscas, topes y huecos de dentro no se ven en RA."""
+    v, f = np.asarray(v)[:, :3].astype(np.float32), np.asarray(f).astype(np.uint32)
+    if len(f) <= n: return tris(v, f)
+    t = tris(v, f); nr = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); nr /= np.linalg.norm(nr, axis=1)[:, None] + 1e-12
+    ray = trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.Trimesh(v, f, process=False))
+    ve, c = np.zeros(len(t), bool), t.mean(1) + nr * 0.02
+    for d in _E:
+        k = np.nonzero(~ve & (nr @ d > 0.05))[0]
+        if len(k): ve[k[~ray.intersects_any(c[k], np.tile(d, (len(k), 1)))]] = True
+    f = f[ve]
+    fuera = np.zeros(len(f) * 3, np.uint32)
+    m = meshoptimizer.simplify(fuera, f.ravel(), v, target_index_count=n * 3, target_error=0.05)
+    r = fuera[:m].reshape(-1, 3)
+    if len(r) > 1.5 * n:                          # relieves finos (huellas, dibujos) que no se dejan reducir
+        m = meshoptimizer.simplify_sloppy(fuera, f.ravel(), v, target_index_count=int(n * 4.5), target_error=0.05)
+        r = fuera[:m].reshape(-1, 3)
+    return tris(v, r)
+
+
+def write_vmesh(name, t_mm):
+    """t_mm en ejes del set (Z arriba). Sale en ejes del ancla, metros, con normal plana."""
+    t = t_mm / 1000.0
     g = np.stack([t[..., 0], t[..., 2], -t[..., 1]], axis=-1)
-    nrm = np.cross(g[:, 1] - g[:, 0], g[:, 2] - g[:, 0])
-    ln = np.linalg.norm(nrm, axis=1, keepdims=True); ok = ln[:, 0] > 1e-12
-    g, nrm = g[ok], nrm[ok] / ln[ok]
+    nrm = np.cross(g[:, 1] - g[:, 0], g[:, 2] - g[:, 0]); ln = np.linalg.norm(nrm, axis=1); ok = ln > 1e-12
+    g, nrm = g[ok], nrm[ok] / ln[ok][:, None]
     data = np.concatenate([g, np.repeat(nrm[:, None, :], 3, axis=1)], axis=2).astype('<f4')
     with open(os.path.join(OUT_MESH, name + '.vmesh'), 'wb') as f:
         f.write(b'VM01'); f.write(struct.pack('<I', len(g) * 3)); f.write(data.tobytes())
-    return len(g)
 
-def rot_xyz(deg):
-    rx, ry, rz = [math.radians(a) for a in deg]
-    Rx = np.array([[1, 0, 0], [0, math.cos(rx), -math.sin(rx)], [0, math.sin(rx), math.cos(rx)]])
-    Ry = np.array([[math.cos(ry), 0, math.sin(ry)], [0, 1, 0], [-math.sin(ry), 0, math.cos(ry)]])
-    Rz = np.array([[math.cos(rz), -math.sin(rz), 0], [math.sin(rz), math.cos(rz), 0], [0, 0, 1]])
-    return Rz @ Ry @ Rx
 
-def stl_set(carpeta, codigo):
-    for p in (f'{C}/sets/{carpeta}/stl/{codigo}.stl', f'{C}/entrega/masque3d-sets-v1/{carpeta}/{codigo}.stl',
-              f'{C}/entrega/masque3d-sets-v1/00-comun/{codigo}.stl'):
-        if os.path.isfile(p): return p
-    raise SystemExit(f'falta la pieza {carpeta}/{codigo}')
+def rigida(A, B):
+    """Giro y traslación que llevan los vértices de A a los de B (misma pieza, misma numeración)."""
+    a, b = A.mean(0), B.mean(0)
+    U, _s, Vt = np.linalg.svd((A - a).T @ (B - b)); R = Vt.T @ np.diag([1, 1, np.sign(np.linalg.det(Vt.T @ U.T))]) @ U.T
+    t = b - R @ a
+    return R, t, float(np.abs(A @ R.T + t - B).max())
 
-# --- Colores: los del manual -------------------------------------------------
-src = open(f'{C}/agents/render_manual_sets.py', encoding='utf-8').read()
-tree = ast.parse(src)
-def ev(node): return eval(compile(ast.Expression(node), '', 'eval'), {'__builtins__': {}}, {})
-COLORES = next(ev(n.value) for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'COLORES')
 
-meshes = {}  # nombre -> (tris, bbox mm)
+def lee_set(k):
+    """Escena montada de un set, con la marca de cada pieza en ejes de la escena."""
+    m = importlib.import_module(f'set_s{k:02d}')
+    piezas = [(c, np.asarray((q := s.to_mesh()).vert_properties)[:, :3].astype(float), np.asarray(q.tri_verts), col) for c, s, col in m.escena()[0]]
+    tapan = []
+    if k == 0:                         # Lúa se sienta en el zócalo: ahí no va una marca
+            tapan = [trimesh.creation.box((164, 164, 60)).triangles.view(np.ndarray) + [0, m.EJE_Y, m.H + 30.5]]
+    marcas = ar_marcas.busca([tris(v, f) for _c, v, f, _k in piezas], tapan)
+    return m.NOMBRE, piezas, marcas
 
-# --- Muñeco Lúa V5 r3: las mallas de montaje de lua-firmware --------------------
-# Las alternativas que ocupan el mismo enchufe se quedan fuera (cascabel ↔ lazo, sombrero ↔ flor) y la tapa
-# de la bahía, que va dentro del cubo.
-LUA_PARTS = ['cubo_caja', 'cubo_fondo', 'pata_izq', 'pata_der', 'brazo_izq', 'brazo_der', 'ala_izq', 'ala_der',
-             'cola', 'lazo', 'cabeza_bloque', 'cabeza_dorso', 'cabeza_tapa', 'oreja_izq', 'oreja_der', 'flor']
-def build_lua():
-    base = f'{F}/cad/lua-v5-r3'
-    colores = {}
-    for j in ('cad/lua-v5/cubo_v5.json', 'cad/lua-v5/cabeza_v5.json'):      # los colores de la V5 (los mismos nombres)
-        if os.path.isfile(f'{F}/{j}'):
-            colores.update({k: v.get('color') for k, v in json.load(open(f'{F}/{j}', encoding='utf-8'))['piezas'].items()})
-    placa = json.load(open(f'{base}/cabeza_v6.json', encoding='utf-8'))['placa_v4']['carcasa_placa']
-    parts, lo, hi = [], np.full(3, 1e9), np.full(3, -1e9)
-    for n in LUA_PARTS:
-        t = cluster(read_stl(f'{base}/montaje/{n}.stl'), 2.5)
-        v = t.reshape(-1, 3); lo = np.minimum(lo, v.min(0)); hi = np.maximum(hi, v.max(0))
-        ck = colores.get(n) if colores.get(n) in COLORES else 'blanco'
-        parts.append({'m': 'lua_' + n, 'c': ck, 'tris': write_vmesh('lua_' + n, t)})
-    # Disco oscuro del visor: la cara de Lúa (mismo cilindro que dibuja el manual).
-    seg, r, zc = 32, placa['d'] / 2 - 1.0, placa['z_cabeza']
-    y0, y1 = placa['y_cristal_cabeza'] - 0.8, placa['y_cristal_cabeza'] + 4.0
-    tris = []
-    for i in range(seg):
-        a0, a1 = 2 * math.pi * i / seg, 2 * math.pi * (i + 1) / seg
-        p0 = [r * math.cos(a0), y0, zc + r * math.sin(a0)]; p1 = [r * math.cos(a1), y0, zc + r * math.sin(a1)]
-        q0 = [p0[0], y1, p0[2]]; q1 = [p1[0], y1, p1[2]]
-        tris += [[[0, y0, zc], p0, p1], [p0, q0, q1], [p0, q1, p1]]
-    parts.append({'m': 'lua_visor', 'c': 'placa', 'tris': write_vmesh('lua_visor', np.array(tris, float))})
-    return parts, lo.tolist() + hi.tolist()
 
-lua_parts, lua_bbox = build_lua()
+def marca_gl(q, c):
+    g = lambda p: [round(float(x), 5) for x in (p[0], p[2], -p[1])]
+    return {'p': g((np.array(q['c']) - [c[0], c[1], 0]) / 1000), 'x': g(q['u']), 'y': g(q['v'])}
 
-def gl(p, c):  # punto del set (mm) -> ancla (m)
-    return [round((p[0] - c[0]) / 1000, 4), round(p[2] / 1000, 4), round(-(p[1] - c[1]) / 1000, 4)]
 
-def matriz(item):
-    if 'matriz' in item: return np.array(item['matriz'], float)
-    g = math.radians(item.get('rot_deg', [0, 0, 0])[2]); M = np.eye(4)
-    M[:2, :2] = [[math.cos(g), -math.sin(g)], [math.sin(g), math.cos(g)]]; M[:3, 3] = item.get('pos', [0, 0, 0])
-    return M
+def monta(k, nombre, piezas, marcas, previas):
+    V = np.concatenate([v for _c, v, _f, _k in piezas]); lo, hi = V.min(0), V.max(0)
+    cen = ((lo + hi) / 2)[:2]
+    # Clases: misma pieza y misma malla. Cada copia de una clase lleva la marca en el mismo sitio.
+    clases = {}
+    for i, (c, v, f, _k) in enumerate(piezas): clases.setdefault((c, len(v)), []).append(i)
+    malla, giro, usadas = {}, {}, {}
+    for (c, _n), ix in clases.items():
+        for i in ix:
+            v = piezas[i][1]
+            for j, nom in usadas.get((c, _n), []):
+                R, t, e = rigida(piezas[j][1], v)
+                if e < 0.02 and np.allclose(R, np.eye(3), atol=1e-4): malla[i] = (nom, piezas[j][1].mean(0)); break
+            else:
+                n_c = sum(len(x) for (cc, _), x in usadas.items() if cc == c)
+                nom = f'{c}_s{k}' + (f'_{n_c}' if n_c else '')
+                o = v.mean(0); write_vmesh(nom, simplifica(v - o, piezas[i][2], CARAS_MAX))
+                usadas.setdefault((c, _n), []).append((i, nom)); malla[i] = (nom, o)
+    out = []
+    por_codigo = {}
+    for (c, _n), ix in clases.items():
+        buenas = [i for i in ix if marcas[i]]
+        if not buenas or c.startswith(('PJ-', 'K-FIC', 'K-NFC')): continue
+        b = max(buenas, key=lambda i: marcas[i]['mm'] * marcas[i]['vis'])
+        s = marcas[b]['mm'] * marcas[b]['vis']
+        if c not in por_codigo or s > por_codigo[c][0]: por_codigo[c] = (s, b, ix)
+    libre = 20 + k * IDS_POR_SET
+    ids = {(q['code'], q['copy']): q['id'] for q in previas}
+    ocup = set(ids.values())
+    for c, (_s, b, ix) in por_codigo.items():
+        for n_c, i in enumerate(ix):
+            R, t, e = rigida(piezas[b][1], piezas[i][1])
+            if e > 0.05: continue      # no es la misma pieza rígida (otra postura): sin marca
+            q = marcas[b]
+            if (c, n_c) not in ids:
+                while libre in ocup: libre += 1
+                ids[(c, n_c)] = libre; ocup.add(libre)
+            assert ids[(c, n_c)] < 20 + (k + 1) * IDS_POR_SET, f'S{k}: demasiadas marcas'
+            out.append({'id': ids[(c, n_c)], 'mm': q['mm'], 'code': c, 'copy': n_c, 'piece': i,
+                        'base': not SUELTAS.search(c),
+                        **marca_gl({'c': R @ q['c'] + t, 'u': R @ q['u'], 'v': R @ q['v']}, cen)})
+    out.sort(key=lambda q: q['id'])
+    # Pasos: lo que toca la mesa, lo que va encima y, al final, los amigos y las cosas que se mueven.
+    grupo = {}
+    for i, (c, v, _f, _k) in enumerate(piezas):
+        grupo[i] = 2 if SUELTAS.search(c) and not c.startswith('K-LLAVE') else (0 if v[:, 2].min() < 6 else 1)
+    pasos, hechas = [], []
+    for g in (0, 1, 2):
+        nuevas = [i for i in grupo if grupo[i] == g]
+        if not nuevas: continue
+        fila, flechas = [], []
+        for i in hechas + nuevas:
+            nom, o = malla[i]
+            c, v, _f, col = piezas[i]
+            d = np.zeros(3)
+            if (nj := next((j for j in range(len(piezas)) if malla[j][0] == nom and np.allclose(piezas[j][1].mean(0), o)), i)) != i:
+                d = v.mean(0) - piezas[nj][1].mean(0)
+            p = o + d
+            fila.append({'m': nom, 'code': c, 'c': col, 'i': i, 'placed': i in hechas,
+                         'p': [round(float(x) / 1000, 4) for x in (p[0] - cen[0], p[2], cen[1] - p[1])]})
+            if i in nuevas and g == 1 and len(flechas) < 4:
+                x, y, z = [float(q) / 1000 for q in (v[:, 0].mean() - cen[0], v[:, 2].max(), cen[1] - v[:, 1].mean())]
+                flechas.append([[round(x, 4), round(y + 0.09, 4), round(z, 4)], [round(x, 4), round(y + 0.02, 4), round(z, 4)]])
+        pasos.append({'pieces': fila, 'arrows': flechas, 'lua': []})
+        hechas += nuevas
+    fondo = -(hi[1] - lo[1]) / 2000 - 0.10          # Lúa, detrás del set y mirando a quien juega
+    return {'center': [round(float(x), 1) for x in cen], 'size': [round(float(x), 1) for x in (hi - lo)[:2]],
+            'luaAt': [0, 0, round(float(fondo), 4)], 'steps': pasos, 'marks': out}, nombre
 
-def color_de(code):
-    if code == 'K-ZOCALO-G': return 'azul_claro'
-    if code == 'K-ATRIL-G': return 'gris_claro'
-    if code == 'K-CON-G': return 'rojo'
-    if code.startswith('K-PLACA') or '-CMD-' in code or '-DEST-' in code: return 'amarillo'
-    if '-RES-' in code or '-ESF-' in code or '-MAS-' in code or '-FRU-' in code or '-PRI-' in code: return 'naranja'
-    if '-PIL-' in code: return 'morado'
-    if any(k in code for k in ('-BASE-', '-REC-', '-CUR-', '-TEE-', '-VIA-', '-TRA-', '-TIE-')): return 'turquesa'
-    if any(k in code for k in ('-COM-', '-PAR-', '-TOR-', '-HOS-', '-URG-', '-AND-')): return 'verde_claro'
-    return 'verde'
 
-def malla_girada(carpeta, code, R):
-    firma = '' if np.allclose(R, np.eye(3), atol=1e-6) else '_g' + format(abs(hash(tuple(np.round(R, 4).ravel()))) % 10**8, '08d')
-    key = code + firma
-    if key not in meshes:
-        t = read_stl(stl_set(carpeta, code))
-        if firma: t = t @ R.T
-        if len(t) > 2000: t = cluster(t, 2.5)   # roscas y curvas finas: en RA no se ven y pesan (rejilla de 2,5 mm)
-        v = t.reshape(-1, 3)
-        meshes[key] = (write_vmesh(key, t), v.min(0).tolist() + v.max(0).tolist())
-    return key
+# --- Lúa V6 -------------------------------------------------------------------------------------
+# Las alternativas del mismo enchufe se quedan fuera (cascabel ↔ lazo, sombrero ↔ flor) y lo que va por dentro.
+LUA_FUERA = {'v6_sombrero', 'v6_cascabel', 'v6_cuerpo_base', 'v6_tapa_bahia_moneda', 'v6_cabeza_tapa_moneda', 'v6_tpu_cuna_electronica',
+             'v6_tpu_marco_lector', 'v6_tpu_tope_bateria', 'v6_tpu_huella_pata_izq', 'v6_tpu_huella_pata_der', 'v6_tpu_tapon_usb'}
 
-PATIN_DZ = None
-def patin_mesh():
-    """La bandeja de Lúa (K-PATIN-G, del Set 0) en el marco de Lúa: el fondo de Lúa en z = 0."""
-    global PATIN_DZ
-    t = read_stl(stl_set('S0-kit-lua', 'K-PATIN-G'))
-    I = json.load(open(f'{C}/lua-v5/interfaz-construye.json', encoding='utf-8'))['patin']
-    PATIN_DZ = I['z_baldosa'] - I['largo_pivote']          # la punta de los pivotes, bajo el fondo de Lúa
-    t = t + [0, 0, PATIN_DZ]
-    write_vmesh('lua_patin', t)
-    return 'lua_patin'
 
-lua_parts.append({'m': patin_mesh(), 'c': 'gris', 'tris': 0})
+def color_lua(n, lista):
+    mat = lista.get(n, {}).get('material') or lista.get(re.sub(r'^v6_tpu_', 'v6_', n), {}).get('material')
+    if mat is None and n.startswith('v6_tpu_'): mat = 'TPU rosa'
+    if mat is None: raise SystemExit(f'sin material en lista.json: {n}')
+    return mat
 
-CARPETAS = {'S0': 'S0-kit-lua', 'S1': 'S1-camino', 'S2': 'S2-estacion-sonido', 'S3': 'S3-laboratorio-rampas',
-            'S4': 'S4-maquina-soplo', 'S5': 'S5-puente-equilibrio', 'S6': 'S6-jardin', 'S8': 'S8-policia',
-            'S9': 'S9-bomberos', 'S10': 'S10-hospital', 'S11': 'S11-trenes'}
-sets_out = {}
-for sid, carpeta in CARPETAS.items():
-    cfg = json.load(open(f'{C}/sets/{carpeta}/montaje_v2.json', encoding='utf-8'))
-    items = cfg['piezas_montadas']
-    inst = []
-    for it in items:
-        M = matriz(it)
-        k = malla_girada(carpeta, it['codigo'], M[:3, :3])
-        bb = meshes[k][1]
-        inst.append((it['codigo'], k, M[:3, 3].tolist(), bb))
-    xs = [v for (_c, _k, t, bb) in inst for v in (t[0] + bb[0], t[0] + bb[3])]
-    ys = [v for (_c, _k, t, bb) in inst for v in (t[1] + bb[1], t[1] + bb[4])]
-    c = [(min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2]
-    x, y, rumbo, z = cfg['trayecto_lua'][0]
-    lua = [{'p': gl([x, y, z], c), 'r': round(rumbo + 90.0, 1)}]
-    steps, antes = [], set()
-    for paso in cfg['pasos']:
-        steps.append({
-            'pieces': [{'m': inst[i][1], 'code': inst[i][0], 'c': color_de(inst[i][0]), 'p': gl(inst[i][2], c),
-                        'placed': i in antes} for i in paso],
-            'arrows': [], 'lua': lua})
-        antes = set(paso)
-    sets_out[sid] = {'center': [round(c[0], 1), round(c[1], 1)], 'size': [round(max(xs) - min(xs), 1), round(max(ys) - min(ys), 1)], 'steps': steps}
 
-rgb = {k: [round(v[0], 3), round(v[1], 3), round(v[2], 3)] for k, v in COLORES.items()}
-def commit(repo):
-    try: return os.popen(f'git -C "{repo}" rev-parse --short HEAD').read().strip()
-    except Exception: return '?'
-with open(OUT_TS, 'w', encoding='utf-8') as f:
-    f.write('// GENERADO por scripts/build-ar-set-models.py. No se edita a mano.\n')
-    f.write(f'// Fuente: lua-construye {commit(C)} (piezas y montaje_v2.json de cada set) y lua-firmware {commit(F)} (Lúa V5 r3).\n')
-    f.write('// Posiciones en metros, ejes del ancla (X derecha, Y arriba, Z hacia la tableta).\n')
-    f.write('/* eslint-disable */\n')
-    f.write('export const AR_SET_COLORS: Record<string, readonly [number, number, number]> = ' + json.dumps(rgb) + ' as any;\n')
-    f.write('export const AR_LUA_PARTS: readonly { m: string; c: string }[] = ' + json.dumps([{'m': p['m'], 'c': p['c']} for p in lua_parts]) + ';\n')
-    f.write('export const AR_LUA_BBOX_MM: readonly number[] = ' + json.dumps([round(x, 1) for x in lua_bbox]) + ';\n')
-    f.write('export interface ArSetPiece { m: string; code: string; c: string; p: number[]; placed: boolean }\n')
-    f.write('export interface ArSetStep { pieces: ArSetPiece[]; arrows: number[][][]; lua: { p: number[]; r: number }[] }\n')
-    f.write('export const AR_SET_MODELS: Record<string, { center: number[]; size: number[]; steps: ArSetStep[] }> = ' + json.dumps(sets_out) + ';\n')
+def lua():
+    sys.path.insert(0, os.path.join(F, 'cad/v6'))
+    forma = open(f'{F}/cad/v6/forma_lua.py', encoding='utf-8').read(); elec = open(f'{F}/cad/v6/electronica_v6.py', encoding='utf-8').read()
+    num = lambda t, k: float(re.search(rf'^{k} = (?:F\.Y_CARA \+ )?(-?[\d.]+)', t, re.M).group(1))
+    lista = json.load(open(f'{F}/stl_v6/lista.json', encoding='utf-8'))
+    partes, cajas, esquinas = [], [], None
+    for f in sorted(glob.glob(f'{F}/stl_v6/montaje/*.stl')):
+        n = os.path.basename(f)[:-4]
+        if n in LUA_FUERA: continue
+        m = trimesh.load(f); v = np.asarray(m.vertices); cajas.append(m.bounds)
+        write_vmesh('lua_' + n, simplifica(v, m.faces, CARAS_LUA))
+        partes.append({'m': 'lua_' + n, 'c': color_lua(n, lista)})
+        if n == 'v6_base_sets': base = m.bounds
+    # La pantalla: el cristal de la placa redonda, donde Lúa pone la cara.
+    seg, r, zc, y0 = 32, 24.0, num(forma, 'Z_OJOS') - num(forma, 'BAJA'), num(forma, 'Y_CARA') + num(elec, 'Y_CRISTAL')
+    a = np.linspace(0, 2 * math.pi, seg + 1)
+    disco = np.array([[[0, y0, zc], [r * math.cos(p), y0, zc + r * math.sin(p)], [r * math.cos(q), y0, zc + r * math.sin(q)]] for p, q in zip(a, a[1:])])
+    write_vmesh('lua_pantalla', disco); partes.append({'m': 'lua_pantalla', 'c': 'pantalla'})
+    lo, hi = np.min([b[0] for b in cajas], 0), np.max([b[1] for b in cajas], 0)
+    # Marcas: la nuca (prevista en la V6) y las cuatro esquinas de la base de los sets, que se ven por todos los lados.
+    I = json.load(open(f'{F}/stl_v6/sets/interfaz-construye-v6.json', encoding='utf-8'))
+    e, q = I['eje_de_lua'], I['marca_de_la_nuca']
+    u, v, _n = ar_marcas.ejes(np.array(q['normal']))
+    marcas = [dict(id=0, mm=int(q['marcador']), code='NUCA', copy=0, piece=-1, base=True, **marca_gl({'c': np.array(q['centro']) - [*e, 0], 'u': u, 'v': v}, (0, 0)))]
+    return partes, [float(round(x, 1)) for x in (*lo, *hi)], marcas, base
 
-tot = sum(os.path.getsize(os.path.join(OUT_MESH, x)) for x in os.listdir(OUT_MESH))
-print(f'{len(os.listdir(OUT_MESH))} mallas, {tot/1e6:.2f} MB · sets: ' + ', '.join(f'{k}({len(v["steps"])} pasos)' for k, v in sets_out.items()))
-print('Lúa V5 r3 bbox mm:', [round(x, 1) for x in lua_bbox], '· triángulos:', sum(p['tris'] for p in lua_parts))
+
+def esquinas_base(base):
+    """Las esquinas de v6_base_sets: 28 mm si caben sin que las tape una pata; si no, lo que quepa."""
+    T = {os.path.basename(f)[:-4]: trimesh.load(f) for f in glob.glob(f'{F}/stl_v6/montaje/*.stl')}
+    fijo = T.pop('v6_base_sets'); resto = trimesh.util.concatenate(list(T.values()))
+    z = base[1][2]; out = []
+    ray = trimesh.ray.ray_pyembree.RayMeshIntersector(resto)
+    propio = trimesh.ray.ray_pyembree.RayMeshIntersector(fijo)
+    for n, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        for mm in ar_marcas.TAMANOS:
+            L = mm + 2 * ar_marcas.BLANCO; mejor = None
+            for dx in np.arange(1, 30, 1.0):
+                for dy in np.arange(1, 30, 1.0):
+                    c = np.array([sx * (base[1][0] - dx - L / 2), sy * (base[1][1] - dy - L / 2), z])
+                    g = np.stack(np.meshgrid(np.linspace(-L / 2, L / 2, 9), np.linspace(-L / 2, L / 2, 9)), -1).reshape(-1, 2)
+                    O = np.c_[c[0] + g[:, 0], c[1] + g[:, 1], np.full(len(g), z + 30.0)]
+                    loc, ir, _ = propio.intersects_location(O, np.tile([0, 0, -1.0], (len(g), 1)), multiple_hits=False)
+                    if len(ir) < len(g) or np.abs(loc[:, 2] - z).max() > 0.1: continue
+                    O[:, 2] = z + 0.1
+                    loc, ir, _ = ray.intersects_location(O, np.tile([0, 0, 1.0], (len(g), 1)), multiple_hits=False)
+                    if len(ir) and (loc[:, 2] - z < 25).any(): continue      # una pata encima: ahí no se pega
+                    mejor = c; break
+                if mejor is not None: break
+            if mejor is not None: break
+        if mejor is None: continue
+        u, v, _n = ar_marcas.ejes(np.array([0, 0, 1.0]))
+        out.append(dict(id=1 + n, mm=mm, code='BASE', copy=n, piece=-1, base=True, **marca_gl({'c': mejor, 'u': u, 'v': v}, (0, 0))))
+    return out
+
+
+if __name__ == '__main__':
+    os.makedirs(OUT_MESH, exist_ok=True); os.makedirs(os.path.dirname(OUT_MARCAS), exist_ok=True)
+    for viejo in glob.glob(OUT_MESH + '/*.vmesh'): os.remove(viejo)      # sin mallas de una generación anterior en el APK
+    previas = json.load(open(OUT_MARCAS, encoding='utf-8')) if os.path.isfile(OUT_MARCAS) else {}
+    partes, caja, m_lua, base = lua()
+    m_lua += esquinas_base(base)
+    if args.cache and os.path.isfile(args.cache): leidos = pickle.load(open(args.cache, 'rb'))
+    else:
+        with ProcessPoolExecutor(4) as ex: leidos = list(ex.map(lee_set, range(N_SETS)))
+        if args.cache: pickle.dump(leidos, open(args.cache, 'wb'))
+    modelos, nombres = {}, {}
+    for k, (nombre, piezas, marcas) in enumerate(leidos):
+        modelos[f'S{k}'], nombres[f'S{k}'] = monta(k, nombre, piezas, marcas, previas.get('sets', {}).get(f'S{k}', {}).get('marcas', []))
+    for s, m in modelos.items():
+        if not any(q['base'] for q in m['marks']): raise SystemExit(f'{s}: ninguna marca que fije el set')
+    import lib_mundo_lua as B
+    hexa = lambda h: [round(int(h[i:i + 2], 16) / 255, 3) for i in (1, 3, 5)]
+    WEB = dict(re.findall(r'"(\w+)": "(#[0-9a-f]{6})"', re.search(r'^WEB = \{(.*?)\}', open(f'{F}/cad/v6/render_lua.py', encoding='utf-8').read(), re.S | re.M).group(1)))
+    colores = {k: [round(float(x), 3) for x in B.RGB[k]] for k in (B.CORAL, B.SOL, B.BOSQUE, B.CREMA)}
+    colores['pantalla'] = hexa(WEB['petroleo'])
+    for p in partes:
+        c = p['c']
+        if c in colores: continue
+        t = re.sub(r'^(PLA|PETG|TPU)( \d+A)? ', '', c).replace(' ', '_')
+        colores[c] = hexa(WEB[{'natural': 'nata'}.get(t, t)])
+    rev = lambda r: subprocess.run(['git', '-C', r, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
+    J = lambda o: json.dumps(o, ensure_ascii=False)
+    with open(OUT_TS, 'w', encoding='utf-8') as f:
+        f.write(f'''// GENERADO por scripts/build-ar-set-models.py. No se edita a mano.
+// Fuente: lua-construye {rev(C)} (cad/v2, escena() de cada set) y lua-firmware {rev(F)} (Lúa V6).
+// Posiciones en metros, ejes del ancla (X derecha, Y arriba, Z hacia la tableta).
+// Marcas: AprilTag 36h11. `p` es el centro; `x` e `y`, los ejes de la marca (derecha y arriba).
+/* eslint-disable */
+export const AR_SET_COLORS: Record<string, readonly [number, number, number]> = {J(colores)};
+export const AR_LUA_PARTS: readonly {{ m: string; c: string }}[] = {J(partes)};
+export const AR_LUA_BBOX_MM: readonly number[] = {J(caja)};
+export interface ArMark {{ id: number; mm: number; code: string; copy: number; piece: number; base: boolean; p: number[]; x: number[]; y: number[] }}
+export interface ArSetPiece {{ m: string; code: string; c: string; i: number; p: number[]; placed: boolean }}
+export interface ArSetStep {{ pieces: ArSetPiece[]; arrows: number[][][]; lua: {{ p: number[]; r: number }}[] }}
+export const AR_LUA_MARKS: readonly ArMark[] = {J(m_lua)};
+export const AR_SET_MODELS: Record<string, {{ center: number[]; size: number[]; luaAt: number[]; steps: ArSetStep[]; marks: ArMark[] }}> = {{
+''' + ''.join(f'  "{s}": {J(m)},\n' for s, m in modelos.items()) + '};\n')
+    with open(OUT_MARCAS, 'w', encoding='utf-8') as f:
+        json.dump({'familia': 'AprilTag 36h11', 'aviso': 'El número de cada marca no cambia nunca: está en hojas ya impresas.', 'margen_blanco_mm': ar_marcas.BLANCO,
+                   'lua': m_lua, 'sets': {s: {'nombre': nombres[s], 'piezas': len({p['code'] for p in m['steps'][-1]['pieces']}), 'marcas': m['marks']} for s, m in modelos.items()}},
+                  f, ensure_ascii=False, indent=1); f.write('\n')
+    tam = sum(os.path.getsize(x) for x in glob.glob(OUT_MESH + '/*.vmesh'))
+    print(f"{len(glob.glob(OUT_MESH + '/*.vmesh'))} mallas, {tam / 1e6:.1f} MB. Lúa: {[(q['code'], q['mm']) for q in m_lua]} caja {caja}")
+    for s, m in modelos.items():
+        print(s, nombres[s], '|', [len([p for p in st['pieces'] if not p['placed']]) for st in m['steps']], '|',
+              ', '.join(f"{q['id']}:{q['code']}{'*' if q['base'] else ''}/{q['mm']}" for q in m['marks']))

@@ -221,7 +221,8 @@ Module._load = function (req, parent) {
   // Lo hecho: 3 de audición y 1 de lenguaje la semana pasada, y 1 de audición hoy
   // Lo hecho esta semana: 3 de audición y 1 de lenguaje (4 de 5 pautadas). El informe se emite la
   // semana siguiente, así que esa semana ya está terminada para la cartera.
-  const now = new Date(Date.now() + 8 * 86_400_000);
+  // Siete días y no ocho: en domingo, ocho días saltan dos lunes y la semana terminada sale vacía.
+  const now = new Date(Date.now() + 7 * 86_400_000);
   const hoy = new Date();
   for (let i = 0; i < 3; i += 1) await follow.logStimulation('audicion', new Date(hoy.getTime() - i * 60_000));
   await follow.logStimulation('lenguaje', hoy);

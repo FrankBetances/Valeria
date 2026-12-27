@@ -29,7 +29,9 @@ export const ArSceneLaunch: React.FC<{
   events: readonly ArSceneLaunchEvent[];
   /** El evento confirmado en la mesa se refleja también en la lista de la pantalla. */
   onEvent?: (eventId: string, faceId: string) => void;
-}> = ({ sceneId, title, withLua, events, onEvent }) => {
+  /** La cámara ha visto otro set y el adulto ha pulsado abrirlo. */
+  onOther?: (setId: string) => void;
+}> = ({ sceneId, title, withLua, events, onEvent, onOther }) => {
   const t = useT();
   const lang = getUiLang();
   const [busy, setBusy] = useState(false);
@@ -59,6 +61,10 @@ export const ArSceneLaunch: React.FC<{
       stepLabel: t.ar.sceneStep,
       stepHint: t.ar.sceneStepHint,
       luaHint: t.ar.sceneLuaHint,
+      markHint: t.ar.sceneMark,
+      seenLabel: t.ar.sceneSeen,
+      luaSeenLabel: t.ar.sceneLuaSeen,
+      openLabel: t.ar.sceneOpenOther,
     }, events.map((ev) => ({
       id: ev.id,
       label: ev.title[lang],
@@ -81,7 +87,8 @@ export const ArSceneLaunch: React.FC<{
       onEvent?.(eventId, faceId);
     });
     setBusy(false);
-    if (res.outcome === 'completed') setNote(t.ar.sceneDone(res.confirmed.length));
+    if (res.outcome === 'found' && res.target) onOther?.(res.target);
+    else if (res.outcome === 'completed') setNote(t.ar.sceneDone(res.confirmed.length));
     else if (res.outcome === 'denied') setNote(t.ar.sceneDenied);
     else if (res.outcome !== 'aborted') setNote(t.ar.sceneUnavailable);
   };

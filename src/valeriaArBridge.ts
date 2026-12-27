@@ -494,9 +494,11 @@ export async function installArProvisionalProfile(): Promise<ArDeviceProfile | n
 }
 
 export interface ArSceneResult {
-  outcome: 'completed' | 'aborted' | 'unsupported' | 'denied' | 'unavailable';
+  outcome: 'completed' | 'aborted' | 'unsupported' | 'denied' | 'unavailable' | 'found';
   confirmed: string[];
   reason?: string;
+  /** Con 'found', el set que ha reconocido la cámara («S0»…«S14»), o 'LUA'. */
+  target?: string;
 }
 
 /** ¿Este host sabe abrir escenas de los sets? (APK anterior al 9/11/2026: no). */
@@ -522,6 +524,7 @@ export async function openArScene(specJson: string, onEvent: (eventId: string) =
       outcome: outcome as ArSceneResult['outcome'],
       confirmed: Array.isArray(raw?.confirmed) ? raw!.confirmed.filter((x): x is string => typeof x === 'string') : [],
       ...(raw?.reason ? { reason: String(raw.reason) } : {}),
+      ...(typeof raw?.target === 'string' ? { target: raw.target } : {}),
     };
   } catch (e) {
     return { outcome: 'aborted', confirmed: [] };

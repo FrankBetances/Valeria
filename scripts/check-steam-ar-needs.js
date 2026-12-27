@@ -24,7 +24,8 @@ const NATIVE_EVIDENCE = {
   face: /\bFaceLandmarker\b/,
   hand: /\bHandLandmarker\b/,
   marker: /\b(ArucoDetector|Aruco|apriltag|AprilTag|AugmentedImage)\b/,
-  occlusion: /\b(ArucoDetector|Aruco|apriltag|AprilTag|AugmentedImage)\b/,
+  // Taparla con la mano (occlusion) pide leer la marca Y una regla propia: con el lector solo no basta.
+  occlusion: /\bMarkOcclusion\b/,
   tracked_object: /\bObjectDetector\b/,
 };
 
@@ -135,22 +136,52 @@ for (const act of LUA_SOLO_ACTIVITIES) {
   texts({ title: act.title, summary: act.summary, cycle: act.cycle }, act.id);
 }
 
-// 5 · Catálogo de RA (8/11/2026): L02–L05 y S8–S11 se juegan con el botón del
-// adulto. Cada evento cae en una cara oficial y todo texto está en es/en/ca/gl.
+// 5 · Catálogo de RA: L02–L05 y los quince sets v2.0. Cada evento cae en una cara
+// oficial, todo texto está en es/en/ca/gl y cada regla de cámara tiene su marca.
 const { AR_TAP_ACTIVITIES } = load('src/steam/arActivities.ts');
 const { translateMood } = load('src/steam/engine/LuaLink.ts');
 const tapIds = AR_TAP_ACTIVITIES.map((x) => x.id).join(',');
-if (tapIds !== 'L02,L03,L04,L05,S8,S9,S10,S11') fail(`Catálogo de RA: actividades ${tapIds}; se esperan L02–L05 y S8–S11.`);
+const SETS = Array.from({ length: 15 }, (_, i) => `S${i}`);
+if (tapIds !== ['L02', 'L03', 'L04', 'L05', ...SETS].join(',')) fail(`Catálogo de RA: actividades ${tapIds}; se esperan L02–L05 y S0–S14.`);
+const { arSceneShapes, autoRuleMarks, buildArSceneSpec, buildArFindSpec } = load('src/steam/arScenes.ts');
+const { AR_SET_MODELS, AR_LUA_MARKS } = load('src/steam/arSetModels.generated.ts');
+const marcas = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/marcas-ra/marcas.json'), 'utf8'));
 for (const act of AR_TAP_ACTIVITIES) {
   if (!act.events.length) fail(`${act.id}: sin eventos que confirmar.`);
   if (act.cycle.observa.mandatorySilenceSec !== 5) fail(`${act.id}: el silencio de Observa son 5 s.`);
   texts({ title: act.title, summary: act.summary, cycle: act.cycle }, act.id);
   for (const ev of act.events) {
     texts({ title: ev.title }, ev.id);
+    if (act.group === 'SET' && !arSceneShapes(act.id).some((s) => s.last?.includes(ev.id))) fail(`${ev.id}: ninguna pieza del set se ilumina.`);
+    if (ev.auto) {
+      const r = autoRuleMarks(act.id, ev.auto);
+      if (!r.a.length || (ev.auto.b && !r.b.length)) fail(`${ev.id}: la regla de cámara nombra una pieza sin marca.`);
+      if (!kotlin.includes(`"${r.kind}"`)) fail(`${ev.id}: el Kotlin no conoce la regla '${r.kind}'.`);
+    }
     try { translateExpression(ev.expression); } catch (e) { fail(`${ev.id}: '${ev.expression}' no cae en las 28 caras.`); }
     if (ev.mood !== undefined) { try { translateMood(ev.mood); } catch (e) { fail(`${ev.id}: MOOD ${ev.mood} no existe.`); } }
   }
 }
+
+// 6 · Marcas: números únicos, los mismos que los impresos, y un set que se pueda anclar.
+const seenMarks = new Map(AR_LUA_MARKS.map((m) => [m.id, 'LUA']));
+const printed = (list) => list.map((m) => `${m.id}/${m.mm}`).join(',');
+if (printed(AR_LUA_MARKS) !== printed(marcas.lua)) fail('Las marcas de Lúa no son las de docs/marcas-ra/marcas.json.');
+for (const id of SETS) {
+  const set = AR_SET_MODELS[id];
+  if (!set) { fail(`${id}: sin modelo de RA.`); continue; }
+  if (!set.marks.some((m) => m.base)) fail(`${id}: ninguna marca fija el set sobre la mesa.`);
+  if (printed(set.marks) !== printed(marcas.sets[id]?.marcas ?? [])) fail(`${id}: sus marcas no son las de docs/marcas-ra/marcas.json.`);
+  for (const m of set.marks) {
+    if (seenMarks.has(m.id)) fail(`Marca ${m.id} repetida en ${seenMarks.get(m.id)} y ${id}.`);
+    seenMarks.set(m.id, id);
+  }
+  const txt = { title: 't', placeHint: '', searchHint: '', closeLabel: '', replaceLabel: '', luaPrefix: '', playLabel: '', hideLabel: '', showLabel: '', stepLabel: String, stepHint: String, luaHint: '', markHint: '', seenLabel: '', luaSeenLabel: '', openLabel: '' };
+  const spec = JSON.parse(buildArSceneSpec(id, 'es', txt, AR_TAP_ACTIVITIES.find((x) => x.id === id).events.map((e) => ({ id: e.id, label: '', prompt: '', face: '' }))));
+  if (spec.id !== id || spec.owners.length < 60 || !spec.luaMarks.length) fail(`${id}: la escena no lleva las marcas a la cámara.`);
+  if (process.env.AR_SPEC_DIR) fs.writeFileSync(path.join(process.env.AR_SPEC_DIR, `${id}.json`), JSON.stringify(spec));
+}
+if (!JSON.parse(buildArFindSpec('es', { title: '', closeLabel: '', markHint: '' })).find) fail('«¿Qué set es?» no pide reconocer.');
 
 if (fails.length) {
   console.error('✗ check-steam-ar-needs');

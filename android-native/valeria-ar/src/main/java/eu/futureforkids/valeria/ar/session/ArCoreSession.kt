@@ -234,7 +234,9 @@ class ArCoreSession(private val activity: Activity, private val rear: Boolean = 
 
     /**
      * Cámara trasera y planos horizontales: la mesa donde se ancla el escenario
-     * del set. Sin malla facial y sin análisis de imagen.
+     * del set. Sin malla facial. La imagen de CPU es la que lee las marcas de las
+     * piezas: una de 28 mm a medio metro pide 1280×720 (docs/banco-d2); la que
+     * ARCore da por omisión, 640×480, no llega.
      */
     private fun configureRear(session: Session): Boolean {
         val filter = CameraConfigFilter(session)
@@ -245,7 +247,10 @@ class ArCoreSession(private val activity: Activity, private val rear: Boolean = 
             detail = "rearCameraConfigs=0"
             return false
         }
-        session.cameraConfig = configs[0]
+        val sharp = configs.filter { it.imageSize.width in 1280..1920 }
+        session.cameraConfig = sharp.minByOrNull { it.imageSize.width * it.imageSize.height }
+            ?: configs.maxByOrNull { it.imageSize.width * it.imageSize.height }
+            ?: configs[0]
         session.configure(
             Config(session).apply {
                 planeFindingMode = Config.PlaneFindingMode.HORIZONTAL

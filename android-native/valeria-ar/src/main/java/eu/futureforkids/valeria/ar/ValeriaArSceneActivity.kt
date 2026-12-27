@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -65,6 +66,10 @@ import com.google.ar.core.Frame
 import com.google.ar.core.Plane
 import com.google.ar.core.Pose
 import com.google.ar.core.TrackingState
+import eu.futureforkids.valeria.ar.marks.MarkSpec
+import eu.futureforkids.valeria.ar.marks.MarkWorker
+import eu.futureforkids.valeria.ar.marks.Rigid
+import eu.futureforkids.valeria.ar.marks.SetRecognizer
 import eu.futureforkids.valeria.ar.session.ArCoreSession
 import eu.futureforkids.valeria.ar.session.ArRenderer
 import eu.futureforkids.valeria.ar.sets.SetMeshRenderer
@@ -77,14 +82,16 @@ import kotlin.math.sin
 /**
  * Valeria+ · Escena de un set sobre la mesa (9/11/2026).
  *
- * Cámara trasera con ARCore. El adulto toca la mesa y el escenario del set
- * —siluetas de piezas, corriente de luz, ondas, flechas— queda anclado ahí, en
- * perspectiva real. Etapa A: los pasos los confirma el adulto con un botón por
- * evento; cada pulsación cambia lo que se ve y avisa en vivo a JS
- * (ValeriaArModule.emitSceneEvent) para que la Lúa física ponga su cara.
- * Etapa B (detección de piezas por marcador) depende del banco D2.
+ * Cámara trasera con ARCore. Desde el 27/12/2026 la cámara RECONOCE los sets y
+ * a Lúa V6 por las marcas AprilTag de sus piezas (paquete marks): dice qué set
+ * es, coloca encima su montaje, sabe qué piezas están en su sitio y dónde está
+ * Lúa, y confirma sola los pasos que se pueden ver. Sin marcas todo sigue como
+ * antes: el adulto toca la mesa y confirma cada paso con su botón, que nunca
+ * desaparece. Cada paso avisa en vivo a JS (ValeriaArModule.emitSceneEvent)
+ * para que la Lúa física ponga su cara.
  *
- * No analiza imagen ni guarda nada: la cámara solo se usa para ver la mesa.
+ * La imagen se mira en la memoria del aparato para buscar esas marcas y se pisa
+ * con la siguiente. No se guarda, no se envía y no se analizan personas.
  * La escena llega de JS en JSON (src/steam/arScenes.ts): una sola fuente.
  */
 class ValeriaArSceneActivity : ComponentActivity() {
@@ -117,6 +124,25 @@ class ValeriaArSceneActivity : ComponentActivity() {
     @Volatile private var glModelShown = true
     private var meshRenderer: SetMeshRenderer? = null
 
+    // Lo que reconoce la cámara. `worker` escribe desde su hilo; GL y Compose leen.
+    private var worker: MarkWorker? = null
+    private lateinit var recognizer: SetRecognizer
+    @Volatile private var sight = Sight()
+    @Volatile private var wanted: Rigid? = null       // sitio que pide la última lectura para el set
+    @Volatile private var anchorPose: Rigid? = null   // sitio en el que está anclado ahora
+    @Volatile private var byMarks = false             // anclado por las marcas, no por el toque
+    @Volatile private var anchoredAt = 0L
+    @Volatile private var viewProj: FloatArray? = null
+    private val start = HashMap<Int, DoubleArray>()   // dónde estaba cada marca al empezar a jugar
+    private var startYaw: Double? = null
+    private val auto = HashSet<String>()
+    private var tilted = false
+    private var astray = false
+    private var seenCount by mutableIntStateOf(0)
+    private var luaSeen by mutableStateOf(false)
+    private var stepsDone by mutableStateOf(setOf<Int>())
+    private var other by mutableStateOf<String?>(null)
+
     private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) startPipeline() else finishWith("denied")
     }
@@ -127,6 +153,8 @@ class ValeriaArSceneActivity : ComponentActivity() {
         spec = SceneSpec.parse(intent.getStringExtra(EXTRA_SPEC))
         arSession = ArCoreSession(this, rear = true)
         meshRenderer = SetMeshRenderer(assets)
+        recognizer = SetRecognizer(spec.owners.mapValues { it.value.first })
+        if (spec.owners.isNotEmpty()) worker = MarkWorker({ spec.owners[it]?.second }) { onMarks(it) }
 
         setContentView(
             ComposeView(this).apply {
@@ -140,11 +168,27 @@ class ValeriaArSceneActivity : ComponentActivity() {
                         tableSeen = tableSeen,
                         step = step,
                         modelShown = modelShown,
-                        onStep = { step = it; glStep = it },
+                        sight = { sight },
+                        viewProj = { viewProj },
+                        seenCount = seenCount,
+                        luaSeen = luaSeen,
+                        stepsDone = stepsDone,
+                        other = other,
+                        onOther = { finishWith("found", target = other) },
+                        onStep = {
+                            step = it; glStep = it
+                            // Con la maqueta de verdad reconocida debajo, jugando estorba su copia.
+                            if (byMarks) { modelShown = it < (spec.model?.steps?.size ?: 0); glModelShown = modelShown }
+                            synchronized(start) { start.clear(); startYaw = null; auto.clear(); tilted = false; astray = false }
+                        },
                         onToggleModel = { modelShown = !modelShown; glModelShown = modelShown },
-                        onTap = { if (anchor == null) pendingTap = it },
+                        onTap = { if (anchor == null && !spec.find) pendingTap = it },
                         onEvent = { id -> confirm(id) },
-                        onReplace = { anchor?.detach(); anchor = null; anchored = false },
+                        onReplace = {
+                            anchor?.detach(); anchor = null; anchored = false
+                            synchronized(recognizer) { recognizer.clear() }
+                            byMarks = false; wanted = null; anchorPose = null
+                        },
                         onClose = { finishWith("completed") },
                     )
                 }
@@ -214,6 +258,10 @@ class ValeriaArSceneActivity : ComponentActivity() {
             if (planesFound) runOnUiThread { tableSeen = true }
         }
 
+        val now = SystemClock.uptimeMillis()
+        worker?.let { w -> if (w.ready(now)) arSession.acquireImage(frame)?.use { w.submit(it, camera, now) } }
+        followMarks(session, now)
+
         val tap = pendingTap
         if (tap != null && anchor == null) {
             pendingTap = null
@@ -228,24 +276,125 @@ class ValeriaArSceneActivity : ComponentActivity() {
                 val yaw = atan2(cp.tx() - hp.tx(), cp.tz() - hp.tz())
                 val q = floatArrayOf(0f, sin(yaw / 2f), 0f, cos(yaw / 2f))
                 anchor = session.createAnchor(Pose(floatArrayOf(hp.tx(), hp.ty(), hp.tz()), q))
+                byMarks = false
                 runOnUiThread { anchored = true }
             }
         }
 
-        val a = anchor ?: run { snapshot = null; return }
-        if (a.trackingState != TrackingState.TRACKING) return
         val view = FloatArray(16)
         val proj = FloatArray(16)
         val model = FloatArray(16)
         camera.getViewMatrix(view, 0)
         camera.getProjectionMatrix(proj, 0, 0.05f, 20f)
-        a.pose.toMatrix(model, 0)
         val vp = FloatArray(16)
         val mvp = FloatArray(16)
         Matrix.multiplyMM(vp, 0, proj, 0, view, 0)
+        viewProj = vp
+        val a = anchor ?: run { snapshot = null; return }
+        if (a.trackingState != TrackingState.TRACKING) return
+        a.pose.toMatrix(model, 0)
         Matrix.multiplyMM(mvp, 0, vp, 0, model, 0)
         snapshot = ProjectionSnapshot(mvp)
         drawSetModel(vp, model)
+    }
+
+    /** Hilo del lector: qué set es, dónde está, qué piezas están en su sitio y dónde está Lúa. */
+    private fun onMarks(reads: List<Pair<Int, Rigid>>) {
+        if (finished) return
+        val now = SystemClock.uptimeMillis()
+        val marks = synchronized(recognizer) {
+            reads.forEach { (id, w) -> recognizer.add(id, w, now) }
+            recognizer.marks(now)
+        }
+        val name = recognizer.identify(marks)
+        if (spec.find) {
+            if (name != null) runOnUiThread { finishWith("found", target = name) }
+            return
+        }
+        val here = spec.marks.isNotEmpty()
+        val mine = marks.filter { m -> spec.marks.any { it.id == m.id } }
+        val playing = glStep >= (spec.model?.steps?.size ?: 0)
+        if (here && mine.isNotEmpty() && !(playing && byMarks)) {
+            // Jugando no se recoloca: las piezas se mueven porque se está jugando con ellas.
+            wanted = SetRecognizer.locate(spec.marks, mine) ?: if (anchor == null) SetRecognizer.locate(spec.marks, mine, loose = true) else wanted
+        }
+        val set = anchorPose
+        val placed = if (set != null) SetRecognizer.place(set, spec.marks, mine) else emptyList()
+        val lua = SetRecognizer.locate(spec.luaMarks, marks) ?: sight.lua
+        val seen = sight.seen + mine.map { it.id }
+        val good = (sight.inPlace - mine.map { it.id }.toSet()) + placed.filter { it.inPlace }.map { it.spec.id }
+        sight = Sight(placed, mine, lua, seen, good)
+        val done = spec.model?.steps.orEmpty().indices.filter { i -> spec.stepMarks(i).let { s -> s.isNotEmpty() && good.containsAll(s) } }.toSet()
+        val foreign = name?.takeIf { it != spec.id && it != SetRecognizer.LUA && mine.isEmpty() }
+        runOnUiThread {
+            seenCount = seen.size; luaSeen = lua != null; stepsDone = done
+            if (foreign != null || mine.isNotEmpty()) other = foreign
+        }
+        if (playing && anchor != null) autoConfirm(marks, lua)
+    }
+
+    /**
+     * Los pasos que la cámara puede ver: una pieza que se ha movido, dos que se han juntado, Lúa
+     * que ha girado. Un paso se confirma solo una vez; el botón del adulto sigue ahí para todos.
+     */
+    private fun autoConfirm(marks: List<SetRecognizer.Mark>, lua: Rigid?) = synchronized(start) {
+        val at = marks.associate { it.id to it.pose.t }
+        at.forEach { (id, t) -> start.getOrPut(id) { t } }
+        if (lua != null && startYaw == null) startYaw = lua.yaw
+        for (e in spec.events) {
+            val rule = e.auto ?: continue
+            if (e.id in auto || e.id in confirmed) continue
+            fun moved(ids: List<Int>) = ids.any { id -> val p = at[id]; val o = start[id]; p != null && o != null && SetRecognizer.flat(p, o) > rule.metres }
+            val ok = when (rule.kind) {
+                "moved" -> moved(rule.a)
+                "near" -> rule.a.any { i -> rule.b.any { j -> val p = at[i]; val q = at[j]; p != null && q != null && SetRecognizer.flat(p, q) < rule.metres } } && rule.a.any { it in start } && movedAway(rule, at)
+                "tiltLeft", "tiltRight", "level" -> tilt(rule, marks)
+                "home" -> home(rule)
+                "turn" -> lua != null && startYaw?.let { y -> cos(lua.yaw - y) < 0.7 } == true
+                else -> false
+            }
+            if (ok) { auto += e.id; runOnUiThread { if (e.id !in confirmed) confirm(e.id) } }
+        }
+    }
+
+    /** La balanza o el barco: baja un lado, el otro, o se queda igual después de haberse movido. */
+    private fun tilt(rule: AutoRule, marks: List<SetRecognizer.Mark>): Boolean {
+        val set = anchorPose ?: return false
+        val m = marks.firstOrNull { it.id in rule.a } ?: return false
+        val spec = spec.marks.firstOrNull { it.id == m.id } ?: return false
+        val roll = SetRecognizer.roll(set, spec, m.pose) - rule.flat
+        if (kotlin.math.abs(roll) > TILTED) tilted = true
+        return when (rule.kind) {
+            "tiltLeft" -> roll > TILTED
+            "tiltRight" -> roll < -TILTED
+            else -> tilted && kotlin.math.abs(roll) < LEVEL
+        }
+    }
+
+    /** Todas en su sitio, después de haber visto alguna fuera. */
+    private fun home(rule: AutoRule): Boolean {
+        val s = sight
+        if (s.placed.any { it.spec.id in rule.a && !it.inPlace }) astray = true
+        return astray && s.inPlace.containsAll(rule.a)
+    }
+
+    /** «Han llegado»: ahora están juntas y al empezar a jugar no lo estaban. */
+    private fun movedAway(rule: AutoRule, at: Map<Int, DoubleArray>): Boolean =
+        rule.a.any { i -> val o = start[i]; val p = at[i]; o != null && p != null && SetRecognizer.flat(o, p) > 0.06 }
+
+    /** Hilo de GL: ancla el set donde dicen sus marcas y lo corrige mientras se monta. */
+    private fun followMarks(session: com.google.ar.core.Session, now: Long) {
+        val w = wanted ?: return
+        val cur = anchorPose
+        val far = cur == null || anchor == null || !byMarks || Rigid.dist(cur.t, w.t) > 0.006 || cos(cur.yaw - w.yaw) < 0.9994
+        if (!far || now - anchoredAt < 700L && anchor != null) return
+        val first = anchor == null
+        val fresh = session.createAnchor(
+            Pose(floatArrayOf(w.t[0].toFloat(), w.t[1].toFloat(), w.t[2].toFloat()), floatArrayOf(0f, sin(w.yaw / 2).toFloat(), 0f, cos(w.yaw / 2).toFloat())),
+        )
+        anchor?.detach()
+        anchor = fresh; anchorPose = w; byMarks = true; anchoredAt = now
+        if (first) runOnUiThread { anchored = true }
     }
 
     /**
@@ -269,7 +418,8 @@ class ValeriaArSceneActivity : ComponentActivity() {
             val alpha = if (playing) 0.45f else if (pc.placed) 0.80f else 1f
             r.draw(pc.mesh, viewProj, pm, pc.r, pc.g, pc.b, alpha)
         }
-        for (l in st.lua) {
+        // A la Lúa de verdad, si está a la vista, no se le pinta otra al lado.
+        for (l in if (sight.lua != null) emptyList() else st.lua) {
             Matrix.translateM(pm, 0, anchorModel, 0, l.x, l.y, l.z)
             Matrix.rotateM(pm, 0, l.rotDeg, 0f, 1f, 0f)
             for (part in m.luaParts) r.draw(part.mesh, viewProj, pm, part.r, part.g, part.b, if (playing) 0.55f else 0.92f)
@@ -292,19 +442,21 @@ class ValeriaArSceneActivity : ComponentActivity() {
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
+        worker?.close()
         anchor?.detach()
         anchor = null
         arSession.close()
         super.onDestroy()
     }
 
-    private fun finishWith(outcome: String, reason: String? = null) {
+    private fun finishWith(outcome: String, reason: String? = null, target: String? = null) {
         if (finished) return
         finished = true
         val payload = JSONObject()
             .put("outcome", outcome)
             .put("confirmed", JSONArray(confirmed.toList()))
         if (reason != null) payload.put("reason", reason)
+        if (target != null) payload.put("target", target)
         setResult(Activity.RESULT_OK, Intent().putExtra(ValeriaArActivity.EXTRA_RESULT, payload.toString()))
         finish()
     }
@@ -316,11 +468,23 @@ class ValeriaArSceneActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_SPEC = "valeria.ar.sceneSpec"
+        /** Inclinación, en radianes, desde la que el barco «baja», y hasta la que está «igual». */
+        private const val TILTED = 0.07
+        private const val LEVEL = 0.03
 
         fun intent(context: Context, specJson: String): Intent =
             Intent(context, ValeriaArSceneActivity::class.java).putExtra(EXTRA_SPEC, specJson)
     }
 }
+
+/** Lo que la cámara reconoce ahora mismo del set y de Lúa. */
+private class Sight(
+    val placed: List<SetRecognizer.Placed> = emptyList(),
+    val marks: List<SetRecognizer.Mark> = emptyList(),
+    val lua: Rigid? = null,
+    val seen: Set<Int> = emptySet(),
+    val inPlace: Set<Int> = emptySet(),
+)
 
 /** Matriz modelo-vista-proyección del ancla en el último frame. */
 private class ProjectionSnapshot(val mvp: FloatArray) {
@@ -349,8 +513,34 @@ private class SceneSpec(
     val playLabel: String,
     val hideLabel: String,
     val showLabel: String,
+    val id: String,
+    /** Modo «¿qué es esto?»: solo reconoce y devuelve qué ha visto. */
+    val find: Boolean,
+    val markHint: String,
+    val seenLabel: String,
+    val luaSeenLabel: String,
+    val openLabel: String,
+    /** Marca → set al que pertenece y lado en mm. */
+    val owners: Map<Int, Pair<String, Int>>,
+    val names: Map<String, String>,
+    val marks: List<MarkSpec>,
+    val luaMarks: List<MarkSpec>,
+    private val pieceMarks: Map<Int, Int>,
 ) {
+    /** Marcas de las piezas que se ponen en un paso. */
+    fun stepMarks(i: Int): Set<Int> =
+        model!!.steps[i].pieces.filter { !it.placed }.mapNotNull { pieceMarks[it.index] }.toSet()
+
     companion object {
+        private fun marksOf(a: JSONArray?): List<MarkSpec> {
+            fun vec(v: JSONArray) = DoubleArray(3) { v.getDouble(it) }
+            return (0 until (a?.length() ?: 0)).map { i ->
+                val m = a!!.getJSONObject(i)
+                MarkSpec(m.getInt("id"), m.getInt("mm"), m.optString("code"), m.optBoolean("base"),
+                    Rigid.fromAxes(vec(m.getJSONArray("x")), vec(m.getJSONArray("y")), vec(m.getJSONArray("p"))))
+            }
+        }
+
         fun parse(raw: String?): SceneSpec {
             val o = try { JSONObject(raw ?: "{}") } catch (e: Throwable) { JSONObject() }
             val ev = o.optJSONArray("events") ?: JSONArray()
@@ -364,20 +554,35 @@ private class SceneSpec(
                 luaPrefix = o.optString("luaPrefix"),
                 events = (0 until ev.length()).map { i ->
                     val e = ev.getJSONObject(i)
-                    SceneEvent(e.optString("id"), e.optString("label"), e.optString("prompt"), e.optString("face"))
+                    SceneEvent(e.optString("id"), e.optString("label"), e.optString("prompt"), e.optString("face"), AutoRule.parse(e.optJSONObject("auto")))
                 },
                 shapes = (0 until sh.length()).map { i -> SceneShape.parse(sh.getJSONObject(i)) },
                 model = o.optJSONObject("model")?.let { SetModel.parse(it) },
                 playLabel = o.optString("playLabel", "▶"),
                 hideLabel = o.optString("hideLabel"),
                 showLabel = o.optString("showLabel"),
+                id = o.optString("id"),
+                find = o.optBoolean("find"),
+                markHint = o.optString("markHint"),
+                seenLabel = o.optString("seenLabel"),
+                luaSeenLabel = o.optString("luaSeenLabel"),
+                openLabel = o.optString("openLabel"),
+                owners = (o.optJSONArray("owners") ?: JSONArray()).let { a ->
+                    (0 until a.length()).associate { i -> val q = a.getJSONArray(i); q.getInt(0) to (q.getString(2) to q.getInt(1)) }
+                },
+                names = (o.optJSONObject("names") ?: JSONObject()).let { n -> n.keys().asSequence().associateWith { n.getString(it) } },
+                marks = marksOf(o.optJSONArray("marks")),
+                luaMarks = marksOf(o.optJSONArray("luaMarks")),
+                pieceMarks = (o.optJSONArray("marks") ?: JSONArray()).let { a ->
+                    (0 until a.length()).associate { i -> val m = a.getJSONObject(i); m.optInt("piece", -1) to m.getInt("id") }
+                },
             )
         }
     }
 }
 
 /** Una pieza (o una parte de Lúa) con su malla, color y sitio en el set, en metros. */
-private class SetPiece(val mesh: String, val r: Float, val g: Float, val b: Float, val x: Float, val y: Float, val z: Float, val placed: Boolean)
+private class SetPiece(val mesh: String, val r: Float, val g: Float, val b: Float, val x: Float, val y: Float, val z: Float, val placed: Boolean, val index: Int)
 private class SetLua(val x: Float, val y: Float, val z: Float, val rotDeg: Float)
 private class SetStep(val label: String, val hint: String, val pieces: List<SetPiece>, val arrows: List<Pair<FloatArray, FloatArray>>, val lua: List<SetLua>)
 
@@ -388,7 +593,7 @@ private class SetModel(val steps: List<SetStep>, val luaParts: List<SetPiece>) {
         private fun piece(o: JSONObject): SetPiece {
             val c = o.optJSONArray("rgb") ?: JSONArray()
             val p = o.optJSONArray("p") ?: JSONArray()
-            return SetPiece(o.optString("m"), f(c, 0), f(c, 1), f(c, 2), f(p, 0), f(p, 1), f(p, 2), o.optBoolean("placed"))
+            return SetPiece(o.optString("m"), f(c, 0), f(c, 1), f(c, 2), f(p, 0), f(p, 1), f(p, 2), o.optBoolean("placed"), o.optInt("i", -1))
         }
         private fun vec(a: JSONArray) = floatArrayOf(f(a, 0), f(a, 1), f(a, 2))
         fun parse(o: JSONObject): SetModel {
@@ -417,7 +622,18 @@ private class SetModel(val steps: List<SetStep>, val luaParts: List<SetPiece>) {
     }
 }
 
-private class SceneEvent(val id: String, val label: String, val prompt: String, val face: String)
+private class SceneEvent(val id: String, val label: String, val prompt: String, val face: String, val auto: AutoRule?)
+
+/** Cuándo confirma la cámara un paso por su cuenta (src/steam/arScenes.ts). */
+private class AutoRule(val kind: String, val a: List<Int>, val b: List<Int>, val metres: Double, val flat: Double) {
+    companion object {
+        fun parse(o: JSONObject?): AutoRule? {
+            if (o == null) return null
+            fun ids(k: String) = (o.optJSONArray(k) ?: JSONArray()).let { q -> (0 until q.length()).map { q.getInt(it) } }
+            return AutoRule(o.optString("kind"), ids("a"), ids("b"), o.optDouble("mm", 60.0) / 1000.0, Math.toRadians(o.optDouble("flat", 0.0)))
+        }
+    }
+}
 
 private class SceneShape(
     val kind: String,
@@ -463,6 +679,7 @@ private class SceneShape(
 
 private val TURQ = Color(0xFF00C4BE)
 private val AMBER = Color(0xFFFFB547)
+private val GREEN = Color(0xFF4ADE80)
 private val PIECE_FILL = Color(0xCCEFEAE0)
 private val INK = Color(0xFF0B1220)
 
@@ -476,6 +693,13 @@ private fun SceneOverlay(
     tableSeen: Boolean,
     step: Int,
     modelShown: Boolean,
+    sight: () -> Sight,
+    viewProj: () -> FloatArray?,
+    seenCount: Int,
+    luaSeen: Boolean,
+    stepsDone: Set<Int>,
+    other: String?,
+    onOther: () -> Unit,
     onStep: (Int) -> Unit,
     onToggleModel: () -> Unit,
     onTap: (Offset) -> Unit,
@@ -498,6 +722,7 @@ private fun SceneOverlay(
     Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onTap(it) } }) {
         Canvas(Modifier.fillMaxSize()) {
             val t = tick / 1_000_000_000.0
+            viewProj()?.let { drawSight(sight(), ProjectionSnapshot(it), step >= (spec.model?.steps?.size ?: 0)) }
             val snap = snapshot() ?: return@Canvas
             val steps = spec.model?.steps ?: emptyList()
             val playing = step >= steps.size
@@ -531,7 +756,14 @@ private fun SceneOverlay(
             )
         }
 
-        // Abajo: indicación y un botón por evento (etapa A, confirma el adulto).
+        // Lo que reconoce la cámara: piezas del set, Lúa y, si hay otro set delante, cuál es.
+        if (!spec.find) Column(Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 74.dp)) {
+            if (spec.marks.isNotEmpty() && seenCount > 0) Note("${spec.seenLabel} $seenCount/${spec.marks.size}")
+            if (luaSeen) { Spacer(Modifier.height(8.dp)); Note(spec.luaSeenLabel) }
+            if (other != null) { Spacer(Modifier.height(8.dp)); Chip("$other · ${spec.names[other] ?: ""}  ›  ${spec.openLabel}", onOther, selected = true) }
+        }
+
+        // Abajo: indicación y un botón por evento. El adulto puede confirmar siempre.
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .background(INK.copy(alpha = 0.82f)).padding(horizontal = 14.dp, vertical = 10.dp),
@@ -540,6 +772,7 @@ private fun SceneOverlay(
             val steps = spec.model?.steps ?: emptyList()
             val playing = step >= steps.size
             val hint = when {
+                spec.find -> spec.markHint
                 !anchored && !tableSeen -> spec.searchHint
                 !anchored -> spec.placeHint
                 !playing -> steps[step].hint
@@ -552,7 +785,7 @@ private fun SceneOverlay(
                 if (steps.isNotEmpty()) {
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp)) {
                         steps.forEachIndexed { i, s ->
-                            Chip(s.label, { onStep(i) }, selected = step == i)
+                            Chip(if (i in stepsDone) "${s.label} ✓" else s.label, { onStep(i) }, selected = step == i)
                             Spacer(Modifier.width(10.dp))
                         }
                         Chip(spec.playLabel, { onStep(steps.size) }, selected = playing)
@@ -580,6 +813,43 @@ private fun Chip(label: String, onClick: () -> Unit, selected: Boolean = false) 
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     )
+}
+
+@Composable
+private fun Note(label: String) {
+    BasicText(
+        label,
+        style = TextStyle(color = Color.White, fontSize = 15.sp),
+        modifier = Modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 7.dp),
+    )
+}
+
+/**
+ * Sobre las piezas de verdad: un aro verde con su visto en la que está en su sitio y, montando,
+ * uno ámbar con una flecha hasta donde va en la que no. Bajo Lúa, su aro.
+ */
+private fun DrawScope.drawSight(s: Sight, world: ProjectionSnapshot, playing: Boolean) {
+    val w = size.width
+    val h = size.height
+    fun at(p: DoubleArray) = world.project(p[0].toFloat(), p[2].toFloat(), w, h, p[1].toFloat())
+    s.lua?.let { l ->
+        val ring = (0..40).map { i ->
+            val a = i / 40.0 * 2 * Math.PI
+            at(l.apply(doubleArrayOf(0.115 * cos(a), 0.002, 0.115 * sin(a)))) ?: return@let
+        }
+        for (i in 0 until ring.size - 1) drawLine(TURQ, ring[i], ring[i + 1], strokeWidth = 7f)
+    }
+    for (p in s.placed) {
+        val c = at(p.mark.pose.t) ?: continue
+        if (p.inPlace || playing) {
+            drawCircle(GREEN, radius = 30f, center = c, style = Stroke(width = 7f))
+            drawLine(GREEN, Offset(c.x - 12f, c.y), Offset(c.x - 3f, c.y + 11f), strokeWidth = 7f)
+            drawLine(GREEN, Offset(c.x - 3f, c.y + 11f), Offset(c.x + 14f, c.y - 11f), strokeWidth = 7f)
+        } else {
+            drawCircle(AMBER, radius = 30f, center = c, style = Stroke(width = 7f))
+            at(p.goal)?.let { g -> if (kotlin.math.hypot(g.x - c.x, g.y - c.y) > 70f) drawArrow(c, g, AMBER) }
+        }
+    }
 }
 
 private fun DrawScope.drawArrow(a: Offset, b: Offset, color: Color) {

@@ -56,13 +56,27 @@ bloquea, se dice en la primera línea y se construye todo lo demás igual, con e
 - El catálogo de RA ya no ofrece L01 y L07 (cámara frontal): su Prueba de Aptitud cerraba el paso. Quedan 26
   actividades. El código sigue y se abre desde Construye con Lúa → Solo Lúa.
 
+## Rama `claude/modest-fermat-7z3get`, 27/12/2026: la cámara reconoce los sets v2.0 y a Lúa V6 (sin merge, **no visto en Android**)
+
+- **Marcas:** AprilTag 36h11, cierra la elección que dependía del banco D2. `scripts/ar_marcas.py` busca en cada pieza una cara
+  plana, libre y visible; números y medidas en `docs/marcas-ra/marcas.json`, hoja para imprimir en
+  `docs/marcas-ra/marcas-lua-v6-y-sets.pdf` (`scripts/build-marcas-ra.py`). 73 marcas en los sets y 5 en Lúa V6 (nuca y base).
+- **Lector:** BoofCV 1.6.0 (Java puro, sin librería nativa) en `android-native/valeria-ar/.../marks/`.
+- **Qué hace:** dice qué set es, lo ancla solo, marca las piezas en su sitio, encuentra a Lúa y confirma sola los pasos con `auto`
+  de `src/steam/arSetActivities.ts`. El botón del adulto y el toque en la mesa siguen siempre.
+- **Contenido:** los quince sets v2.0 de `lua-construye` (S0–S14) y la Lúa V6 de `lua-firmware/stl_v6`.
+- **Comprobado en ordenador** (`scripts/ar-prueba`): 51 fotos sintéticas de las piezas reales, también con el lector minificado como
+  en la versión de publicación. **No probado** con piezas impresas ni en una tableta.
+- **Sin marca, lo confirma el adulto:** amigos, bolas, fichas y piezas pequeñas o curvas; y los accesorios del muñeco.
+- Los 35 retos S0–S6 de Construye con Lúa son de los sets anteriores y no se han tocado.
+
 ## Lo que sigue pendiente
 
 1. ~~L06~~ **eliminada por Frank el 9/11/2026** (VRA: riesgo regulatorio). Manual y política de privacidad actualizados.
-2. **La cámara de piezas (etapa B)**: hoy todo lo que no es L01/L07 lo confirma el adulto, también dentro de las escenas. Se conecta cuando
+2. ~~La cámara de piezas (etapa B)~~ **Escrita el 27/12/2026**, ver arriba. Lo que había: hoy todo lo que no es L01/L07 lo confirma el adulto, también dentro de las escenas. Se conecta cuando
    el banco D2 decida el marcador (`docs/banco-d2/`), sin rehacer las pantallas.
 3. ~~S8–S11 solo tienen `conjunto.stl`~~ **Cerrado el 17/11/2026** (rama `claude/exciting-volta-v190y9`, sin merge, **no visto en Android**): `lua-construye` sets-v3 parte S8–S11 en piezas 1:1 y `scripts/build-ar-set-models.py` lee ahora el `montaje_v2.json` de cada set (pasos 1–3 con sus piezas, también en S8–S11) y la Lúa V5 r3 de `lua-firmware/cad/lua-v5-r3` con su bandeja.
-4. Decisiones abiertas: renumerar IDs si gana AprilTag, `K-LOMO-G` en S0 y `tracked_object` en S3.
+4. Decisiones abiertas: `K-LOMO-G` en los retos viejos de S0 y `tracked_object` en S3.
 
 ## Compromiso
 

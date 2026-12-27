@@ -1,0 +1,16 @@
+// Prueba en un ordenador del reconocimiento de marcas: el MISMO Kotlin de
+// android-native/valeria-ar sobre las fotos sintéticas de escenas.py.
+plugins { id 'org.jetbrains.kotlin.jvm' version '2.1.20'; id 'application' }
+repositories { maven { url = 'https://maven-central.storage-download.googleapis.com/maven2' }; mavenCentral() }
+dependencies {
+    // Las mismas exclusiones que el módulo de Android: si alguna hiciera falta, esta prueba se cae.
+    implementation('org.boofcv:boofcv-recognition:1.6.0') {
+        exclude group: 'net.sf.trove4j'
+        exclude group: 'org.ejml', module: 'ejml-cdense'
+        exclude group: 'org.ejml', module: 'ejml-zdense'
+        exclude group: 'org.ejml', module: 'ejml-fsparse'
+    }
+    implementation 'org.apache.groovy:groovy-json:4.0.24'
+}
+sourceSets { main { kotlin { srcDirs = ['src', '../../android-native/valeria-ar/src/main/java/eu/futureforkids/valeria/ar/marks']; exclude 'MarkWorker.kt' } } }
+application { mainClass = 'MainKt' }

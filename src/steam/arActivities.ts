@@ -1,13 +1,15 @@
-// Módulo de RA rehecho (docs/PENDIENTE-REFACTORIZACION-AR.md, 8/11/2026).
-// Actividades que se juegan con el botón del adulto mientras no hay detector
-// de piezas: L02–L05 (Solo Lúa) y S8–S11 (las cuatro maquetas de oficios).
-// L01 y L07 abren la cámara y viven en luaSolo.ts; S0–S6 son los 35 retos de
-// worlds/. L06 (VRA) eliminada por Frank el 9/11/2026. Nada se locuta.
+// Actividades de RA: L02–L05 (Solo Lúa) y los quince sets v2.0 de Construye con
+// Lúa, S0–S14 (arSetActivities.ts). Desde el 27/12/2026 la cámara reconoce los
+// sets y a Lúa V6 por sus marcas y confirma sola los pasos con `auto`; el botón
+// del adulto vale siempre. L01 y L07 (cámara frontal) viven en luaSolo.ts.
+// L06 (VRA) eliminada por Frank el 9/11/2026. Nada se locuta.
 import type { AdultText, LuaSemanticExpression, TripartiteCycle } from './types';
 import type { LuaMoodCode } from './engine/LuaLink';
+import { AR_SET_ACTIVITIES } from './arSetActivities';
 import { a } from './worlds/retos';
 
-export type ArTapActivityId = 'L02' | 'L03' | 'L04' | 'L05' | 'S8' | 'S9' | 'S10' | 'S11';
+export type ArTapActivityId = 'L02' | 'L03' | 'L04' | 'L05'
+  | 'S0' | 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6' | 'S7' | 'S8' | 'S9' | 'S10' | 'S11' | 'S12' | 'S13' | 'S14';
 
 export interface ArTapEvent {
   readonly id: string;
@@ -15,6 +17,22 @@ export interface ArTapEvent {
   readonly expression: LuaSemanticExpression;
   /** Cara de compañía (MOOD) en lugar de la expresión: antojo, ronroneo, comer. */
   readonly mood?: LuaMoodCode;
+  /** Piezas (sin el sufijo de tamaño) que se iluminan. `@L` y `@R`: la de ese lado. */
+  readonly on?: readonly string[];
+  readonly auto?: ArAutoRule;
+}
+
+/**
+ * Cuándo confirma la cámara el paso por su cuenta. `a` y `b` son códigos de pieza
+ * con marca, o 'LUA'. Distancias entre centros de marca, en milímetros.
+ */
+export interface ArAutoRule {
+  readonly kind: 'moved' | 'near' | 'turn' | 'tiltLeft' | 'tiltRight' | 'level' | 'home';
+  readonly a: readonly string[];
+  readonly b?: readonly string[];
+  readonly mm?: number;
+  /** Grados que hay que bajar a la izquierda desde el modelo dibujado para que quede a nivel. */
+  readonly flat?: number;
 }
 
 export interface ArTapActivity {
@@ -51,7 +69,7 @@ export const AR_TAP_ACTIVITIES: readonly ArTapActivity[] = [
       a(['¿Hacia dónde miras tú cuando quieres ir a la puerta?', 'Which way do you face when you want to go to the door?', 'Cap a on mires tu quan vols anar a la porta?', 'Cara a onde miras ti cando queres ir á porta?']),
     ),
     events: [
-      { id: 'L02.GIRA', title: a(['Ha girado a Lúa', 'Turned Lúa', 'Ha girat la Lúa', 'Xirou a Lúa']), expression: 'curiosa' },
+      { id: 'L02.GIRA', title: a(['Ha girado a Lúa', 'Turned Lúa', 'Ha girat la Lúa', 'Xirou a Lúa']), expression: 'curiosa', auto: { kind: 'turn', a: ['LUA'] } },
       { id: 'L02.ALINEA', title: a(['Lúa mira a la cosa pedida', 'Lúa faces the thing asked', 'La Lúa mira la cosa demanada', 'Lúa mira á cousa pedida']), expression: 'alegre' },
       { id: 'L02.FIN', title: a(['Las tres, conseguidas', 'All three done', 'Totes tres, aconseguides', 'As tres, conseguidas']), expression: 'celebra_corta' },
     ],
@@ -113,86 +131,7 @@ export const AR_TAP_ACTIVITIES: readonly ArTapActivity[] = [
       { id: 'L05.RINCON', title: a(['Rincón de calma montado', 'Calm corner built', 'Racó de calma muntat', 'Recuncho de calma montado']), expression: 'celebra_corta' },
     ],
   },
-  {
-    id: 'S8', group: 'SET', ages: '3–6',
-    title: a(['Policía: el cruce de los turnos', 'Police: the turn-taking crossing', 'Policia: el creuament dels torns', 'Policía: o cruce das quendas']),
-    summary: a(['Con la maqueta de la estación y las baldosas del Set 1, esperar turno y cruzar.', 'With the station model and Set 1 tiles, wait your turn and cross.', 'Amb la maqueta de l’estació i les rajoles del Set 1, esperar torn i creuar.', 'Coa maqueta da estación e as baldosas do Set 1, agardar quenda e cruzar.']),
-    cycle: cycle(
-      a(['La patrulla se para ante la barrera. Un muñeco cruza por delante.', 'The patrol car stops at the barrier. A figure crosses in front.', 'La patrulla s’atura davant la barrera. Un ninot creua per davant.', 'A patrulla párase diante da barreira. Un boneco cruza por diante.']),
-      a(['¿Por qué ha esperado la patrulla?', 'Why did the patrol car wait?', 'Per què ha esperat la patrulla?', 'Por que agardou a patrulla?']),
-      a(['Un niño baja y sube la barrera; otra mueve el coche y respeta el turno.', 'One child lowers and raises the barrier; another moves the car and waits their turn.', 'Un nen baixa i puja la barrera; una altra mou el cotxe i respecta el torn.', 'Un neno baixa e sube a barreira; outra move o coche e respecta a quenda.']),
-      a(['¿Qué pasaría si pasan los dos a la vez?', 'What would happen if both went at the same time?', 'Què passaria si passen tots dos alhora?', 'Que pasaría se pasan os dous á vez?']),
-      a(['Haz tú de guía con la mano: palma arriba, para; mano que señala, pasa.', 'Be the guide with your hand: palm up means stop; pointing means go.', 'Fes tu de guia amb la mà: palmell amunt, atura’t; mà que assenyala, passa.', 'Fai ti de guía coa man: palma arriba, para; man que sinala, pasa.']),
-      a(['Une las baldosas rectas y la T del Set 1 a la estación: una avenida con cruce.', 'Join the straight tiles and the T from Set 1 to the station: an avenue with a crossing.', 'Uneix les rajoles rectes i la T del Set 1 a l’estació: una avinguda amb creuament.', 'Une as baldosas rectas e a T do Set 1 á estación: unha avenida con cruce.']),
-      a(['¿Dónde esperas tú tu turno?', 'Where do you wait for your turn?', 'On esperes tu el teu torn?', 'Onde agardas ti a túa quenda?']),
-    ),
-    events: [
-      { id: 'S8.BARRERA_BAJA', title: a(['Barrera bajada', 'Barrier down', 'Barrera baixada', 'Barreira baixada']), expression: 'atenta' },
-      { id: 'S8.PEATON_CRUZA', title: a(['El peatón cruza', 'The pedestrian crosses', 'El vianant creua', 'O peón cruza']), expression: 'calma' },
-      { id: 'S8.BARRERA_SUBE', title: a(['Barrera arriba, el coche pasa', 'Barrier up, the car goes', 'Barrera amunt, el cotxe passa', 'Barreira arriba, o coche pasa']), expression: 'animo' },
-      { id: 'S8.TURNO_COMPLETO', title: a(['Turnos respetados', 'Turns respected', 'Torns respectats', 'Quendas respectadas']), expression: 'celebra_corta' },
-    ],
-  },
-  {
-    id: 'S9', group: 'SET', ages: '3–6',
-    title: a(['Bomberos: salida por la rampa', 'Fire station: down the ramp', 'Bombers: sortida per la rampa', 'Bombeiros: saída pola rampla']),
-    summary: a(['Con la maqueta del parque y una rampa del Set 3, salir rápido o despacio.', 'With the fire station model and a Set 3 ramp, leave fast or slowly.', 'Amb la maqueta del parc i una rampa del Set 3, sortir de pressa o a poc a poc.', 'Coa maqueta do parque e unha rampla do Set 3, saír rápido ou amodo.']),
-    cycle: cycle(
-      a(['Pon la rampa del Set 3 en la puerta del parque y deja bajar un camión de juguete.', 'Put the Set 3 ramp at the station door and let a toy truck roll down.', 'Posa la rampa del Set 3 a la porta del parc i deixa baixar un camió de joguina.', 'Pon a rampla do Set 3 na porta do parque e deixa baixar un camión de xoguete.']),
-      a(['¿Qué ha hecho bajar al camión sin empujarlo?', 'What made the truck go down without pushing it?', 'Què ha fet baixar el camió sense empènyer-lo?', 'Que fixo baixar o camión sen empuxalo?']),
-      a(['El niño sube la rampa con pilares altos y bajos y compara las salidas.', 'The child raises the ramp with tall and short pillars and compares the runs.', 'El nen puja la rampa amb pilars alts i baixos i compara les sortides.', 'O neno sube a rampla con piares altos e baixos e compara as saídas.']),
-      a(['¿Llegará antes con el pilar alto o con el bajo?', 'Will it arrive sooner with the tall or the short pillar?', 'Arribarà abans amb el pilar alt o amb el baix?', 'Chegará antes co piar alto ou co baixo?']),
-      a(['Suelta tú el camión desde las dos alturas, una al lado de la otra.', 'Release the truck yourself from both heights, side by side.', 'Deixa anar tu el camió des de les dues altures, una al costat de l’altra.', 'Solta ti o camión desde as dúas alturas, unha ao lado da outra.']),
-      a(['Coloca tres dianas de papel y apunta hacia ellas desde la torre.', 'Place three paper targets and aim at them from the tower.', 'Col·loca tres dianes de paper i apunta-hi des de la torre.', 'Coloca tres dianas de papel e apunta cara a elas desde a torre.']),
-      a(['¿Dónde has visto una cuesta que hace ir más rápido?', 'Where have you seen a slope that makes things go faster?', 'On has vist una pujada que fa anar més de pressa?', 'Onde viches unha costa que fai ir máis rápido?']),
-    ),
-    events: [
-      { id: 'S9.AVISO', title: a(['¡Aviso de salida!', 'Call-out!', 'Avís de sortida!', 'Aviso de saída!']), expression: 'atenta' },
-      { id: 'S9.RAMPA', title: a(['El camión baja por la rampa', 'The truck rolls down the ramp', 'El camió baixa per la rampa', 'O camión baixa pola rampla']), expression: 'animo' },
-      { id: 'S9.DIANA', title: a(['Apunta a la diana', 'Aims at the target', 'Apunta a la diana', 'Apunta á diana']), expression: 'alegre' },
-      { id: 'S9.MISION', title: a(['Misión cumplida', 'Mission complete', 'Missió complerta', 'Misión cumprida']), expression: 'celebra_exito' },
-    ],
-  },
-  {
-    id: 'S10', group: 'SET', ages: '3–6',
-    title: a(['Hospital: la revisión tranquila', 'Hospital: the calm check-up', 'Hospital: la revisió tranquil·la', 'Hospital: a revisión tranquila']),
-    summary: a(['Con la maqueta del hospital, cuidar a Lúa en una revisión sin miedo.', 'With the hospital model, look after Lúa in a check-up without fear.', 'Amb la maqueta de l’hospital, cuidar la Lúa en una revisió sense por.', 'Coa maqueta do hospital, coidar a Lúa nunha revisión sen medo.']),
-    cycle: cycle(
-      a(['Acerca a Lúa a la entrada del hospital y respira tú despacio.', 'Bring Lúa to the hospital door and breathe slowly yourself.', 'Acosta la Lúa a l’entrada de l’hospital i respira tu a poc a poc.', 'Achega a Lúa á entrada do hospital e respira ti amodo.']),
-      a(['¿Cómo está Lúa? ¿Qué la ayudaría a estar tranquila?', 'How is Lúa feeling? What would help her stay calm?', 'Com està la Lúa? Què l’ajudaria a estar tranquil·la?', 'Como está Lúa? Que a axudaría a estar tranquila?']),
-      a(['El niño saluda, escucha el latido de Lúa, la deja descansar y le da el alta.', 'The child says hello, listens to Lúa’s heartbeat, lets her rest and sends her home.', 'El nen saluda, escolta el batec de la Lúa, la deixa descansar i li dona l’alta.', 'O neno saúda, escoita o latexo de Lúa, déixaa descansar e dálle a alta.']),
-      a(['¿Qué podemos decirle a Lúa para que no tenga miedo?', 'What can we say to Lúa so she isn’t scared?', 'Què li podem dir a la Lúa perquè no tingui por?', 'Que lle podemos dicir a Lúa para que non teña medo?']),
-      a(['Respirad juntos: tres segundos para coger aire, tres para soltarlo.', 'Breathe together: three seconds in, three seconds out.', 'Respireu junts: tres segons per agafar aire, tres per deixar-lo anar.', 'Respirade xuntos: tres segundos para coller aire, tres para soltalo.']),
-      a(['Une el camino del Set 1 a la entrada con una rampa suave, sin escalones.', 'Join the Set 1 path to the entrance with a gentle ramp, no steps.', 'Uneix el camí del Set 1 a l’entrada amb una rampa suau, sense graons.', 'Une o camiño do Set 1 á entrada cunha rampla suave, sen chanzos.']),
-      a(['¿Qué te ayuda a ti cuando vas al médico?', 'What helps you when you go to the doctor?', 'Què t’ajuda a tu quan vas al metge?', 'Que che axuda a ti cando vas ao médico?']),
-    ),
-    events: [
-      { id: 'S10.LLEGADA', title: a(['Llega al hospital', 'Arrives at the hospital', 'Arriba a l’hospital', 'Chega ao hospital']), expression: 'atenta' },
-      { id: 'S10.CAMILLA', title: a(['Lúa descansa en la camilla', 'Lúa rests on the bed', 'La Lúa descansa a la llitera', 'Lúa descansa na padiola']), expression: 'alivio' },
-      { id: 'S10.LATIDO', title: a(['Latido tranquilo', 'Calm heartbeat', 'Batec tranquil', 'Latexo tranquilo']), expression: 'ternura', mood: 2 },
-      { id: 'S10.ALTA', title: a(['Alta feliz', 'Happy to go home', 'Alta feliç', 'Alta feliz']), expression: 'gratitud' },
-    ],
-  },
-  {
-    id: 'S11', group: 'SET', ages: '3–6',
-    title: a(['Trenes: el paso a nivel', 'Trains: the level crossing', 'Trens: el pas a nivell', 'Trens: o paso a nivel']),
-    summary: a(['Con la maqueta de la estación de tren, acoplar, bajar la barrera y parar en el andén.', 'With the train station model, couple up, lower the barrier and stop at the platform.', 'Amb la maqueta de l’estació de tren, enganxar, baixar la barrera i aturar-se a l’andana.', 'Coa maqueta da estación de tren, enganchar, baixar a barreira e parar no andén.']),
-    cycle: cycle(
-      a(['Empuja una locomotora sola y luego con un vagón cargado con una masa del Set 5.', 'Push an engine on its own and then with a wagon loaded with a Set 5 weight.', 'Empeny una locomotora sola i després amb un vagó carregat amb una massa del Set 5.', 'Empurra unha locomotora soa e logo cun vagón cargado cunha masa do Set 5.']),
-      a(['¿Cuándo cuesta más empujar? ¿Por qué?', 'When is it harder to push? Why?', 'Quan costa més empènyer? Per què?', 'Cando custa máis empurrar? Por que?']),
-      a(['El niño acopla el vagón, baja la barrera, avanza y frena justo en el andén.', 'The child couples the wagon, lowers the barrier, moves on and stops right at the platform.', 'El nen enganxa el vagó, baixa la barrera, avança i frena just a l’andana.', 'O neno engancha o vagón, baixa a barreira, avanza e frea xusto no andén.']),
-      a(['¿Qué va primero: bajar la barrera o pasar el tren?', 'What comes first: lowering the barrier or the train going by?', 'Què va primer: baixar la barrera o passar el tren?', 'Que vai primeiro: baixar a barreira ou pasar o tren?']),
-      a(['Di tú los pasos en voz alta mientras él mueve el tren.', 'Say the steps out loud while they move the train.', 'Digues tu els passos en veu alta mentre ell mou el tren.', 'Di ti os pasos en voz alta mentres el move o tren.']),
-      a(['Pon el puente del Set 5 en mitad de la vía para cruzar un río imaginario.', 'Put the Set 5 bridge in the middle of the track to cross an imaginary river.', 'Posa el pont del Set 5 al mig de la via per creuar un riu imaginari.', 'Pon a ponte do Set 5 no medio da vía para cruzar un río imaxinario.']),
-      a(['¿Qué haces tú antes de cruzar una calle?', 'What do you do before crossing a street?', 'Què fas tu abans de creuar un carrer?', 'Que fas ti antes de cruzar unha rúa?']),
-    ),
-    events: [
-      { id: 'S11.ACOPLADO', title: a(['Vagón acoplado', 'Wagon coupled', 'Vagó enganxat', 'Vagón enganchado']), expression: 'impulso' },
-      { id: 'S11.PASO_SEGURO', title: a(['Barrera bajada antes del tren', 'Barrier down before the train', 'Barrera baixada abans del tren', 'Barreira baixada antes do tren']), expression: 'atenta' },
-      { id: 'S11.EN_MARCHA', title: a(['El tren avanza', 'The train moves on', 'El tren avança', 'O tren avanza']), expression: 'diversion' },
-      { id: 'S11.ANDEN', title: a(['Parada justa en el andén', 'Stops right at the platform', 'Parada justa a l’andana', 'Parada xusta no andén']), expression: 'celebra_nivel' },
-    ],
-  },
+  ...AR_SET_ACTIVITIES,
 ];
 
 export function arTapActivity(id: string): ArTapActivity | undefined {

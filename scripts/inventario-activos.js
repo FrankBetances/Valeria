@@ -9,9 +9,9 @@ const root = path.resolve(__dirname, '..');
 const count = (dir, re) => { try { return fs.readdirSync(path.join(root, dir)).filter((f) => re.test(f)).length; } catch { return 0; } };
 const sib = (name) => [path.join(root, '..', name), path.join(root, '..', 'frankbetances', name)].find((p) => fs.existsSync(p));
 const lines = [
-  `· App: ${count('assets/models', /\.glb$/)} GLB en assets/models; ${count('android-native/valeria-ar/src/main/assets/sets', /\.vmesh$/)} mallas de sets y de Lúa V5 en android-native/valeria-ar/src/main/assets/sets (salen de scripts/build-ar-set-models.py).`,
-  '· lua-construye (github.com/FrankBetances/lua-construye): piezas de cada set en sets/<set>/stl y sets/<set>/ar/*.glb; pasos de montaje con posiciones en agents/render_manual_sets.py; maquetas enteras en escenas-juego/ y sets/S8…S11/stl/conjunto.stl; manual y tarjetas en sets/<set>/manual y /tarjetas.',
-  '· lua-firmware (github.com/FrankBetances/lua-firmware): muñeco Lúa V5 en cad/lua-v5 (piezas y matrices de montaje), caras en docs/caras, fichas e insignias.',
+  `· App: ${count('assets/models', /\.glb$/)} GLB en assets/models; ${count('android-native/valeria-ar/src/main/assets/sets', /\.vmesh$/)} mallas de los 15 sets v2.0 y de Lúa V6 en android-native/valeria-ar/src/main/assets/sets (salen de scripts/build-ar-set-models.py), con sus marcas AprilTag en docs/marcas-ra.`,
+  '· lua-construye (github.com/FrankBetances/lua-construye): los 15 sets v2.0 en cad/v2/set_s00.py…set_s14.py (piezas, y el montaje con posiciones en escena()); textos de juego en docs/FICHAS_SETS_V2.es.md y .gl.md. Los sets/S* con GLB y render_manual_sets.py son de la versión anterior.',
+  '· lua-firmware (github.com/FrankBetances/lua-firmware): muñeco Lúa V6 en stl_v6/montaje y cad/v6 (la V5 queda en cad/lua-v5), caras en docs/caras, fichas e insignias.',
   `· En este entorno: lua-construye ${sib('lua-construye') ? 'clonado en ' + sib('lua-construye') : 'NO clonado (git clone --depth 1 del repositorio público)'}; lua-firmware ${sib('lua-firmware') ? 'clonado en ' + sib('lua-firmware') : 'NO clonado'}.`,
 ];
 console.log('ANTES DE DISEÑAR O DIBUJAR NADA (R27): se usa lo que ya existe. Inventario:\n' + lines.join('\n') +

@@ -28,14 +28,14 @@ const checks = [
     const k = read('android-native/valeria-ar/src/main/java/eu/futureforkids/valeria/ar/ValeriaArSceneActivity.kt');
     return /SetMeshRenderer/.test(k) && /drawSetModel/.test(k) && /buildModel\(/.test(read('src/steam/arScenes.ts'));
   }],
-  ['R26 los 11 sets tienen modelo y todas sus mallas existen', () => {
+  ['R26 los 15 sets v2.0 y Lúa V6 tienen modelo y todas sus mallas existen', () => {
     const g = read('src/steam/arSetModels.generated.ts');
-    const sets = ['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S8', 'S9', 'S10', 'S11'];
+    const sets = Array.from({ length: 15 }, (_, i) => `S${i}`);
     const names = [...new Set([...g.matchAll(/"m": "([^"]+)"/g)].map((m) => m[1]))];
-    return sets.every((id) => g.includes(`"${id}": {"center"`)) && names.length > 40
+    return sets.every((id) => g.includes(`"${id}": {"center"`)) && names.length > 40 && names.filter((n) => n.startsWith('lua_v6_')).length > 5
       && names.every((n) => fs.existsSync(`android-native/valeria-ar/src/main/assets/sets/${n}.vmesh`));
   }],
-  ['R26 ninguna pieza inventada: las escenas no dibujan siluetas de piezas a mano', () => !/'piece'\s*[,)]/.test(read('src/steam/arScenes.ts').split('export const AR_SCENES')[1].split('export interface')[0])],
+  ['R26 ninguna pieza inventada: las escenas no dibujan siluetas de piezas a mano', () => !/'piece'\s*[,)]/.test(read('src/steam/arScenes.ts').split('const LUA_SCENES')[1].split('export interface')[0])],
   ['R26 el catálogo de RA no pasa por la prueba de cámara frontal', () => !/ArLauncher/.test(read('src/ValeriaArCatalogScreen.tsx'))],
   ['R27 el inventario de activos se inyecta en cada mensaje', () => /inventario-activos\.js/.test(read('.claude/hooks/errores-prompt.js')) && fs.existsSync('scripts/inventario-activos.js')],
   ['R28 ACOPROS: Academy no llama terapeuta a la familia, remite al logopeda y las praxias citan la evidencia', () => {
