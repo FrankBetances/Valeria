@@ -1,700 +1,361 @@
-// Recorre Valeria+ (Expo web) y captura las pantallas del manual de usuario.
+// Saca TODAS las capturas del manual y del README desde la aplicación de hoy.
 //
-// Uso:
 //   1. npm install --no-save --legacy-peer-deps \
-//        react-native-web@~0.21.0 react-dom@19.3.0 @expo/metro-runtime@~6.1.1 react-refresh
-//   2. npx expo start --web --port 8081          (en otra terminal)
-//   3. node docs/capture-screenshots.js          (requiere playwright instalado)
+//        react-native-web@~0.21.0 react-dom@19.3.0 @expo/metro-runtime@~6.1.1 react-refresh playwright
+//   2. BROWSER=none npx expo start --web --port 8081      (en otra terminal)
+//   3. node docs/capture-screenshots.js                   (todas, unos dos minutos)
+//      node docs/capture-screenshots.js aula cartera      (solo esas escenas)
 //
-// Las imágenes se guardan en docs/screenshots/ y las usa manual-casos-de-uso.html.
-// En web no hay reconocimiento de voz (STT): los módulos de voz usan la ruta del
-// "juez" (el adulto decide con botones), que es justo la que se documenta.
+// Cada escena abre un navegador limpio con datos de ejemplo: alias inventados,
+// sin nombres reales ni datos de salud. Van de cuatro en cuatro. Las imágenes
+// salen a 780×1520 en docs/screenshots/ (OUT_DIR para probar en otra carpeta).
+// En web no hay cámara ni reconocimiento de voz: esas pantallas se ven con los
+// botones del adulto, que es lo que cuenta el manual.
 const { chromium } = require('playwright');
 const path = require('path');
 
-const BASE = 'http://localhost:8081';
+const BASE = process.env.BASE_URL || 'http://localhost:8081';
 const OUT = process.env.OUT_DIR || path.join(__dirname, 'screenshots');
-const shot = (page, name) => page.screenshot({ path: path.join(OUT, name + '.png') });
-// Recorte alrededor de un elemento, para los detalles que a pantalla completa
-// no se aprecian (la cara de Lúa mide 64 px de ancho).
-const shotAround = async (page, loc, name, pad = 16) => {
-  const b = await (await loc.elementHandle()).boundingBox();
-  await page.screenshot({
-    path: path.join(OUT, name + '.png'),
-    clip: { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: b.width + pad * 2, height: b.height + pad * 2 },
-  });
+const VISTA = { width: 390, height: 760 };
+const dia = (n) => new Date(Date.now() - n * 864e5);
+
+// ---- Datos de ejemplo --------------------------------------------------------
+const NINO = { pid: 'e57e11ae57e11ae57e11ae57e11ae57e', nombre: 'Estrella', fecha: '12/04/2021', genero: 'Niña', patologia: 'Dislalia' };
+const OTRO = { pid: 'c03e7ac03e7ac03e7ac03e7ac03e7ac0', nombre: 'Cometa', fecha: '03/09/2019', genero: 'Niño', patologia: 'Hipoacusia con Implante Coclear' };
+const corta = (n) => dia(n).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+const intentos = (fallos) => Array.from({ length: 10 }, (_, i) => ({ foils: i < fallos ? 1 : 0 }));
+const FAMILIA = {
+  '@valeria_paciente': NINO,
+  '@valeria_pacientes': [NINO, OTRO],
+  '@valeria_tea_consentimiento': 'ok',
+  '@valeria_historial_completo': [
+    [16, 'Pares de sonidos · rana / lana', 2.1], [11, 'Vocabulario · Rutina de mañana', 2.4],
+    [6, 'Pares de sonidos · rana / lana', 2.6], [2, 'Pares de sonidos · rana / lana', 2.8],
+  ].map(([n, name, avg]) => ({ date: corta(n), name, avg, note: '', completed: true, pid: NINO.pid })),
+  '@valeria_pares_minimos': [[16, 4], [6, 2], [2, 1]].map(([n, f]) => (
+    { date: dia(n).toISOString(), pairId: 'rana-lana', phoneme: 'r̄ → l', trials: intentos(f) })),
+  '@valeria_juego': {
+    xp: 640, streak: 5, bestStreak: 9, lastDay: dia(0).toISOString().slice(0, 10), sessions: 27, perfects: 6,
+    badges: ['primera', 'ses10', 'ses25', 'racha3', 'racha7', 'perfecta', 'perf5', 'madrugadora', 'finde'],
+  },
 };
-const pause = (page, ms) => page.waitForTimeout(ms);
+const alumno = (pid, alias, icon, color, lingua, apoyos = [], etiquetaGrupo) => (
+  { pid, kind: 'alumno', alias, avatar: { icon, color }, lingua, apoyos, etiquetaGrupo, creado: dia(60).toISOString() });
+const registro = (pid, actividadId, n, resultado, ayuda) => ({ pid, actividadId, fecha: dia(n).toISOString(), resultado, ...(ayuda ? { ayuda } : {}) });
+const PASOS = [
+  { id: 'bloque:atencion_conjunta', tipo: 'bloque', ref: 'atencion_conjunta', titulo: 'Atención conjunta', icono: 'language' },
+  { id: 'pares', tipo: 'pares', ref: 'pares', titulo: 'Pares de sonidos', icono: 'pairs' },
+  { id: 'expansion', tipo: 'expansion', ref: 'expansion', titulo: 'Vocabulario', icono: 'semantic' },
+];
+const SESION = { id: 's1', titulo: 'Mañana de lenguaje', pasos: PASOS, alumnos: ['a1', 'a2', 'a3'], modo: 'turnos' };
+const curva = (pid) => [50, 43, 36, 29, 22, 15, 8, 1].flatMap((n, i) => [
+  ...Array.from({ length: 1 + Math.floor(i / 2) }, (_, j) => registro(pid, ['pares', 'expansion', 'aventura'][j % 3], n + j * 0.01, 'logrado')),
+  ...Array.from({ length: Math.max(1, 4 - Math.floor(i / 2)) }, (_, j) => registro(pid, ['pares', 'expansion'][j % 2], n + 0.1 + j * 0.01, 'con_ayuda', j % 3 ? 'visual' : 'modelado')),
+  ...(i < 4 ? [registro(pid, 'pares', n + 0.2, 'no_logrado')] : []),
+]);
+const objetivo = (objetivoId, x = {}) => ({ objetivoId, escalon: 1, logros: 3, intentos: 4, desde: dia(20).toISOString(), ...x });
+const AULA = {
+  '@valeria_aula_nombre': { nombre: 'Aula Arcoíris' },
+  '@valeria_aula_alumnos': [
+    alumno('a1', 'Conejo', 'rabbit', '#7fe3dd', 'es', ['sin_ruido', 'pictogramas']), alumno('a2', 'Tortuga', 'turtle', '#ffd23f', 'gl', ['espera_larga']),
+    alumno('a3', 'Cohete', 'rocket', '#c7b8ff', 'es'), alumno('a4', 'Panda', 'panda', '#ffb3c7', 'es'),
+  ],
+  '@valeria_aula_registros': [
+    ...curva('a1'), registro('a2', 'pares', 2, 'logrado'), registro('a2', 'expansion', 3, 'con_ayuda', 'verbal'),
+    registro('a3', 'pares', 1, 'logrado'), registro('a3', 'aventura', 4, 'logrado'), registro('a4', 'expansion', 12, 'logrado'),
+    ...[3, 2, 1].map((n) => registro('a1', 'objetivo:pide_ayuda', n, 'logrado')), registro('a1', 'objetivo:pide_ayuda', 1.1, 'con_ayuda'),
+  ],
+  '@valeria_aula_rutinas': [{ ...SESION, dia: new Date().getDay() }],
+  '@valeria_aula_objetivos_v1': {
+    a1: { edad: '3-4', activos: [objetivo('pide_ayuda', { casa: { dias: 4, solo: 3, ayuda: 2, todavia: 1, fecha: dia(1).toISOString().slice(0, 10) } }), objetivo('espera_turno')], registros: [], logrados: ['elige'] },
+    a2: { edad: '2-3', activos: [objetivo('mira_conmigo')], registros: [], logrados: [] },
+  },
+};
 
-(async () => {
-  // CHROMIUM_PATH permite usar un Chromium ya instalado (p. ej. el de CI)
-  // cuando su versión no coincide con la que espera playwright.
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-  const ctx = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
-    locale: 'es-ES',
-    permissions: [],
-  });
-  const page = await ctx.newPage();
-  page.setDefaultTimeout(30000);
-
-  // En web no hay Skia: el confeti del final de sesión rompía la pantalla y las capturas
-  // de Resultados (20 y 21) no se podían rehacer. Este sustituto solo existe en la captura.
-  await page.addInitScript(() => {
+// ---- Un navegador limpio por escena -------------------------------------------
+async function abrir(browser, datos) {
+  const ctx = await browser.newContext({ viewport: VISTA, deviceScaleFactor: 2, locale: 'es-ES' });
+  const p = await ctx.newPage();
+  p.setDefaultTimeout(20000);
+  // En web no hay Skia: sin este sustituto el confeti rompe el final de la sesión.
+  await p.addInitScript(() => {
     const mk = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : mk()), apply: () => mk(), construct: () => mk() });
     window.SkiaApi = mk(); window.CanvasKit = mk();
+    // El navegador de las capturas no trae voces: sin una, Ajustes se queda en «Comprobando…».
+    const voces = [{ name: 'Español', lang: 'es-ES', voiceURI: 'es-ES', localService: true, default: true }];
+    if (window.speechSynthesis) window.speechSynthesis.getVoices = () => voces;
   });
-
-  // Siembra pacientes + un historial de pares mínimos para que el panel de
-  // resultados muestre la gráfica de "Sustitución por fonema".
-  await page.addInitScript(() => {
-    try {
-      const p1 = { nombre: 'Lucía Martínez', patologia: 'Hipoacusia con Implante Coclear', genero: 'Niña' };
-      const p2 = { nombre: 'Mateo Rodríguez', patologia: 'Dislalia', genero: 'Niño' };
-      localStorage.setItem('@valeria_pacientes', JSON.stringify([p1, p2]));
-      localStorage.setItem('@valeria_paciente', JSON.stringify(p1));
-      // Historial general (evolución por estrellas)
-      const hist = [
-        { date: '2 jul', name: 'Pares mínimos · rana / lana', avg: 2.1, note: 'Sustitución detectada en 4 de 10 ensayos.', completed: true },
-        { date: '4 jul', name: 'Expansión semántica · Rutina de mañana', avg: 2.4, note: '6 palabras trabajadas.', completed: true },
-        { date: '6 jul', name: 'Pares mínimos · rana / lana', avg: 2.6, note: 'Sustitución detectada en 2 de 10 ensayos.', completed: true },
-        { date: '8 jul', name: 'Pares mínimos · rana / lana', avg: 2.8, note: 'Contraste r̄ → l sin sustituciones.', completed: true },
-      ];
-      localStorage.setItem('@valeria_historial_completo', JSON.stringify(hist));
-      // Registro clínico por par: el % de sustitución baja sesión a sesión.
-      const mk = (frac) => Array.from({ length: 10 }, (_, i) => ({ foils: i < frac ? 1 : 0 }));
-      const pm = [
-        { date: '2025-07-02T10:00:00Z', pairId: 'rana-lana', phoneme: 'r̄ → l', trials: mk(4) },
-        { date: '2025-07-06T10:00:00Z', pairId: 'rana-lana', phoneme: 'r̄ → l', trials: mk(2) },
-        { date: '2025-07-08T10:00:00Z', pairId: 'rana-lana', phoneme: 'r̄ → l', trials: mk(1) },
-      ];
-      localStorage.setItem('@valeria_pares_minimos', JSON.stringify(pm));
-      // Gamificación con progreso real para la tira del hub y la colección de
-      // premios. Las claves son las de GameState (lastDay, perfects): con las
-      // antiguas (lastPlayed, perfectSessions) la racha se pinta a 0 porque
-      // liveStreak() no encuentra el último día y la captura sale muerta.
-      localStorage.setItem('@valeria_juego', JSON.stringify({
-        xp: 640, streak: 5, bestStreak: 9,
-        lastDay: new Date().toISOString().slice(0, 10),
-        sessions: 27, perfects: 6,
-        badges: ['primera', 'ses10', 'ses25', 'racha3', 'racha7', 'perfecta', 'perf5', 'madrugadora', 'finde'],
-      }));
-    } catch (e) { /* noop */ }
-  });
-
-  console.log('Cargando bundle…');
-  await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 300000 });
-  await page.getByText('Comenzar', { exact: true }).waitFor({ timeout: 300000 });
-  await pause(page, 1200);
-
-  // 01 · Bienvenida
-  await shot(page, '01-bienvenida');
-  console.log('01 bienvenida ✓');
-
-  // 02 · Créditos
-  await page.getByText('Comenzar', { exact: true }).click();
-  await page.getByText('Continuar', { exact: true }).waitFor();
-  await pause(page, 600);
-  await shot(page, '02-creditos');
-  console.log('02 creditos ✓');
-
-  // 03 · Ficha de registro (rellena)
-  await page.getByText('Continuar', { exact: true }).click();
-  // Con pacientes ya sembrados, la app NO va directa a la ficha: intercala la
-  // pantalla «¿quién va a practicar hoy?». El script se escribió antes de que
-  // esa pantalla existiera y por eso moría aquí esperando un campo de texto que
-  // no llega. Se pide ficha nueva, que es lo que ilustra esta captura.
-  const nuevoPaciente = page.getByText('Perfil nuevo', { exact: true });
-  if (await nuevoPaciente.count()) {
-    await nuevoPaciente.click();
-    await pause(page, 800);
-  }
-  await page.getByPlaceholder('Nombre del niño').waitFor();
-  await pause(page, 400);
-  await page.getByPlaceholder('Nombre del niño').fill('Lucía Martínez');
-  await page.getByPlaceholder('DD / MM / AAAA').fill('12/04/2019');
-  await page.getByText('Niña', { exact: true }).click();
-  await shot(page, '03-ficha-registro');
-  console.log('03 ficha ✓');
-
-  await page.getByPlaceholder('Nombre del tutor').fill('María Fernández');
-  await page.getByText('Selecciona el vínculo…').click();
-  await page.getByText('Madre', { exact: true }).click();
-  await page.getByPlaceholder('tutor@correo.com').fill('maria.fernandez@correo.com');
-  await page.getByPlaceholder('Ej. 600 123 456').fill('600 123 456');
-  await page.getByText('Selecciona una patología…').click();
-  await page.getByText('Hipoacusia con Implante Coclear', { exact: true }).click();
-  await page.getByPlaceholder('Dr./Dra. …').fill('Dr. Frank Betances');
-  await page.getByPlaceholder('Nombre del logopeda').fill('Laura Gómez');
-
-  // 04 · Ficha guardada
-  await page.getByText('Guardar ficha', { exact: true }).click();
-  // Fragmento, no la frase entera: este `waitFor` llevaba el texto literal
-  // «Ficha guardada y cifrada en el dispositivo.», que 6fad83b retiró el 7/9/2026
-  // al dejar de prometer un cifrado que la ficha no tiene. Desde entonces el
-  // capturador moría aquí, en el paso 04, y con él el control de calidad visual
-  // que la regla 1 exige. Un retoque de copy no puede volver a apagarlo.
-  await page.getByText(/Ficha guardada/).waitFor();
-  await pause(page, 400);
-  await shot(page, '04-ficha-guardada');
-  console.log('04 guardada ✓');
-
-  // 05 · HUB de 4 bloques (Selección de Ejercicios rediseñada)
-  // La ficha lleva a Academy —la app abre por la formación—, así que al hub de
-  // bloques se entra por la pestaña «Ejercicios» de la barra inferior.
-  await page.getByText('Empezar por la formación →').click();
-  await page.getByText('valeria+ · academy', { exact: true }).waitFor({ timeout: 120000 });
-  await pause(page, 700);
-  await page.getByText('Ejercicios', { exact: true }).click();
-  await page.getByText('Elige qué quieres practicar hoy', { exact: true }).waitFor({ timeout: 120000 });
-  await pause(page, 700);
-  await shot(page, '05-hub-bloques');
-  console.log('05 hub ✓');
-
-  // El antojo. Con el pescadito desbloqueado y sin usar, la gata lo piensa:
-  // misma burbuja que el aparato pinta en la corona del panel con MOOD(1).
-  const gataAntojo = page.getByLabel(/Acariciar a la gata/i);
-  if (await gataAntojo.count()) {
-    await shotAround(page, gataAntojo, 'lua-antojo', 24);
-    console.log('antojo ✓');
-  }
-
-  // ---- Helper para volver al hub ----
-  const goHub = async () => {
-    await page.getByText('Elige qué quieres practicar hoy', { exact: true }).waitFor().catch(() => {});
+  await p.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 180000 });
+  await p.evaluate((d) => {
+    localStorage.clear(); localStorage.setItem('@valeria_ui_lang', 'es');
+    for (const k in d) localStorage.setItem(k, typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k]));
+  }, datos);
+  await p.reload({ waitUntil: 'domcontentloaded' });
+  // `M('valeriaFollowUp')` da las funciones reales de la aplicación: los datos se
+  // crean por el mismo camino que en el aparato.
+  await p.waitForFunction(() => {
+    globalThis.M = (n) => { for (const [id, m] of __r.getModules()) if (new RegExp(`src/(.*/)?${n}\\.tsx?$`).test(m.verboseName ?? '')) return __r(id); return null; };
+    const nav = globalThis.__r?.getModules && M('AppNavigator')?.navigationRef;
+    globalThis.nav = nav; return !!nav?.isReady();
+  }, null, { timeout: 180000 });
+  const espera = (ms) => p.waitForTimeout(ms);
+  const h = {
+    p, espera,
+    ir: async (name, params, ms = 1400) => { await p.evaluate(([name, params]) => nav.reset({ index: 1, routes: [{ name: 'Welcome' }, { name, params }] }), [name, params]); await espera(ms); },
+    tocar: async (t, { exacto = true, ms = 700, primero = false } = {}) => { const l = p.getByText(t, { exact: exacto }); await (primero ? l.first() : l.last()).click(); await espera(ms); },
+    boton: async (name, ms = 700) => { await p.getByRole('button', { name }).last().click(); await espera(ms); },
+    a: async (t, { block = 'start', ms = 500, exacto = true } = {}) => { await p.getByText(t, { exact: exacto }).last().evaluate((e, b) => {
+      e.scrollIntoView({ block: b });
+      // La cabecera redondeada tapa las primeras líneas: se baja un poco para que el título se lea.
+      if (b === 'start') { let c = e.parentElement; while (c && c.scrollHeight <= c.clientHeight + 1) c = c.parentElement; if (c) c.scrollTop -= 34; }
+    }, block); await espera(ms); },
+    pin: async (cifras, entrar) => { for (const d of cifras) { await p.getByText(d, { exact: true }).last().click(); await espera(90); } if (entrar) await h.tocar(entrar); },
+    foto: async (n) => { await p.screenshot({ path: path.join(OUT, `${n}.png`) }); console.log('  ', n); },
+    cerrar: () => ctx.close(),
   };
+  return h;
+}
 
-  // ===================== PARES MÍNIMOS =====================
-  await page.getByText('Pares de sonidos', { exact: true }).click();
-  await page.getByText('BANCO DE CONTRASTES', { exact: true }).waitFor();
-  await pause(page, 600);
-  await shot(page, '06-pares-banco');           // 06 · banco de contrastes
-  console.log('06 pares banco ✓');
+const PIN = '2468';
+const altaProfesional = async (h) => {
+  await h.p.waitForFunction(() => M('valeriaFollowUp').currentPro(), null, { timeout: 100 }).catch(() => {});
+  await h.p.evaluate(async (pin) => { const F = M('valeriaFollowUp'); await F.addPro({ name: 'Logopedia de ejemplo', role: 'logopeda', centre: 'Centro de ejemplo', pin }); await F.verifyPin(pin); }, PIN);
+};
+/** Crea un perfil vinculado y su historia de seis semanas con las funciones de la aplicación. */
+const crearVinculo = (h, d) => h.p.evaluate(async (d) => {
+  const F = M('valeriaFollowUp'), C = M('valeriaCartera'), P = M('valeriaPatients');
+  const Real = Date; const hace = (n) => new Real(Real.now() - n * 864e5);
+  if (!F.currentPro()) await F.verifyPin('2468');
+  await P.saveActivePatient({ pid: d.pid, nombre: d.alias });
+  const alta = await C.addPatientFromLinkCode((await F.createLinkPayload({ asFamily: true })).code, { alias: d.alias, edad: d.edad });
+  const suelta = { c: d.pauta, r: new Real(Real.now() + 12 * 864e5).toISOString().slice(0, 10), n: d.nota ?? '', ...(d.apoyos ? { p: { apoyos: d.apoyos } } : {}) };
+  const enFecha = async (n, fn) => { const t = Real.now() - n * 864e5; globalThis.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return t; } }; try { return await fn(); } finally { globalThis.Date = Real; } };
+  if (d.sinInforme) return { id: alta.entry.id };
+  await enFecha(42, async () => { const pase = await C.generatePase(alta.entry.id, suelta); await F.importNoteCodeDetailed(pase.code, { acceptNewSigner: true }); });
+  for (let s = 0; s < 6; s++) for (const area in d.pauta) for (let i = 0; i < Math.round(d.pauta[area] * d.ritmo[s]); i++) await F.logStimulation(area, hace(41 - s * 7 - i * 0.9));
+  const inf = await F.exportFamilyReportCode(d.respuesta ?? '');
+  const r = await C.importInformeCode(inf.code);
+  return { id: alta.entry.id, ok: r.ok, reason: r.reason ?? inf.reason };
+}, d);
 
-  // Modal PIN personal (desde Pares Mínimos). Si aún no hay profesional, crea uno primero para mostrar el teclado real.
-  await page.getByText('Desbloquear Edición Profesional').click();
-  const setupTitle = page.getByText('Primer acceso profesional', { exact: true });
-  if (await setupTitle.isVisible({ timeout: 3000 }).catch(() => false)) {
-    await page.getByPlaceholder('Nombre y apellidos').fill('Ana López');
-    await page.getByPlaceholder('Centro').fill('Hospital Infantil');
-    await page.getByPlaceholder('PIN de 4 dígitos').fill('2468');
-    await page.getByPlaceholder('Repite el PIN').fill('2468');
-    await page.getByText('Crear profesional y abrir', { exact: true }).click();
-    await page.getByText('Modo profesional activo', { exact: true }).waitFor({ timeout: 5000 }).catch(() => {});
-    await page.getByRole('button', { name: /Volver|Atrás/i }).first().click();
-    await page.getByText('Elige qué quieres practicar hoy', { exact: true }).waitFor({ timeout: 30000 });
-    await page.getByText('Pares de sonidos', { exact: true }).click();
-    await page.getByText('BANCO DE CONTRASTES', { exact: true }).waitFor();
-    await page.getByText('Desbloquear Edición Profesional').click();
-  }
-  await page.getByText('Modo Profesional', { exact: true }).waitFor();
-  await pause(page, 400);
-  await shot(page, '07-pin-profesional');       // 07 · modal PIN personal
-  console.log('07 pin ✓');
-  // Cerrar el modal. El aspa es un icono SVG propio, no texto: se busca por su
-  // etiqueta accesible (getByText('✕') dejó de encontrar nada al cambiar el set).
-  await page.getByLabel('Cerrar', { exact: true }).first().click().catch(async () => {
-    await page.keyboard.press('Escape');
-  });
-  await pause(page, 400);
+// ---- Escenas -------------------------------------------------------------------
+const ESCENAS = {
+  async inicio(b) {
+    const h = await abrir(b, FAMILIA); await h.espera(900);
+    await h.foto('inicio-bienvenida');
+    await h.ir('PatientSelect'); await h.foto('inicio-perfiles');
+    await h.ir('FichaRegistro');
+    await h.p.getByPlaceholder('Nombre del niño').fill('Estrella'); await h.p.getByPlaceholder('DD / MM / AAAA').fill('12/04/2021'); await h.tocar('Niña');
+    await h.a('Nombre del niño o niña', { block: 'center' }).catch(() => {});
+    await h.foto('inicio-ficha');
+    await h.p.getByPlaceholder('Nombre del tutor').fill('Persona de ejemplo');
+    await h.tocar('Selecciona el vínculo…'); await h.tocar('Madre');
+    await h.p.getByPlaceholder('tutor@correo.com').fill('familia@example.org'); await h.p.getByPlaceholder('Ej. 600 123 456').fill('600 000 000');
+    await h.tocar('Selecciona una patología…'); await h.tocar('Dislalia');
+    await h.p.getByPlaceholder('Dr./Dra. …').fill('Consulta de ejemplo'); await h.p.getByPlaceholder('Nombre del logopeda').fill('Logopedia de ejemplo');
+    await h.cerrar();
+  },
+  async ejercicios(b) {
+    const h = await abrir(b, FAMILIA);
+    await h.ir('ExerciseSelection', { screen: 'Exercises' }, 1800); await h.p.getByRole('tab').nth(1).click().catch(() => {}); await h.espera(1200);
+    await h.foto('ejercicios-inicio');
+    await h.a('Habla y lenguaje'); await h.foto('ejercicios-habla');
+    await h.a('Lectura y escritura'); await h.foto('ejercicios-lectura');
+    await h.p.getByLabel(/colección de premios/i).last().evaluate((e) => e.scrollIntoView({ block: 'center' })); await h.p.getByLabel(/colección de premios/i).last().click(); await h.espera(1200);
+    await h.foto('premios-nivel');
+    await h.p.getByText(/^Insignias · /).last().evaluate((e) => e.scrollIntoView({ block: 'start' })); await h.espera(500); await h.foto('premios-insignias');
+    await h.a('El armario y premios de Lúa'); await h.foto('premios-armario');
+    await h.cerrar();
+  },
+  async sesion(b) {
+    const h = await abrir(b, { ...FAMILIA, '@valeria_paciente': OTRO });
+    await h.ir('LingTest', { id: 'ff1' }); await h.tocar('Sí, usa audífonos / implante', { ms: 1200 }); await h.foto('ling-sonidos');
+    for (let i = 0; i < 6; i++) await h.tocar('Identifica', { ms: 750 });
+    await h.tocar('Comenzar ejercicios →', { ms: 1500 }); await h.foto('ejercicio-pasos');
+    await h.a('PASO 4 · EVALUACIÓN'); await h.foto('ejercicio-estrellas');
+    await h.tocar('3★', { ms: 2500 }); await h.foto('ejercicio-final');
+    await h.cerrar();
+  },
+  async resultados(b) {
+    const h = await abrir(b, FAMILIA);
+    await h.ir('Results', undefined, 1800); await h.a('Evolución por estrellas'); await h.foto('resultados-evolucion');
+    await h.cerrar();
+  },
+  async formacion(b) {
+    const h = await abrir(b, FAMILIA);
+    await h.ir('ExerciseSelection', { screen: 'Academy' }, 1800); await h.p.getByRole('tab').nth(0).click().catch(() => {}); await h.espera(900); await h.foto('academy-inicio');
+    await h.p.getByLabel(/^Lenguaje\. /).last().click(); await h.espera(1200);
+    await h.tocar('¿Cuánto lenguaje necesita oír para hablar?', { ms: 1200 }); await h.foto('academy-capsula');
+    await h.cerrar();
+  },
+  async encasa(b) {
+    const h = await abrir(b, FAMILIA);
+    await h.ir('HomeRoutine', { tab: 'today' }); await h.foto('casa-rutina');
+    await h.ir('HomeRoutine', { tab: 'micro' }); await h.foto('casa-micro-retos');
+    await h.ir('HomeRoutine', { tab: 'print' }); await h.foto('casa-fichas');
+    await h.cerrar();
+  },
+  async lua(b) {
+    const h = await abrir(b, FAMILIA);
+    await h.ir('AventurasLuaHub', undefined, 1800); await h.foto('lua-edades');
+    await h.ir('LuaAssessmentPlayer', { ageBand: '3-4', initialQuestionIndex: 0 }); await h.foto('lua-ejercicio');
+    await h.ir('LuaAssessmentPlayer', { ageBand: '0-2', initialQuestionIndex: 2 }); await h.foto('lua-registro-adulto');
+    const ids = await h.p.evaluate(() => { const A = M('AventurasLua/index'); return [A.LUA_STORIES_CATALOG[0].id, A.LUA_SONGS_CATALOG[0].id, A.LUA_GAMES_CATALOG.map((g) => g.id)]; });
+    await h.ir('LuaStoryViewer', { storyId: ids[0] }); await h.foto('lua-cuento');
+    await h.ir('LuaGamePlayer', { gameId: ids[2][0] }); for (const i of [0, 1]) { await h.p.evaluate((i) => [...document.querySelectorAll('[role=button]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 60 && r.width < 100 && r.height > 60 && r.y > 200; })[i]?.click(), i); await h.espera(250); } await h.foto('lua-juego');
+    await h.cerrar();
+  },
+  async habla(b) {
+    const h = await abrir(b, FAMILIA);
+    await h.ir('MinimalPairs'); await h.p.getByLabel(/Practicar el par rana/).click(); await h.espera(1300); await h.foto('pares-turno');
+    await h.a('Voz de casa en el modelo', { block: 'center' }); await h.foto('voz-de-casa');
+    await h.p.getByText(/PANEL DEL ADULTO/).last().click(); await h.espera(600); await h.p.getByText(/PANEL DEL ADULTO/).last().evaluate((e) => e.scrollIntoView({ block: 'start' })); await h.espera(500); await h.foto('panel-adulto');
+    await h.ir('MinimalPairs'); await h.p.getByLabel(/Practicar el par rana/).click(); await h.espera(1200);
+    await h.tocar('Ya estoy listo', { ms: 900 }); if (await h.p.getByText('Parar · decide el adulto', { exact: true }).count()) await h.tocar('Parar · decide el adulto'); await h.p.getByText(/^rana$/i).last().click({ force: true }); await h.p.getByText('¡Fonema conseguido!').waitFor().catch(() => {}); await h.espera(900); await h.foto('pares-acierto');
+    await h.ir('SemanticExpansion'); await h.p.getByRole('button', { name: /Practicar rutina/i }).first().click(); await h.espera(1200);
+    if (await h.p.getByText('Ya lo tengo todo', { exact: true }).count()) await h.tocar('Ya lo tengo todo', { ms: 1200 });
+    await h.foto('vocabulario-juego');
+    await h.cerrar();
+  },
+  async sonidos(b) {
+    const h = await abrir(b, FAMILIA);
+    await h.ir('SensoryBlockList'); await h.tocar('Mi sonido, mi botón', { ms: 1200, primero: true }); await h.foto('sonidos-preparar');
+    await h.tocar('Iniciar sesión con el niño/a', { ms: 4000 }); await h.foto('sonidos-boton');
+    await h.cerrar();
+  },
+  async trazo(b) {
+    const h = await abrir(b, FAMILIA);
+    await h.ir('Writing', undefined, 1800); await h.foto('grafomotricidad-letra');
+    await h.ir('BlockList', { block: 'atencion' }); await h.foto('atencion-lista');
+    await h.cerrar();
+  },
+  async retos(b) {
+    const h = await abrir(b, FAMILIA);
+    await h.ir('SteamWorlds'); await h.foto('retos-mundos');
+    await h.ir('SteamWorld', { worldId: 'S10' }); await h.foto('retos-edades');
+    const id = await h.p.evaluate(() => { const w = M('steam/worlds/index'); const l = Object.values(w).find((x) => Array.isArray(x) && x[0]?.challenges); return (l.find((x) => x.id === 'S10') ?? l[0]).challenges[1].id; });
+    await h.ir('SteamChallenge', { worldId: 'S10', challengeId: id }); await h.foto('retos-pasos');
+    await h.ir('ArCatalog'); await h.foto('ra-catalogo');
+    await h.ir('ArActivity', { id: 'S1', mode: 'SET_WITH_LUA' }); await h.foto('51-ra-set-mesa');
+    const solo = await h.p.evaluate(() => { const m = M('steam/arActivities'); return Object.values(m).filter(Array.isArray).flat().find((x) => x.group === 'LUA')?.id; });
+    await h.ir('ArActivity', { id: solo, mode: 'LUA_SOLO' }); await h.foto('53-ra-lua-mesa');
+    await h.cerrar();
+  },
+  async ajustes(b) {
+    const h = await abrir(b, FAMILIA); await altaProfesional(h);
+    await h.ir('ExerciseSelection', { screen: 'Settings' }, 1800); await h.p.getByRole('tab').nth(2).click().catch(() => {}); await h.espera(1500);
+    await h.a('Variedad de la voz', { block: 'center' }); await h.espera(1200); await h.a('Variedad de la voz', { block: 'center' }); await h.foto('ajustes-voz');
+    await h.a('Idioma de la aplicación', { block: 'start' }); await h.foto('ajustes-idioma');
+    await h.a('Modo Calma'); await h.foto('ajustes-accesibilidad');
+    await h.a('Auditoría del banco de voz', { block: 'center' }); await h.tocar('Auditoría del banco de voz', { ms: 900 }); await h.pin(PIN, 'Entrar'); await h.espera(1500); await h.foto('voz-auditoria');
+    await h.cerrar();
+  },
+  async prescribir(b) {
+    const h = await abrir(b, FAMILIA); await altaProfesional(h); await h.p.evaluate(() => M('valeriaFollowUp').clearCurrentPro());
+    await h.ir('BlockList', { block: 'audicion' }); await h.p.getByText('Desbloquear Edición Profesional').last().click(); await h.espera(900); await h.foto('profesional-pin');
+    await h.pin(PIN, 'Entrar'); await h.espera(4500); await h.a('Asociación vocal inicial', { block: 'center' }); await h.foto('profesional-elegir');
+    await h.cerrar();
+  },
+  async cartera(b) {
+    const h = await abrir(b, FAMILIA);
+    await h.ir('Cartera'); await h.foto('cartera-acceso');
+    await altaProfesional(h);
+    const perfiles = [
+      { pid: 'c1', alias: 'Marea', edad: '4 años', pauta: { audicion: 3, pares: 2, aventuras: 2 }, ritmo: [0.4, 0.6, 0.6, 0.8, 1, 0.9], nota: 'Cinco minutos después de merendar. Si se cansa, paramos y seguimos mañana.', apoyos: ['espera_larga', 'pictogramas'], respuesta: 'Esta semana ha pedido jugar él solo.' },
+      { pid: 'c2', alias: 'Nube', edad: '3 años', pauta: { lenguaje: 3, expansion: 3 }, ritmo: [0.8, 0.7, 0.5, 0.4, 0.4, 0.3] },
+      { pid: 'c3', alias: 'Faro', edad: '6 años', pauta: { dislexia: 3, escritura: 2 }, ritmo: [0.6, 0.6, 0.7, 0.6, 0.7, 0.7] },
+      { pid: 'c4', alias: 'Brisa', edad: '5 años', pauta: { tea: 2 }, ritmo: [], sinInforme: true },
+    ];
+    for (const d of perfiles) { const r = await crearVinculo(h, d); if (r.reason) console.log('   aviso', d.alias, r.reason); }
+    await h.ir('Cartera', undefined, 1800); if (await h.p.getByText('Modo Profesional', { exact: true }).count()) await h.pin(PIN, 'Entrar'); await h.espera(1500); await h.foto('cartera-lista');
+    await h.tocar('Añadir perfil', { ms: 900 }); await h.foto('cartera-anadir');
+    await h.ir('Cartera', undefined, 1500); await h.pin(PIN, 'Entrar').catch(() => {}); await h.espera(1200); await h.p.getByText('Marea').last().click(); await h.espera(1800); await h.foto('cartera-perfil');
+    await h.a('Pauta para casa'); await h.foto('cartera-pauta');
+    await h.a('Próxima revisión'); await h.foto('cartera-nota');
+    await h.tocar('Generar pase', { ms: 2500 }); await h.a('Pase de consulta'); await h.foto('cartera-pase');
+    await h.a('Hecho frente a recomendado'); await h.foto('cartera-grafico');
+    await h.cerrar();
+  },
+  async seguimiento(b) {
+    const h = await abrir(b, FAMILIA); await altaProfesional(h);
+    await crearVinculo(h, { pid: NINO.pid, alias: 'Estrella', edad: '5 años', pauta: { pares: 3, expansion: 2, aventuras: 2 }, ritmo: [0.4, 0.6, 0.6, 0.8, 1, 0.6], nota: 'Cinco minutos después de merendar. Si se cansa, paramos y seguimos mañana.' });
+    await h.p.evaluate(async () => { const F = M('valeriaFollowUp'); F.clearCurrentPro(); });
+    await h.ir('ExerciseSelection', { screen: 'Exercises' }, 1800); await h.p.getByRole('tab').nth(1).click().catch(() => {}); await h.espera(1200); await h.foto('seguimiento-esta-semana');
+    await h.ir('FollowUp', undefined, 1800); await h.a('Realizado frente a recomendado'); await h.foto('seguimiento-semanas');
+    await h.a('Enviar informe a mi profesional', { block: 'center' }); await h.foto('seguimiento-informe');
+    await h.a('Otros centros'); await h.p.getByLabel('Autorizo compartir el resumen').last().click().catch(() => {}); await h.espera(900); await h.a('Otros centros'); await h.foto('seguimiento-otros-centros');
+    await h.a('Profesionales y PIN'); await h.tocar('Desbloquear Edición Profesional', { ms: 900 }); await h.pin(PIN, 'Entrar'); await h.espera(4500);
+    await h.a('Frecuencia recomendada'); await h.foto('seguimiento-frecuencia');
+    await h.a('Profesionales y PIN'); await h.foto('seguimiento-profesionales');
+    await h.cerrar();
+  },
+  async aceptar(b) {
+    // Dos aparatos: la familia enseña su vínculo, el profesional firma el pase y la familia lo abre.
+    const [fam, pro] = await Promise.all([abrir(b, FAMILIA), abrir(b, FAMILIA)]);
+    const vinculo = await fam.p.evaluate(async () => (await M('valeriaFollowUp').createLinkPayload({ asFamily: true })).code);
+    await altaProfesional(pro);
+    const pase = await pro.p.evaluate(async (v) => {
+      const C = M('valeriaCartera'); const e = await C.addPatientFromLinkCode(v, { alias: 'Estrella', edad: '5 años' });
+      return (await C.generatePase(e.entry.id, { c: { pares: 3, expansion: 2 }, r: '', n: 'Cinco minutos después de merendar.' })).code;
+    }, vinculo);
+    await fam.ir('FollowUp', { incomingCode: pase }, 2500); await fam.a('¿Aceptas a este profesional?', { block: 'center' }).catch(() => {}); await fam.foto('seguimiento-aceptar');
+    await Promise.all([fam.cerrar(), pro.cerrar()]);
+  },
+  async objetivos(b) {
+    const cartera = [{ id: 'c1', alias: 'Marea', edad: '4 años', pidHash: '', familyPubKey: '', vinculado: '', pases: [], informes: [], creado: dia(9).toISOString() }];
+    const h = await abrir(b, { ...FAMILIA, ...AULA, '@valeria_cartera_v1': cartera });
+    const A = { ambito: 'aula', id: 'a1' };
+    await h.ir('Objetivos', A); await h.foto('objetivos-elegir');
+    await h.ir('Objetivos', { ...A, familia: 'comunicar' }); await h.foto('objetivos-puerta');
+    await h.ir('ObjetivoDetalle', { ...A, objetivoId: 'pide_ayuda' }); await h.foto('objetivos-detalle');
+    await h.ir('ObjetivoCompartir', { ...A, objetivoId: 'pide_ayuda' }, 1800); await h.foto('objetivos-codigo');
+    const code = await h.p.evaluate(() => M('valeriaObjetivosCodec').codificarPlan({ de: 'aula', saludo: true, items: [{ objetivoId: 'pide_ayuda', escalon: 1, logros: 3, intentos: 4 }] }));
+    await h.ir('ObjetivoApuntar', { ...A, objetivoId: 'pide_ayuda' }); await h.boton(await h.p.evaluate(() => M('i18n/catalog').tNow().objetivos.siSolo), 1300); await h.foto('objetivos-apuntar');
+    await h.ir('CarteraPaciente', { id: 'c1' }); await h.foto('objetivos-cartera');
+    await h.ir('ObjetivosCasa', { incomingCode: code }); await h.foto('objetivos-casa-llega');
+    await h.boton(await h.p.evaluate(() => M('i18n/catalog').tNow().objetivos.leerPlanOk), 4500); await h.ir('ObjetivosCasa', undefined, 1800); await h.foto('objetivos-casa');
+    await h.cerrar();
+  },
+  async aula(b) {
+    const h = await abrir(b, AULA);
+    await h.ir('AulaPin', { para: 'entrar' }); await h.foto('aula-registro');
+    await h.ir('AulaHub', undefined, 1800); await h.foto('aula-inicio');
+    await h.ir('AulaAlumno', { pid: 'a1' }); await h.foto('aula-alumno');
+    await h.a('Cómo le ayuda trabajar'); await h.foto('aula-apoyos');
+    await h.ir('AulaPlan', { rutinaId: 's1' }); await h.foto('aula-plan');
+    await h.a('Modo de sesión'); await h.foto('aula-plan-modo');
+    await h.ir('AulaCedulas'); await h.foto('aula-cedulas');
+    await h.ir('AulaMicroRetos'); await h.foto('aula-micro-retos');
+    await h.ir('AulaSeguimiento', { pid: 'a1', tab: 'alumno' }, 1800); await h.foto('aula-seguimiento-alumno');
+    await h.ir('AulaSeguimiento', { tab: 'grupo' }, 1800); await h.foto('aula-seguimiento-grupo');
+    await h.ir('AulaSeguimiento', { pid: 'a1', tab: 'alumno' }, 1500); await h.a('Nota para la familia', { block: 'center' }).catch(() => {}); await h.foto('aula-nota-casa');
+    await h.ir('AulaInforme', { pid: 'a1' }, 1800); await h.foto('aula-informe');
+    await h.cerrar();
+  },
+  async sesiones(b) {
+    const h = await abrir(b, AULA);
+    await h.ir('AulaSesion', { sesion: SESION }, 1800); await h.foto('aula-turno-espera');
+    await h.tocar('Empezar ya', { ms: 1500 }); await h.foto('aula-turno');
+    await h.boton('Abrir los controles del docente', 1000); await h.foto('aula-controles');
+    await h.tocar('Cerrar controles', { ms: 700 });
+    await h.boton('Empezar el turno de Conejo', 2500); await h.p.evaluate(() => nav.goBack()); await h.espera(1800);
+    await h.tocar('Con ayuda', { ms: 600 }); await h.tocar('Visual', { ms: 500 }); await h.foto('aula-registro-turno');
+    await h.ir('AulaSesion', { sesion: { ...SESION, id: 's2', modo: 'pizarra' } }, 1800); await h.tocar('Empezar ya', { ms: 1500 }); await h.foto('aula-pizarra');
+    await h.ir('AulaSesion', { sesion: { ...SESION, id: 's3', modo: 'autonomo', alumnos: ['a3'] } }, 1800); await h.tocar('Empezar ya', { ms: 1500 }); await h.foto('aula-autonomo');
+    await h.cerrar();
+  },
+};
 
-  // Iniciar una sesión de pares (primer par: rana / lana)
-  await page.getByLabel(/Practicar el par rana/).click();
-  await page.getByText('LA APP DICE', { exact: true }).waitFor();
-  await pause(page, 900);
-  await shot(page, '08-pares-juego');           // 08 · pantalla de juego (2 fichas + consigna)
-  console.log('08 pares juego ✓');
-
-  // En web no hay STT → aparece el juez del padre. Marcar "Dijo rana" → éxito + misión + sello
-  await page.getByText(/Dijo .rana/).first().click().catch(() => {});
-  await page.getByText('¡Fonema conseguido!').waitFor({ timeout: 15000 }).catch(() => {});
-  await pause(page, 800);
-  await shot(page, '09-pares-veredicto');       // 09 · veredicto + misión + sello doble
-  console.log('09 pares veredicto ✓');
-
-  // ---- Helper: volver a inicio y abrir el hub con el paciente ya registrado ----
-  const openHubFresh = async () => {
-    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-    await page.getByText('Comenzar', { exact: true }).waitFor({ timeout: 120000 });
-    await page.getByText('Comenzar', { exact: true }).click();
-    await page.getByText('Continuar', { exact: true }).first().waitFor();
-    await page.getByText('Continuar', { exact: true }).first().click();
-    await page.getByText('Ya tengo un perfil', { exact: true }).click();
-    await page.getByText('Selecciona un perfil').waitFor();
-    await pause(page, 400);
-    await page.getByText('Lucía Martínez').click();
-    // La app abre por la formación: elegir paciente deja en Academy, y al hub
-    // de bloques se entra por la pestaña «Ejercicios».
-    await page.getByText('valeria+ · academy', { exact: true }).waitFor({ timeout: 120000 });
-    await page.getByText('Ejercicios', { exact: true }).click();
-    await page.getByText('Elige qué quieres practicar hoy', { exact: true }).waitFor({ timeout: 120000 });
-    await pause(page, 400);
-  };
-
-  // ===================== EXPANSIÓN SEMÁNTICA =====================
-  await openHubFresh();
-  await page.getByLabel('Practicar expansión semántica y progresión léxica').click();
-  await page.getByRole('button', { name: /^rutina /i }).first().waitFor();
-  await pause(page, 600);
-  await shot(page, '10-expansion-escenarios');  // 10 · lista de escenarios
-  console.log('10 expansion escenarios ✓');
-
-  // Pestaña Categorías (progresión léxica)
-  await page.getByText('Categorías', { exact: true }).click();
-  await page.getByText('CATEGORÍAS LÉXICAS', { exact: true }).waitFor();
-  await pause(page, 500);
-  await shot(page, '11-expansion-progresion');  // 11 · progresión léxica
-  console.log('11 expansion progresion ✓');
-
-  // Iniciar un escenario para captura de juego
-  await page.getByText('Rutinas', { exact: true }).click();
-  await page.getByRole('button', { name: /^rutina /i }).first().waitFor();
-  await pause(page, 300);
-  await page.getByRole('button', { name: /^rutina /i }).first().click();
-  // Los escenarios abren primero una PREPARACIÓN («qué vais a hacer» + material)
-  // que se confirma antes de empezar. Tolerante: si un escenario no la trae, sigue.
-  const listo = page.getByText('Ya lo tengo todo', { exact: true });
-  if (await listo.isVisible({ timeout: 15000 }).catch(() => false)) {
-    await listo.click();
-  }
-  await page.getByText('LA APP DICE', { exact: true }).waitFor();
-  await pause(page, 900);
-  // marcar "Lo dijo" → success con acción física
-  await page.getByText('Lo dijo', { exact: true }).click().catch(() => {});
-  await page.getByText('¡Palabra conseguida!').waitFor({ timeout: 15000 }).catch(() => {});
-  await pause(page, 700);
-  await shot(page, '12-expansion-juego');       // 12 · juego + acción física del adulto
-  console.log('12 expansion juego ✓');
-
-  // ===================== AVENTURAS CON LÚA =====================
-  await openHubFresh();
-  await page.getByText('Aventuras con Lúa', { exact: true }).first().click();
-  await page.getByText('Ejercicios con Lúa', { exact: true }).waitFor({ timeout: 120000 });
-  await pause(page, 900);
-  await shot(page, '42-aventuras-lua-hub');   // 42 · el módulo, filtrado por edad
-  console.log('42 aventuras hub ✓');
-
-  await page.getByText('Ejercicios con Lúa', { exact: true }).first().click();
-  await page.getByText(/Ejercicio 1 de/).waitFor({ timeout: 60000 });
-  await pause(page, 900);
-  await shot(page, '43-aventuras-lua-ficha'); // 43 · el niño toca la ficha
-  console.log('43 aventuras ficha ✓');
-
-  // Al tercero, que es el que lleva pauta del adulto y hoja de registro.
-  for (let i = 0; i < 2; i++) {
-    await page.getByText('Siguiente ejercicio →', { exact: true }).first().click();
-    await pause(page, 1200);
-  }
-  await shot(page, '44-aventuras-lua-registro-adulto'); // 44 · pauta + registro
-  console.log('44 aventuras registro ✓');
-
-  // ===================== SELECCIÓN DE PACIENTE + TEST DE LING =====================
-  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-  await page.getByText('Comenzar', { exact: true }).waitFor({ timeout: 120000 });
-  await page.getByText('Comenzar', { exact: true }).click();
-  await page.getByText('Continuar', { exact: true }).first().waitFor();
-  await page.getByText('Continuar', { exact: true }).first().click();
-  await page.getByText('Ya tengo un perfil', { exact: true }).click();
-  await page.getByText('Selecciona un perfil').waitFor();
-  await pause(page, 500);
-  await shot(page, '16-pacientes');             // 16 · selección de paciente
-  console.log('16 pacientes ✓');
-  await page.getByText('Lucía Martínez').click();
-  await page.getByText('valeria+ · academy', { exact: true }).waitFor({ timeout: 120000 });
-  await page.getByText('Ejercicios', { exact: true }).click();
-  await page.getByText('Elige qué quieres practicar hoy', { exact: true }).waitFor({ timeout: 120000 });
-  await pause(page, 400);
-  await page.getByText('Audición', { exact: true }).click();
-  await page.getByText('PROTOCOLO ACOPROS · AUDICIÓN', { exact: true }).waitFor();
-  await pause(page, 500);
-  await shot(page, '13-audicion-lista');        // 13 · lista de audición prescribible
-  console.log('13 audicion ✓');
-
-  // ▶ en el primer ejercicio → Test de Ling (patología con implante)
-  await page.getByLabel(/Practicar Asociación vocal inicial/).click();
-  await page.getByText('Antes de empezar').waitFor();
-  await pause(page, 500);
-  await shot(page, '14-ling-pregunta');         // 14 · Test de Ling pregunta previa
-  console.log('14 ling ✓');
-
-  await page.getByText('Sí, usa audífonos / implante').click();
-  await page.getByText('PRODUCE ESTE SONIDO', { exact: true }).waitFor();
-  await pause(page, 700);
-  await shot(page, '15-ling-test');             // 15 · sonido en curso
-  console.log('15 ling test ✓');
-
-  // Completar el test → ejercicio
-  for (let i = 0; i < 6; i++) {
-    await page.getByText('Identifica', { exact: true }).click();
-    await pause(page, 650);
-  }
-  await page.getByText('Comenzar ejercicios →').waitFor();
-  await page.getByText('Comenzar ejercicios →').click();
-  await page.getByText('Sesión de Ejercicios').waitFor();
-  await pause(page, 900);
-  await shot(page, '17-ejercicio');             // 17 · reproductor de ejercicios (ficha ilustrada)
-  console.log('17 ejercicio ✓');
-
-  // Evaluación EPT-3 y fin de sesión
-  await page.getByText('PASO 4 · EVALUACIÓN', { exact: true }).scrollIntoViewIfNeeded();
-  await pause(page, 400);
-  await shot(page, '18-evaluacion-ept3');       // 18 · escala EPT-3
-  console.log('18 ept3 ✓');
-  await page.getByText('3★', { exact: true }).click();
-  await page.getByText('¡Sesión completada!').waitFor();
-  await pause(page, 900);
-  await shot(page, '19-sesion-completada');     // 19 · recompensas
-  console.log('19 completada ✓');
-
-  // ===================== PANEL DE RESULTADOS (con gráfica de fonema) =====================
-  await page.getByText('Ver Resultados →').click();
-  await pause(page, 1200);
-  await shot(page, '20-resultados');            // 20 · panel (motivación + adherencia)
-  console.log('20 resultados ✓');
-  // Desplazar hasta la gráfica de sustitución por fonema
-  const chart = page.getByText('Sustitución por fonema');
-  if (await chart.isVisible().catch(() => false)) {
-    await chart.scrollIntoViewIfNeeded();
-    await pause(page, 600);
-    await shot(page, '21-resultados-fonema');   // 21 · gráfica de sustitución por fonema
-    console.log('21 fonema ✓');
-  } else {
-    console.log('21 fonema — gráfica no visible (se omite)');
-  }
-
-  // ===================== CU-14 · VOZ DE LA APP / VARIEDAD =====================
-  // [v11] La tarjeta de voz ya NO vive al final del hub: se mudó a la pestaña
-  // Ajustes, junto con recordatorios, idioma y acceso profesional. Se entra por
-  // la barra inferior, que es justo lo que la v11 vino a arreglar.
-  await openHubFresh();
-  await page.getByText('Ajustes', { exact: true }).click();
-  await pause(page, 800);
-  await shot(page, '24-ajustes');               // 24 · pestaña Ajustes (v11)
-  console.log('24 ajustes ✓');
-  const variedad = page.getByText('Variedad de la voz', { exact: true });
-  await variedad.waitFor({ timeout: 30000 });
-  await page.getByText('Dominicano', { exact: true }).waitFor({ timeout: 30000 });
-  await variedad.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await pause(page, 1500); // deja que termine la detección de voz ("Comprobando…")
-  await variedad.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await pause(page, 500);
-  await shot(page, '22-voz-variedad');          // 22 · selector Castellano/Galego/Dominicano
-  console.log('22 voz/variedad ✓');
-
-  // ===================== PREMIOS DE LÚA (colección + escalera de niveles) =====================
-  // La tira de juego del hub abre la hoja de premios SIN pedir el PIN: es del
-  // niño, no del profesional. Se captura con el progreso sembrado arriba.
-  await openHubFresh();
-  const tira = page.getByLabel(/colección de premios/i);
-  await tira.waitFor({ timeout: 30000 });
-  await tira.click();
-  await page.getByText('Los premios de Lúa', { exact: true }).waitFor({ timeout: 15000 });
-  await pause(page, 900);
-  await shot(page, '25-premios');                // 25 · nivel, racha y escalera
-  console.log('25 premios ✓');
-  const coleccion = page.getByText(/^Insignias · /);
-  if (await coleccion.isVisible().catch(() => false)) {
-    await coleccion.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-    await pause(page, 700);
-    await shot(page, '26-premios-insignias');    // 26 · las 18 insignias, ganadas y en gris
-    console.log('26 insignias ✓');
-  } else {
-    console.log('26 insignias — no visible (se omite)');
-  }
-
-  // El armario: los cinco coleccionables que se le ponen a la gata. Con el
-  // progreso sembrado arriba (27 sesiones, racha 5, nivel 7) están los cinco
-  // desbloqueados, que es lo que hay que ver en el manual.
-  const armario = page.getByText('El armario y premios de Lúa', { exact: true });
-  if (await armario.isVisible().catch(() => false)) {
-    // Al final del todo: centrar el rótulo dejaba los dos últimos
-    // coleccionables debajo del botón «Cerrar».
-    const ultimo = page.getByLabel(/Gorro de Maga Estelar/i);
-    await (await ultimo.count() ? ultimo : armario)
-      .evaluate((el) => el.scrollIntoView({ block: 'end' }));
-    await pause(page, 800);
-    await shot(page, 'armario-lua');
-    console.log('armario ✓');
-    for (const etiqueta of [/Flor Turquesa Valeria/i, /Pajarita Escarlata/i]) {
-      const item = page.getByLabel(etiqueta);
-      if (await item.count()) { await item.click(); await pause(page, 450); }
+(async () => {
+  const pedidas = process.argv.slice(2);
+  const cola = Object.keys(ESCENAS).filter((n) => !pedidas.length || pedidas.includes(n));
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  const fallos = [];
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let n = cola.shift(); n; n = cola.shift()) {
+      try { await ESCENAS[n](browser); console.log(n, 'lista'); } catch (e) { fallos.push(n); console.log(n, 'FALLA', String(e.message).split('\n').slice(0, 3).join(' | '), String(e.stack).match(/capture-screenshots\.js:(\d+)/g)?.slice(0, 2).join(' ')); }
     }
-  } else {
-    console.log('armario — no visible (se omite)');
-  }
-  await page.getByText('Cerrar', { exact: true }).click().catch(() => {});
-  await pause(page, 1200);
-
-  // Lúa con los accesorios puestos y ronroneando por una caricia.
-  const gata = page.getByLabel(/Acariciar a la gata/i);
-  if (await gata.count()) {
-    await gata.click();
-    await pause(page, 350);
-    await shotAround(page, gata, 'lua-caricia', 20);
-    console.log('caricia ✓');
-    await pause(page, 1900);
-  }
-  await pause(page, 400);
-
-  // ===================== ACADEMY (hub de dominios, cápsula y quiz) =====================
-  // Por la etiqueta de accesibilidad de la pestaña: el texto «Academy» suelto
-  // aparece también en la tarjeta del hub, y con dos coincidencias Playwright
-  // se planta en vez de elegir.
-  await page.getByLabel(/^Academy\./).click();
-  await page.getByText('DOMINIOS FORMATIVOS', { exact: true }).waitFor({ timeout: 60000 });
-  await pause(page, 900);
-  await shot(page, '27-academy-hub');            // 27 · cabecera corta + dominios
-  console.log('27 academy hub ✓');
-
-  // Lenguaje es el primer dominio y el más poblado; la tarjeta cabe entera en
-  // pantalla, así que el clic no compite con la barra de pestañas.
-  await page.getByLabel(/^Lenguaje\. /).click();
-  await page.getByText('CÁPSULAS DISPONIBLES', { exact: true }).waitFor({ timeout: 30000 });
-  await pause(page, 700);
-  await shot(page, '28-academy-capsulas');       // 28 · lista de cápsulas del dominio
-  console.log('28 academy cápsulas ✓');
-
-  // La tarjeta de cápsula ya no lleva el prefijo "Cápsula " en su etiqueta
-  // accesible: es el título más el estado. Se busca por título, y se elige la
-  // del baño de lenguaje a propósito —la Brújula abre la lista y tiene sus
-  // propias capturas (38/39), así que aquí se documenta otra—.
-  // OJO: los títulos son PREGUNTAS y se retocan; si este selector deja de
-  // encontrar, el script no falla, solo se salta las capturas 29 y 30 en
-  // silencio. Cuando cambie el título de `dev-input`, cámbialo aquí.
-  const capsulaLector = page.getByText('¿Cuánto lenguaje necesita oír para hablar?', { exact: true }).last();
-  if (await capsulaLector.isVisible().catch(() => false)) {
-    await capsulaLector.click();
-    await pause(page, 900);
-    await shot(page, '29-academy-lector');       // 29 · lector de la cápsula
-    console.log('29 academy lector ✓');
-    // Avanzar hasta el quiz: el botón cambia de "Siguiente ›" a "Hacer el quiz →".
-    for (let i = 0; i < 12; i++) {
-      const quiz = page.getByText('Hacer el quiz →', { exact: true });
-      if (await quiz.isVisible().catch(() => false)) { await quiz.click(); break; }
-      const next = page.getByText('Siguiente ›', { exact: true });
-      if (!(await next.isVisible().catch(() => false))) break;
-      await next.click();
-      await pause(page, 350);
-    }
-    await pause(page, 900);
-    await shot(page, '30-academy-quiz');         // 30 · quiz de respuesta explicada
-    console.log('30 academy quiz ✓');
-  } else {
-    console.log('29/30 academy — sin cápsulas visibles (se omite)');
-  }
-
-  // ===================== CU-15 · PANEL DEL ADULTO (CARGA COMUNICATIVA) =====================
-  // Aparece en la pantalla de juego de Pares Mínimos; desplegarlo para ver los
-  // tres módulos (ruido babble, gata distractora y quiebre pragmático).
-  await openHubFresh();
-  await page.getByText('Pares de sonidos', { exact: true }).click();
-  await page.getByText('BANCO DE CONTRASTES', { exact: true }).waitFor();
-  await pause(page, 500);
-  await page.getByLabel(/Practicar el par rana/).click();
-  await page.getByText('LA APP DICE', { exact: true }).waitFor();
-  await pause(page, 800);
-  const panel = page.getByText(/PANEL DEL ADULTO/);
-  await panel.waitFor({ timeout: 30000 });
-  await panel.scrollIntoViewIfNeeded();
-  await panel.click();                           // abre el colapsable
-  await page.getByText(/Gata distractora/).waitFor({ timeout: 15000 });
-  await panel.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-  await pause(page, 700);
-  await shot(page, '23-panel-adulto');          // 23 · panel desplegado (ruido/gata/quiebre)
-  console.log('23 panel adulto ✓');
-
-  // ===================== INTEGRACIÓN SENSORIAL AUDITIVA (ISA) =====================
-  // El bloque abre el hub desde el 21/8/2026, así que la tarjeta se ve sin
-  // desplazar. El recorrido es el completo: muro del adulto → anticipación →
-  // exposición con el botón del niño → pausa segura → valoración → cierre.
-  await openHubFresh();
-  await page.getByText('Adaptación a sonidos', { exact: true }).first().click();
-  await page.getByText('ACTIVIDADES SENSORIALES', { exact: true }).waitFor({ timeout: 30000 });
-  await pause(page, 700);
-  await shot(page, '31-sensorial-lista');        // 31 · actividades del módulo
-  console.log('31 sensorial lista ✓');
-
-  await page.getByText('Mi sonido, mi botón', { exact: true }).first().click();
-  // La cabecera del muro adulto rotula ahora la actividad («Mi sonido, mi
-  // botón»), no un título genérico: se espera al botón de arranque, que es
-  // único en la pantalla.
-  await page.getByText('Iniciar sesión con el niño/a', { exact: true }).waitFor({ timeout: 30000 });
-  await pause(page, 700);
-  await shot(page, '32-sensorial-preparacion');  // 32 · muro de control adulto
-  console.log('32 sensorial preparacion ✓');
-
-  await page.getByText('Iniciar sesión con el niño/a', { exact: true }).click();
-  await pause(page, 700);
-  await shot(page, '33-sensorial-anticipacion'); // 33 · cuenta atrás sin sorpresas
-  console.log('33 sensorial anticipacion ✓');
-
-  // La cuenta atrás son 3 s; después la exposición espera al dedo del niño.
-  await pause(page, 3200);
-  await page.getByText('Mi sonido, mi botón', { exact: true }).last().click();
-  await pause(page, 1200);
-  await shot(page, '34-sensorial-exposicion');   // 34 · estímulo sonando, Lúa quieta
-  console.log('34 sensorial exposicion ✓');
-
-  await page.getByText('Pedir pausa', { exact: true }).last().click();
-  await pause(page, 900);
-  await shot(page, '35-sensorial-pausa');        // 35 · pausa segura, cero penalización
-  console.log('35 sensorial pausa ✓');
-
-  await page.getByText('Finalizar y registrar', { exact: true }).last().click();
-  await pause(page, 900);
-  await shot(page, '36-sensorial-valoracion');   // 36 · registro clínico del adulto
-  console.log('36 sensorial valoracion ✓');
-
-  await page.getByText('Guardar sesión y sumar XP', { exact: true }).last().click();
-  await pause(page, 1200);
-  await shot(page, '37-sensorial-completada');   // 37 · cierre sereno con XP
-  console.log('37 sensorial completada ✓');
-
-  // ===================== ACADEMY · LA BRÚJULA DE LAS PALABRAS =====================
-  await openHubFresh();
-  await page.getByText('Academy', { exact: true }).last().click();
-  await page.getByText('DOMINIOS FORMATIVOS', { exact: true }).waitFor({ timeout: 30000 });
-  await pause(page, 800);
-  await page.getByText('Cómo aprenden a hablar, el porqué del TPR y qué vicios evitar.', { exact: true })
-    .first().click();
-  await pause(page, 900);
-  // Título de `asha-milestones`. Mismo aviso que arriba: si no coincide, las
-  // capturas 38 y 39 se omiten sin error.
-  const brujula = page.getByText('¿Qué hitos de lenguaje esperar a cada edad?', { exact: true }).last();
-  if (await brujula.count()) {
-    await brujula.click();
-    await pause(page, 900);
-    await shot(page, '38-brujula-intro');        // 38 · el mito del "ya hablará" + disclaimer ASHA
-    console.log('38 brujula intro ✓');
-    const etapa = page.getByText('1 - 2 años', { exact: true }).last();
-    if (await etapa.count()) {
-      await etapa.click();
-      await pause(page, 800);
-      await shot(page, '39-brujula-etapa');      // 39 · receptivo y expresivo separados
-      console.log('39 brujula etapa ✓');
-    }
-  } else {
-    console.log('38/39 brujula — cápsula no visible (se omite)');
-  }
-
-  // ===================== SEGUIMIENTO + AUDITORÍA DE VOZ + VOZ DE CASA =====================
-  await openHubFresh();
-  await page.getByText('Ajustes', { exact: true }).click();
-  await pause(page, 600);
-  const segEntry = page.getByText('Seguimiento entre consultas', { exact: true });
-  await segEntry.scrollIntoViewIfNeeded();
-  await segEntry.click();
-  await page.getByText('Realizado frente a recomendado', { exact: true }).waitFor({ timeout: 30000 });
-  await pause(page, 700);
-  await shot(page, '63-seguimiento-resumen');
-  console.log('63 seguimiento resumen ✓');
-
-  // Desbloquear con el PIN personal 2468 para 67 (frecuencia), 66 (notas), 68 (PINs), 69 (vínculo/pauta2)
-  await page.getByText('Desbloquear Edición Profesional').click();
-  const setup2 = page.getByText('Primer acceso profesional', { exact: true });
-  if (await setup2.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await page.getByPlaceholder('Nombre y apellidos').fill('Ana López');
-    await page.getByPlaceholder('Centro').fill('Hospital Infantil');
-    await page.getByPlaceholder('PIN de 4 dígitos').fill('2468');
-    await page.getByPlaceholder('Repite el PIN').fill('2468');
-    await page.getByText('Crear profesional y abrir', { exact: true }).click();
-  } else {
-    for (const d of ['2', '4', '6', '8']) {
-      await page.getByText(d, { exact: true }).last().click();
-      await pause(page, 120);
-    }
-    // El PIN nunca entra solo: se confirma con el botón (R47/R48).
-    await page.getByText('Entrar', { exact: true }).last().click();
-  }
-  await page.getByText('Profesional: Ana López').waitFor({ timeout: 15000 });
-  await pause(page, 600);
-
-  const planHead = page.getByText('Frecuencia recomendada', { exact: true });
-  await planHead.scrollIntoViewIfNeeded();
-  await pause(page, 500);
-  await shot(page, '67-seguimiento-frecuencia-pro');
-  console.log('67 seguimiento frecuencia pro ✓');
-
-  const pautaBtn = page.getByText('Enviar frecuencia como código (VALERIA-PAUTA2)', { exact: true });
-  if (await pautaBtn.isVisible().catch(() => false)) {
-    await pautaBtn.scrollIntoViewIfNeeded();
-    await pautaBtn.click();
-    await pause(page, 600);
-  }
-  const linkCard = page.getByText('Vínculo entre aparatos', { exact: true });
-  if (await linkCard.isVisible().catch(() => false)) {
-    await linkCard.scrollIntoViewIfNeeded();
-    const showLinkBtn = page.getByText('Mostrar QR de vínculo', { exact: true });
-    if (await showLinkBtn.isVisible().catch(() => false)) {
-      await showLinkBtn.click();
-      await pause(page, 600);
-    }
-    await shot(page, '69-seguimiento-vinculo-pauta2');
-    console.log('69 seguimiento vinculo pauta2 ✓');
-  }
-
-  const proNoteInput = page.getByPlaceholder('Indicación escrita para casa.');
-  if (await proNoteInput.isVisible().catch(() => false)) {
-    await proNoteInput.scrollIntoViewIfNeeded();
-    await proNoteInput.fill('Practicar contraste r/l 3 veces esta semana.');
-    await page.getByText('Guardar en este aparato', { exact: true }).click();
-    await pause(page, 700);
-    await shot(page, '66-seguimiento-profesional');
-    console.log('66 seguimiento profesional ✓');
-  }
-
-  const prosHead = page.getByText('Profesionales y PIN', { exact: true });
-  await prosHead.scrollIntoViewIfNeeded();
-  await pause(page, 500);
-  await shot(page, '68-seguimiento-pin-propio');
-  console.log('68 seguimiento pin propio ✓');
-
-  const shareHead = page.getByText('Otros centros', { exact: true });
-  await shareHead.scrollIntoViewIfNeeded();
-  const consentSw = page.getByLabel('Autorizo compartir el resumen');
-  if (await consentSw.count()) {
-    await consentSw.click().catch(() => {});
-    await pause(page, 600);
-  }
-  await shot(page, '65-seguimiento-otros-centros');
-  console.log('65 seguimiento otros centros ✓');
-
-  // Auditoría del banco de voz (Ajustes, bajo PIN profesional)
-  await openHubFresh();
-  await page.getByText('Ajustes', { exact: true }).click();
-  await pause(page, 600);
-  const auditEntry = page.getByText('Auditoría del banco de voz', { exact: true });
-  await auditEntry.scrollIntoViewIfNeeded();
-  await auditEntry.click();
-  await pause(page, 500);
-  const keypadModal = page.getByText('Modo Profesional', { exact: true });
-  if (await keypadModal.isVisible({ timeout: 3000 }).catch(() => false)) {
-    for (const d of ['2', '4', '6', '8']) {
-      await page.getByText(d, { exact: true }).last().click();
-      await pause(page, 120);
-    }
-    // El PIN nunca entra solo: se confirma con el botón (R47/R48).
-    await page.getByText('Entrar', { exact: true }).last().click();
-  }
-  await page.getByText('Banco de voz', { exact: true }).waitFor({ timeout: 15000 });
-  await pause(page, 700);
-  await shot(page, '70-auditoria-voz');
-  console.log('70 auditoria voz ✓');
-  await page.getByLabel('Volver', { exact: true }).first().click().catch(() => {});
-
-  // Voz de casa del cuidador (dentro de Pares Mínimos)
-  await openHubFresh();
-  await page.getByText('Pares de sonidos', { exact: true }).click();
-  await page.getByText('BANCO DE CONTRASTES', { exact: true }).waitFor();
-  await page.getByLabel(/Practicar el par rana/).click();
-  await page.getByText('LA APP DICE', { exact: true }).waitFor();
-  const cgTitle = page.getByText('Voz de casa en el modelo', { exact: true });
-  await cgTitle.scrollIntoViewIfNeeded();
-  await pause(page, 600);
-  await shot(page, '71-voz-cuidador');
-  console.log('71 voz cuidador ✓');
-
+  }));
   await browser.close();
-  console.log('Capturas completadas.');
-})().catch((e) => { console.error(e); process.exit(1); });
+  if (fallos.length) { console.log('Escenas con fallo:', fallos.join(', ')); process.exit(1); }
+})();

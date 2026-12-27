@@ -67,9 +67,9 @@ const eyesWide = (map) => edit(map, (g, pts) => {
 });
 
 const faces = [
-  { id: 'reposo', map: HEAD, note: 'IDLE' },
-  { id: 'atenta', map: eyesWide(HEAD), note: 'PHASE · escucha' },
-  { id: 'contenta', map: eyesClosed(HEAD), note: 'VERDICT · acierto' },
+  { id: 'reposo', map: HEAD, note: 'en espera' },
+  { id: 'atenta', map: eyesWide(HEAD), note: 'le toca al niño' },
+  { id: 'contenta', map: eyesClosed(HEAD), note: 'ha salido bien' },
 ];
 
 const svgOf = (map) => {
@@ -104,7 +104,7 @@ ${faces.map((f) => `<div style="text-align:center">
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-  const p = await b.newPage({ viewport: { width: 26 + faces.length * (PANEL + 46), height: 340 }, deviceScaleFactor: 2 });
+  const p = await b.newPage({ viewport: { width: 26 + faces.length * (PANEL + 26), height: 340 }, deviceScaleFactor: 2 });
   await p.setContent(html);
   await p.waitForTimeout(300);
   await p.screenshot({ path: path.join(OUT, 'lua-panel-240.png') });

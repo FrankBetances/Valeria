@@ -67,6 +67,18 @@ def no_borders(table):
     table._tbl.tblPr.append(borders)
 
 
+def quita_vacio(cell):
+    """Una celda nace con un párrafo vacío: fuera, si ya hay contenido detrás."""
+    p = cell.paragraphs[0]
+    if len(cell._tc.xpath('./w:p | ./w:tbl')) > 1 and not p.text and not p._p.xpath('.//w:drawing'):
+        p._p.getparent().remove(p._p)
+
+
+def no_split(row):
+    """La fila entera pasa de página: una pantalla nunca se corta."""
+    row._tr.get_or_add_trPr().append(OxmlElement('w:cantSplit'))
+
+
 def classes(el):
     return (el.get('class') or '').split()
 
@@ -171,6 +183,7 @@ class Builder:
         for i, tr in enumerate(rows):
             cells = tr.xpath('./td | ./th')
             row = t.add_row()
+            no_split(row)
             header = cells[0].tag == 'th'
             for j in range(ncols):
                 cell = row.cells[j]
@@ -207,66 +220,82 @@ class Builder:
                 first = False
         self.doc.add_paragraph().paragraph_format.space_after = Pt(4)
 
-    def uc(self, el):
-        head = el.find('./div[@class="uc-head"]')
-        if head is None:
-            head = next((c for c in el if 'uc-head' in classes(c)), None)
-        if head is not None:
-            violet = 'violet' in classes(head)
-            t = self.doc.add_table(rows=1, cols=1)
-            cell = t.rows[0].cells[0]
-            shade(cell, '6D3FC4' if violet else '00A39E')
-            no_borders(t)
-            p = cell.paragraphs[0]
-            p.paragraph_format.space_after = Pt(0)
-            for div in head:
-                if 'id' in classes(div):
-                    self.runs(p, div, bold=True, color=RGBColor(0xFF, 0xFF, 0xFF), size=9)
-                elif 'title' in classes(div):
-                    p2 = cell.add_paragraph()
-                    p2.paragraph_format.space_after = Pt(0)
-                    self.runs(p2, div, bold=True, color=RGBColor(0xFF, 0xFF, 0xFF), size=13)
-            self.doc.add_paragraph().paragraph_format.space_after = Pt(2)
-        body = next((c for c in el if 'uc-body' in classes(c)), None)
-        if body is not None:
-            self.walk(body)
-
-    def uc_grid(self, el):
-        pairs = [(d.find('./div[@class="k"]'), d.find('./div[@class="v"]')) for d in el]
-        pairs = [(k, v) for k, v in pairs if k is not None and v is not None]
-        if not pairs:
+    def shots(self, el, ancho=3.9):
+        """Las pantallas de una tarjeta, en fila: una columna por imagen."""
+        figs = [f for f in el if f.find('.//img') is not None]
+        if not figs:
             return
-        t = self.doc.add_table(rows=0, cols=2)
-        t.style = 'Table Grid'
-        for k, v in pairs:
-            row = t.add_row()
-            for cell, el2, bold, color in ((row.cells[0], k, True, MUTED),
-                                           (row.cells[1], v, False, None)):
-                p = cell.paragraphs[0]
-                p.paragraph_format.space_after = Pt(1)
-                self.runs(p, el2, bold=bold, color=color, size=9)
-            shade(row.cells[0], FILL_ZEBRA)
-        t.columns[0].width = Cm(4.2)
-        self.doc.add_paragraph().paragraph_format.space_after = Pt(4)
-
-    def shots(self, el):
-        for fig in el:
-            img = fig.find('.//img')
+        ancha = 'ancha' in classes(el)
+        t = self.doc.add_table(rows=1, cols=len(figs))
+        t.autofit = False
+        for col in t.columns:
+            for cell in col.cells:
+                cell.width = Cm(14.5 if ancha else ancho + 0.4)
+        no_borders(t)
+        t.alignment = WD_TABLE_ALIGNMENT.CENTER
+        no_split(t.rows[0])
+        for cell, fig in zip(t.rows[0].cells, figs):
+            src = os.path.join(DOCS, fig.find('.//img').get('src'))
+            p = cell.paragraphs[0]
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.space_after = Pt(2)
+            if os.path.exists(src):
+                p.add_run().add_picture(src, width=Cm(14.0 if ancha else ancho))
             cap = fig.find('.//figcaption')
-            if img is not None:
-                src = os.path.join(DOCS, img.get('src'))
-                if os.path.exists(src):
-                    # Las capturas son de móvil (390×844): a 6 cm de ancho caben
-                    # dos por página sin que la letra de la app deje de leerse.
-                    p = self.doc.add_paragraph()
-                    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                    p.paragraph_format.space_after = Pt(2)
-                    p.add_run().add_picture(src, width=Cm(6.4))
             if cap is not None:
-                p = self.doc.add_paragraph()
+                p = cell.add_paragraph()
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                p.paragraph_format.space_after = Pt(8)
+                p.paragraph_format.space_after = Pt(4)
                 self.runs(p, cap, size=8.5, color=INK2)
+        self.doc.add_paragraph().paragraph_format.space_after = Pt(2)
+
+    def task(self, el):
+        """Una tarjeta: título, texto y, al final, sus pantallas en fila."""
+        head = next((c for c in el if 'th' in classes(c)), None)
+        if head is not None:
+            t = self.doc.add_table(rows=1, cols=1)
+            no_borders(t)
+            cell = t.rows[0].cells[0]
+            shade(cell, FILL_HEAD)
+            p = cell.paragraphs[0]
+            p.paragraph_format.space_after = Pt(2)
+            p.paragraph_format.space_before = Pt(2)
+            p.paragraph_format.keep_with_next = True
+            for span in head:
+                es_n = 'n' in classes(span)
+                r = p.add_run(clean(span.text_content()).strip() + ('   ' if es_n else ''))
+                r.bold = True
+                r.font.size = Pt(8.5 if es_n else 12.5)
+                r.font.color.rgb = PRIMARY if es_n else INK
+        body = next((c for c in el if 'tb' in classes(c)), None)
+        if body is None:
+            return
+        texto = [c for c in body if 'shots' not in classes(c)]
+        lado = [c for c in body if 'lado' in classes(c)]
+        if lado:
+            # Como en el PDF: los pasos a la izquierda y la pantalla a la derecha.
+            figs = [f for f in lado[0] if f.find('.//img') is not None]
+            ancho = 3.6 * len(figs) + 0.4
+            t = self.doc.add_table(rows=1, cols=2)
+            no_borders(t)
+            no_split(t.rows[0])
+            t.autofit = False
+            izq, der = t.rows[0].cells
+            izq.width, der.width = Cm(CONTENT_CM - ancho), Cm(ancho)
+            t.columns[0].width, t.columns[1].width = izq.width, der.width
+            doc, self.doc = self.doc, izq
+            self.walk(texto)
+            quita_vacio(izq)
+            self.doc = der
+            self.shots(lado[0], 3.2)
+            quita_vacio(der)
+            self.doc = doc
+            self.doc.add_paragraph().paragraph_format.space_after = Pt(0)
+        else:
+            self.walk(texto)
+        for c in body:
+            if 'shots' in classes(c) and c not in lado:
+                self.shots(c)
 
     def flowmap(self, el):
         p = self.doc.add_paragraph()
@@ -306,12 +335,6 @@ class Builder:
             p = self.doc.add_paragraph()
             p.paragraph_format.space_after = Pt(14)
             p.add_run().add_picture(mascota, width=Cm(4.0))
-        for cls, size, bold, color in (('pill', 10, True, PRIMARY),
-                                       ('sub', 11, False, INK2),
-                                       ('meta', 9.5, False, MUTED)):
-            node = first(cls)
-            if node is not None:
-                self.para(node, size=size, bold=bold, color=color, space_after=10)
         h1 = el.find('.//h1')
         if h1 is not None:
             p = self.doc.add_paragraph()
@@ -322,6 +345,12 @@ class Builder:
             r.bold = True
             r.font.size = Pt(30)
             r.font.color.rgb = INK
+        for cls, size, bold, color in (('pill', 10, True, PRIMARY),
+                                       ('sub', 11, False, INK2),
+                                       ('meta', 9.5, False, MUTED)):
+            node = first(cls)
+            if node is not None:
+                self.para(node, size=size, bold=bold, color=color, space_after=10)
         self.doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
     # ---------------------------------------------------------------- walk
@@ -349,10 +378,10 @@ class Builder:
                 self.flowmap(el)
             elif 'callout' in cls:
                 self.callout(el)
-            elif 'uc' in cls:
-                self.uc(el)
-            elif 'uc-grid' in cls:
-                self.uc_grid(el)
+            elif 'task' in cls:
+                self.task(el)
+            elif 'lbl' in cls:
+                self.para(el, size=9, bold=True, color=MUTED, space_after=2)
             elif 'shots' in cls:
                 self.shots(el)
             elif 'footer-note' in cls:
@@ -364,10 +393,18 @@ class Builder:
                 self.para(el, size=9 if small else None,
                           color=MUTED if 'muted' in cls else None)
             elif tag in ('ul', 'ol'):
-                style = 'List Number' if tag == 'ol' else 'List Bullet'
-                for li in el:
-                    p = self.doc.add_paragraph(style=style)
+                # El número se escribe a mano: el estilo «List Number» de Word no
+                # vuelve a empezar en cada lista y la tarjeta 20 empezaba en el 80.
+                for n, li in enumerate(el, 1):
+                    p = self.doc.add_paragraph(style=None if tag == 'ol' else 'List Bullet')
                     p.paragraph_format.space_after = Pt(2)
+                    if tag == 'ol':
+                        p.paragraph_format.left_indent = Cm(0.9)
+                        p.paragraph_format.first_line_indent = Cm(-0.6)
+                        p.paragraph_format.tab_stops.add_tab_stop(Cm(0.9))
+                        num = p.add_run('%d.\t' % n)
+                        num.bold = True
+                        num.font.color.rgb = PRIMARY
                     self.runs(p, li)
             elif tag == 'section':
                 if 'page-break' in cls:
@@ -379,7 +416,7 @@ class Builder:
 
 def build():
     doc = Document()
-    doc.core_properties.title = 'Valeria+ · Manual de Casos de Uso'
+    doc.core_properties.title = 'Valeria+ · Manual de uso'
     doc.core_properties.author = 'Proyecto Valeria+'
     doc.core_properties.language = 'es-ES'
 

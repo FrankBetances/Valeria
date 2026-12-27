@@ -1,65 +1,72 @@
-# Cobertura del manual de uso (`docs/manual-casos-de-uso.html`)
+# Cobertura del manual
 
-Inventario completo de pantallas registradas en [`src/AppNavigator.tsx`](../src/AppNavigator.tsx), [`src/MainTabNavigator.tsx`](../src/MainTabNavigator.tsx) y modales/envoltorios globales de arranque y ajustes, mapeado al capítulo correspondiente del manual y a su captura en `docs/screenshots/`.
+Qué capítulo de [`manual-casos-de-uso.html`](manual-casos-de-uso.html) explica cada pantalla y qué captura de `docs/screenshots/` la enseña.
+Las capturas salen todas de `node docs/capture-screenshots.js`, menos las `54-*` (modelo en tres dimensiones de los sets, dibujado en un ordenador) y `lua-panel-240` (`node scripts/build-lua-faces.js`).
 
-## Rutas de navegación (`Stack.Navigator` y `Tab.Navigator`)
+## Pantallas
 
-| Ruta / Componente | Pantalla | Capítulo en el manual | Captura(s) |
-| --- | --- | --- | --- |
-| `Welcome` | `ValeriaWelcomeScreen` | Cap. 2 · Los primeros quince minutos | `01-bienvenida.png` |
-| `Credits` | `ValeriaCreditsScreen` | Cap. 2 · Los primeros quince minutos | `02-creditos.png` |
-| `LuaInfo` | `ValeriaLuaInfoScreen` | Cap. 1 · Lúa y Cap. 3 · Premios | `25-premios.png` (colección y ficha de Lúa) |
-| `PatientSelect` | `ValeriaPatientSelectScreen` | Cap. 3 · Volver a un perfil ya registrado | `16-pacientes.png` |
-| `FichaRegistro` | `ValeriaFichaScreen` | Cap. 2 · Crear el perfil del niño / Cap. 5 · Copiar o trasladar ficha | `03-ficha-registro.png`, `04-ficha-guardada.png` |
-| `ExerciseSelection` → `AcademyTab` | `AcademyHubScreen` | Cap. 2 · Empezar por Academy y Cap. 3 | `27-academy-hub.png` |
-| `ExerciseSelection` → `TerapiasTab` | `ValeriaHubScreen` | Cap. 2 · Primera sesión y Cap. 3 | `05-hub-bloques.png`, `lua-antojo.png`, `lua-caricia.png` |
-| `ExerciseSelection` → `AjustesTab` | `ValeriaSettingsScreen` | Cap. 2, 5, 5b y 6 · Ajustes, voz, recordatorios y acceso profesional | `24-ajustes.png`, `22-voz-variedad.png` |
-| `BlockList` | `ValeriaBlockListScreen` | Cap. 4 y Cap. 5 · Prescripción por bloque | `13-audicion-lista.png` |
-| `LingTest` | `ValeriaLingTestScreen` | Cap. 3 · Comprobar el audífono antes de empezar | `14-ling-pregunta.png`, `15-ling-test.png` |
-| `ExercisePlayer` | `ValeriaExercisePlayerScreen` | Cap. 3 · Hacer una sesión de ejercicios | `17-ejercicio.png`, `18-evaluacion-ept3.png`, `19-sesion-completada.png` |
-| `MinimalPairs` | `ValeriaMinimalPairsScreen` | Cap. 4 · Pares Mínimos y Cap. 5 · Panel del Adulto | `06-pares-banco.png`, `07-pin-profesional.png`, `08-pares-juego.png`, `09-pares-veredicto.png`, `23-panel-adulto.png`, `71-voz-cuidador.png` |
-| `SemanticExpansion` | `ValeriaSemanticExpansionScreen` | Cap. 4 · Expansión Semántica | `10-expansion-escenarios.png`, `11-expansion-progresion.png`, `12-expansion-juego.png` |
-| `ArLauncher` | `ValeriaArLauncherScreen` | Cap. 4 · Realidad Aumentada / Acompaña a Lúa | `50-ra-catalogo.png` |
-| `Academy` | `AcademyDomainScreen` | Cap. 2 y Cap. 4 · Academy | `28-academy-capsulas.png`, `29-academy-lector.png`, `30-academy-quiz.png`, `38-brujula-intro.png`, `39-brujula-etapa.png`, `60-academy-oido.png` |
-| `SensoryBlockList` | `ValeriaSensoryListScreen` | Cap. 4 · Integración Sensorial | `31-sensorial-lista.png` |
-| `SensoryExercise` | `ValeriaSensoryExerciseScreen` | Cap. 4 · Integración Sensorial | `32-sensorial-preparacion.png` – `37-sensorial-completada.png` |
-| `Writing` | `ValeriaWritingExerciseScreen` | Cap. 4 · La Pizarra Mágica | `40-pizarra-magica.png`, `40b-pizarra-lazo.png`, `40-ancla-visual-sugerencia.png`, `41-ancla-visual-en-curso.png` |
-| `Results` | `ValeriaResultsScreen` | Cap. 3 · Ver cómo va | `20-resultados.png`, `21-resultados-fonema.png` |
-| `FollowUp` | `ValeriaFollowUpScreen` | Cap. 5b · Seguimiento entre consultas | `63-seguimiento-resumen.png`, `65-seguimiento-otros-centros.png`, `66-seguimiento-profesional.png`, `67-seguimiento-frecuencia-pro.png`, `68-seguimiento-pin-propio.png`, `69-seguimiento-vinculo-pauta2.png` |
-| `Cartera` | `ValeriaCartera/CarteraScreen` | Cap. 5b · Cartera del profesional | `66-seguimiento-profesional.png` |
-| `CarteraPaciente` | `ValeriaCartera/CarteraPacienteScreen` | Cap. 5b · Ficha de seguimiento y pase | `67-seguimiento-frecuencia-pro.png`, `69-seguimiento-vinculo-pauta2.png` |
-| `AventurasLuaHub` | `AventurasLua/Screens/LuaHubScreen` | Cap. 2 y Cap. 4 · Aventuras con Lúa | `42-aventuras-lua-hub.png` |
-| `LuaAssessmentPlayer` | `AventurasLua/Screens/LuaAssessmentScreen` | Cap. 4 · Aventuras con Lúa | `43-aventuras-lua-ficha.png`, `44-aventuras-lua-registro-adulto.png` |
-| `LuaStoryViewer` | `AventurasLua/Screens/LuaStoryScreen` | Cap. 4 · Aventuras con Lúa (cuento ilustrado) | `50-aventuras-lua-cuento-ilustrado.png` |
-| `LuaSongPlayer` | `AventurasLua/Screens/LuaSongScreen` | Cap. 4 · Aventuras con Lúa (canción) | `62-aventuras-cancion.png` |
-| `LuaGamePlayer` | `AventurasLua/Screens/LuaGameScreen` | Cap. 4 · Aventuras con Lúa (minijuegos) | `45-aventuras-lua-memorama.png`, `47-aventuras-lua-frutas-de-mi-isla.png`, `48-aventuras-lua-palabra-secreta.png` |
-| `SteamWorlds` | `ValeriaSteamWorldsScreen` | Cap. 4 · Construye con Lúa: los retos | `55-retos-mundos.png` |
-| `SteamWorld` | `ValeriaSteamWorldScreen` | Cap. 4 · Construye con Lúa: los retos | `56-retos-por-edad.png` |
-| `SteamChallenge` | `ValeriaSteamChallengeScreen` | Cap. 4 · Construye con Lúa: los retos | `57-reto-pasos.png` |
-| `SteamLuaSolo` | `ValeriaSteamLuaSoloScreen` | Cap. 4 · Acompaña a Lúa | `52-ra-set-sin-arcore.png` |
-| `ArCatalog` | `ValeriaArCatalogScreen` | Cap. 4 · Realidad Aumentada | `50-ra-catalogo.png` |
-| `ArActivity` | `ValeriaArActivityScreen` | Cap. 4 · Realidad Aumentada con cámara | `53-ra-lua-mesa.png` (*Pantalla nativa: captura pendiente de aparato* para la detección facial en vivo) |
-| `AulaPin` | `ValeriaAula/AulaPinScreen` | Cap. 9 · Entrar al aula | `aula-pin-crear-es-390.png` |
-| `AulaHub` | `ValeriaAula/AulaHubScreen` | Cap. 9 · Entrar al aula y conocer el Hub | `aula-bienvenida-es-390.png`, `aula-hub-es-390.png` |
-| `AulaAlumno` | `ValeriaAula/AulaAlumnoScreen` | Cap. 9 · Dar de alta a los alumnos | `aula-alumno-es-390.png` |
-| `AulaPlan` | `ValeriaAula/AulaPlanScreen` | Cap. 9 · Preparar el plan de la sesión | `aula-plan-es-390.png`, `aula-plan-autonomo-es-390.png` |
-| `AulaSesion` | `ValeriaAula/AulaSesionScreen` | Cap. 9 · Turnos, pizarra y rincón autónomo | `aula-sesion-turnos-es-390.png`, `aula-sesion-transicion-es-390.png`, `aula-sesion-registro-es-390.png`, `aula-sesion-docente-es-390.png`, `aula-sesion-pizarra-turno-es-390.png`, `aula-sesion-pizarra-estrellas-es-390.png`, `aula-sesion-autonomo-es-390.png`, `aula-sesion-autonomo-pulsando-es-390.png`, `aula-sesion-autonomo-fin-es-390.png` |
-| `Objetivos` | `ValeriaObjetivos/ObjetivosScreen` | Cap. 9 · Objetivos y Cap. 5b · Objetivo compartido | `objetivos-quien-es-390.png`, `objetivos-elegir-es-390.png` |
-| `ObjetivoDetalle` | `ValeriaObjetivos/ObjetivoDetalleScreen` | Cap. 9 · Objetivos | `objetivos-detalle-es-390.png` |
-| `ObjetivoApuntar` | `ValeriaObjetivos/ObjetivoApuntarScreen` | Cap. 9 · Objetivos | `objetivos-apuntar-es-390.png` |
-| `ObjetivoCompartir` | `ValeriaObjetivos/ObjetivoCompartirScreen` | Cap. 5b · Objetivo compartido | `objetivos-codigo-es-390.png` |
-| `ObjetivosCasa` | `ValeriaObjetivos/ObjetivosCasaScreen` | Cap. 3 · El objetivo de la semana en casa | `objetivos-casa-llega-es-390.png`, `objetivos-casa-es-390.png` |
-| `AulaSeguimiento` | `ValeriaAula/AulaSeguimientoScreen` | Cap. 9 · Seguimiento por alumno y por grupo | `aula-seguimiento-alumno-es-390.png`, `aula-seguimiento-grupo-es-390.png`, `aula-seguimiento-vacio-es-390.png`, `aula-nota-casa-es-390.png` |
-| `AulaInforme` | `ValeriaAula/AulaInformeScreen` | Cap. 9 · Informe del periodo | `aula-informe-es-390.png` |
-| `Academy` (`dominio: 'aula'`) | `AcademyDomainScreen` | Cap. 9 · Formación «En el aula» | `aula-formacion-es-390.png` |
-
-## Envoltorios globales, modales y flujos exclusivos de Android
-
-| Componente / Flujo | Capítulo en el manual | Captura / Estado |
+| Ruta | Capítulo | Capturas |
 | --- | --- | --- |
-| `ValeriaAdultGateScreen` + Play Age Signals API | Cap. 7 · Verificación de edad y acceso de adulto | *Pantalla nativa: captura pendiente de aparato* (disparado solo cuando Google Play indica supervisión/aprobación en Android) |
-| `ValeriaErrorBoundary` | Cap. 8 · Si algo va mal | `72-error-boundary.png` |
-| `ValeriaVoiceAuditModal` | Cap. 6 · Revisar o reportar una locución | `70-auditoria-voz.png` |
-| `ValeriaCaregiverVoiceCard` («Voz de la app / Voz de casa») | Cap. 4 y Cap. 6 · Grabación del cuidador en casa | `71-voz-cuidador.png` (*la grabación por micrófono en dispositivo físico se indica como captura pendiente de aparato*) |
-| Escáner QR nativo (`CameraView`) para `VALERIA-VINCULO1`, `VALERIA-NOTA2` y `VALERIA-PAUTA2` | Cap. 5b · Seguimiento entre consultas | *Pantalla nativa: captura pendiente de aparato* |
-| Recordatorios locales vinculados a la pauta (`expo-notifications`) | Cap. 3 · Poner recordatorios | *Notificación del sistema Android: captura pendiente de aparato* |
+| `Welcome` | 1 · Las tres formas | `inicio-bienvenida` |
+| `Credits` | 2 · Crear el perfil del niño | Solo texto |
+| `LuaInfo` | 1 y 2 | Solo texto |
+| `PatientSelect` | 3 · Volver a un perfil | `inicio-perfiles` |
+| `FichaRegistro` | 2 · Crear el perfil del niño | `inicio-ficha` |
+| Pestaña `Academy` | 2 · Ver una cápsula | `academy-inicio` |
+| Pestaña `ExerciseSelection` | 3 · Rutina y premios; 4 | `ejercicios-inicio`, `ejercicios-habla`, `ejercicios-lectura`, `premios-insignias`, `premios-nivel`, `premios-armario`, `seguimiento-esta-semana` |
+| Pestaña `Settings` | 8 · Ajustes, idiomas y voces | `ajustes-voz`, `ajustes-idioma`, `ajustes-accesibilidad` |
+| `BlockList` | 3 · Hacer una sesión; 6 · Elegir qué se practica | `atencion-lista`, `profesional-elegir` |
+| `LingTest` | 3 · Comprobar el audífono | `ling-sonidos` |
+| `ExercisePlayer` | 3 · Hacer una sesión | `ejercicio-pasos`, `ejercicio-estrellas`, `ejercicio-final` |
+| `HomeRoutine` | 3 · Rutina de hoy; Jugar sin pantalla | `casa-rutina`, `casa-micro-retos`, `casa-fichas` |
+| `MinimalPairs` | 4 · Pares de sonidos; 6 · Subir el reto | `pares-turno`, `pares-acierto`, `panel-adulto` |
+| `SemanticExpansion` | 4 · Vocabulario | `vocabulario-juego` |
+| `ArLauncher` | 4 · Realidad Aumentada | `ra-catalogo` |
+| `Academy` | 2 · Ver una cápsula; 7 · Formarse | `academy-capsula` |
+| `SensoryBlockList` | 4 · Adaptación a sonidos | Solo texto |
+| `SensoryExercise` | 4 · Adaptación a sonidos | `sonidos-preparar`, `sonidos-boton` |
+| `Writing` | 4 · Grafomotricidad | `grafomotricidad-letra` |
+| `Results` | 3 · Ver cómo va | `resultados-evolucion` |
+| `FollowUp` | 5; 6 · Trabajar sin cartera | `seguimiento-aceptar`, `seguimiento-esta-semana`, `seguimiento-frecuencia`, `seguimiento-informe`, `seguimiento-otros-centros`, `seguimiento-profesionales`, `seguimiento-semanas` |
+| `Cartera` | 6 · La cartera | `cartera-acceso`, `cartera-lista`, `cartera-anadir` |
+| `CarteraPaciente` | 6 · La cartera | `cartera-perfil`, `cartera-pauta`, `cartera-nota`, `cartera-pase`, `cartera-grafico` |
+| `AventurasLuaHub` | 4 · Aventuras con Lúa | `lua-edades` |
+| `LuaAssessmentPlayer` | 4 · Aventuras con Lúa | `lua-ejercicio`, `lua-registro-adulto` |
+| `LuaStoryViewer` | 4 · Aventuras con Lúa | `lua-cuento` |
+| `LuaSongPlayer` | 4 · Aventuras con Lúa | Solo texto |
+| `LuaFreeDraw` (dibujar al acabar un cuento) | 4 · Aventuras con Lúa | Solo texto |
+| `LuaGamePlayer` | 4 · Aventuras con Lúa | `lua-juego` |
+| `SteamWorlds` | 4 · Construye con Lúa | `retos-mundos` |
+| `SteamWorld` | 4 · Construye con Lúa | `retos-edades` |
+| `SteamChallenge` | 4 · Construye con Lúa | `retos-pasos` |
+| `SteamLuaSolo` | 4 · Realidad Aumentada | `53-ra-lua-mesa` |
+| `ArCatalog` | 4 · Realidad Aumentada | `ra-catalogo` |
+| `ArActivity` | 4 · Realidad Aumentada | `51-ra-set-mesa`, `54-ra-modelo-S1-paso1`, `54-ra-modelo-S1-paso3`, `54-ra-modelo-S3-paso3` |
+| `AulaPin` | 7 · Entrar al aula | `aula-registro` |
+| `AulaHub` | 7 · Entrar al aula | `aula-inicio` |
+| `AulaAlumno` | 7 · Dar de alta | `aula-alumno`, `aula-apoyos` |
+| `AulaPlan` | 7 · Preparar la sesión | `aula-plan`, `aula-plan-modo` |
+| `AulaSesion` | 7 · Durante la clase | `aula-turno`, `aula-turno-espera`, `aula-registro-turno`, `aula-controles`, `aula-pizarra`, `aula-autonomo` |
+| `AulaCedulas` | 7 · Anticipar y jugar sin tableta | `aula-cedulas` |
+| `AulaMicroRetos` | 7 · Anticipar y jugar sin tableta | `aula-micro-retos` |
+| `AulaSeguimiento` | 7 · Después de la clase | `aula-seguimiento-alumno`, `aula-seguimiento-grupo`, `aula-nota-casa` |
+| `AulaInforme` | 7 · Después de la clase | `aula-informe` |
+| `Objetivos` | 7 · Elegir un objetivo; 6 · Objetivo compartido | `objetivos-elegir`, `objetivos-puerta`, `objetivos-cartera` |
+| `ObjetivoDetalle` | 7 · Elegir un objetivo | `objetivos-detalle` |
+| `ObjetivoApuntar` | 7 · Apuntar un objetivo | `objetivos-apuntar` |
+| `ObjetivoCompartir` | 7 · Contárselo a la familia | `objetivos-codigo` |
+| `ObjetivosCasa` | 3 · El objetivo de la semana; 7 | `objetivos-casa`, `objetivos-casa-llega` |
+
+## Ventanas y avisos
+
+| Qué | Capítulo | Capturas |
+| --- | --- | --- |
+| Teclado del PIN profesional | 6 · Elegir qué ejercicios se practican | `profesional-pin` |
+| Voz de casa | 8 · Que el niño oiga su voz | `voz-de-casa` |
+| Auditoría del banco de voz | 8 · Revisar las voces | `voz-auditoria` |
+| Caras de Lúa en el robot | Anexo B | `lua-panel-240` |
+| Comprobación de edad de Google Play | 9 · Privacidad | Solo sale en Android |
+| Aviso «Algo no ha salido como esperábamos» | 10 · Si algo va mal | Solo texto |
+| Cámara que lee los códigos QR | 5 y 6 | Solo sale en Android |
+| Cámara de Realidad Aumentada | 4 · Realidad Aumentada | Solo sale en Android |
+| Recordatorios del teléfono | 3 · Poner recordatorios | Solo sale en Android |
