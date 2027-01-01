@@ -42,7 +42,7 @@ const LANGS_PENDING_FIRST_BATCH = ['en', 'ca', 'es-DO'];
 // llegan después, en el commit de «Generate Voice Assets». Mientras ninguna
 // frase de esa fuente tenga asset, no bloquea; en cuanto exista UNA, la fuente
 // entera se exige al 100 % como el resto.
-const SOURCES_PENDING_FIRST_BATCH = ['aula/lua'];
+const SOURCES_PENDING_FIRST_BATCH = ['aula/lua', 'ar/pegatina'];
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'valeria-voice-corpus-check-'));
 try {

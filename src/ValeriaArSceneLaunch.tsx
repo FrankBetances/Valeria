@@ -12,6 +12,10 @@ import { canOpenArScene, openArScene } from './valeriaArBridge';
 import { isLuaLinked, luaSteamFrames, luaSteamIdle } from './valeriaLuaSession';
 import { linkLua, translateExpression, translateMood, type LuaMoodCode } from './steam/engine/LuaLink';
 import { buildArSceneSpec, type ArSceneId } from './steam/arScenes';
+import './steam/arStickerVoice';
+import { isArStickerEvent, startArStickerLua } from './steam/arStickerLua';
+import { arStickerLabels } from './steam/arStickerLabels';
+import { AR_SET_MODELS } from './steam/arSetModels.generated';
 import type { AdultText, LuaSemanticExpression } from './steam/types';
 
 export interface ArSceneLaunchEvent {
@@ -65,13 +69,17 @@ export const ArSceneLaunch: React.FC<{
       seenLabel: t.ar.sceneSeen,
       luaSeenLabel: t.ar.sceneLuaSeen,
       openLabel: t.ar.sceneOpenOther,
+      stickers: arStickerLabels(t),
     }, events.map((ev) => ({
       id: ev.id,
       label: ev.title[lang],
       prompt: (ev.prompt ?? ev.title)[lang],
       face: withLua ? faceName(faceOf(ev).id) : '',
     })));
+    // Abierto sin Lúa no se le manda nada.
+    const lua = startArStickerLua(withLua);
     const res = await openArScene(spec, (eventId) => {
+      if (isArStickerEvent(eventId)) { lua.onEvent(eventId); return; }
       const ev = events.find((e) => e.id === eventId);
       if (!ev) return;
       let faceId = '';
@@ -86,6 +94,7 @@ export const ArSceneLaunch: React.FC<{
       }
       onEvent?.(eventId, faceId);
     });
+    if (withLua) { lua.close(); sent.current = false; }
     setBusy(false);
     if (res.outcome === 'found' && res.target) onOther?.(res.target);
     else if (res.outcome === 'completed') setNote(t.ar.sceneDone(res.confirmed.length));
@@ -97,6 +106,7 @@ export const ArSceneLaunch: React.FC<{
     <View style={s.card}>
       <Text style={s.kicker}>{t.ar.sceneKicker}</Text>
       <Text style={s.body}>{t.ar.sceneSub}</Text>
+      {AR_SET_MODELS[sceneId] && <Text style={[s.body, s.stickers]}>{t.ar.stkInSet}</Text>}
       <Pressable onPress={() => { void open(); }} style={[s.btn, busy && s.btnBusy]} disabled={busy}
         accessibilityRole="button" accessibilityLabel={t.ar.sceneOpenA11y(title)}>
         <Text style={s.btnTxt}>{t.ar.sceneOpen}</Text>
@@ -114,6 +124,7 @@ const s = StyleSheet.create({
   },
   kicker: { fontFamily: FONT.bodyBlack, fontSize: 11.5, color: V.color.primaryDark, letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 6 },
   body: { fontFamily: FONT.bodyBlack, fontSize: 14, lineHeight: 20, color: V.color.textSecondary },
+  stickers: { marginTop: V.space.sm, color: V.color.textPrimary },
   btn: {
     alignSelf: 'stretch', alignItems: 'center', backgroundColor: V.color.primary, borderRadius: 16,
     paddingVertical: 14, paddingHorizontal: 16, marginTop: V.space.md, minHeight: V.touchMin,
