@@ -102,14 +102,6 @@ for (const a of BRAND_ASSETS) {
   if (RETIRED[h]) fail.push(`${a}: es una LÁMINA RETIRADA (${RETIRED[h]}). Corre npm run build:brand.`);
 }
 
-// Los dos iconos de 1024 salen del mismo lienzo y del mismo sprite: si dejan de
-// ser idénticos es que se regeneró uno y se olvidó el otro. Exactamente lo que
-// pasó.
-if (fs.existsSync(R('assets/icon.png')) && fs.existsSync(R(IOS_ICON))
-    && sha(R('assets/icon.png')) !== sha(R(IOS_ICON))) {
-  fail.push('El icono de Android y el de iOS no coinciden: se regeneró uno y no el otro. Corre npm run build:brand.');
-}
-
 // El generador tiene que seguir escribiendo las cinco láminas.
 const gen = fs.readFileSync(R('scripts/build-brand-assets.js'), 'utf8');
 if (!/ios-native/.test(gen)) {

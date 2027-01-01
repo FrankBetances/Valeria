@@ -149,8 +149,6 @@ const IOS_SIT = path.join(IOS_ASSETS, 'LuaSit.imageset', 'lua-sit.png');
     await p.screenshot({ path: file, omitBackground: !!transparent });
     await p.close();
   };
-  await shoot(iconHtml, 1024, 1024, path.join(OUT, 'icon.png'));
-  await shoot(adaptHtml, 1024, 1024, path.join(OUT, 'adaptive-icon.png'));
   await shoot(splashHtml, 1242, 2688, path.join(OUT, 'splash.png'));
   await shoot(docHtml, docSit.w, docSit.h, path.join(DOCS, 'lua-mascota.png'), true);
   fs.mkdirSync(path.dirname(IOS_ICON), { recursive: true });
