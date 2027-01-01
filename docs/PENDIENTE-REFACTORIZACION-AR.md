@@ -72,11 +72,11 @@ bloquea, se dice en la primera línea y se construye todo lo demás igual, con e
   `lua-construye/docs/FICHAS_SETS_V2`. Los 35 de los sets anteriores se han quitado. Las palabras y los tramos de edad de las
   fichas siguen pendientes de revisar por logopedia. `K-LOMO-G` ya no aparece en ningún reto.
 
-## Pegatinas vivas (rama `claude/friendly-wozniak-lm6noa`, sin merge, **no visto en Android**)
+## Pegatinas vivas (1/1/2027, en `main`, build de publicación 926 de la rama en verde, **no visto en Android**)
 
 Las 73 marcas de los sets reaccionan al taparlas: tabla en `src/steam/arStickers.ts`, efectos en `src/steam/arSfx.ts`,
-escena en `android-native/valeria-ar/.../stickers/`, gate `scripts/check-ar-stickers.js`. La voz de las palabras nuevas la
-sintetiza «Generate Voice Assets».
+escena en `android-native/valeria-ar/.../stickers/`, gate `scripts/check-ar-stickers.js`. Las 181 locuciones
+nuevas están sintetizadas en los cuatro idiomas.
 
 ## Lo que sigue pendiente
 
