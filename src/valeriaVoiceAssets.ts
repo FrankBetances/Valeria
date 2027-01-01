@@ -1,22 +1,22 @@
 // ============================================================================
 // Valeria+ · Mapa id → asset de voz neuronal — ARCHIVO GENERADO, NO EDITAR
 // Regenerado por scripts/build-voice-asset-map.js (tubería de Fase 2,
-// .github/workflows/voice-assets.yml). Cobertura: 5609/6473 locuciones
+// .github/workflows/voice-assets.yml). Cobertura: 5790/6654 locuciones
 // del corpus; lo no cubierto cae a expo-speech en runtime.
 // ============================================================================
 
 // Versión del lote de audio empaquetado ('none' = sin audio pre-generado).
-export const VOICE_ASSETS_VERSION = "ca-matxa-tts+en-ljspeech+es-sharvard+eu-ahotts+gl-celtia-2026-12-21";
+export const VOICE_ASSETS_VERSION = "ca-matxa-tts+en-ljspeech+es-sharvard+eu-ahotts+gl-celtia-2027-01-01";
 
 // ---------------------------------------------------------------------------
 // Por qué esto es un CARGADOR y no un mapa
 // ---------------------------------------------------------------------------
-// Un objeto literal con 5609 require() no es un objeto: son
-// 5609 MÓDULOS de Metro ejecutados, cada uno registrando su
+// Un objeto literal con 5790 require() no es un objeto: son
+// 5790 MÓDULOS de Metro ejecutados, cada uno registrando su
 // descriptor de asset —nombre, hash y la lista de hashes por escala— en el
 // registro de assets de React Native. Y ocurría en el ARRANQUE, porque
-// valeriaVoice entra por el grafo de App.tsx: 5609 ejecuciones de
-// módulo y 5609 objetos antes del primer frame, en una pantalla
+// valeriaVoice entra por el grafo de App.tsx: 5790 ejecuciones de
+// módulo y 5790 objetos antes del primer frame, en una pantalla
 // donde la app todavía no ha locutado nada.
 //
 // Aquí el literal vive DENTRO de una función. Hermes compila los cuerpos de
@@ -32,6 +32,7 @@ function init(): void {
   const l: Record<string, () => number> = {};
   const d: Record<string, number> = {};
   const reg = (id: string, sec: number, fn: () => number) => { l[id] = fn; d[id] = sec; };
+  reg("ca_child_007e0393_3", 0.23, () => require('../assets/voice/ca_child_007e0393_3.m4a'));
   reg("ca_child_0118221b_33", 2.26, () => require('../assets/voice/ca_child_0118221b_33.m4a'));
   reg("ca_child_02e76d1d_30", 2.07, () => require('../assets/voice/ca_child_02e76d1d_30.m4a'));
   reg("ca_child_03a3d42c_67", 3.81, () => require('../assets/voice/ca_child_03a3d42c_67.m4a'));
@@ -43,6 +44,7 @@ function init(): void {
   reg("ca_child_06d260a7_31", 2.08, () => require('../assets/voice/ca_child_06d260a7_31.m4a'));
   reg("ca_child_07c86dba_44", 2.75, () => require('../assets/voice/ca_child_07c86dba_44.m4a'));
   reg("ca_child_07ee1978_21", 1.19, () => require('../assets/voice/ca_child_07ee1978_21.m4a'));
+  reg("ca_child_081db2e7_6", 0.53, () => require('../assets/voice/ca_child_081db2e7_6.m4a'));
   reg("ca_child_08381037_121", 7.79, () => require('../assets/voice/ca_child_08381037_121.m4a'));
   reg("ca_child_093d3a52_37", 2.34, () => require('../assets/voice/ca_child_093d3a52_37.m4a'));
   reg("ca_child_09972e41_13", 0.89, () => require('../assets/voice/ca_child_09972e41_13.m4a'));
@@ -60,6 +62,7 @@ function init(): void {
   reg("ca_child_0df412c0_84", 4.79, () => require('../assets/voice/ca_child_0df412c0_84.m4a'));
   reg("ca_child_0e3eaf26_45", 3.04, () => require('../assets/voice/ca_child_0e3eaf26_45.m4a'));
   reg("ca_child_0fd6e219_7", 0.55, () => require('../assets/voice/ca_child_0fd6e219_7.m4a'));
+  reg("ca_child_10c371a8_8", 0.5, () => require('../assets/voice/ca_child_10c371a8_8.m4a'));
   reg("ca_child_11709d53_65", 4.08, () => require('../assets/voice/ca_child_11709d53_65.m4a'));
   reg("ca_child_121a9f15_88", 5.27, () => require('../assets/voice/ca_child_121a9f15_88.m4a'));
   reg("ca_child_12467974_4", 0.32, () => require('../assets/voice/ca_child_12467974_4.m4a'));
@@ -79,10 +82,12 @@ function init(): void {
   reg("ca_child_180bc045_46", 3.02, () => require('../assets/voice/ca_child_180bc045_46.m4a'));
   reg("ca_child_1816f872_47", 2.9, () => require('../assets/voice/ca_child_1816f872_47.m4a'));
   reg("ca_child_188493d1_5", 0.39, () => require('../assets/voice/ca_child_188493d1_5.m4a'));
+  reg("ca_child_1887e7ee_6", 0.51, () => require('../assets/voice/ca_child_1887e7ee_6.m4a'));
   reg("ca_child_18a9fcd3_22", 1.42, () => require('../assets/voice/ca_child_18a9fcd3_22.m4a'));
   reg("ca_child_1a04ed30_8", 0.47, () => require('../assets/voice/ca_child_1a04ed30_8.m4a'));
   reg("ca_child_1a5b4f96_27", 1.69, () => require('../assets/voice/ca_child_1a5b4f96_27.m4a'));
   reg("ca_child_1a8b1187_11", 0.77, () => require('../assets/voice/ca_child_1a8b1187_11.m4a'));
+  reg("ca_child_1ac59f5f_6", 0.43, () => require('../assets/voice/ca_child_1ac59f5f_6.m4a'));
   reg("ca_child_1b0dcb25_41", 2.58, () => require('../assets/voice/ca_child_1b0dcb25_41.m4a'));
   reg("ca_child_1bcece9e_32", 2.06, () => require('../assets/voice/ca_child_1bcece9e_32.m4a'));
   reg("ca_child_1c08823b_62", 4.22, () => require('../assets/voice/ca_child_1c08823b_62.m4a'));
@@ -94,6 +99,7 @@ function init(): void {
   reg("ca_child_1d96267f_48", 3.25, () => require('../assets/voice/ca_child_1d96267f_48.m4a'));
   reg("ca_child_1e02c1d3_28", 1.73, () => require('../assets/voice/ca_child_1e02c1d3_28.m4a'));
   reg("ca_child_1f4bde85_4", 0.28, () => require('../assets/voice/ca_child_1f4bde85_4.m4a'));
+  reg("ca_child_1f518b1d_4", 0.33, () => require('../assets/voice/ca_child_1f518b1d_4.m4a'));
   reg("ca_child_1f9149a7_4", 0.29, () => require('../assets/voice/ca_child_1f9149a7_4.m4a'));
   reg("ca_child_21d9ab9f_33", 2, () => require('../assets/voice/ca_child_21d9ab9f_33.m4a'));
   reg("ca_child_22714e9c_39", 2.54, () => require('../assets/voice/ca_child_22714e9c_39.m4a'));
@@ -106,13 +112,17 @@ function init(): void {
   reg("ca_child_26468a5b_65", 4.02, () => require('../assets/voice/ca_child_26468a5b_65.m4a'));
   reg("ca_child_2704c819_31", 2.06, () => require('../assets/voice/ca_child_2704c819_31.m4a'));
   reg("ca_child_27cfe8ac_7", 0.5, () => require('../assets/voice/ca_child_27cfe8ac_7.m4a'));
+  reg("ca_child_29aab1b9_6", 0.48, () => require('../assets/voice/ca_child_29aab1b9_6.m4a'));
   reg("ca_child_29e10eaa_46", 2.69, () => require('../assets/voice/ca_child_29e10eaa_46.m4a'));
   reg("ca_child_2a70f7df_15", 1.01, () => require('../assets/voice/ca_child_2a70f7df_15.m4a'));
+  reg("ca_child_2a923992_4", 0.34, () => require('../assets/voice/ca_child_2a923992_4.m4a'));
+  reg("ca_child_2acdef84_7", 0.43, () => require('../assets/voice/ca_child_2acdef84_7.m4a'));
   reg("ca_child_2b2caace_6", 0.52, () => require('../assets/voice/ca_child_2b2caace_6.m4a'));
   reg("ca_child_2b8d2f3a_4", 0.39, () => require('../assets/voice/ca_child_2b8d2f3a_4.m4a'));
   reg("ca_child_2c0623cd_27", 1.66, () => require('../assets/voice/ca_child_2c0623cd_27.m4a'));
   reg("ca_child_2c55478b_51", 2.99, () => require('../assets/voice/ca_child_2c55478b_51.m4a'));
   reg("ca_child_2cc88447_48", 2.58, () => require('../assets/voice/ca_child_2cc88447_48.m4a'));
+  reg("ca_child_2cebc217_4", 0.23, () => require('../assets/voice/ca_child_2cebc217_4.m4a'));
   reg("ca_child_2e4acd31_32", 2.2, () => require('../assets/voice/ca_child_2e4acd31_32.m4a'));
   reg("ca_child_2eed8a45_4", 0.38, () => require('../assets/voice/ca_child_2eed8a45_4.m4a'));
   reg("ca_child_2f013bb9_65", 4.18, () => require('../assets/voice/ca_child_2f013bb9_65.m4a'));
@@ -122,11 +132,16 @@ function init(): void {
   reg("ca_child_31e2500b_39", 2.15, () => require('../assets/voice/ca_child_31e2500b_39.m4a'));
   reg("ca_child_31ee9875_17", 1.14, () => require('../assets/voice/ca_child_31ee9875_17.m4a'));
   reg("ca_child_330ebb2d_28", 1.89, () => require('../assets/voice/ca_child_330ebb2d_28.m4a'));
+  reg("ca_child_333fc392_5", 0.38, () => require('../assets/voice/ca_child_333fc392_5.m4a'));
   reg("ca_child_344ed71b_30", 2.02, () => require('../assets/voice/ca_child_344ed71b_30.m4a'));
+  reg("ca_child_34ab80d4_4", 0.27, () => require('../assets/voice/ca_child_34ab80d4_4.m4a'));
   reg("ca_child_34b1731c_13", 0.82, () => require('../assets/voice/ca_child_34b1731c_13.m4a'));
   reg("ca_child_350db087_64", 3.8, () => require('../assets/voice/ca_child_350db087_64.m4a'));
   reg("ca_child_3547a790_30", 2.04, () => require('../assets/voice/ca_child_3547a790_30.m4a'));
+  reg("ca_child_35833fbb_5", 0.29, () => require('../assets/voice/ca_child_35833fbb_5.m4a'));
+  reg("ca_child_35c1a27c_8", 0.6, () => require('../assets/voice/ca_child_35c1a27c_8.m4a'));
   reg("ca_child_38279c69_26", 1.74, () => require('../assets/voice/ca_child_38279c69_26.m4a'));
+  reg("ca_child_38f45ad6_4", 0.28, () => require('../assets/voice/ca_child_38f45ad6_4.m4a'));
   reg("ca_child_3a943ba4_28", 1.71, () => require('../assets/voice/ca_child_3a943ba4_28.m4a'));
   reg("ca_child_3c20a9c6_74", 4.05, () => require('../assets/voice/ca_child_3c20a9c6_74.m4a'));
   reg("ca_child_3c40dd55_31", 2.14, () => require('../assets/voice/ca_child_3c40dd55_31.m4a'));
@@ -154,6 +169,8 @@ function init(): void {
   reg("ca_child_4413c0c7_67", 4.2, () => require('../assets/voice/ca_child_4413c0c7_67.m4a'));
   reg("ca_child_44171b83_3", 0.23, () => require('../assets/voice/ca_child_44171b83_3.m4a'));
   reg("ca_child_4437be56_13", 0.86, () => require('../assets/voice/ca_child_4437be56_13.m4a'));
+  reg("ca_child_44c0d541_3", 0.27, () => require('../assets/voice/ca_child_44c0d541_3.m4a'));
+  reg("ca_child_44c53403_2", 0.18, () => require('../assets/voice/ca_child_44c53403_2.m4a'));
   reg("ca_child_44d22068_130", 7.79, () => require('../assets/voice/ca_child_44d22068_130.m4a'));
   reg("ca_child_4514e5e3_2", 0.18, () => require('../assets/voice/ca_child_4514e5e3_2.m4a'));
   reg("ca_child_45a9bb6f_102", 5.23, () => require('../assets/voice/ca_child_45a9bb6f_102.m4a'));
@@ -161,6 +178,7 @@ function init(): void {
   reg("ca_child_45f22563_35", 2.21, () => require('../assets/voice/ca_child_45f22563_35.m4a'));
   reg("ca_child_45f488bb_3", 0.29, () => require('../assets/voice/ca_child_45f488bb_3.m4a'));
   reg("ca_child_46014500_44", 2.85, () => require('../assets/voice/ca_child_46014500_44.m4a'));
+  reg("ca_child_46f43e13_6", 0.42, () => require('../assets/voice/ca_child_46f43e13_6.m4a'));
   reg("ca_child_47109f9f_69", 4.01, () => require('../assets/voice/ca_child_47109f9f_69.m4a'));
   reg("ca_child_4758162f_91", 5.44, () => require('../assets/voice/ca_child_4758162f_91.m4a'));
   reg("ca_child_47b1f44f_51", 3.05, () => require('../assets/voice/ca_child_47b1f44f_51.m4a'));
@@ -178,21 +196,26 @@ function init(): void {
   reg("ca_child_4d353ca8_34", 2.3, () => require('../assets/voice/ca_child_4d353ca8_34.m4a'));
   reg("ca_child_4d54bac1_42", 2.41, () => require('../assets/voice/ca_child_4d54bac1_42.m4a'));
   reg("ca_child_4d852793_55", 3.28, () => require('../assets/voice/ca_child_4d852793_55.m4a'));
+  reg("ca_child_4d8daeb1_5", 0.4, () => require('../assets/voice/ca_child_4d8daeb1_5.m4a'));
   reg("ca_child_4ea1c70e_33", 2.26, () => require('../assets/voice/ca_child_4ea1c70e_33.m4a'));
   reg("ca_child_4fbb3b10_35", 2.04, () => require('../assets/voice/ca_child_4fbb3b10_35.m4a'));
+  reg("ca_child_500039aa_2", 0.18, () => require('../assets/voice/ca_child_500039aa_2.m4a'));
   reg("ca_child_504e588a_2", 0.19, () => require('../assets/voice/ca_child_504e588a_2.m4a'));
   reg("ca_child_50583925_60", 3.66, () => require('../assets/voice/ca_child_50583925_60.m4a'));
+  reg("ca_child_50947d22_6", 0.46, () => require('../assets/voice/ca_child_50947d22_6.m4a'));
   reg("ca_child_50cdfa3e_40", 2.61, () => require('../assets/voice/ca_child_50cdfa3e_40.m4a'));
   reg("ca_child_50d48b1e_47", 3.34, () => require('../assets/voice/ca_child_50d48b1e_47.m4a'));
   reg("ca_child_511bad28_3", 0.34, () => require('../assets/voice/ca_child_511bad28_3.m4a'));
   reg("ca_child_5159a8be_33", 2.09, () => require('../assets/voice/ca_child_5159a8be_33.m4a'));
   reg("ca_child_51b4f90c_37", 2.23, () => require('../assets/voice/ca_child_51b4f90c_37.m4a'));
   reg("ca_child_51ce9a33_92", 5.42, () => require('../assets/voice/ca_child_51ce9a33_92.m4a'));
+  reg("ca_child_526b537c_8", 0.53, () => require('../assets/voice/ca_child_526b537c_8.m4a'));
   reg("ca_child_52f209cf_45", 2.81, () => require('../assets/voice/ca_child_52f209cf_45.m4a'));
   reg("ca_child_53a02fa3_36", 2.06, () => require('../assets/voice/ca_child_53a02fa3_36.m4a'));
   reg("ca_child_53ba7b27_4", 0.36, () => require('../assets/voice/ca_child_53ba7b27_4.m4a'));
   reg("ca_child_54192f78_11", 0.73, () => require('../assets/voice/ca_child_54192f78_11.m4a'));
   reg("ca_child_547b0419_43", 2.7, () => require('../assets/voice/ca_child_547b0419_43.m4a'));
+  reg("ca_child_54d69761_5", 0.34, () => require('../assets/voice/ca_child_54d69761_5.m4a'));
   reg("ca_child_54d8b718_37", 2.28, () => require('../assets/voice/ca_child_54d8b718_37.m4a'));
   reg("ca_child_55249075_5", 0.28, () => require('../assets/voice/ca_child_55249075_5.m4a'));
   reg("ca_child_5524f27e_31", 2.14, () => require('../assets/voice/ca_child_5524f27e_31.m4a'));
@@ -200,6 +223,7 @@ function init(): void {
   reg("ca_child_557fae33_75", 4.97, () => require('../assets/voice/ca_child_557fae33_75.m4a'));
   reg("ca_child_56ff7010_76", 4.69, () => require('../assets/voice/ca_child_56ff7010_76.m4a'));
   reg("ca_child_58ba9398_4", 0.34, () => require('../assets/voice/ca_child_58ba9398_4.m4a'));
+  reg("ca_child_58ce6331_6", 0.4, () => require('../assets/voice/ca_child_58ce6331_6.m4a'));
   reg("ca_child_59a733f3_35", 1.98, () => require('../assets/voice/ca_child_59a733f3_35.m4a'));
   reg("ca_child_59cb743f_34", 2.18, () => require('../assets/voice/ca_child_59cb743f_34.m4a'));
   reg("ca_child_5a281368_42", 2.67, () => require('../assets/voice/ca_child_5a281368_42.m4a'));
@@ -214,6 +238,7 @@ function init(): void {
   reg("ca_child_5cf3da34_6", 0.49, () => require('../assets/voice/ca_child_5cf3da34_6.m4a'));
   reg("ca_child_5d97a934_33", 2.1, () => require('../assets/voice/ca_child_5d97a934_33.m4a'));
   reg("ca_child_5e167793_66", 4.05, () => require('../assets/voice/ca_child_5e167793_66.m4a'));
+  reg("ca_child_5f187bcf_3", 0.31, () => require('../assets/voice/ca_child_5f187bcf_3.m4a'));
   reg("ca_child_5f74c200_26", 1.81, () => require('../assets/voice/ca_child_5f74c200_26.m4a'));
   reg("ca_child_5fe35761_44", 2.88, () => require('../assets/voice/ca_child_5fe35761_44.m4a'));
   reg("ca_child_608fc69e_22", 1.26, () => require('../assets/voice/ca_child_608fc69e_22.m4a'));
@@ -263,6 +288,7 @@ function init(): void {
   reg("ca_child_73f299b9_33", 2.32, () => require('../assets/voice/ca_child_73f299b9_33.m4a'));
   reg("ca_child_74f2a0f4_4", 0.36, () => require('../assets/voice/ca_child_74f2a0f4_4.m4a'));
   reg("ca_child_751ec54b_100", 6.33, () => require('../assets/voice/ca_child_751ec54b_100.m4a'));
+  reg("ca_child_754361bb_6", 0.4, () => require('../assets/voice/ca_child_754361bb_6.m4a'));
   reg("ca_child_755fe09b_29", 1.77, () => require('../assets/voice/ca_child_755fe09b_29.m4a'));
   reg("ca_child_75ef05f7_35", 2.39, () => require('../assets/voice/ca_child_75ef05f7_35.m4a'));
   reg("ca_child_76f32d55_45", 3.16, () => require('../assets/voice/ca_child_76f32d55_45.m4a'));
@@ -271,6 +297,7 @@ function init(): void {
   reg("ca_child_78917d27_63", 3.89, () => require('../assets/voice/ca_child_78917d27_63.m4a'));
   reg("ca_child_78db0707_37", 2.59, () => require('../assets/voice/ca_child_78db0707_37.m4a'));
   reg("ca_child_792077c3_31", 2.14, () => require('../assets/voice/ca_child_792077c3_31.m4a'));
+  reg("ca_child_79261094_4", 0.34, () => require('../assets/voice/ca_child_79261094_4.m4a'));
   reg("ca_child_79b0641b_64", 3.92, () => require('../assets/voice/ca_child_79b0641b_64.m4a'));
   reg("ca_child_79d890f8_55", 3.46, () => require('../assets/voice/ca_child_79d890f8_55.m4a'));
   reg("ca_child_7a4d37c2_35", 2.16, () => require('../assets/voice/ca_child_7a4d37c2_35.m4a'));
@@ -284,9 +311,11 @@ function init(): void {
   reg("ca_child_7d900b1a_41", 2.37, () => require('../assets/voice/ca_child_7d900b1a_41.m4a'));
   reg("ca_child_7dba5d1c_32", 2.12, () => require('../assets/voice/ca_child_7dba5d1c_32.m4a'));
   reg("ca_child_7e54b415_33", 2.1, () => require('../assets/voice/ca_child_7e54b415_33.m4a'));
+  reg("ca_child_7f29124d_7", 0.49, () => require('../assets/voice/ca_child_7f29124d_7.m4a'));
   reg("ca_child_7f4df999_8", 0.57, () => require('../assets/voice/ca_child_7f4df999_8.m4a'));
   reg("ca_child_7f71427d_12", 0.74, () => require('../assets/voice/ca_child_7f71427d_12.m4a'));
   reg("ca_child_7fb5f4f3_33", 2.23, () => require('../assets/voice/ca_child_7fb5f4f3_33.m4a'));
+  reg("ca_child_7fcf6bc4_4", 0.35, () => require('../assets/voice/ca_child_7fcf6bc4_4.m4a'));
   reg("ca_child_8043b29c_7", 0.53, () => require('../assets/voice/ca_child_8043b29c_7.m4a'));
   reg("ca_child_80ec7be0_13", 0.98, () => require('../assets/voice/ca_child_80ec7be0_13.m4a'));
   reg("ca_child_829107bb_33", 2.27, () => require('../assets/voice/ca_child_829107bb_33.m4a'));
@@ -298,6 +327,7 @@ function init(): void {
   reg("ca_child_8561ff6c_4", 0.45, () => require('../assets/voice/ca_child_8561ff6c_4.m4a'));
   reg("ca_child_85e2c883_22", 1.55, () => require('../assets/voice/ca_child_85e2c883_22.m4a'));
   reg("ca_child_86050607_4", 0.28, () => require('../assets/voice/ca_child_86050607_4.m4a'));
+  reg("ca_child_8639eb00_6", 0.33, () => require('../assets/voice/ca_child_8639eb00_6.m4a'));
   reg("ca_child_86aff3fa_37", 1.95, () => require('../assets/voice/ca_child_86aff3fa_37.m4a'));
   reg("ca_child_86d7a755_31", 2.05, () => require('../assets/voice/ca_child_86d7a755_31.m4a'));
   reg("ca_child_875e780d_31", 2.08, () => require('../assets/voice/ca_child_875e780d_31.m4a'));
@@ -329,13 +359,18 @@ function init(): void {
   reg("ca_child_92c7c87e_35", 2.26, () => require('../assets/voice/ca_child_92c7c87e_35.m4a'));
   reg("ca_child_93d0caa9_32", 2.01, () => require('../assets/voice/ca_child_93d0caa9_32.m4a'));
   reg("ca_child_93da24da_32", 1.93, () => require('../assets/voice/ca_child_93da24da_32.m4a'));
+  reg("ca_child_940401ab_5", 0.32, () => require('../assets/voice/ca_child_940401ab_5.m4a'));
+  reg("ca_child_94108c09_6", 0.4, () => require('../assets/voice/ca_child_94108c09_6.m4a'));
   reg("ca_child_9449c8c0_34", 2.3, () => require('../assets/voice/ca_child_9449c8c0_34.m4a'));
+  reg("ca_child_9550c34d_7", 0.42, () => require('../assets/voice/ca_child_9550c34d_7.m4a'));
   reg("ca_child_95797f48_31", 2.06, () => require('../assets/voice/ca_child_95797f48_31.m4a'));
   reg("ca_child_9591f846_7", 0.68, () => require('../assets/voice/ca_child_9591f846_7.m4a'));
   reg("ca_child_95fca604_122", 7.5, () => require('../assets/voice/ca_child_95fca604_122.m4a'));
   reg("ca_child_961d1ceb_97", 5.89, () => require('../assets/voice/ca_child_961d1ceb_97.m4a'));
   reg("ca_child_974a2af1_28", 1.71, () => require('../assets/voice/ca_child_974a2af1_28.m4a'));
   reg("ca_child_9822ae64_30", 2.04, () => require('../assets/voice/ca_child_9822ae64_30.m4a'));
+  reg("ca_child_9834b590_4", 0.3, () => require('../assets/voice/ca_child_9834b590_4.m4a'));
+  reg("ca_child_99ac1ce8_7", 0.48, () => require('../assets/voice/ca_child_99ac1ce8_7.m4a'));
   reg("ca_child_9aaea8e6_27", 1.58, () => require('../assets/voice/ca_child_9aaea8e6_27.m4a'));
   reg("ca_child_9baa0adf_8", 0.62, () => require('../assets/voice/ca_child_9baa0adf_8.m4a'));
   reg("ca_child_9bb3e77e_12", 0.76, () => require('../assets/voice/ca_child_9bb3e77e_12.m4a'));
@@ -358,6 +393,7 @@ function init(): void {
   reg("ca_child_a325fd0c_41", 2.45, () => require('../assets/voice/ca_child_a325fd0c_41.m4a'));
   reg("ca_child_a34c04c5_30", 2.2, () => require('../assets/voice/ca_child_a34c04c5_30.m4a'));
   reg("ca_child_a41aa553_12", 0.78, () => require('../assets/voice/ca_child_a41aa553_12.m4a'));
+  reg("ca_child_a4c52ef0_5", 0.5, () => require('../assets/voice/ca_child_a4c52ef0_5.m4a'));
   reg("ca_child_a4e13674_77", 5.47, () => require('../assets/voice/ca_child_a4e13674_77.m4a'));
   reg("ca_child_a517e3b1_31", 2.08, () => require('../assets/voice/ca_child_a517e3b1_31.m4a'));
   reg("ca_child_a5327b81_31", 1.96, () => require('../assets/voice/ca_child_a5327b81_31.m4a'));
@@ -365,6 +401,7 @@ function init(): void {
   reg("ca_child_a6050344_12", 0.84, () => require('../assets/voice/ca_child_a6050344_12.m4a'));
   reg("ca_child_a612cc0a_73", 4.44, () => require('../assets/voice/ca_child_a612cc0a_73.m4a'));
   reg("ca_child_a677aa73_31", 2.12, () => require('../assets/voice/ca_child_a677aa73_31.m4a'));
+  reg("ca_child_a6a1b323_3", 0.25, () => require('../assets/voice/ca_child_a6a1b323_3.m4a'));
   reg("ca_child_a6a8d3af_32", 2.08, () => require('../assets/voice/ca_child_a6a8d3af_32.m4a'));
   reg("ca_child_a6c5e6b1_28", 1.76, () => require('../assets/voice/ca_child_a6c5e6b1_28.m4a'));
   reg("ca_child_a6d4e86a_4", 0.38, () => require('../assets/voice/ca_child_a6d4e86a_4.m4a'));
@@ -377,10 +414,12 @@ function init(): void {
   reg("ca_child_aca0bcc1_5", 0.35, () => require('../assets/voice/ca_child_aca0bcc1_5.m4a'));
   reg("ca_child_acc74ab6_31", 2.1, () => require('../assets/voice/ca_child_acc74ab6_31.m4a'));
   reg("ca_child_acf02d1f_4", 0.31, () => require('../assets/voice/ca_child_acf02d1f_4.m4a'));
+  reg("ca_child_ad8c1ff3_6", 0.39, () => require('../assets/voice/ca_child_ad8c1ff3_6.m4a'));
   reg("ca_child_ad96c10f_13", 1.18, () => require('../assets/voice/ca_child_ad96c10f_13.m4a'));
   reg("ca_child_ae1d11e3_4", 0.28, () => require('../assets/voice/ca_child_ae1d11e3_4.m4a'));
   reg("ca_child_ae1de82d_7", 0.5, () => require('../assets/voice/ca_child_ae1de82d_7.m4a'));
   reg("ca_child_af489044_34", 2.3, () => require('../assets/voice/ca_child_af489044_34.m4a'));
+  reg("ca_child_b05330de_8", 0.61, () => require('../assets/voice/ca_child_b05330de_8.m4a'));
   reg("ca_child_b0cf7059_36", 2.28, () => require('../assets/voice/ca_child_b0cf7059_36.m4a'));
   reg("ca_child_b10cd292_6", 0.49, () => require('../assets/voice/ca_child_b10cd292_6.m4a'));
   reg("ca_child_b137e1be_5", 0.36, () => require('../assets/voice/ca_child_b137e1be_5.m4a'));
@@ -391,6 +430,7 @@ function init(): void {
   reg("ca_child_b3223eeb_59", 3.86, () => require('../assets/voice/ca_child_b3223eeb_59.m4a'));
   reg("ca_child_b32f3d05_30", 1.88, () => require('../assets/voice/ca_child_b32f3d05_30.m4a'));
   reg("ca_child_b341db23_65", 3.95, () => require('../assets/voice/ca_child_b341db23_65.m4a'));
+  reg("ca_child_b3a644c8_3", 0.35, () => require('../assets/voice/ca_child_b3a644c8_3.m4a'));
   reg("ca_child_b3aecb15_6", 0.47, () => require('../assets/voice/ca_child_b3aecb15_6.m4a'));
   reg("ca_child_b3ee3729_17", 1.02, () => require('../assets/voice/ca_child_b3ee3729_17.m4a'));
   reg("ca_child_b3ee458e_31", 1.99, () => require('../assets/voice/ca_child_b3ee458e_31.m4a'));
@@ -432,10 +472,14 @@ function init(): void {
   reg("ca_child_c3368181_81", 4.94, () => require('../assets/voice/ca_child_c3368181_81.m4a'));
   reg("ca_child_c3b10f72_4", 0.34, () => require('../assets/voice/ca_child_c3b10f72_4.m4a'));
   reg("ca_child_c42f1a65_22", 1.24, () => require('../assets/voice/ca_child_c42f1a65_22.m4a'));
+  reg("ca_child_c43f57cd_4", 0.35, () => require('../assets/voice/ca_child_c43f57cd_4.m4a'));
   reg("ca_child_c4dd3965_29", 2.01, () => require('../assets/voice/ca_child_c4dd3965_29.m4a'));
   reg("ca_child_c4f1087f_28", 1.66, () => require('../assets/voice/ca_child_c4f1087f_28.m4a'));
   reg("ca_child_c4f27517_14", 1.14, () => require('../assets/voice/ca_child_c4f27517_14.m4a'));
   reg("ca_child_c5218b04_41", 2.71, () => require('../assets/voice/ca_child_c5218b04_41.m4a'));
+  reg("ca_child_c5cbe5f0_7", 0.49, () => require('../assets/voice/ca_child_c5cbe5f0_7.m4a'));
+  reg("ca_child_c6514e5c_4", 0.29, () => require('../assets/voice/ca_child_c6514e5c_4.m4a'));
+  reg("ca_child_c685c675_6", 0.53, () => require('../assets/voice/ca_child_c685c675_6.m4a'));
   reg("ca_child_c7eb2eef_69", 3.99, () => require('../assets/voice/ca_child_c7eb2eef_69.m4a'));
   reg("ca_child_c83b6b2d_66", 4.18, () => require('../assets/voice/ca_child_c83b6b2d_66.m4a'));
   reg("ca_child_c91561e4_32", 2.08, () => require('../assets/voice/ca_child_c91561e4_32.m4a'));
@@ -446,6 +490,8 @@ function init(): void {
   reg("ca_child_ca4bf1a5_51", 3.4, () => require('../assets/voice/ca_child_ca4bf1a5_51.m4a'));
   reg("ca_child_caa07391_66", 3.94, () => require('../assets/voice/ca_child_caa07391_66.m4a'));
   reg("ca_child_cb72410e_32", 2.08, () => require('../assets/voice/ca_child_cb72410e_32.m4a'));
+  reg("ca_child_cc64b687_7", 0.62, () => require('../assets/voice/ca_child_cc64b687_7.m4a'));
+  reg("ca_child_cd0aac76_5", 0.36, () => require('../assets/voice/ca_child_cd0aac76_5.m4a'));
   reg("ca_child_cd411c7c_34", 2.14, () => require('../assets/voice/ca_child_cd411c7c_34.m4a'));
   reg("ca_child_cdcbe9b4_4", 0.26, () => require('../assets/voice/ca_child_cdcbe9b4_4.m4a'));
   reg("ca_child_cde5cf66_44", 2.89, () => require('../assets/voice/ca_child_cde5cf66_44.m4a'));
@@ -458,8 +504,10 @@ function init(): void {
   reg("ca_child_d117a1d3_43", 2.82, () => require('../assets/voice/ca_child_d117a1d3_43.m4a'));
   reg("ca_child_d246720a_15", 0.95, () => require('../assets/voice/ca_child_d246720a_15.m4a'));
   reg("ca_child_d3919d06_70", 4.34, () => require('../assets/voice/ca_child_d3919d06_70.m4a'));
+  reg("ca_child_d3b588a0_6", 0.35, () => require('../assets/voice/ca_child_d3b588a0_6.m4a'));
   reg("ca_child_d42c4999_32", 1.94, () => require('../assets/voice/ca_child_d42c4999_32.m4a'));
   reg("ca_child_d45e1cf1_32", 2.25, () => require('../assets/voice/ca_child_d45e1cf1_32.m4a'));
+  reg("ca_child_d4b66d3d_8", 0.55, () => require('../assets/voice/ca_child_d4b66d3d_8.m4a'));
   reg("ca_child_d5dab7d9_35", 2.18, () => require('../assets/voice/ca_child_d5dab7d9_35.m4a'));
   reg("ca_child_d65a3658_40", 2.26, () => require('../assets/voice/ca_child_d65a3658_40.m4a'));
   reg("ca_child_d7241b93_31", 2.09, () => require('../assets/voice/ca_child_d7241b93_31.m4a'));
@@ -473,6 +521,7 @@ function init(): void {
   reg("ca_child_daa72d3a_39", 2.29, () => require('../assets/voice/ca_child_daa72d3a_39.m4a'));
   reg("ca_child_dae217b2_56", 3.47, () => require('../assets/voice/ca_child_dae217b2_56.m4a'));
   reg("ca_child_dae753e6_42", 2.55, () => require('../assets/voice/ca_child_dae753e6_42.m4a'));
+  reg("ca_child_db40b074_7", 0.47, () => require('../assets/voice/ca_child_db40b074_7.m4a'));
   reg("ca_child_db56edc7_6", 0.54, () => require('../assets/voice/ca_child_db56edc7_6.m4a'));
   reg("ca_child_db758634_97", 5.9, () => require('../assets/voice/ca_child_db758634_97.m4a'));
   reg("ca_child_db9f963d_34", 2.28, () => require('../assets/voice/ca_child_db9f963d_34.m4a'));
@@ -485,6 +534,8 @@ function init(): void {
   reg("ca_child_dec9baca_33", 2.27, () => require('../assets/voice/ca_child_dec9baca_33.m4a'));
   reg("ca_child_deffa850_55", 4.02, () => require('../assets/voice/ca_child_deffa850_55.m4a'));
   reg("ca_child_df5e6767_31", 2.12, () => require('../assets/voice/ca_child_df5e6767_31.m4a'));
+  reg("ca_child_e0163b24_5", 0.34, () => require('../assets/voice/ca_child_e0163b24_5.m4a'));
+  reg("ca_child_e0201251_5", 0.34, () => require('../assets/voice/ca_child_e0201251_5.m4a'));
   reg("ca_child_e083754c_4", 0.33, () => require('../assets/voice/ca_child_e083754c_4.m4a'));
   reg("ca_child_e10df4d4_33", 2.25, () => require('../assets/voice/ca_child_e10df4d4_33.m4a'));
   reg("ca_child_e1a5eec7_33", 2.21, () => require('../assets/voice/ca_child_e1a5eec7_33.m4a'));
@@ -512,6 +563,7 @@ function init(): void {
   reg("ca_child_ea6bc857_79", 4.84, () => require('../assets/voice/ca_child_ea6bc857_79.m4a'));
   reg("ca_child_eac2d421_50", 2.98, () => require('../assets/voice/ca_child_eac2d421_50.m4a'));
   reg("ca_child_eb843450_31", 2.12, () => require('../assets/voice/ca_child_eb843450_31.m4a'));
+  reg("ca_child_ec2ef2a1_6", 0.4, () => require('../assets/voice/ca_child_ec2ef2a1_6.m4a'));
   reg("ca_child_ec5a183e_23", 1.29, () => require('../assets/voice/ca_child_ec5a183e_23.m4a'));
   reg("ca_child_eca33430_35", 2.24, () => require('../assets/voice/ca_child_eca33430_35.m4a'));
   reg("ca_child_ecadee2a_13", 1.1, () => require('../assets/voice/ca_child_ecadee2a_13.m4a'));
@@ -524,6 +576,7 @@ function init(): void {
   reg("ca_child_ee13788a_31", 2.04, () => require('../assets/voice/ca_child_ee13788a_31.m4a'));
   reg("ca_child_ee20f8f6_94", 5.55, () => require('../assets/voice/ca_child_ee20f8f6_94.m4a'));
   reg("ca_child_ee304eaf_43", 2.66, () => require('../assets/voice/ca_child_ee304eaf_43.m4a'));
+  reg("ca_child_ef7a2129_6", 0.45, () => require('../assets/voice/ca_child_ef7a2129_6.m4a'));
   reg("ca_child_ef8353de_6", 0.5, () => require('../assets/voice/ca_child_ef8353de_6.m4a'));
   reg("ca_child_efcb7465_49", 3.02, () => require('../assets/voice/ca_child_efcb7465_49.m4a'));
   reg("ca_child_efdf8345_37", 2.52, () => require('../assets/voice/ca_child_efdf8345_37.m4a'));
@@ -536,10 +589,12 @@ function init(): void {
   reg("ca_child_f264d98f_45", 2.8, () => require('../assets/voice/ca_child_f264d98f_45.m4a'));
   reg("ca_child_f28a93c4_31", 2.1, () => require('../assets/voice/ca_child_f28a93c4_31.m4a'));
   reg("ca_child_f28dd471_3", 0.3, () => require('../assets/voice/ca_child_f28dd471_3.m4a'));
+  reg("ca_child_f2b788d4_4", 0.36, () => require('../assets/voice/ca_child_f2b788d4_4.m4a'));
   reg("ca_child_f32d8d47_44", 3.08, () => require('../assets/voice/ca_child_f32d8d47_44.m4a'));
   reg("ca_child_f45c7c0c_67", 3.61, () => require('../assets/voice/ca_child_f45c7c0c_67.m4a'));
   reg("ca_child_f504d8d5_9", 0.65, () => require('../assets/voice/ca_child_f504d8d5_9.m4a'));
   reg("ca_child_f69f1b08_102", 7.34, () => require('../assets/voice/ca_child_f69f1b08_102.m4a'));
+  reg("ca_child_f7b891e2_4", 0.26, () => require('../assets/voice/ca_child_f7b891e2_4.m4a'));
   reg("ca_child_f84aaa0b_63", 3.53, () => require('../assets/voice/ca_child_f84aaa0b_63.m4a'));
   reg("ca_child_f8e25518_83", 4.83, () => require('../assets/voice/ca_child_f8e25518_83.m4a'));
   reg("ca_child_f8f3b7bb_30", 1.9, () => require('../assets/voice/ca_child_f8f3b7bb_30.m4a'));
@@ -985,6 +1040,7 @@ function init(): void {
   reg("child_001cf455_78", 3.97, () => require('../assets/voice/child_001cf455_78.m4a'));
   reg("child_00365b4d_30", 1.9, () => require('../assets/voice/child_00365b4d_30.m4a'));
   reg("child_005d7482_83", 4.78, () => require('../assets/voice/child_005d7482_83.m4a'));
+  reg("child_0168644d_6", 0.51, () => require('../assets/voice/child_0168644d_6.m4a'));
   reg("child_01a56262_21", 1.29, () => require('../assets/voice/child_01a56262_21.m4a'));
   reg("child_02045e51_9", 0.72, () => require('../assets/voice/child_02045e51_9.m4a'));
   reg("child_023b620c_80", 4.52, () => require('../assets/voice/child_023b620c_80.m4a'));
@@ -995,6 +1051,7 @@ function init(): void {
   reg("child_03f94952_28", 1.68, () => require('../assets/voice/child_03f94952_28.m4a'));
   reg("child_0412b33c_83", 4.82, () => require('../assets/voice/child_0412b33c_83.m4a'));
   reg("child_04332754_21", 1.53, () => require('../assets/voice/child_04332754_21.m4a'));
+  reg("child_04563e7d_4", 0.34, () => require('../assets/voice/child_04563e7d_4.m4a'));
   reg("child_049fb7f4_34", 2.17, () => require('../assets/voice/child_049fb7f4_34.m4a'));
   reg("child_04d4a379_30", 1.96, () => require('../assets/voice/child_04d4a379_30.m4a'));
   reg("child_04fc9040_5", 0.56, () => require('../assets/voice/child_04fc9040_5.m4a'));
@@ -1038,6 +1095,8 @@ function init(): void {
   reg("child_0c7d61c6_5", 0.37, () => require('../assets/voice/child_0c7d61c6_5.m4a'));
   reg("child_0ca64587_31", 2.58, () => require('../assets/voice/child_0ca64587_31.m4a'));
   reg("child_0cd3dec6_40", 2.12, () => require('../assets/voice/child_0cd3dec6_40.m4a'));
+  reg("child_0cff557e_6", 0.48, () => require('../assets/voice/child_0cff557e_6.m4a'));
+  reg("child_0d4a90ca_7", 0.49, () => require('../assets/voice/child_0d4a90ca_7.m4a'));
   reg("child_0d5c8cab_22", 1.56, () => require('../assets/voice/child_0d5c8cab_22.m4a'));
   reg("child_0da5a780_7", 0.62, () => require('../assets/voice/child_0da5a780_7.m4a'));
   reg("child_0de08c25_32", 2.17, () => require('../assets/voice/child_0de08c25_32.m4a'));
@@ -1065,6 +1124,7 @@ function init(): void {
   reg("child_139f2796_52", 2.96, () => require('../assets/voice/child_139f2796_52.m4a'));
   reg("child_13aee407_6", 0.46, () => require('../assets/voice/child_13aee407_6.m4a'));
   reg("child_13cfc43f_4", 0.31, () => require('../assets/voice/child_13cfc43f_4.m4a'));
+  reg("child_143b81c4_6", 0.6, () => require('../assets/voice/child_143b81c4_6.m4a'));
   reg("child_14a28954_85", 4.85, () => require('../assets/voice/child_14a28954_85.m4a'));
   reg("child_14de5e2b_64", 3.92, () => require('../assets/voice/child_14de5e2b_64.m4a'));
   reg("child_15187fbc_35", 2.04, () => require('../assets/voice/child_15187fbc_35.m4a'));
@@ -1088,6 +1148,7 @@ function init(): void {
   reg("child_1af4c842_40", 2.46, () => require('../assets/voice/child_1af4c842_40.m4a'));
   reg("child_1afdf95a_33", 2.03, () => require('../assets/voice/child_1afdf95a_33.m4a'));
   reg("child_1b170f7c_4", 0.44, () => require('../assets/voice/child_1b170f7c_4.m4a'));
+  reg("child_1b1b6ad7_4", 0.36, () => require('../assets/voice/child_1b1b6ad7_4.m4a'));
   reg("child_1b26360b_29", 1.75, () => require('../assets/voice/child_1b26360b_29.m4a'));
   reg("child_1b5ac3a2_53", 2.97, () => require('../assets/voice/child_1b5ac3a2_53.m4a'));
   reg("child_1bab885c_46", 3.36, () => require('../assets/voice/child_1bab885c_46.m4a'));
@@ -1101,6 +1162,7 @@ function init(): void {
   reg("child_1d27c88e_50", 2.65, () => require('../assets/voice/child_1d27c88e_50.m4a'));
   reg("child_1d39290b_63", 3.61, () => require('../assets/voice/child_1d39290b_63.m4a'));
   reg("child_1d5a0d52_20", 1.22, () => require('../assets/voice/child_1d5a0d52_20.m4a'));
+  reg("child_1d67f411_5", 0.42, () => require('../assets/voice/child_1d67f411_5.m4a'));
   reg("child_1e15226f_32", 1.71, () => require('../assets/voice/child_1e15226f_32.m4a'));
   reg("child_1e17ea6f_38", 2.28, () => require('../assets/voice/child_1e17ea6f_38.m4a'));
   reg("child_1e292f1c_17", 1.04, () => require('../assets/voice/child_1e292f1c_17.m4a'));
@@ -1139,6 +1201,7 @@ function init(): void {
   reg("child_2675fe06_63", 3.58, () => require('../assets/voice/child_2675fe06_63.m4a'));
   reg("child_26781374_27", 1.83, () => require('../assets/voice/child_26781374_27.m4a'));
   reg("child_26902c58_40", 2.57, () => require('../assets/voice/child_26902c58_40.m4a'));
+  reg("child_26ab0588_3", 0.35, () => require('../assets/voice/child_26ab0588_3.m4a'));
   reg("child_26ba6b56_31", 2.14, () => require('../assets/voice/child_26ba6b56_31.m4a'));
   reg("child_271e170c_4", 0.49, () => require('../assets/voice/child_271e170c_4.m4a'));
   reg("child_280d5089_23", 1.52, () => require('../assets/voice/child_280d5089_23.m4a'));
@@ -1152,6 +1215,8 @@ function init(): void {
   reg("child_2a61202f_42", 2.79, () => require('../assets/voice/child_2a61202f_42.m4a'));
   reg("child_2a70f7df_15", 1.09, () => require('../assets/voice/child_2a70f7df_15.m4a'));
   reg("child_2a91ec78_36", 2.42, () => require('../assets/voice/child_2a91ec78_36.m4a'));
+  reg("child_2a923992_4", 0.37, () => require('../assets/voice/child_2a923992_4.m4a'));
+  reg("child_2b0e3a49_5", 0.49, () => require('../assets/voice/child_2b0e3a49_5.m4a'));
   reg("child_2b476977_24", 1.58, () => require('../assets/voice/child_2b476977_24.m4a'));
   reg("child_2b485e6f_39", 2.43, () => require('../assets/voice/child_2b485e6f_39.m4a'));
   reg("child_2b504db2_95", 5.72, () => require('../assets/voice/child_2b504db2_95.m4a'));
@@ -1184,6 +1249,7 @@ function init(): void {
   reg("child_32a33aa7_19", 1.37, () => require('../assets/voice/child_32a33aa7_19.m4a'));
   reg("child_32f94bac_8", 0.72, () => require('../assets/voice/child_32f94bac_8.m4a'));
   reg("child_330ca589_1", 0.42, () => require('../assets/voice/child_330ca589_1.m4a'));
+  reg("child_33195208_4", 0.35, () => require('../assets/voice/child_33195208_4.m4a'));
   reg("child_33a93a34_17", 1.07, () => require('../assets/voice/child_33a93a34_17.m4a'));
   reg("child_33badcc8_64", 3.26, () => require('../assets/voice/child_33badcc8_64.m4a'));
   reg("child_340ca71c_1", 0.32, () => require('../assets/voice/child_340ca71c_1.m4a'));
@@ -1193,17 +1259,20 @@ function init(): void {
   reg("child_34b1731c_13", 0.82, () => require('../assets/voice/child_34b1731c_13.m4a'));
   reg("child_35097498_23", 1.3, () => require('../assets/voice/child_35097498_23.m4a'));
   reg("child_35479b23_6", 0.45, () => require('../assets/voice/child_35479b23_6.m4a'));
+  reg("child_35833fbb_5", 0.46, () => require('../assets/voice/child_35833fbb_5.m4a'));
   reg("child_35b7761e_20", 1.36, () => require('../assets/voice/child_35b7761e_20.m4a'));
   reg("child_35f46f8b_3", 0.26, () => require('../assets/voice/child_35f46f8b_3.m4a'));
   reg("child_35fb238b_5", 0.42, () => require('../assets/voice/child_35fb238b_5.m4a'));
   reg("child_360caa42_1", 0.37, () => require('../assets/voice/child_360caa42_1.m4a'));
   reg("child_36cd4e7e_27", 1.93, () => require('../assets/voice/child_36cd4e7e_27.m4a'));
+  reg("child_36d8e760_5", 0.35, () => require('../assets/voice/child_36d8e760_5.m4a'));
   reg("child_370cabd5_1", 0.36, () => require('../assets/voice/child_370cabd5_1.m4a'));
   reg("child_374300eb_64", 3.84, () => require('../assets/voice/child_374300eb_64.m4a'));
   reg("child_376ab1dc_32", 1.68, () => require('../assets/voice/child_376ab1dc_32.m4a'));
   reg("child_3808b301_53", 3.34, () => require('../assets/voice/child_3808b301_53.m4a'));
   reg("child_388e8fe8_59", 3.69, () => require('../assets/voice/child_388e8fe8_59.m4a'));
   reg("child_389b18d4_22", 1.47, () => require('../assets/voice/child_389b18d4_22.m4a'));
+  reg("child_38f45ad6_4", 0.42, () => require('../assets/voice/child_38f45ad6_4.m4a'));
   reg("child_39109844_48", 2.54, () => require('../assets/voice/child_39109844_48.m4a'));
   reg("child_39125c86_21", 1.32, () => require('../assets/voice/child_39125c86_21.m4a'));
   reg("child_396f31b4_7", 0.52, () => require('../assets/voice/child_396f31b4_7.m4a'));
@@ -1283,6 +1352,7 @@ function init(): void {
   reg("child_4a6b1d86_64", 3.87, () => require('../assets/voice/child_4a6b1d86_64.m4a'));
   reg("child_4a71217f_69", 3.83, () => require('../assets/voice/child_4a71217f_69.m4a'));
   reg("child_4aa7d7a9_46", 2.64, () => require('../assets/voice/child_4aa7d7a9_46.m4a'));
+  reg("child_4ace4735_7", 0.58, () => require('../assets/voice/child_4ace4735_7.m4a'));
   reg("child_4ad53f40_12", 1.04, () => require('../assets/voice/child_4ad53f40_12.m4a'));
   reg("child_4b8b5219_20", 1.4, () => require('../assets/voice/child_4b8b5219_20.m4a'));
   reg("child_4bf9f9c1_79", 4.9, () => require('../assets/voice/child_4bf9f9c1_79.m4a'));
@@ -1464,6 +1534,7 @@ function init(): void {
   reg("child_7506dbc7_31", 1.82, () => require('../assets/voice/child_7506dbc7_31.m4a'));
   reg("child_751e6b42_7", 0.5, () => require('../assets/voice/child_751e6b42_7.m4a'));
   reg("child_751ec54b_100", 5.57, () => require('../assets/voice/child_751ec54b_100.m4a'));
+  reg("child_75af6829_5", 0.51, () => require('../assets/voice/child_75af6829_5.m4a'));
   reg("child_7616fda6_7", 0.64, () => require('../assets/voice/child_7616fda6_7.m4a'));
   reg("child_761b16f1_13", 0.8, () => require('../assets/voice/child_761b16f1_13.m4a'));
   reg("child_763b7636_47", 2.59, () => require('../assets/voice/child_763b7636_47.m4a'));
@@ -1482,6 +1553,7 @@ function init(): void {
   reg("child_7892aa2d_54", 3.03, () => require('../assets/voice/child_7892aa2d_54.m4a'));
   reg("child_78938b1a_12", 0.58, () => require('../assets/voice/child_78938b1a_12.m4a'));
   reg("child_78f208a8_67", 4.24, () => require('../assets/voice/child_78f208a8_67.m4a'));
+  reg("child_79261094_4", 0.4, () => require('../assets/voice/child_79261094_4.m4a'));
   reg("child_79626367_34", 2.31, () => require('../assets/voice/child_79626367_34.m4a'));
   reg("child_797add51_8", 0.65, () => require('../assets/voice/child_797add51_8.m4a'));
   reg("child_7a546549_6", 0.57, () => require('../assets/voice/child_7a546549_6.m4a'));
@@ -1512,6 +1584,7 @@ function init(): void {
   reg("child_7f54586f_33", 2.32, () => require('../assets/voice/child_7f54586f_33.m4a'));
   reg("child_7f7f9b72_8", 0.62, () => require('../assets/voice/child_7f7f9b72_8.m4a'));
   reg("child_7fa7c66e_33", 1.96, () => require('../assets/voice/child_7fa7c66e_33.m4a'));
+  reg("child_7fcf6bc4_4", 0.43, () => require('../assets/voice/child_7fcf6bc4_4.m4a'));
   reg("child_7fdc56cb_22", 1.34, () => require('../assets/voice/child_7fdc56cb_22.m4a'));
   reg("child_7ffffb05_61", 3.51, () => require('../assets/voice/child_7ffffb05_61.m4a'));
   reg("child_8031ef7f_22", 1.23, () => require('../assets/voice/child_8031ef7f_22.m4a'));
@@ -1544,6 +1617,7 @@ function init(): void {
   reg("child_864f7bbd_16", 1.02, () => require('../assets/voice/child_864f7bbd_16.m4a'));
   reg("child_8659cd60_33", 2.21, () => require('../assets/voice/child_8659cd60_33.m4a'));
   reg("child_86708a99_58", 3.55, () => require('../assets/voice/child_86708a99_58.m4a'));
+  reg("child_8681850d_5", 0.49, () => require('../assets/voice/child_8681850d_5.m4a'));
   reg("child_86db536d_4", 0.42, () => require('../assets/voice/child_86db536d_4.m4a'));
   reg("child_86efc74a_21", 1.3, () => require('../assets/voice/child_86efc74a_21.m4a'));
   reg("child_8753dc6f_21", 1.42, () => require('../assets/voice/child_8753dc6f_21.m4a'));
@@ -1569,6 +1643,7 @@ function init(): void {
   reg("child_8a06bb70_43", 2.9, () => require('../assets/voice/child_8a06bb70_43.m4a'));
   reg("child_8aca6f60_79", 4.3, () => require('../assets/voice/child_8aca6f60_79.m4a'));
   reg("child_8b298979_22", 1.4, () => require('../assets/voice/child_8b298979_22.m4a'));
+  reg("child_8bd941ae_6", 0.46, () => require('../assets/voice/child_8bd941ae_6.m4a'));
   reg("child_8bf0b4b3_72", 4.49, () => require('../assets/voice/child_8bf0b4b3_72.m4a'));
   reg("child_8bf53e9d_26", 1.6, () => require('../assets/voice/child_8bf53e9d_26.m4a'));
   reg("child_8cb4d541_20", 1.35, () => require('../assets/voice/child_8cb4d541_20.m4a'));
@@ -1600,6 +1675,7 @@ function init(): void {
   reg("child_93f1546e_17", 1.11, () => require('../assets/voice/child_93f1546e_17.m4a'));
   reg("child_944b6118_28", 1.54, () => require('../assets/voice/child_944b6118_28.m4a'));
   reg("child_94adc724_87", 4.82, () => require('../assets/voice/child_94adc724_87.m4a'));
+  reg("child_9550c34d_7", 0.53, () => require('../assets/voice/child_9550c34d_7.m4a'));
   reg("child_9591f846_7", 0.63, () => require('../assets/voice/child_9591f846_7.m4a'));
   reg("child_95fca604_122", 7.01, () => require('../assets/voice/child_95fca604_122.m4a'));
   reg("child_9606645b_64", 3.85, () => require('../assets/voice/child_9606645b_64.m4a'));
@@ -1668,6 +1744,7 @@ function init(): void {
   reg("child_a408bcde_47", 3.03, () => require('../assets/voice/child_a408bcde_47.m4a'));
   reg("child_a40bce07_42", 2.55, () => require('../assets/voice/child_a40bce07_42.m4a'));
   reg("child_a478012d_79", 4.82, () => require('../assets/voice/child_a478012d_79.m4a'));
+  reg("child_a4fba661_5", 0.42, () => require('../assets/voice/child_a4fba661_5.m4a'));
   reg("child_a642029a_55", 3.46, () => require('../assets/voice/child_a642029a_55.m4a'));
   reg("child_a6933947_7", 0.73, () => require('../assets/voice/child_a6933947_7.m4a'));
   reg("child_a6938cb7_58", 3, () => require('../assets/voice/child_a6938cb7_58.m4a'));
@@ -1706,6 +1783,7 @@ function init(): void {
   reg("child_addc1f4e_58", 3.18, () => require('../assets/voice/child_addc1f4e_58.m4a'));
   reg("child_ae1de82d_7", 0.53, () => require('../assets/voice/child_ae1de82d_7.m4a'));
   reg("child_ae66c346_23", 1.38, () => require('../assets/voice/child_ae66c346_23.m4a'));
+  reg("child_aef2c494_5", 0.45, () => require('../assets/voice/child_aef2c494_5.m4a'));
   reg("child_af04288f_30", 1.66, () => require('../assets/voice/child_af04288f_30.m4a'));
   reg("child_af38d6d8_60", 3.55, () => require('../assets/voice/child_af38d6d8_60.m4a'));
   reg("child_afb446d9_69", 3.76, () => require('../assets/voice/child_afb446d9_69.m4a'));
@@ -1745,6 +1823,7 @@ function init(): void {
   reg("child_b47b89aa_33", 2.4, () => require('../assets/voice/child_b47b89aa_33.m4a'));
   reg("child_b47d0812_6", 0.59, () => require('../assets/voice/child_b47d0812_6.m4a'));
   reg("child_b4806350_26", 1.74, () => require('../assets/voice/child_b4806350_26.m4a'));
+  reg("child_b48c48bc_5", 0.37, () => require('../assets/voice/child_b48c48bc_5.m4a'));
   reg("child_b497c80a_14", 1.02, () => require('../assets/voice/child_b497c80a_14.m4a'));
   reg("child_b4b92c8c_16", 1.03, () => require('../assets/voice/child_b4b92c8c_16.m4a'));
   reg("child_b4f0772f_4", 0.45, () => require('../assets/voice/child_b4f0772f_4.m4a'));
@@ -1823,6 +1902,7 @@ function init(): void {
   reg("child_c7846f26_41", 2.36, () => require('../assets/voice/child_c7846f26_41.m4a'));
   reg("child_c7a7a62e_26", 2.01, () => require('../assets/voice/child_c7a7a62e_26.m4a'));
   reg("child_c7ddf730_31", 2.1, () => require('../assets/voice/child_c7ddf730_31.m4a'));
+  reg("child_c85081ac_3", 0.28, () => require('../assets/voice/child_c85081ac_3.m4a'));
   reg("child_c8becf74_43", 2.64, () => require('../assets/voice/child_c8becf74_43.m4a'));
   reg("child_c8ca1acd_23", 1.58, () => require('../assets/voice/child_c8ca1acd_23.m4a'));
   reg("child_c92b6d6a_5", 0.49, () => require('../assets/voice/child_c92b6d6a_5.m4a'));
@@ -1835,6 +1915,7 @@ function init(): void {
   reg("child_ca726d30_42", 2.72, () => require('../assets/voice/child_ca726d30_42.m4a'));
   reg("child_ca910218_21", 1.51, () => require('../assets/voice/child_ca910218_21.m4a'));
   reg("child_cac64ed6_47", 2.7, () => require('../assets/voice/child_cac64ed6_47.m4a'));
+  reg("child_cb278207_7", 0.46, () => require('../assets/voice/child_cb278207_7.m4a'));
   reg("child_cba84f3b_4", 0.41, () => require('../assets/voice/child_cba84f3b_4.m4a'));
   reg("child_cbc4b9dc_38", 2.26, () => require('../assets/voice/child_cbc4b9dc_38.m4a'));
   reg("child_cbfa6f79_54", 3.27, () => require('../assets/voice/child_cbfa6f79_54.m4a'));
@@ -1869,10 +1950,12 @@ function init(): void {
   reg("child_d2f9bbe3_30", 1.61, () => require('../assets/voice/child_d2f9bbe3_30.m4a'));
   reg("child_d30123c1_5", 0.41, () => require('../assets/voice/child_d30123c1_5.m4a'));
   reg("child_d318e908_13", 0.89, () => require('../assets/voice/child_d318e908_13.m4a'));
+  reg("child_d33fb09b_5", 0.48, () => require('../assets/voice/child_d33fb09b_5.m4a'));
   reg("child_d3563fce_64", 3.64, () => require('../assets/voice/child_d3563fce_64.m4a'));
   reg("child_d40dd306_39", 2.4, () => require('../assets/voice/child_d40dd306_39.m4a'));
   reg("child_d41e45a2_61", 3.72, () => require('../assets/voice/child_d41e45a2_61.m4a'));
   reg("child_d44bdae5_13", 0.82, () => require('../assets/voice/child_d44bdae5_13.m4a'));
+  reg("child_d4b66d3d_8", 0.65, () => require('../assets/voice/child_d4b66d3d_8.m4a'));
   reg("child_d4bc02c7_21", 1.35, () => require('../assets/voice/child_d4bc02c7_21.m4a'));
   reg("child_d4d9d761_47", 2.5, () => require('../assets/voice/child_d4d9d761_47.m4a'));
   reg("child_d64e1a81_30", 1.61, () => require('../assets/voice/child_d64e1a81_30.m4a'));
@@ -1897,11 +1980,14 @@ function init(): void {
   reg("child_dbac65a9_40", 2.68, () => require('../assets/voice/child_dbac65a9_40.m4a'));
   reg("child_dc2dcdcb_78", 5.08, () => require('../assets/voice/child_dc2dcdcb_78.m4a'));
   reg("child_dce9ca2d_26", 1.4, () => require('../assets/voice/child_dce9ca2d_26.m4a'));
+  reg("child_dcea8f28_6", 0.43, () => require('../assets/voice/child_dcea8f28_6.m4a'));
+  reg("child_dd7b39a7_6", 0.53, () => require('../assets/voice/child_dd7b39a7_6.m4a'));
   reg("child_dd94de67_46", 2.78, () => require('../assets/voice/child_dd94de67_46.m4a'));
   reg("child_dd9c99d8_26", 1.93, () => require('../assets/voice/child_dd9c99d8_26.m4a'));
   reg("child_ddcc4bde_110", 6.28, () => require('../assets/voice/child_ddcc4bde_110.m4a'));
   reg("child_ddce2c19_32", 1.85, () => require('../assets/voice/child_ddce2c19_32.m4a'));
   reg("child_dddae190_56", 2.93, () => require('../assets/voice/child_dddae190_56.m4a'));
+  reg("child_de30fe2b_5", 0.41, () => require('../assets/voice/child_de30fe2b_5.m4a'));
   reg("child_de38a519_31", 2.55, () => require('../assets/voice/child_de38a519_31.m4a'));
   reg("child_de4b7be1_37", 1.92, () => require('../assets/voice/child_de4b7be1_37.m4a'));
   reg("child_df1efc1e_21", 1.44, () => require('../assets/voice/child_df1efc1e_21.m4a'));
@@ -1937,6 +2023,7 @@ function init(): void {
   reg("child_e7dd778e_20", 1.37, () => require('../assets/voice/child_e7dd778e_20.m4a'));
   reg("child_e9038244_64", 3.87, () => require('../assets/voice/child_e9038244_64.m4a'));
   reg("child_e90f641d_21", 1.36, () => require('../assets/voice/child_e90f641d_21.m4a'));
+  reg("child_e962e3af_5", 0.41, () => require('../assets/voice/child_e962e3af_5.m4a'));
   reg("child_e9703a91_92", 5.48, () => require('../assets/voice/child_e9703a91_92.m4a'));
   reg("child_e9a77bd0_19", 1.26, () => require('../assets/voice/child_e9a77bd0_19.m4a'));
   reg("child_e9bdc71b_34", 1.95, () => require('../assets/voice/child_e9bdc71b_34.m4a'));
@@ -1960,6 +2047,7 @@ function init(): void {
   reg("child_ee80cb50_32", 2.04, () => require('../assets/voice/child_ee80cb50_32.m4a'));
   reg("child_eef076d1_82", 4.55, () => require('../assets/voice/child_eef076d1_82.m4a'));
   reg("child_ef145643_62", 4.24, () => require('../assets/voice/child_ef145643_62.m4a'));
+  reg("child_ef7a2129_6", 0.58, () => require('../assets/voice/child_ef7a2129_6.m4a'));
   reg("child_efa30721_39", 2.78, () => require('../assets/voice/child_efa30721_39.m4a'));
   reg("child_f0075f20_38", 2.22, () => require('../assets/voice/child_f0075f20_38.m4a'));
   reg("child_f024be7a_69", 4.57, () => require('../assets/voice/child_f024be7a_69.m4a'));
@@ -1972,7 +2060,9 @@ function init(): void {
   reg("child_f21164d0_60", 3.42, () => require('../assets/voice/child_f21164d0_60.m4a'));
   reg("child_f27d14f5_30", 1.51, () => require('../assets/voice/child_f27d14f5_30.m4a'));
   reg("child_f28dd471_3", 0.26, () => require('../assets/voice/child_f28dd471_3.m4a'));
+  reg("child_f2b788d4_4", 0.36, () => require('../assets/voice/child_f2b788d4_4.m4a'));
   reg("child_f32c76a2_40", 2.23, () => require('../assets/voice/child_f32c76a2_40.m4a'));
+  reg("child_f372e560_7", 0.65, () => require('../assets/voice/child_f372e560_7.m4a'));
   reg("child_f425527f_47", 3.1, () => require('../assets/voice/child_f425527f_47.m4a'));
   reg("child_f486bb00_11", 0.84, () => require('../assets/voice/child_f486bb00_11.m4a'));
   reg("child_f492f077_21", 1.45, () => require('../assets/voice/child_f492f077_21.m4a'));
@@ -2038,6 +2128,7 @@ function init(): void {
   reg("en_child_04c8e1ab_42", 2.83, () => require('../assets/voice/en_child_04c8e1ab_42.m4a'));
   reg("en_child_04d76050_16", 1.12, () => require('../assets/voice/en_child_04d76050_16.m4a'));
   reg("en_child_04e4e361_94", 6.49, () => require('../assets/voice/en_child_04e4e361_94.m4a'));
+  reg("en_child_04ec0b2a_5", 0.58, () => require('../assets/voice/en_child_04ec0b2a_5.m4a'));
   reg("en_child_05033d87_4", 0.48, () => require('../assets/voice/en_child_05033d87_4.m4a'));
   reg("en_child_05c5ee5e_51", 2.53, () => require('../assets/voice/en_child_05c5ee5e_51.m4a'));
   reg("en_child_062ca70f_49", 2.77, () => require('../assets/voice/en_child_062ca70f_49.m4a'));
@@ -2054,6 +2145,7 @@ function init(): void {
   reg("en_child_0a392f4e_36", 2.45, () => require('../assets/voice/en_child_0a392f4e_36.m4a'));
   reg("en_child_0aa038ce_25", 1.91, () => require('../assets/voice/en_child_0aa038ce_25.m4a'));
   reg("en_child_0b14a1cb_4", 0.54, () => require('../assets/voice/en_child_0b14a1cb_4.m4a'));
+  reg("en_child_0b16d479_4", 0.41, () => require('../assets/voice/en_child_0b16d479_4.m4a'));
   reg("en_child_0b85a001_59", 3.67, () => require('../assets/voice/en_child_0b85a001_59.m4a'));
   reg("en_child_0d0fc168_25", 1.93, () => require('../assets/voice/en_child_0d0fc168_25.m4a'));
   reg("en_child_0d523ad5_4", 0.43, () => require('../assets/voice/en_child_0d523ad5_4.m4a'));
@@ -2062,7 +2154,9 @@ function init(): void {
   reg("en_child_0e42de5e_26", 1.9, () => require('../assets/voice/en_child_0e42de5e_26.m4a'));
   reg("en_child_0e5e3bfb_55", 3.11, () => require('../assets/voice/en_child_0e5e3bfb_55.m4a'));
   reg("en_child_0ed0d71c_5", 0.58, () => require('../assets/voice/en_child_0ed0d71c_5.m4a'));
+  reg("en_child_0ed762f9_4", 0.48, () => require('../assets/voice/en_child_0ed762f9_4.m4a'));
   reg("en_child_0ffe0454_54", 3.84, () => require('../assets/voice/en_child_0ffe0454_54.m4a'));
+  reg("en_child_108524ac_4", 0.44, () => require('../assets/voice/en_child_108524ac_4.m4a'));
   reg("en_child_10bc2abf_5", 0.46, () => require('../assets/voice/en_child_10bc2abf_5.m4a'));
   reg("en_child_11e2c34f_57", 3.52, () => require('../assets/voice/en_child_11e2c34f_57.m4a'));
   reg("en_child_12393bd0_44", 3.35, () => require('../assets/voice/en_child_12393bd0_44.m4a'));
@@ -2072,15 +2166,19 @@ function init(): void {
   reg("en_child_1550de46_25", 1.95, () => require('../assets/voice/en_child_1550de46_25.m4a'));
   reg("en_child_16e0425f_71", 4.03, () => require('../assets/voice/en_child_16e0425f_71.m4a'));
   reg("en_child_175fabe4_15", 1.26, () => require('../assets/voice/en_child_175fabe4_15.m4a'));
+  reg("en_child_17f2fa26_6", 0.58, () => require('../assets/voice/en_child_17f2fa26_6.m4a'));
   reg("en_child_18001ff7_32", 2.3, () => require('../assets/voice/en_child_18001ff7_32.m4a'));
   reg("en_child_18539641_7", 0.71, () => require('../assets/voice/en_child_18539641_7.m4a'));
   reg("en_child_188493d1_5", 0.3, () => require('../assets/voice/en_child_188493d1_5.m4a'));
+  reg("en_child_18cce308_9", 0.75, () => require('../assets/voice/en_child_18cce308_9.m4a'));
   reg("en_child_19e5bd50_48", 3.58, () => require('../assets/voice/en_child_19e5bd50_48.m4a'));
   reg("en_child_1b39023d_45", 2.08, () => require('../assets/voice/en_child_1b39023d_45.m4a'));
+  reg("en_child_1b741852_4", 0.48, () => require('../assets/voice/en_child_1b741852_4.m4a'));
   reg("en_child_1bd9e380_41", 2.28, () => require('../assets/voice/en_child_1bd9e380_41.m4a'));
   reg("en_child_1ce644b2_6", 0.85, () => require('../assets/voice/en_child_1ce644b2_6.m4a'));
   reg("en_child_1d0d6f3b_61", 3.74, () => require('../assets/voice/en_child_1d0d6f3b_61.m4a'));
   reg("en_child_1dcbe905_24", 1.77, () => require('../assets/voice/en_child_1dcbe905_24.m4a'));
+  reg("en_child_1e127109_5", 0.55, () => require('../assets/voice/en_child_1e127109_5.m4a'));
   reg("en_child_1f4a09f3_49", 2.47, () => require('../assets/voice/en_child_1f4a09f3_49.m4a'));
   reg("en_child_1f9149a7_4", 0.51, () => require('../assets/voice/en_child_1f9149a7_4.m4a'));
   reg("en_child_206210fa_41", 2.71, () => require('../assets/voice/en_child_206210fa_41.m4a'));
@@ -2093,11 +2191,15 @@ function init(): void {
   reg("en_child_26d27c5a_24", 1.7, () => require('../assets/voice/en_child_26d27c5a_24.m4a'));
   reg("en_child_27a7e3f1_31", 2.22, () => require('../assets/voice/en_child_27a7e3f1_31.m4a'));
   reg("en_child_2848ce53_44", 2.65, () => require('../assets/voice/en_child_2848ce53_44.m4a'));
+  reg("en_child_28742158_4", 0.36, () => require('../assets/voice/en_child_28742158_4.m4a'));
+  reg("en_child_28742cc9_4", 0.52, () => require('../assets/voice/en_child_28742cc9_4.m4a'));
   reg("en_child_291893bb_31", 3.07, () => require('../assets/voice/en_child_291893bb_31.m4a'));
   reg("en_child_2921de70_47", 3.21, () => require('../assets/voice/en_child_2921de70_47.m4a'));
+  reg("en_child_294f320d_4", 0.5, () => require('../assets/voice/en_child_294f320d_4.m4a'));
   reg("en_child_295f33b7_38", 2.55, () => require('../assets/voice/en_child_295f33b7_38.m4a'));
   reg("en_child_29f99abd_52", 2.94, () => require('../assets/voice/en_child_29f99abd_52.m4a'));
   reg("en_child_2a70f7df_15", 1.31, () => require('../assets/voice/en_child_2a70f7df_15.m4a'));
+  reg("en_child_2b1d9b64_5", 0.51, () => require('../assets/voice/en_child_2b1d9b64_5.m4a'));
   reg("en_child_2b3d021a_24", 2.02, () => require('../assets/voice/en_child_2b3d021a_24.m4a'));
   reg("en_child_2b461c1e_25", 1.92, () => require('../assets/voice/en_child_2b461c1e_25.m4a'));
   reg("en_child_2b8d2f3a_4", 0.27, () => require('../assets/voice/en_child_2b8d2f3a_4.m4a'));
@@ -2109,14 +2211,18 @@ function init(): void {
   reg("en_child_2e7af97b_59", 3.92, () => require('../assets/voice/en_child_2e7af97b_59.m4a'));
   reg("en_child_2ef5e01a_26", 1.9, () => require('../assets/voice/en_child_2ef5e01a_26.m4a'));
   reg("en_child_2f969c91_61", 3.92, () => require('../assets/voice/en_child_2f969c91_61.m4a'));
+  reg("en_child_2fd9d583_4", 0.15, () => require('../assets/voice/en_child_2fd9d583_4.m4a'));
+  reg("en_child_2fef4f1e_7", 0.87, () => require('../assets/voice/en_child_2fef4f1e_7.m4a'));
   reg("en_child_2ff5a428_43", 2.46, () => require('../assets/voice/en_child_2ff5a428_43.m4a'));
   reg("en_child_30327562_24", 1.95, () => require('../assets/voice/en_child_30327562_24.m4a'));
   reg("en_child_3050efc1_54", 3.94, () => require('../assets/voice/en_child_3050efc1_54.m4a'));
   reg("en_child_307eddcd_54", 3.37, () => require('../assets/voice/en_child_307eddcd_54.m4a'));
   reg("en_child_31ee9875_17", 1.6, () => require('../assets/voice/en_child_31ee9875_17.m4a'));
+  reg("en_child_320260b3_6", 0.61, () => require('../assets/voice/en_child_320260b3_6.m4a'));
   reg("en_child_32b3ef5d_48", 2.54, () => require('../assets/voice/en_child_32b3ef5d_48.m4a'));
   reg("en_child_32cd41dc_45", 3.33, () => require('../assets/voice/en_child_32cd41dc_45.m4a'));
   reg("en_child_32f94bac_8", 0.72, () => require('../assets/voice/en_child_32f94bac_8.m4a'));
+  reg("en_child_333192ea_5", 0.64, () => require('../assets/voice/en_child_333192ea_5.m4a'));
   reg("en_child_336f28b6_5", 0.6, () => require('../assets/voice/en_child_336f28b6_5.m4a'));
   reg("en_child_33f593a5_80", 5.42, () => require('../assets/voice/en_child_33f593a5_80.m4a'));
   reg("en_child_344367f1_6", 0.71, () => require('../assets/voice/en_child_344367f1_6.m4a'));
@@ -2149,6 +2255,8 @@ function init(): void {
   reg("en_child_4253034c_59", 3.64, () => require('../assets/voice/en_child_4253034c_59.m4a'));
   reg("en_child_42ac6dc7_24", 2.02, () => require('../assets/voice/en_child_42ac6dc7_24.m4a'));
   reg("en_child_42b01498_26", 1.92, () => require('../assets/voice/en_child_42b01498_26.m4a'));
+  reg("en_child_42d8d701_3", 0.52, () => require('../assets/voice/en_child_42d8d701_3.m4a'));
+  reg("en_child_4396de1b_4", 0.3, () => require('../assets/voice/en_child_4396de1b_4.m4a'));
   reg("en_child_43e36503_5", 0.5, () => require('../assets/voice/en_child_43e36503_5.m4a'));
   reg("en_child_44066423_67", 4.89, () => require('../assets/voice/en_child_44066423_67.m4a'));
   reg("en_child_442af1f0_51", 3.7, () => require('../assets/voice/en_child_442af1f0_51.m4a'));
@@ -2160,6 +2268,7 @@ function init(): void {
   reg("en_child_451616f2_26", 1.75, () => require('../assets/voice/en_child_451616f2_26.m4a'));
   reg("en_child_45acd3c6_18", 1.36, () => require('../assets/voice/en_child_45acd3c6_18.m4a'));
   reg("en_child_45f7ebd8_16", 1.17, () => require('../assets/voice/en_child_45f7ebd8_16.m4a'));
+  reg("en_child_4620047c_5", 0.41, () => require('../assets/voice/en_child_4620047c_5.m4a'));
   reg("en_child_4799fa89_3", 0.49, () => require('../assets/voice/en_child_4799fa89_3.m4a'));
   reg("en_child_48119846_48", 2.94, () => require('../assets/voice/en_child_48119846_48.m4a'));
   reg("en_child_48770bfd_5", 0.56, () => require('../assets/voice/en_child_48770bfd_5.m4a'));
@@ -2167,7 +2276,10 @@ function init(): void {
   reg("en_child_49fd4ba5_64", 3.38, () => require('../assets/voice/en_child_49fd4ba5_64.m4a'));
   reg("en_child_4a0fa44a_45", 3.3, () => require('../assets/voice/en_child_4a0fa44a_45.m4a'));
   reg("en_child_4ad53f40_12", 1.34, () => require('../assets/voice/en_child_4ad53f40_12.m4a'));
+  reg("en_child_4b6dbda9_3", 0.43, () => require('../assets/voice/en_child_4b6dbda9_3.m4a'));
+  reg("en_child_4b7f7705_4", 0.51, () => require('../assets/voice/en_child_4b7f7705_4.m4a'));
   reg("en_child_4cb2a598_69", 3.63, () => require('../assets/voice/en_child_4cb2a598_69.m4a'));
+  reg("en_child_4d71310f_9", 0.73, () => require('../assets/voice/en_child_4d71310f_9.m4a'));
   reg("en_child_4d833c81_44", 2.37, () => require('../assets/voice/en_child_4d833c81_44.m4a'));
   reg("en_child_4dd1430e_58", 3.53, () => require('../assets/voice/en_child_4dd1430e_58.m4a'));
   reg("en_child_4e3e0384_28", 2.35, () => require('../assets/voice/en_child_4e3e0384_28.m4a'));
@@ -2178,6 +2290,7 @@ function init(): void {
   reg("en_child_4f55eeec_3", 0.43, () => require('../assets/voice/en_child_4f55eeec_3.m4a'));
   reg("en_child_4fd0ef2e_25", 1.78, () => require('../assets/voice/en_child_4fd0ef2e_25.m4a'));
   reg("en_child_5132e597_60", 3.88, () => require('../assets/voice/en_child_5132e597_60.m4a'));
+  reg("en_child_51677b91_4", 0.61, () => require('../assets/voice/en_child_51677b91_4.m4a'));
   reg("en_child_517c7d92_50", 3.45, () => require('../assets/voice/en_child_517c7d92_50.m4a'));
   reg("en_child_51912525_53", 3.84, () => require('../assets/voice/en_child_51912525_53.m4a'));
   reg("en_child_5295bf56_23", 1.84, () => require('../assets/voice/en_child_5295bf56_23.m4a'));
@@ -2191,6 +2304,8 @@ function init(): void {
   reg("en_child_559b700f_27", 1.98, () => require('../assets/voice/en_child_559b700f_27.m4a'));
   reg("en_child_56a13493_31", 1.94, () => require('../assets/voice/en_child_56a13493_31.m4a'));
   reg("en_child_5749b9a2_32", 2.22, () => require('../assets/voice/en_child_5749b9a2_32.m4a'));
+  reg("en_child_5781edbc_7", 0.43, () => require('../assets/voice/en_child_5781edbc_7.m4a'));
+  reg("en_child_58644560_4", 0.47, () => require('../assets/voice/en_child_58644560_4.m4a'));
   reg("en_child_58ba9398_4", 0.54, () => require('../assets/voice/en_child_58ba9398_4.m4a'));
   reg("en_child_59bed171_30", 1.68, () => require('../assets/voice/en_child_59bed171_30.m4a'));
   reg("en_child_5a929627_5", 0.63, () => require('../assets/voice/en_child_5a929627_5.m4a'));
@@ -2216,10 +2331,12 @@ function init(): void {
   reg("en_child_6467f162_24", 1.85, () => require('../assets/voice/en_child_6467f162_24.m4a'));
   reg("en_child_6571f35a_60", 3.65, () => require('../assets/voice/en_child_6571f35a_60.m4a'));
   reg("en_child_66bbe66a_35", 2.31, () => require('../assets/voice/en_child_66bbe66a_35.m4a'));
+  reg("en_child_66fef081_3", 0.4, () => require('../assets/voice/en_child_66fef081_3.m4a'));
   reg("en_child_67cdb3dc_26", 2.07, () => require('../assets/voice/en_child_67cdb3dc_26.m4a'));
   reg("en_child_68068af6_35", 2.67, () => require('../assets/voice/en_child_68068af6_35.m4a'));
   reg("en_child_681f3065_8", 0.97, () => require('../assets/voice/en_child_681f3065_8.m4a'));
   reg("en_child_68909cfc_8", 0.77, () => require('../assets/voice/en_child_68909cfc_8.m4a'));
+  reg("en_child_68fef3a7_3", 0.4, () => require('../assets/voice/en_child_68fef3a7_3.m4a'));
   reg("en_child_6964a3db_7", 0.51, () => require('../assets/voice/en_child_6964a3db_7.m4a'));
   reg("en_child_69e29d44_46", 4.26, () => require('../assets/voice/en_child_69e29d44_46.m4a'));
   reg("en_child_69f7913a_74", 4.48, () => require('../assets/voice/en_child_69f7913a_74.m4a'));
@@ -2227,6 +2344,7 @@ function init(): void {
   reg("en_child_6bed91f2_6", 0.82, () => require('../assets/voice/en_child_6bed91f2_6.m4a'));
   reg("en_child_6d486aee_36", 2.55, () => require('../assets/voice/en_child_6d486aee_36.m4a'));
   reg("en_child_6e121e4c_66", 4.11, () => require('../assets/voice/en_child_6e121e4c_66.m4a'));
+  reg("en_child_6e71a07c_10", 0.83, () => require('../assets/voice/en_child_6e71a07c_10.m4a'));
   reg("en_child_6eb40c74_26", 2.06, () => require('../assets/voice/en_child_6eb40c74_26.m4a'));
   reg("en_child_6f5a12fc_13", 1.04, () => require('../assets/voice/en_child_6f5a12fc_13.m4a'));
   reg("en_child_6feeb64b_32", 2.42, () => require('../assets/voice/en_child_6feeb64b_32.m4a'));
@@ -2256,6 +2374,7 @@ function init(): void {
   reg("en_child_7b145587_52", 3.64, () => require('../assets/voice/en_child_7b145587_52.m4a'));
   reg("en_child_7bf69d6a_51", 3.23, () => require('../assets/voice/en_child_7bf69d6a_51.m4a'));
   reg("en_child_7cc0a8ee_49", 3.54, () => require('../assets/voice/en_child_7cc0a8ee_49.m4a'));
+  reg("en_child_7d26f2d3_7", 0.87, () => require('../assets/voice/en_child_7d26f2d3_7.m4a'));
   reg("en_child_7d62491e_25", 1.94, () => require('../assets/voice/en_child_7d62491e_25.m4a'));
   reg("en_child_7d7ab90e_52", 3.27, () => require('../assets/voice/en_child_7d7ab90e_52.m4a'));
   reg("en_child_7da5c4c2_60", 3.75, () => require('../assets/voice/en_child_7da5c4c2_60.m4a'));
@@ -2314,12 +2433,16 @@ function init(): void {
   reg("en_child_9785f4e6_50", 3.54, () => require('../assets/voice/en_child_9785f4e6_50.m4a'));
   reg("en_child_99863551_5", 0.42, () => require('../assets/voice/en_child_99863551_5.m4a'));
   reg("en_child_9ac6374b_43", 2.9, () => require('../assets/voice/en_child_9ac6374b_43.m4a'));
+  reg("en_child_9afb96a3_5", 0.44, () => require('../assets/voice/en_child_9afb96a3_5.m4a'));
+  reg("en_child_9affc268_5", 0.48, () => require('../assets/voice/en_child_9affc268_5.m4a'));
   reg("en_child_9b1d6036_10", 0.92, () => require('../assets/voice/en_child_9b1d6036_10.m4a'));
   reg("en_child_9b47cc32_4", 0.55, () => require('../assets/voice/en_child_9b47cc32_4.m4a'));
+  reg("en_child_9b703d84_4", 0.22, () => require('../assets/voice/en_child_9b703d84_4.m4a'));
   reg("en_child_9b8951a6_5", 0.46, () => require('../assets/voice/en_child_9b8951a6_5.m4a'));
   reg("en_child_9baa0adf_8", 0.92, () => require('../assets/voice/en_child_9baa0adf_8.m4a'));
   reg("en_child_9c4400e0_26", 2, () => require('../assets/voice/en_child_9c4400e0_26.m4a'));
   reg("en_child_9c89790e_16", 1.28, () => require('../assets/voice/en_child_9c89790e_16.m4a'));
+  reg("en_child_9cd96b85_5", 0.4, () => require('../assets/voice/en_child_9cd96b85_5.m4a'));
   reg("en_child_9d12ab97_7", 0.81, () => require('../assets/voice/en_child_9d12ab97_7.m4a'));
   reg("en_child_9d1ebd8e_26", 2.11, () => require('../assets/voice/en_child_9d1ebd8e_26.m4a'));
   reg("en_child_9d95681d_29", 2.31, () => require('../assets/voice/en_child_9d95681d_29.m4a'));
@@ -2329,6 +2452,7 @@ function init(): void {
   reg("en_child_9dea4820_24", 1.95, () => require('../assets/voice/en_child_9dea4820_24.m4a'));
   reg("en_child_9e01e7e3_10", 0.83, () => require('../assets/voice/en_child_9e01e7e3_10.m4a'));
   reg("en_child_9eb15329_45", 3.17, () => require('../assets/voice/en_child_9eb15329_45.m4a'));
+  reg("en_child_9ecf59fb_5", 0.46, () => require('../assets/voice/en_child_9ecf59fb_5.m4a'));
   reg("en_child_9ed910f0_44", 2.73, () => require('../assets/voice/en_child_9ed910f0_44.m4a'));
   reg("en_child_9f0cf272_41", 2.75, () => require('../assets/voice/en_child_9f0cf272_41.m4a'));
   reg("en_child_9fa6cc02_38", 2.82, () => require('../assets/voice/en_child_9fa6cc02_38.m4a'));
@@ -2350,6 +2474,7 @@ function init(): void {
   reg("en_child_a7ba036d_49", 3.18, () => require('../assets/voice/en_child_a7ba036d_49.m4a'));
   reg("en_child_a80cda07_47", 3, () => require('../assets/voice/en_child_a80cda07_47.m4a'));
   reg("en_child_a849c128_49", 3.19, () => require('../assets/voice/en_child_a849c128_49.m4a'));
+  reg("en_child_a8a29c9c_5", 0.44, () => require('../assets/voice/en_child_a8a29c9c_5.m4a'));
   reg("en_child_a8ff1906_27", 1.9, () => require('../assets/voice/en_child_a8ff1906_27.m4a'));
   reg("en_child_ab37d84c_5", 0.49, () => require('../assets/voice/en_child_ab37d84c_5.m4a'));
   reg("en_child_ab7c8da5_55", 3.67, () => require('../assets/voice/en_child_ab7c8da5_55.m4a'));
@@ -2377,15 +2502,20 @@ function init(): void {
   reg("en_child_b428d034_5", 0.54, () => require('../assets/voice/en_child_b428d034_5.m4a'));
   reg("en_child_b434fe00_55", 4.02, () => require('../assets/voice/en_child_b434fe00_55.m4a'));
   reg("en_child_b50aaefe_5", 0.55, () => require('../assets/voice/en_child_b50aaefe_5.m4a'));
+  reg("en_child_b532b2fb_5", 0.57, () => require('../assets/voice/en_child_b532b2fb_5.m4a'));
   reg("en_child_b55d6f87_10", 0.91, () => require('../assets/voice/en_child_b55d6f87_10.m4a'));
   reg("en_child_b5754c12_38", 2.99, () => require('../assets/voice/en_child_b5754c12_38.m4a'));
+  reg("en_child_b5b3478c_3", 0.26, () => require('../assets/voice/en_child_b5b3478c_3.m4a'));
   reg("en_child_b61752d6_33", 2.18, () => require('../assets/voice/en_child_b61752d6_33.m4a'));
+  reg("en_child_b6779c5f_5", 0.48, () => require('../assets/voice/en_child_b6779c5f_5.m4a'));
   reg("en_child_b6af5526_10", 1, () => require('../assets/voice/en_child_b6af5526_10.m4a'));
   reg("en_child_b6b62a9f_40", 2.96, () => require('../assets/voice/en_child_b6b62a9f_40.m4a'));
+  reg("en_child_b6e00083_5", 0.35, () => require('../assets/voice/en_child_b6e00083_5.m4a'));
   reg("en_child_b6ee22bc_6", 0.76, () => require('../assets/voice/en_child_b6ee22bc_6.m4a'));
   reg("en_child_b73056d7_4", 0.53, () => require('../assets/voice/en_child_b73056d7_4.m4a'));
   reg("en_child_b7bd6876_27", 2.01, () => require('../assets/voice/en_child_b7bd6876_27.m4a'));
   reg("en_child_b8c80eb6_4", 0.41, () => require('../assets/voice/en_child_b8c80eb6_4.m4a'));
+  reg("en_child_ba1969a1_5", 0.38, () => require('../assets/voice/en_child_ba1969a1_5.m4a'));
   reg("en_child_ba8596c8_49", 3.05, () => require('../assets/voice/en_child_ba8596c8_49.m4a'));
   reg("en_child_baaac7be_24", 1.89, () => require('../assets/voice/en_child_baaac7be_24.m4a'));
   reg("en_child_bae1d05b_64", 4.12, () => require('../assets/voice/en_child_bae1d05b_64.m4a'));
@@ -2402,6 +2532,7 @@ function init(): void {
   reg("en_child_bf37f29d_46", 3.94, () => require('../assets/voice/en_child_bf37f29d_46.m4a'));
   reg("en_child_bf3f7a24_56", 3.64, () => require('../assets/voice/en_child_bf3f7a24_56.m4a'));
   reg("en_child_c066ccd1_59", 3.79, () => require('../assets/voice/en_child_c066ccd1_59.m4a'));
+  reg("en_child_c0821b1e_5", 0.51, () => require('../assets/voice/en_child_c0821b1e_5.m4a'));
   reg("en_child_c09fc326_69", 3.75, () => require('../assets/voice/en_child_c09fc326_69.m4a'));
   reg("en_child_c0d9b81a_74", 4.62, () => require('../assets/voice/en_child_c0d9b81a_74.m4a'));
   reg("en_child_c0e43617_85", 5.51, () => require('../assets/voice/en_child_c0e43617_85.m4a'));
@@ -2412,8 +2543,12 @@ function init(): void {
   reg("en_child_c3b10f72_4", 0.51, () => require('../assets/voice/en_child_c3b10f72_4.m4a'));
   reg("en_child_c4206de8_3", 0.52, () => require('../assets/voice/en_child_c4206de8_3.m4a'));
   reg("en_child_c4b7769c_53", 3.46, () => require('../assets/voice/en_child_c4b7769c_53.m4a'));
+  reg("en_child_c53ad7c2_8", 0.53, () => require('../assets/voice/en_child_c53ad7c2_8.m4a'));
   reg("en_child_c5a5ab58_44", 3.37, () => require('../assets/voice/en_child_c5a5ab58_44.m4a'));
+  reg("en_child_c6aedde8_5", 0.39, () => require('../assets/voice/en_child_c6aedde8_5.m4a'));
   reg("en_child_c6b9ecb4_6", 0.63, () => require('../assets/voice/en_child_c6b9ecb4_6.m4a'));
+  reg("en_child_c6c0e6db_9", 0.8, () => require('../assets/voice/en_child_c6c0e6db_9.m4a'));
+  reg("en_child_c6e3dc70_6", 0.62, () => require('../assets/voice/en_child_c6e3dc70_6.m4a'));
   reg("en_child_c72ac0db_35", 2.97, () => require('../assets/voice/en_child_c72ac0db_35.m4a'));
   reg("en_child_c846d486_28", 2.74, () => require('../assets/voice/en_child_c846d486_28.m4a'));
   reg("en_child_c92b6d6a_5", 0.59, () => require('../assets/voice/en_child_c92b6d6a_5.m4a'));
@@ -2426,18 +2561,23 @@ function init(): void {
   reg("en_child_cad1e014_59", 3.9, () => require('../assets/voice/en_child_cad1e014_59.m4a'));
   reg("en_child_cb1d8824_26", 1.84, () => require('../assets/voice/en_child_cb1d8824_26.m4a'));
   reg("en_child_cc3baac0_59", 3.73, () => require('../assets/voice/en_child_cc3baac0_59.m4a'));
+  reg("en_child_cd1ac90c_3", 0.23, () => require('../assets/voice/en_child_cd1ac90c_3.m4a'));
   reg("en_child_ce6a93b9_41", 3.01, () => require('../assets/voice/en_child_ce6a93b9_41.m4a'));
   reg("en_child_cf4dc7f7_72", 4.28, () => require('../assets/voice/en_child_cf4dc7f7_72.m4a'));
   reg("en_child_cf6a4013_102", 5.55, () => require('../assets/voice/en_child_cf6a4013_102.m4a'));
   reg("en_child_cfad6476_62", 3.88, () => require('../assets/voice/en_child_cfad6476_62.m4a'));
   reg("en_child_d01fc26d_4", 0.3, () => require('../assets/voice/en_child_d01fc26d_4.m4a'));
   reg("en_child_d04dca75_10", 0.71, () => require('../assets/voice/en_child_d04dca75_10.m4a'));
+  reg("en_child_d07208cc_4", 0.46, () => require('../assets/voice/en_child_d07208cc_4.m4a'));
   reg("en_child_d1020d91_25", 1.95, () => require('../assets/voice/en_child_d1020d91_25.m4a'));
+  reg("en_child_d160028c_7", 0.58, () => require('../assets/voice/en_child_d160028c_7.m4a'));
   reg("en_child_d319ed75_37", 2.34, () => require('../assets/voice/en_child_d319ed75_37.m4a'));
   reg("en_child_d355e937_26", 1.9, () => require('../assets/voice/en_child_d355e937_26.m4a'));
   reg("en_child_d39e5f9f_3", 0.34, () => require('../assets/voice/en_child_d39e5f9f_3.m4a'));
   reg("en_child_d43f8a16_34", 2.63, () => require('../assets/voice/en_child_d43f8a16_34.m4a'));
+  reg("en_child_d5cb7ed2_3", 0.56, () => require('../assets/voice/en_child_d5cb7ed2_3.m4a'));
   reg("en_child_d5dda684_54", 3.74, () => require('../assets/voice/en_child_d5dda684_54.m4a'));
+  reg("en_child_d79c5c41_4", 0.4, () => require('../assets/voice/en_child_d79c5c41_4.m4a'));
   reg("en_child_d809f828_60", 3.65, () => require('../assets/voice/en_child_d809f828_60.m4a'));
   reg("en_child_d80d28ef_12", 1.05, () => require('../assets/voice/en_child_d80d28ef_12.m4a'));
   reg("en_child_d8a77db2_37", 2.66, () => require('../assets/voice/en_child_d8a77db2_37.m4a'));
@@ -2471,11 +2611,13 @@ function init(): void {
   reg("en_child_e50c62fb_19", 1.12, () => require('../assets/voice/en_child_e50c62fb_19.m4a'));
   reg("en_child_e55cce6c_40", 2.72, () => require('../assets/voice/en_child_e55cce6c_40.m4a'));
   reg("en_child_e5abc534_35", 3, () => require('../assets/voice/en_child_e5abc534_35.m4a'));
+  reg("en_child_e5fd8deb_7", 0.57, () => require('../assets/voice/en_child_e5fd8deb_7.m4a'));
   reg("en_child_e5ff9083_25", 1.64, () => require('../assets/voice/en_child_e5ff9083_25.m4a'));
   reg("en_child_e61cac07_3", 0.4, () => require('../assets/voice/en_child_e61cac07_3.m4a'));
   reg("en_child_e668bd09_3", 0.43, () => require('../assets/voice/en_child_e668bd09_3.m4a'));
   reg("en_child_e705d79c_28", 2.18, () => require('../assets/voice/en_child_e705d79c_28.m4a'));
   reg("en_child_e7b691e5_45", 3.78, () => require('../assets/voice/en_child_e7b691e5_45.m4a'));
+  reg("en_child_e81fffc8_6", 0.67, () => require('../assets/voice/en_child_e81fffc8_6.m4a'));
   reg("en_child_ea31875b_52", 3.31, () => require('../assets/voice/en_child_ea31875b_52.m4a'));
   reg("en_child_eabaffcf_25", 1.95, () => require('../assets/voice/en_child_eabaffcf_25.m4a'));
   reg("en_child_eaf4c56b_25", 1.96, () => require('../assets/voice/en_child_eaf4c56b_25.m4a'));
@@ -2484,6 +2626,8 @@ function init(): void {
   reg("en_child_ec7c53c0_49", 3.18, () => require('../assets/voice/en_child_ec7c53c0_49.m4a'));
   reg("en_child_ed540a0d_28", 1.67, () => require('../assets/voice/en_child_ed540a0d_28.m4a'));
   reg("en_child_ed8a58db_23", 1.9, () => require('../assets/voice/en_child_ed8a58db_23.m4a'));
+  reg("en_child_edb780f5_4", 0.35, () => require('../assets/voice/en_child_edb780f5_4.m4a'));
+  reg("en_child_f131e373_4", 0.35, () => require('../assets/voice/en_child_f131e373_4.m4a'));
   reg("en_child_f1527526_6", 0.69, () => require('../assets/voice/en_child_f1527526_6.m4a'));
   reg("en_child_f20102bb_16", 0.99, () => require('../assets/voice/en_child_f20102bb_16.m4a'));
   reg("en_child_f2bf17c2_3", 0.39, () => require('../assets/voice/en_child_f2bf17c2_3.m4a'));
@@ -2507,6 +2651,7 @@ function init(): void {
   reg("en_child_fdbcd555_76", 5.12, () => require('../assets/voice/en_child_fdbcd555_76.m4a'));
   reg("en_child_fe17878b_60", 3.86, () => require('../assets/voice/en_child_fe17878b_60.m4a'));
   reg("en_child_ff68d9ef_10", 1.02, () => require('../assets/voice/en_child_ff68d9ef_10.m4a'));
+  reg("en_child_ffc7c086_5", 0.58, () => require('../assets/voice/en_child_ffc7c086_5.m4a'));
   reg("en_child_ffcac825_44", 2.85, () => require('../assets/voice/en_child_ffcac825_44.m4a'));
   reg("en_clinical_166541fb_47", 2.73, () => require('../assets/voice/en_clinical_166541fb_47.m4a'));
   reg("en_clinical_2fc54988_39", 2.35, () => require('../assets/voice/en_clinical_2fc54988_39.m4a'));
@@ -3779,6 +3924,7 @@ function init(): void {
   reg("gl_child_0346d7f4_18", 1, () => require('../assets/voice/gl_child_0346d7f4_18.m4a'));
   reg("gl_child_039914ce_22", 1.83, () => require('../assets/voice/gl_child_039914ce_22.m4a'));
   reg("gl_child_039e36d2_33", 2.71, () => require('../assets/voice/gl_child_039e36d2_33.m4a'));
+  reg("gl_child_04563e7d_4", 0.48, () => require('../assets/voice/gl_child_04563e7d_4.m4a'));
   reg("gl_child_045acc30_20", 1.86, () => require('../assets/voice/gl_child_045acc30_20.m4a'));
   reg("gl_child_045eaa86_34", 1.78, () => require('../assets/voice/gl_child_045eaa86_34.m4a'));
   reg("gl_child_046a35cd_79", 5.41, () => require('../assets/voice/gl_child_046a35cd_79.m4a'));
@@ -3792,6 +3938,7 @@ function init(): void {
   reg("gl_child_085b1cc0_63", 4.25, () => require('../assets/voice/gl_child_085b1cc0_63.m4a'));
   reg("gl_child_0887e828_28", 1.98, () => require('../assets/voice/gl_child_0887e828_28.m4a'));
   reg("gl_child_08b090d2_29", 1.7, () => require('../assets/voice/gl_child_08b090d2_29.m4a'));
+  reg("gl_child_08da1faa_6", 0.62, () => require('../assets/voice/gl_child_08da1faa_6.m4a'));
   reg("gl_child_09972e41_13", 1.24, () => require('../assets/voice/gl_child_09972e41_13.m4a'));
   reg("gl_child_09b07ea4_32", 2.54, () => require('../assets/voice/gl_child_09b07ea4_32.m4a'));
   reg("gl_child_0a1426ea_13", 1, () => require('../assets/voice/gl_child_0a1426ea_13.m4a'));
@@ -3812,7 +3959,9 @@ function init(): void {
   reg("gl_child_0c4b67ba_49", 3.04, () => require('../assets/voice/gl_child_0c4b67ba_49.m4a'));
   reg("gl_child_0c7d61c6_5", 0.55, () => require('../assets/voice/gl_child_0c7d61c6_5.m4a'));
   reg("gl_child_0c7ffcb4_22", 1.87, () => require('../assets/voice/gl_child_0c7ffcb4_22.m4a'));
+  reg("gl_child_0cff557e_6", 0.53, () => require('../assets/voice/gl_child_0cff557e_6.m4a'));
   reg("gl_child_0d16687c_85", 0.78, () => require('../assets/voice/gl_child_0d16687c_85.m4a'));
+  reg("gl_child_0d4a90ca_7", 0.69, () => require('../assets/voice/gl_child_0d4a90ca_7.m4a'));
   reg("gl_child_0d57fc01_58", 3.41, () => require('../assets/voice/gl_child_0d57fc01_58.m4a'));
   reg("gl_child_0e1dfe6e_47", 3.29, () => require('../assets/voice/gl_child_0e1dfe6e_47.m4a'));
   reg("gl_child_0e46c425_44", 3.21, () => require('../assets/voice/gl_child_0e46c425_44.m4a'));
@@ -3866,6 +4015,7 @@ function init(): void {
   reg("gl_child_1a774567_63", 3.17, () => require('../assets/voice/gl_child_1a774567_63.m4a'));
   reg("gl_child_1a9cc117_48", 2.93, () => require('../assets/voice/gl_child_1a9cc117_48.m4a'));
   reg("gl_child_1ac3a35c_23", 1.89, () => require('../assets/voice/gl_child_1ac3a35c_23.m4a'));
+  reg("gl_child_1b1b6ad7_4", 0.47, () => require('../assets/voice/gl_child_1b1b6ad7_4.m4a'));
   reg("gl_child_1b386572_22", 2.03, () => require('../assets/voice/gl_child_1b386572_22.m4a'));
   reg("gl_child_1b593b3b_23", 1.88, () => require('../assets/voice/gl_child_1b593b3b_23.m4a'));
   reg("gl_child_1beb2a44_2", 0.46, () => require('../assets/voice/gl_child_1beb2a44_2.m4a'));
@@ -3879,6 +4029,7 @@ function init(): void {
   reg("gl_child_1d4169de_55", 3, () => require('../assets/voice/gl_child_1d4169de_55.m4a'));
   reg("gl_child_1d4e858f_13", 1.04, () => require('../assets/voice/gl_child_1d4e858f_13.m4a'));
   reg("gl_child_1d8b44b3_25", 2.02, () => require('../assets/voice/gl_child_1d8b44b3_25.m4a'));
+  reg("gl_child_1d9ef1cd_6", 0.6, () => require('../assets/voice/gl_child_1d9ef1cd_6.m4a'));
   reg("gl_child_1df54058_60", 4.38, () => require('../assets/voice/gl_child_1df54058_60.m4a'));
   reg("gl_child_1e25fba9_34", 1.7, () => require('../assets/voice/gl_child_1e25fba9_34.m4a'));
   reg("gl_child_1e3411e1_20", 1.67, () => require('../assets/voice/gl_child_1e3411e1_20.m4a'));
@@ -3897,6 +4048,7 @@ function init(): void {
   reg("gl_child_22583b7d_29", 1.99, () => require('../assets/voice/gl_child_22583b7d_29.m4a'));
   reg("gl_child_225c0bf2_42", 2.65, () => require('../assets/voice/gl_child_225c0bf2_42.m4a'));
   reg("gl_child_2266517d_22", 2.17, () => require('../assets/voice/gl_child_2266517d_22.m4a'));
+  reg("gl_child_226dc6a6_8", 0.71, () => require('../assets/voice/gl_child_226dc6a6_8.m4a'));
   reg("gl_child_228c5934_14", 0.96, () => require('../assets/voice/gl_child_228c5934_14.m4a'));
   reg("gl_child_22b066dc_21", 1.82, () => require('../assets/voice/gl_child_22b066dc_21.m4a'));
   reg("gl_child_22edc6fc_6", 0.64, () => require('../assets/voice/gl_child_22edc6fc_6.m4a'));
@@ -3915,6 +4067,7 @@ function init(): void {
   reg("gl_child_256ad657_26", 1.82, () => require('../assets/voice/gl_child_256ad657_26.m4a'));
   reg("gl_child_25850d9c_23", 2.06, () => require('../assets/voice/gl_child_25850d9c_23.m4a'));
   reg("gl_child_264b2058_63", 3.58, () => require('../assets/voice/gl_child_264b2058_63.m4a'));
+  reg("gl_child_26ab0588_3", 0.47, () => require('../assets/voice/gl_child_26ab0588_3.m4a'));
   reg("gl_child_26abf41c_19", 1.46, () => require('../assets/voice/gl_child_26abf41c_19.m4a'));
   reg("gl_child_271e170c_4", 0.52, () => require('../assets/voice/gl_child_271e170c_4.m4a'));
   reg("gl_child_2728fdad_39", 1.84, () => require('../assets/voice/gl_child_2728fdad_39.m4a'));
@@ -3925,12 +4078,15 @@ function init(): void {
   reg("gl_child_283920f3_12", 0.94, () => require('../assets/voice/gl_child_283920f3_12.m4a'));
   reg("gl_child_285fe032_32", 2.23, () => require('../assets/voice/gl_child_285fe032_32.m4a'));
   reg("gl_child_28a955a4_22", 1.45, () => require('../assets/voice/gl_child_28a955a4_22.m4a'));
+  reg("gl_child_28afdf15_4", 0.56, () => require('../assets/voice/gl_child_28afdf15_4.m4a'));
   reg("gl_child_28d9c9e9_15", 0.99, () => require('../assets/voice/gl_child_28d9c9e9_15.m4a'));
   reg("gl_child_28f9ea40_49", 2.77, () => require('../assets/voice/gl_child_28f9ea40_49.m4a'));
+  reg("gl_child_29231976_5", 0.53, () => require('../assets/voice/gl_child_29231976_5.m4a'));
   reg("gl_child_29bfab71_27", 2.38, () => require('../assets/voice/gl_child_29bfab71_27.m4a'));
   reg("gl_child_2a651ed2_59", 3.91, () => require('../assets/voice/gl_child_2a651ed2_59.m4a'));
   reg("gl_child_2a70f7df_15", 1.12, () => require('../assets/voice/gl_child_2a70f7df_15.m4a'));
   reg("gl_child_2a8801cf_25", 1.55, () => require('../assets/voice/gl_child_2a8801cf_25.m4a'));
+  reg("gl_child_2a923992_4", 0.49, () => require('../assets/voice/gl_child_2a923992_4.m4a'));
   reg("gl_child_2a9e4910_32", 2.6, () => require('../assets/voice/gl_child_2a9e4910_32.m4a'));
   reg("gl_child_2aeaf0ce_80", 4.46, () => require('../assets/voice/gl_child_2aeaf0ce_80.m4a'));
   reg("gl_child_2b276f02_27", 1.66, () => require('../assets/voice/gl_child_2b276f02_27.m4a'));
@@ -3947,6 +4103,7 @@ function init(): void {
   reg("gl_child_2cd085e0_20", 1.95, () => require('../assets/voice/gl_child_2cd085e0_20.m4a'));
   reg("gl_child_2cf4d600_78", 4.22, () => require('../assets/voice/gl_child_2cf4d600_78.m4a'));
   reg("gl_child_2d77788d_59", 2.53, () => require('../assets/voice/gl_child_2d77788d_59.m4a'));
+  reg("gl_child_2d9e0a99_5", 0.53, () => require('../assets/voice/gl_child_2d9e0a99_5.m4a'));
   reg("gl_child_2e189ee7_27", 1.71, () => require('../assets/voice/gl_child_2e189ee7_27.m4a'));
   reg("gl_child_2e49a164_39", 2.91, () => require('../assets/voice/gl_child_2e49a164_39.m4a'));
   reg("gl_child_2eaebd26_3", 0.35, () => require('../assets/voice/gl_child_2eaebd26_3.m4a'));
@@ -3982,6 +4139,7 @@ function init(): void {
   reg("gl_child_35085508_38", 3.78, () => require('../assets/voice/gl_child_35085508_38.m4a'));
   reg("gl_child_3542b82d_23", 1.18, () => require('../assets/voice/gl_child_3542b82d_23.m4a'));
   reg("gl_child_357c2c6d_34", 2.31, () => require('../assets/voice/gl_child_357c2c6d_34.m4a'));
+  reg("gl_child_35833fbb_5", 0.46, () => require('../assets/voice/gl_child_35833fbb_5.m4a'));
   reg("gl_child_35b77427_4", 0.49, () => require('../assets/voice/gl_child_35b77427_4.m4a'));
   reg("gl_child_35fb238b_5", 0.5, () => require('../assets/voice/gl_child_35fb238b_5.m4a'));
   reg("gl_child_360caa42_1", 0.89, () => require('../assets/voice/gl_child_360caa42_1.m4a'));
@@ -3996,6 +4154,7 @@ function init(): void {
   reg("gl_child_3894e089_6", 0.47, () => require('../assets/voice/gl_child_3894e089_6.m4a'));
   reg("gl_child_38c8b690_17", 1.26, () => require('../assets/voice/gl_child_38c8b690_17.m4a'));
   reg("gl_child_38f10ed0_53", 3.03, () => require('../assets/voice/gl_child_38f10ed0_53.m4a'));
+  reg("gl_child_38f45ad6_4", 0.42, () => require('../assets/voice/gl_child_38f45ad6_4.m4a'));
   reg("gl_child_3923bc0d_39", 2.81, () => require('../assets/voice/gl_child_3923bc0d_39.m4a'));
   reg("gl_child_396f31b4_7", 0.59, () => require('../assets/voice/gl_child_396f31b4_7.m4a'));
   reg("gl_child_39db2cc8_18", 1.29, () => require('../assets/voice/gl_child_39db2cc8_18.m4a'));
@@ -4074,6 +4233,7 @@ function init(): void {
   reg("gl_child_49d42dd1_31", 2.09, () => require('../assets/voice/gl_child_49d42dd1_31.m4a'));
   reg("gl_child_4a8186ee_39", 4.13, () => require('../assets/voice/gl_child_4a8186ee_39.m4a'));
   reg("gl_child_4aa64759_34", 2.17, () => require('../assets/voice/gl_child_4aa64759_34.m4a'));
+  reg("gl_child_4ace4735_7", 0.67, () => require('../assets/voice/gl_child_4ace4735_7.m4a'));
   reg("gl_child_4ad53f40_12", 0.91, () => require('../assets/voice/gl_child_4ad53f40_12.m4a'));
   reg("gl_child_4b059ac8_20", 1.88, () => require('../assets/voice/gl_child_4b059ac8_20.m4a'));
   reg("gl_child_4b2b18c5_23", 1.25, () => require('../assets/voice/gl_child_4b2b18c5_23.m4a'));
@@ -4127,6 +4287,7 @@ function init(): void {
   reg("gl_child_557fae33_75", 4.35, () => require('../assets/voice/gl_child_557fae33_75.m4a'));
   reg("gl_child_56737ccf_40", 3.35, () => require('../assets/voice/gl_child_56737ccf_40.m4a'));
   reg("gl_child_568cddf9_27", 1.98, () => require('../assets/voice/gl_child_568cddf9_27.m4a'));
+  reg("gl_child_568fe33d_8", 0.77, () => require('../assets/voice/gl_child_568fe33d_8.m4a'));
   reg("gl_child_56b49f52_20", 1.94, () => require('../assets/voice/gl_child_56b49f52_20.m4a'));
   reg("gl_child_56f4e65e_5", 0.53, () => require('../assets/voice/gl_child_56f4e65e_5.m4a'));
   reg("gl_child_573039ad_66", 3.9, () => require('../assets/voice/gl_child_573039ad_66.m4a'));
@@ -4228,6 +4389,7 @@ function init(): void {
   reg("gl_child_6d3bf66d_21", 1.72, () => require('../assets/voice/gl_child_6d3bf66d_21.m4a'));
   reg("gl_child_6df536d8_19", 1.68, () => require('../assets/voice/gl_child_6df536d8_19.m4a'));
   reg("gl_child_6e5da683_20", 1.53, () => require('../assets/voice/gl_child_6e5da683_20.m4a'));
+  reg("gl_child_6ea452d5_7", 0.67, () => require('../assets/voice/gl_child_6ea452d5_7.m4a'));
   reg("gl_child_6eb915b6_13", 1.1, () => require('../assets/voice/gl_child_6eb915b6_13.m4a'));
   reg("gl_child_6f0cc232_34", 2.75, () => require('../assets/voice/gl_child_6f0cc232_34.m4a'));
   reg("gl_child_6f4c9c3c_21", 1.71, () => require('../assets/voice/gl_child_6f4c9c3c_21.m4a'));
@@ -4242,6 +4404,7 @@ function init(): void {
   reg("gl_child_70a3942f_4", 0.44, () => require('../assets/voice/gl_child_70a3942f_4.m4a'));
   reg("gl_child_70eed617_7", 0.67, () => require('../assets/voice/gl_child_70eed617_7.m4a'));
   reg("gl_child_70f1e766_40", 2.37, () => require('../assets/voice/gl_child_70f1e766_40.m4a'));
+  reg("gl_child_7137b8f0_4", 0.53, () => require('../assets/voice/gl_child_7137b8f0_4.m4a'));
   reg("gl_child_725b985d_25", 2.29, () => require('../assets/voice/gl_child_725b985d_25.m4a'));
   reg("gl_child_7263b5b1_32", 2.19, () => require('../assets/voice/gl_child_7263b5b1_32.m4a'));
   reg("gl_child_728b3cb4_4", 0.41, () => require('../assets/voice/gl_child_728b3cb4_4.m4a'));
@@ -4257,6 +4420,7 @@ function init(): void {
   reg("gl_child_74f2a0f4_4", 0.43, () => require('../assets/voice/gl_child_74f2a0f4_4.m4a'));
   reg("gl_child_751ec54b_100", 5.46, () => require('../assets/voice/gl_child_751ec54b_100.m4a'));
   reg("gl_child_75765b3c_21", 1.9, () => require('../assets/voice/gl_child_75765b3c_21.m4a'));
+  reg("gl_child_75af6829_5", 0.54, () => require('../assets/voice/gl_child_75af6829_5.m4a'));
   reg("gl_child_75f305c9_35", 2.18, () => require('../assets/voice/gl_child_75f305c9_35.m4a'));
   reg("gl_child_7606f871_21", 1.18, () => require('../assets/voice/gl_child_7606f871_21.m4a'));
   reg("gl_child_76394536_61", 3.67, () => require('../assets/voice/gl_child_76394536_61.m4a'));
@@ -4268,6 +4432,7 @@ function init(): void {
   reg("gl_child_7860b2f5_5", 0.56, () => require('../assets/voice/gl_child_7860b2f5_5.m4a'));
   reg("gl_child_78975960_18", 1.17, () => require('../assets/voice/gl_child_78975960_18.m4a'));
   reg("gl_child_78a9665e_31", 2.19, () => require('../assets/voice/gl_child_78a9665e_31.m4a'));
+  reg("gl_child_79261094_4", 0.52, () => require('../assets/voice/gl_child_79261094_4.m4a'));
   reg("gl_child_79406f38_34", 2.73, () => require('../assets/voice/gl_child_79406f38_34.m4a'));
   reg("gl_child_796664bc_21", 1.61, () => require('../assets/voice/gl_child_796664bc_21.m4a'));
   reg("gl_child_797add51_8", 0.7, () => require('../assets/voice/gl_child_797add51_8.m4a'));
@@ -4277,6 +4442,7 @@ function init(): void {
   reg("gl_child_7bc4e63f_34", 2.87, () => require('../assets/voice/gl_child_7bc4e63f_34.m4a'));
   reg("gl_child_7bff050b_5", 0.44, () => require('../assets/voice/gl_child_7bff050b_5.m4a'));
   reg("gl_child_7c0caed2_44", 3.97, () => require('../assets/voice/gl_child_7c0caed2_44.m4a'));
+  reg("gl_child_7c3114d4_7", 0.7, () => require('../assets/voice/gl_child_7c3114d4_7.m4a'));
   reg("gl_child_7d26f2d3_7", 0.77, () => require('../assets/voice/gl_child_7d26f2d3_7.m4a'));
   reg("gl_child_7dcafbf5_14", 0.83, () => require('../assets/voice/gl_child_7dcafbf5_14.m4a'));
   reg("gl_child_7e017b5e_59", 3.63, () => require('../assets/voice/gl_child_7e017b5e_59.m4a'));
@@ -4287,6 +4453,7 @@ function init(): void {
   reg("gl_child_7f4df999_8", 0.76, () => require('../assets/voice/gl_child_7f4df999_8.m4a'));
   reg("gl_child_7f7f9b72_8", 0.7, () => require('../assets/voice/gl_child_7f7f9b72_8.m4a'));
   reg("gl_child_7fc3d643_21", 1.7, () => require('../assets/voice/gl_child_7fc3d643_21.m4a'));
+  reg("gl_child_7fcf6bc4_4", 0.58, () => require('../assets/voice/gl_child_7fcf6bc4_4.m4a'));
   reg("gl_child_7fe9cd92_62", 3.48, () => require('../assets/voice/gl_child_7fe9cd92_62.m4a'));
   reg("gl_child_8026d5d6_59", 3.66, () => require('../assets/voice/gl_child_8026d5d6_59.m4a'));
   reg("gl_child_80bf23a2_35", 2.4, () => require('../assets/voice/gl_child_80bf23a2_35.m4a'));
@@ -4301,6 +4468,7 @@ function init(): void {
   reg("gl_child_82195823_35", 2.6, () => require('../assets/voice/gl_child_82195823_35.m4a'));
   reg("gl_child_825b3840_41", 2.27, () => require('../assets/voice/gl_child_825b3840_41.m4a'));
   reg("gl_child_827c646f_28", 2.01, () => require('../assets/voice/gl_child_827c646f_28.m4a'));
+  reg("gl_child_83481203_5", 0.49, () => require('../assets/voice/gl_child_83481203_5.m4a'));
   reg("gl_child_83947971_38", 2.83, () => require('../assets/voice/gl_child_83947971_38.m4a'));
   reg("gl_child_839c2c91_24", 1.07, () => require('../assets/voice/gl_child_839c2c91_24.m4a'));
   reg("gl_child_84167deb_34", 2, () => require('../assets/voice/gl_child_84167deb_34.m4a'));
@@ -4332,6 +4500,7 @@ function init(): void {
   reg("gl_child_8b442a53_71", 4.3, () => require('../assets/voice/gl_child_8b442a53_71.m4a'));
   reg("gl_child_8b6e5256_27", 2.38, () => require('../assets/voice/gl_child_8b6e5256_27.m4a'));
   reg("gl_child_8c4796c6_28", 2.1, () => require('../assets/voice/gl_child_8c4796c6_28.m4a'));
+  reg("gl_child_8c8c2d07_5", 0.49, () => require('../assets/voice/gl_child_8c8c2d07_5.m4a'));
   reg("gl_child_8c9da681_60", 4.11, () => require('../assets/voice/gl_child_8c9da681_60.m4a'));
   reg("gl_child_8cc7c1f9_8", 0.76, () => require('../assets/voice/gl_child_8cc7c1f9_8.m4a'));
   reg("gl_child_8d7a8f6e_4", 0.48, () => require('../assets/voice/gl_child_8d7a8f6e_4.m4a'));
@@ -4356,6 +4525,7 @@ function init(): void {
   reg("gl_child_92b458c0_11", 0.92, () => require('../assets/voice/gl_child_92b458c0_11.m4a'));
   reg("gl_child_92be3d58_37", 2.25, () => require('../assets/voice/gl_child_92be3d58_37.m4a'));
   reg("gl_child_93a357e5_27", 1.98, () => require('../assets/voice/gl_child_93a357e5_27.m4a'));
+  reg("gl_child_940401ab_5", 0.55, () => require('../assets/voice/gl_child_940401ab_5.m4a'));
   reg("gl_child_94343906_22", 1.95, () => require('../assets/voice/gl_child_94343906_22.m4a'));
   reg("gl_child_944de63e_6", 0.59, () => require('../assets/voice/gl_child_944de63e_6.m4a'));
   reg("gl_child_944ffb96_24", 1.56, () => require('../assets/voice/gl_child_944ffb96_24.m4a'));
@@ -4469,10 +4639,12 @@ function init(): void {
   reg("gl_child_ad712cdb_85", 4.62, () => require('../assets/voice/gl_child_ad712cdb_85.m4a'));
   reg("gl_child_ad75db5e_63", 3.29, () => require('../assets/voice/gl_child_ad75db5e_63.m4a'));
   reg("gl_child_ae8d37f7_62", 4.31, () => require('../assets/voice/gl_child_ae8d37f7_62.m4a'));
+  reg("gl_child_aef2c494_5", 0.58, () => require('../assets/voice/gl_child_aef2c494_5.m4a'));
   reg("gl_child_af3f85b3_61", 4.55, () => require('../assets/voice/gl_child_af3f85b3_61.m4a'));
   reg("gl_child_afe4420f_21", 1.9, () => require('../assets/voice/gl_child_afe4420f_21.m4a'));
   reg("gl_child_b00d8836_22", 2, () => require('../assets/voice/gl_child_b00d8836_22.m4a'));
   reg("gl_child_b048a0b9_30", 2.58, () => require('../assets/voice/gl_child_b048a0b9_30.m4a'));
+  reg("gl_child_b077d154_6", 0.48, () => require('../assets/voice/gl_child_b077d154_6.m4a'));
   reg("gl_child_b0cf4a93_31", 2.77, () => require('../assets/voice/gl_child_b0cf4a93_31.m4a'));
   reg("gl_child_b0dcea0b_27", 2.42, () => require('../assets/voice/gl_child_b0dcea0b_27.m4a'));
   reg("gl_child_b0ed2e2e_85", 5.33, () => require('../assets/voice/gl_child_b0ed2e2e_85.m4a'));
@@ -4563,6 +4735,7 @@ function init(): void {
   reg("gl_child_c406673c_30", 2.71, () => require('../assets/voice/gl_child_c406673c_30.m4a'));
   reg("gl_child_c40bf6cc_1", 0.89, () => require('../assets/voice/gl_child_c40bf6cc_1.m4a'));
   reg("gl_child_c4206de8_3", 0.41, () => require('../assets/voice/gl_child_c4206de8_3.m4a'));
+  reg("gl_child_c43f57cd_4", 0.53, () => require('../assets/voice/gl_child_c43f57cd_4.m4a'));
   reg("gl_child_c49da6cb_72", 4.63, () => require('../assets/voice/gl_child_c49da6cb_72.m4a'));
   reg("gl_child_c4a4df97_20", 1.57, () => require('../assets/voice/gl_child_c4a4df97_20.m4a'));
   reg("gl_child_c4f85311_35", 2.12, () => require('../assets/voice/gl_child_c4f85311_35.m4a'));
@@ -4602,6 +4775,7 @@ function init(): void {
   reg("gl_child_cad7c0e2_45", 2.2, () => require('../assets/voice/gl_child_cad7c0e2_45.m4a'));
   reg("gl_child_caf476ce_23", 1.48, () => require('../assets/voice/gl_child_caf476ce_23.m4a'));
   reg("gl_child_cb04cb0c_30", 2.31, () => require('../assets/voice/gl_child_cb04cb0c_30.m4a'));
+  reg("gl_child_cb278207_7", 0.58, () => require('../assets/voice/gl_child_cb278207_7.m4a'));
   reg("gl_child_cb46c9f3_98", 5.32, () => require('../assets/voice/gl_child_cb46c9f3_98.m4a'));
   reg("gl_child_cb805241_35", 2.56, () => require('../assets/voice/gl_child_cb805241_35.m4a'));
   reg("gl_child_cb8fa359_41", 4.39, () => require('../assets/voice/gl_child_cb8fa359_41.m4a'));
@@ -4644,6 +4818,7 @@ function init(): void {
   reg("gl_child_d64ee202_22", 1.2, () => require('../assets/voice/gl_child_d64ee202_22.m4a'));
   reg("gl_child_d67eba83_17", 1.41, () => require('../assets/voice/gl_child_d67eba83_17.m4a'));
   reg("gl_child_d67f1070_61", 3.63, () => require('../assets/voice/gl_child_d67f1070_61.m4a'));
+  reg("gl_child_d6a748f3_6", 0.66, () => require('../assets/voice/gl_child_d6a748f3_6.m4a'));
   reg("gl_child_d6e55bc5_13", 1.07, () => require('../assets/voice/gl_child_d6e55bc5_13.m4a'));
   reg("gl_child_d70c258f_60", 3.27, () => require('../assets/voice/gl_child_d70c258f_60.m4a'));
   reg("gl_child_d7729c2c_114", 6.41, () => require('../assets/voice/gl_child_d7729c2c_114.m4a'));
@@ -4669,6 +4844,7 @@ function init(): void {
   reg("gl_child_dd79d65d_41", 4.21, () => require('../assets/voice/gl_child_dd79d65d_41.m4a'));
   reg("gl_child_ddc2401c_22", 1.84, () => require('../assets/voice/gl_child_ddc2401c_22.m4a'));
   reg("gl_child_ddd397b2_6", 0.53, () => require('../assets/voice/gl_child_ddd397b2_6.m4a'));
+  reg("gl_child_de30fe2b_5", 0.53, () => require('../assets/voice/gl_child_de30fe2b_5.m4a'));
   reg("gl_child_df0521b1_33", 2.98, () => require('../assets/voice/gl_child_df0521b1_33.m4a'));
   reg("gl_child_df48520c_33", 2.71, () => require('../assets/voice/gl_child_df48520c_33.m4a'));
   reg("gl_child_df753ca3_50", 3.12, () => require('../assets/voice/gl_child_df753ca3_50.m4a'));
@@ -4676,6 +4852,7 @@ function init(): void {
   reg("gl_child_dff728fa_95", 5.49, () => require('../assets/voice/gl_child_dff728fa_95.m4a'));
   reg("gl_child_dffd2016_53", 3.26, () => require('../assets/voice/gl_child_dffd2016_53.m4a'));
   reg("gl_child_e0317502_52", 2.83, () => require('../assets/voice/gl_child_e0317502_52.m4a'));
+  reg("gl_child_e0714b84_7", 0.65, () => require('../assets/voice/gl_child_e0714b84_7.m4a'));
   reg("gl_child_e083754c_4", 0.58, () => require('../assets/voice/gl_child_e083754c_4.m4a'));
   reg("gl_child_e0be18a0_62", 3.54, () => require('../assets/voice/gl_child_e0be18a0_62.m4a'));
   reg("gl_child_e132d200_45", 3.47, () => require('../assets/voice/gl_child_e132d200_45.m4a'));
@@ -4712,6 +4889,7 @@ function init(): void {
   reg("gl_child_e8dd1179_8", 0.71, () => require('../assets/voice/gl_child_e8dd1179_8.m4a'));
   reg("gl_child_e8f50082_50", 2.88, () => require('../assets/voice/gl_child_e8f50082_50.m4a'));
   reg("gl_child_e95b7b90_22", 1.9, () => require('../assets/voice/gl_child_e95b7b90_22.m4a'));
+  reg("gl_child_e962e3af_5", 0.54, () => require('../assets/voice/gl_child_e962e3af_5.m4a'));
   reg("gl_child_e98d7b98_25", 1.58, () => require('../assets/voice/gl_child_e98d7b98_25.m4a'));
   reg("gl_child_e9a2ff6f_3", 0.37, () => require('../assets/voice/gl_child_e9a2ff6f_3.m4a'));
   reg("gl_child_ea5b870b_62", 4.38, () => require('../assets/voice/gl_child_ea5b870b_62.m4a'));
@@ -4740,8 +4918,10 @@ function init(): void {
   reg("gl_child_f1a96151_32", 2.12, () => require('../assets/voice/gl_child_f1a96151_32.m4a'));
   reg("gl_child_f28dd471_3", 0.39, () => require('../assets/voice/gl_child_f28dd471_3.m4a'));
   reg("gl_child_f2b15d1c_38", 2.19, () => require('../assets/voice/gl_child_f2b15d1c_38.m4a'));
+  reg("gl_child_f2b788d4_4", 0.47, () => require('../assets/voice/gl_child_f2b788d4_4.m4a'));
   reg("gl_child_f306c356_16", 1.16, () => require('../assets/voice/gl_child_f306c356_16.m4a'));
   reg("gl_child_f35ebb4e_16", 1.17, () => require('../assets/voice/gl_child_f35ebb4e_16.m4a'));
+  reg("gl_child_f372e560_7", 0.69, () => require('../assets/voice/gl_child_f372e560_7.m4a'));
   reg("gl_child_f3c42f6e_67", 3.88, () => require('../assets/voice/gl_child_f3c42f6e_67.m4a'));
   reg("gl_child_f409168d_27", 1.41, () => require('../assets/voice/gl_child_f409168d_27.m4a'));
   reg("gl_child_f455971c_41", 2.25, () => require('../assets/voice/gl_child_f455971c_41.m4a'));
@@ -4792,6 +4972,7 @@ function init(): void {
   reg("gl_child_ff515cef_22", 2.04, () => require('../assets/voice/gl_child_ff515cef_22.m4a'));
   reg("gl_child_ff87b919_56", 3.52, () => require('../assets/voice/gl_child_ff87b919_56.m4a'));
   reg("gl_child_ffc54222_64", 3.76, () => require('../assets/voice/gl_child_ffc54222_64.m4a'));
+  reg("gl_child_ffd4a9fc_5", 0.46, () => require('../assets/voice/gl_child_ffd4a9fc_5.m4a'));
   reg("gl_clinical_377be3de_49", 3.1, () => require('../assets/voice/gl_clinical_377be3de_49.m4a'));
   reg("gl_clinical_59b27196_31", 1.72, () => require('../assets/voice/gl_clinical_59b27196_31.m4a'));
   reg("gl_clinical_8222c96f_34", 2.03, () => require('../assets/voice/gl_clinical_8222c96f_34.m4a'));
