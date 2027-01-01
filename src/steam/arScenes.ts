@@ -11,6 +11,7 @@ import type { AdultText } from './types';
 import { AR_TAP_ACTIVITIES, type ArAutoRule, type ArTapActivityId, type ArTapEvent } from './arActivities';
 import type { UiLang } from '../valeriaUiLang';
 import { a } from './worlds/retos';
+import { arStickersSpec, type ArStickerLabels } from './arStickers';
 import { AR_LUA_MARKS, AR_LUA_PARTS, AR_SET_COLORS, AR_SET_MODELS } from './arSetModels.generated';
 
 export type SceneShapeKind = 'tile' | 'circle' | 'rings' | 'line' | 'flow' | 'arrow' | 'label';
@@ -158,6 +159,8 @@ export interface ArSceneTexts {
   readonly seenLabel: string;
   readonly luaSeenLabel: string;
   readonly openLabel: string;
+  /** Rótulos de las pegatinas vivas del set. */
+  readonly stickers?: ArStickerLabels;
 }
 
 const rgbOf = (c: string) => AR_SET_COLORS[c] ?? AR_SET_COLORS.blanco;
@@ -204,7 +207,7 @@ export function buildArSceneSpec(id: ArSceneId, lang: UiLang, texts: ArSceneText
     ...(s.after ? { after: s.after } : {}),
     ...(s.last ? { last: [...s.last] } : {}),
   }));
-  const { stepLabel, stepHint, luaHint, ...plain } = texts;
+  const { stepLabel, stepHint, luaHint, stickers, ...plain } = texts;
   const rules = new Map(eventsOf(id).map((e) => [e.id, e.auto]));
   return JSON.stringify({
     ...plain,
@@ -215,10 +218,21 @@ export function buildArSceneSpec(id: ArSceneId, lang: UiLang, texts: ArSceneText
     marks: AR_SET_MODELS[id]?.marks ?? [],
     luaMarks: AR_LUA_MARKS,
     ...recognition(lang),
+    // Las pegatinas del set reaccionan solas al taparlas; Lúa sola no tiene.
+    ...(AR_SET_MODELS[id] ? { stickers: arStickersSpec(id, lang, stickers) } : {}),
   });
 }
 
 /** Escena «¿Qué set es?»: sin nada que colocar; se cierra sola al reconocer uno. */
 export function buildArFindSpec(lang: UiLang, texts: Pick<ArSceneTexts, 'title' | 'closeLabel' | 'markHint'>): string {
   return JSON.stringify({ ...texts, find: true, events: [], shapes: [], ...recognition(lang) });
+}
+
+/** Escena «Pegatinas vivas»: sin set ni ancla, vale cualquier marca. */
+export function buildArStickersSpec(lang: UiLang, texts: Pick<ArSceneTexts, 'title' | 'closeLabel' | 'markHint' | 'stickers'>): string {
+  const { stickers, ...plain } = texts;
+  return JSON.stringify({
+    ...plain, events: [], shapes: [], luaMarks: AR_LUA_MARKS, ...recognition(lang),
+    stickers: arStickersSpec('TODAS', lang, stickers),
+  });
 }

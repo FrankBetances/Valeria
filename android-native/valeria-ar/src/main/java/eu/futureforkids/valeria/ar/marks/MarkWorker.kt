@@ -8,6 +8,12 @@ import com.google.ar.core.Camera
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
+/** Una marca leída, ya en el mundo, y los píxeles de lado con que se vio. */
+class MarkRead(val id: Int, val pose: Rigid, val pixels: Double)
+
+/** Una lectura entera: las marcas y la cámara física con la que se vieron (ejes de la imagen del detector). */
+class MarkSight(val reads: List<MarkRead>, val eye: Rigid, val fx: Double, val fy: Double, val cx: Double, val cy: Double, val w: Int, val h: Int)
+
 /**
  * Valeria+ · Lee las marcas en un hilo aparte (27/12/2026).
  *
@@ -17,6 +23,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * aparato, y no se buscan caras ni personas: solo cuadros AprilTag.
  */
 class MarkWorker(millimetres: (Int) -> Int?, private val onRead: (List<Pair<Int, Rigid>>) -> Unit) {
+
+    /** Además de `onRead`, para quien necesite la cámara y los píxeles (pegatinas vivas). Mismo hilo, después. */
+    var onSight: ((MarkSight) -> Unit)? = null
 
     private val pool = Executors.newSingleThreadExecutor()
     private val busy = AtomicBoolean(false)
@@ -44,7 +53,10 @@ class MarkWorker(millimetres: (Int) -> Int?, private val onRead: (List<Pair<Int,
         val eye = Rigid(DoubleArray(9) { m[(it % 3) * 4 + it / 3].toDouble() }, doubleArrayOf(m[12].toDouble(), m[13].toDouble(), m[14].toDouble()))
         pool.execute {
             try {
-                onRead(detector.detect(gray, f[0].toDouble(), f[1].toDouble(), c[0].toDouble(), c[1].toDouble()).map { it.id to eye * it.inCamera })
+                val fx = f[0].toDouble(); val fy = f[1].toDouble(); val cx = c[0].toDouble(); val cy = c[1].toDouble()
+                val reads = detector.detect(gray, fx, fy, cx, cy).map { MarkRead(it.id, eye * it.inCamera, it.pixels) }
+                onRead(reads.map { it.id to it.pose })
+                onSight?.invoke(MarkSight(reads, eye, fx, fy, cx, cy, w, h))
             } catch (e: Throwable) {
                 // Sin lector de marcas la escena sigue: el adulto toca la mesa y confirma, como siempre.
                 Log.e("ValeriaArMarks", "El lector de marcas se ha parado", e)

@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-21T21:33:25.651Z",
- "entries": 6473,
+ "generatedAt": "2027-01-01T19:48:58.013Z",
+ "entries": 6654,
  "byStyle": {
-  "child": 3975,
+  "child": 4156,
   "slow": 1265,
   "clinical": 54,
   "tutor": 1179
@@ -45,7 +45,8 @@
   "ejercicios/veredicto": 3,
   "escritura/elogio": 18,
   "escritura/letra": 58,
-  "aula/lua": 12
+  "aula/lua": 12,
+  "ar/pegatina": 181
  },
  "corpus": [
   {
@@ -45358,6 +45359,1273 @@
    "style": "child",
    "text": "Molt bé, aula!",
    "source": "aula/lua"
+  },
+  {
+   "id": "child_dcea8f28_6",
+   "lang": "es",
+   "style": "child",
+   "text": "Huella",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_de30fe2b_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Coche",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_79261094_4",
+   "lang": "es",
+   "style": "child",
+   "text": "Moto",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_c85081ac_3",
+   "lang": "es",
+   "style": "child",
+   "text": "Pez",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_38f45ad6_4",
+   "lang": "es",
+   "style": "child",
+   "text": "Flor",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_f2b788d4_4",
+   "lang": "es",
+   "style": "child",
+   "text": "Tren",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_f372e560_7",
+   "lang": "es",
+   "style": "child",
+   "text": "Montaña",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_cb278207_7",
+   "lang": "es",
+   "style": "child",
+   "text": "Tobogán",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_36d8e760_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Rueda",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_d4b66d3d_8",
+   "lang": "es",
+   "style": "child",
+   "text": "Estrella",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_0d4a90ca_7",
+   "lang": "es",
+   "style": "child",
+   "text": "Caracol",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_d33fb09b_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Tarta",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_2b0e3a49_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Fuego",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_143b81c4_6",
+   "lang": "es",
+   "style": "child",
+   "text": "Soplar",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_aef2c494_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Globo",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_0168644d_6",
+   "lang": "es",
+   "style": "child",
+   "text": "Regalo",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_1d67f411_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Llave",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_e962e3af_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Libro",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_dd7b39a7_6",
+   "lang": "es",
+   "style": "child",
+   "text": "Bañera",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_a4fba661_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Plato",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_ef7a2129_6",
+   "lang": "es",
+   "style": "child",
+   "text": "Pijama",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_35833fbb_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Parar",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_0cff557e_6",
+   "lang": "es",
+   "style": "child",
+   "text": "Camión",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_7fcf6bc4_4",
+   "lang": "es",
+   "style": "child",
+   "text": "Gota",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_4ace4735_7",
+   "lang": "es",
+   "style": "child",
+   "text": "Corazón",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_1b1b6ad7_4",
+   "lang": "es",
+   "style": "child",
+   "text": "Cama",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_33195208_4",
+   "lang": "es",
+   "style": "child",
+   "text": "Caja",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_26ab0588_3",
+   "lang": "es",
+   "style": "child",
+   "text": "Oso",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_8681850d_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Ratón",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_8bd941ae_6",
+   "lang": "es",
+   "style": "child",
+   "text": "Tienda",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_2a923992_4",
+   "lang": "es",
+   "style": "child",
+   "text": "Boca",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_75af6829_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Cesta",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_b48c48bc_5",
+   "lang": "es",
+   "style": "child",
+   "text": "Queso",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_9550c34d_7",
+   "lang": "es",
+   "style": "child",
+   "text": "Palmera",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "child_04563e7d_4",
+   "lang": "es",
+   "style": "child",
+   "text": "Nube",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_b532b2fb_5",
+   "lang": "en",
+   "style": "child",
+   "text": "House",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_18cce308_9",
+   "lang": "en",
+   "style": "child",
+   "text": "Paw print",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_66fef081_3",
+   "lang": "en",
+   "style": "child",
+   "text": "Car",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_1b741852_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Shoe",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_68fef3a7_3",
+   "lang": "en",
+   "style": "child",
+   "text": "Cat",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_4d71310f_9",
+   "lang": "en",
+   "style": "child",
+   "text": "Motorbike",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_2fd9d583_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Fish",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_17f2fa26_6",
+   "lang": "en",
+   "style": "child",
+   "text": "Flower",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_1e127109_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Train",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_294f320d_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Drum",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_7d26f2d3_7",
+   "lang": "en",
+   "style": "child",
+   "text": "Maracas",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_9b703d84_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Ball",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_c53ad7c2_8",
+   "lang": "en",
+   "style": "child",
+   "text": "Mountain",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_ffc7c086_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Slide",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_a8a29c9c_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Wheel",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_51677b91_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Star",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_333192ea_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Snail",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_0b16d479_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Cake",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_0ed762f9_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Fire",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_d79c5c41_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Blow",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_5781edbc_7",
+   "lang": "en",
+   "style": "child",
+   "text": "Balloon",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_4396de1b_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Boat",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_d160028c_7",
+   "lang": "en",
+   "style": "child",
+   "text": "Present",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_cd1ac90c_3",
+   "lang": "en",
+   "style": "child",
+   "text": "Key",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_ba1969a1_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Shell",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_d07208cc_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Seed",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_b6779c5f_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Apple",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_28742158_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Book",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_e5fd8deb_7",
+   "lang": "en",
+   "style": "child",
+   "text": "Bathtub",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_9cd96b85_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Bread",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_04ec0b2a_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Chair",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_9afb96a3_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Plate",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_2fef4f1e_7",
+   "lang": "en",
+   "style": "child",
+   "text": "Pyjamas",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_58644560_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Moon",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_4b7f7705_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Stop",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_9affc268_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Truck",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_9ecf59fb_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Chick",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_108524ac_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Drop",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_b6e00083_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Heart",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_b5b3478c_3",
+   "lang": "en",
+   "style": "child",
+   "text": "Bed",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_4b6dbda9_3",
+   "lang": "en",
+   "style": "child",
+   "text": "Dog",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_d5cb7ed2_3",
+   "lang": "en",
+   "style": "child",
+   "text": "Box",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_f131e373_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Bear",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_c6aedde8_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Beach",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_42d8d701_3",
+   "lang": "en",
+   "style": "child",
+   "text": "Sun",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_edb780f5_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Tree",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_2b1d9b64_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Mouse",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_28742cc9_4",
+   "lang": "en",
+   "style": "child",
+   "text": "Shop",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_4620047c_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Mouth",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_c6e3dc70_6",
+   "lang": "en",
+   "style": "child",
+   "text": "Banana",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_6e71a07c_10",
+   "lang": "en",
+   "style": "child",
+   "text": "Strawberry",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_320260b3_6",
+   "lang": "en",
+   "style": "child",
+   "text": "Basket",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_e81fffc8_6",
+   "lang": "en",
+   "style": "child",
+   "text": "Cheese",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_c6c0e6db_9",
+   "lang": "en",
+   "style": "child",
+   "text": "Palm tree",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "en_child_c0821b1e_5",
+   "lang": "en",
+   "style": "child",
+   "text": "Cloud",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_1f518b1d_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "Casa",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_99ac1ce8_7",
+   "lang": "ca",
+   "style": "child",
+   "text": "Petjada",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_333fc392_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "Cotxe",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_081db2e7_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Sabata",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_a6a1b323_3",
+   "lang": "ca",
+   "style": "child",
+   "text": "Gat",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_79261094_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "Moto",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_2cebc217_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "Peix",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_38f45ad6_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "Flor",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_f2b788d4_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "Tren",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_8639eb00_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Tambor",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_35c1a27c_8",
+   "lang": "ca",
+   "style": "child",
+   "text": "Maraques",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_d3b588a0_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Pilota",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_526b537c_8",
+   "lang": "ca",
+   "style": "child",
+   "text": "Muntanya",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_cc64b687_7",
+   "lang": "ca",
+   "style": "child",
+   "text": "Tobogan",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_c43f57cd_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "Roda",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_d4b66d3d_8",
+   "lang": "ca",
+   "style": "child",
+   "text": "Estrella",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_58ce6331_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Cargol",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_29aab1b9_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Pastís",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_007e0393_3",
+   "lang": "ca",
+   "style": "child",
+   "text": "Foc",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_4d8daeb1_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "Bufar",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_46f43e13_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Globus",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_2acdef84_7",
+   "lang": "ca",
+   "style": "child",
+   "text": "Vaixell",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_a4c52ef0_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "Regal",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_c6514e5c_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "Clau",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_db40b074_7",
+   "lang": "ca",
+   "style": "child",
+   "text": "Petxina",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_ad8c1ff3_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Llavor",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_f7b891e2_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "Poma",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_1ac59f5f_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Llibre",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_7f29124d_7",
+   "lang": "ca",
+   "style": "child",
+   "text": "Banyera",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_500039aa_2",
+   "lang": "ca",
+   "style": "child",
+   "text": "Pa",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_754361bb_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Cadira",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_34ab80d4_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "Plat",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_ef7a2129_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Pijama",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_54d69761_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "Lluna",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_35833fbb_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "Parar",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_e0163b24_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "Camió",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_94108c09_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Pollet",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_7fcf6bc4_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "Gota",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_5f187bcf_3",
+   "lang": "ca",
+   "style": "child",
+   "text": "Cor",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_9834b590_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "Llit",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_b3a644c8_3",
+   "lang": "ca",
+   "style": "child",
+   "text": "Gos",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_940401ab_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "Caixa",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_44c53403_2",
+   "lang": "ca",
+   "style": "child",
+   "text": "Ós",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_ec2ef2a1_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Platja",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_44c0d541_3",
+   "lang": "ca",
+   "style": "child",
+   "text": "Sol",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_e0201251_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "Arbre",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_50947d22_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Ratolí",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_c685c675_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Botiga",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_2a923992_4",
+   "lang": "ca",
+   "style": "child",
+   "text": "Boca",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_1887e7ee_6",
+   "lang": "ca",
+   "style": "child",
+   "text": "Plàtan",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_c5cbe5f0_7",
+   "lang": "ca",
+   "style": "child",
+   "text": "Maduixa",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_10c371a8_8",
+   "lang": "ca",
+   "style": "child",
+   "text": "Cistella",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_b05330de_8",
+   "lang": "ca",
+   "style": "child",
+   "text": "Formatge",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_9550c34d_7",
+   "lang": "ca",
+   "style": "child",
+   "text": "Palmera",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "ca_child_cd0aac76_5",
+   "lang": "ca",
+   "style": "child",
+   "text": "Núvol",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_1d9ef1cd_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "Pegada",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_de30fe2b_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "Coche",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_79261094_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Moto",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_29231976_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "Peixe",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_38f45ad6_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Flor",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_f2b788d4_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Tren",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_f372e560_7",
+   "lang": "gl",
+   "style": "child",
+   "text": "Montaña",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_cb278207_7",
+   "lang": "gl",
+   "style": "child",
+   "text": "Tobogán",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_c43f57cd_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Roda",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_6ea452d5_7",
+   "lang": "gl",
+   "style": "child",
+   "text": "Estrela",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_0d4a90ca_7",
+   "lang": "gl",
+   "style": "child",
+   "text": "Caracol",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_2d9e0a99_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "Torta",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_7137b8f0_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Lume",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_08da1faa_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "Soprar",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_aef2c494_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "Globo",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_568fe33d_8",
+   "lang": "gl",
+   "style": "child",
+   "text": "Agasallo",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_ffd4a9fc_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "Chave",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_e962e3af_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "Libro",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_7c3114d4_7",
+   "lang": "gl",
+   "style": "child",
+   "text": "Bañeira",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_e0714b84_7",
+   "lang": "gl",
+   "style": "child",
+   "text": "Cadeira",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_8c8c2d07_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "Prato",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_d6a748f3_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "Pixama",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_35833fbb_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "Parar",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_0cff557e_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "Camión",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_7fcf6bc4_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Gota",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_4ace4735_7",
+   "lang": "gl",
+   "style": "child",
+   "text": "Corazón",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_1b1b6ad7_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Cama",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_940401ab_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "Caixa",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_26ab0588_3",
+   "lang": "gl",
+   "style": "child",
+   "text": "Oso",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_28afdf15_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Rato",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_83481203_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "Tenda",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_2a923992_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Boca",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_75af6829_5",
+   "lang": "gl",
+   "style": "child",
+   "text": "Cesta",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_b077d154_6",
+   "lang": "gl",
+   "style": "child",
+   "text": "Queixo",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_226dc6a6_8",
+   "lang": "gl",
+   "style": "child",
+   "text": "Palmeira",
+   "source": "ar/pegatina"
+  },
+  {
+   "id": "gl_child_04563e7d_4",
+   "lang": "gl",
+   "style": "child",
+   "text": "Nube",
+   "source": "ar/pegatina"
   }
  ]
 }

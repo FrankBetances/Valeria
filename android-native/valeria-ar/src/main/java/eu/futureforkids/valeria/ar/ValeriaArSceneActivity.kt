@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.media.AudioManager
 import android.opengl.GLSurfaceView
 import android.opengl.Matrix
 import android.os.Build
@@ -14,6 +15,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import android.view.Surface
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -27,6 +29,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,8 +37,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -50,15 +56,26 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -73,11 +90,13 @@ import eu.futureforkids.valeria.ar.marks.SetRecognizer
 import eu.futureforkids.valeria.ar.session.ArCoreSession
 import eu.futureforkids.valeria.ar.session.ArRenderer
 import eu.futureforkids.valeria.ar.sets.SetMeshRenderer
-import org.json.JSONArray
-import org.json.JSONObject
+import eu.futureforkids.valeria.ar.stickers.StickerSpec
+import eu.futureforkids.valeria.ar.stickers.StickerStage
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Valeria+ · Escena de un set sobre la mesa (9/11/2026).
@@ -123,6 +142,7 @@ class ValeriaArSceneActivity : ComponentActivity() {
     @Volatile private var glStep = 0
     @Volatile private var glModelShown = true
     private var meshRenderer: SetMeshRenderer? = null
+    private var stickers: StickerStage? = null
 
     // Lo que reconoce la cámara. `worker` escribe desde su hilo; GL y Compose leen.
     private var worker: MarkWorker? = null
@@ -154,7 +174,15 @@ class ValeriaArSceneActivity : ComponentActivity() {
         arSession = ArCoreSession(this, rear = true)
         meshRenderer = SetMeshRenderer(assets)
         recognizer = SetRecognizer(spec.owners.mapValues { it.value.first })
-        if (spec.owners.isNotEmpty()) worker = MarkWorker({ spec.owners[it]?.second }) { onMarks(it) }
+        if (!spec.find) spec.stickers?.let { s ->
+            stickers = StickerStage(this, s, { spec.owners[it]?.first }, ValeriaArModule::emitSceneEvent)
+                .also { it.setPlayingPhase(playingAt(0)) }
+            volumeControlStream = AudioManager.STREAM_MUSIC
+        }
+        if (spec.owners.isNotEmpty() || stickers != null) {
+            worker = MarkWorker({ spec.stickers?.items?.get(it)?.mm ?: spec.owners[it]?.second }) { onMarks(it) }
+                .also { w -> stickers?.let { stage -> w.onSight = { stage.onSight(it, sight.lua) } } }
+        }
 
         setContentView(
             ComposeView(this).apply {
@@ -174,15 +202,21 @@ class ValeriaArSceneActivity : ComponentActivity() {
                         luaSeen = luaSeen,
                         stepsDone = stepsDone,
                         other = other,
+                        stickers = stickers,
                         onOther = { finishWith("found", target = other) },
                         onStep = {
                             step = it; glStep = it
+                            stickers?.setPlayingPhase(playingAt(it))
                             // Con la maqueta de verdad reconocida debajo, jugando estorba su copia.
                             if (byMarks) { modelShown = it < (spec.model?.steps?.size ?: 0); glModelShown = modelShown }
                             synchronized(start) { start.clear(); startYaw = null; auto.clear(); tilted = false; astray = false }
                         },
                         onToggleModel = { modelShown = !modelShown; glModelShown = modelShown },
-                        onTap = { if (anchor == null && !spec.find) pendingTap = it },
+                        onTap = { at, w, h, radius ->
+                            val vp = viewProj
+                            val hit = vp != null && stickers?.touch(at.x, at.y, w, h, vp, radius) == true
+                            if (!hit && anchor == null && !spec.find && spec.stickers?.free != true) pendingTap = at
+                        },
                         onEvent = { id -> confirm(id) },
                         onReplace = {
                             anchor?.detach(); anchor = null; anchored = false
@@ -205,6 +239,8 @@ class ValeriaArSceneActivity : ComponentActivity() {
             cameraPermission.launch(Manifest.permission.CAMERA)
         }
     }
+
+    private fun playingAt(i: Int) = i >= (spec.model?.steps?.size ?: 0)
 
     private fun confirm(id: String) {
         confirmed = confirmed + id
@@ -290,12 +326,18 @@ class ValeriaArSceneActivity : ComponentActivity() {
         val mvp = FloatArray(16)
         Matrix.multiplyMM(vp, 0, proj, 0, view, 0)
         viewProj = vp
-        val a = anchor ?: run { snapshot = null; return }
-        if (a.trackingState != TrackingState.TRACKING) return
-        a.pose.toMatrix(model, 0)
-        Matrix.multiplyMM(mvp, 0, vp, 0, model, 0)
-        snapshot = ProjectionSnapshot(mvp)
-        drawSetModel(vp, model)
+        val a = anchor
+        if (a == null) {
+            snapshot = null
+        } else if (a.trackingState == TrackingState.TRACKING) {
+            a.pose.toMatrix(model, 0)
+            Matrix.multiplyMM(mvp, 0, vp, 0, model, 0)
+            snapshot = ProjectionSnapshot(mvp)
+            drawSetModel(vp, model)
+        }
+        // Las pegatinas no necesitan ancla: viven donde está cada marca.
+        val eye = camera.pose
+        stickers?.drawGl(vp, eye.tx(), eye.ty(), eye.tz())
     }
 
     /** Hilo del lector: qué set es, dónde está, qué piezas están en su sitio y dónde está Lúa. */
@@ -305,6 +347,11 @@ class ValeriaArSceneActivity : ComponentActivity() {
         val marks = synchronized(recognizer) {
             reads.forEach { (id, w) -> recognizer.add(id, w, now) }
             recognizer.marks(now)
+        }
+        if (spec.stickers?.free == true && !spec.find) {
+            // «Pegatinas vivas»: ni set ni ancla; de todo esto solo hace falta saber dónde está Lúa.
+            sight = Sight(lua = SetRecognizer.locate(spec.luaMarks, marks) ?: sight.lua)
+            return
         }
         val name = recognizer.identify(marks)
         if (spec.find) {
@@ -429,6 +476,7 @@ class ValeriaArSceneActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        stickers?.resume()
         if (glView != null) {
             if (arSession.resume()) glView?.onResume() else finishWith("aborted", "CAMERA_BUSY")
         }
@@ -436,6 +484,7 @@ class ValeriaArSceneActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        stickers?.pause()
         glView?.onPause()
         arSession.pause()
     }
@@ -443,6 +492,7 @@ class ValeriaArSceneActivity : ComponentActivity() {
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
         worker?.close()
+        stickers?.close()
         anchor?.detach()
         anchor = null
         arSession.close()
@@ -526,6 +576,7 @@ private class SceneSpec(
     val marks: List<MarkSpec>,
     val luaMarks: List<MarkSpec>,
     private val pieceMarks: Map<Int, Int>,
+    val stickers: StickerSpec?,
 ) {
     /** Marcas de las piezas que se ponen en un paso. */
     fun stepMarks(i: Int): Set<Int> =
@@ -575,6 +626,10 @@ private class SceneSpec(
                 luaMarks = marksOf(o.optJSONArray("luaMarks")),
                 pieceMarks = (o.optJSONArray("marks") ?: JSONArray()).let { a ->
                     (0 until a.length()).associate { i -> val m = a.getJSONObject(i); m.optInt("piece", -1) to m.getInt("id") }
+                },
+                // Unas pegatinas mal formadas no tiran la escena: se abre sin ellas.
+                stickers = o.optJSONObject("stickers")?.let {
+                    try { StickerSpec.parse(it) } catch (e: Throwable) { Log.e("ValeriaArPegatinas", "Pegatinas ilegibles", e); null }
                 },
             )
         }
@@ -682,6 +737,8 @@ private val AMBER = Color(0xFFFFB547)
 private val GREEN = Color(0xFF4ADE80)
 private val PIECE_FILL = Color(0xCCEFEAE0)
 private val INK = Color(0xFF0B1220)
+private val DEVICE_FRAME = Color(0xFF232A36)
+private val TOUCH_RADIUS = 48.dp
 
 @Composable
 private fun SceneOverlay(
@@ -699,10 +756,11 @@ private fun SceneOverlay(
     luaSeen: Boolean,
     stepsDone: Set<Int>,
     other: String?,
+    stickers: StickerStage?,
     onOther: () -> Unit,
     onStep: (Int) -> Unit,
     onToggleModel: () -> Unit,
-    onTap: (Offset) -> Unit,
+    onTap: (Offset, Float, Float, Float) -> Unit,
     onEvent: (String) -> Unit,
     onReplace: () -> Unit,
     onClose: () -> Unit,
@@ -719,10 +777,17 @@ private fun SceneOverlay(
         }
     }
 
-    Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onTap(it) } }) {
+    val free = stickers?.spec?.free == true
+    var barHeight by remember { mutableIntStateOf(0) }
+
+    Box(
+        Modifier.fillMaxSize().pointerInput(Unit) {
+            detectTapGestures { onTap(it, size.width.toFloat(), size.height.toFloat(), TOUCH_RADIUS.toPx()) }
+        },
+    ) {
         Canvas(Modifier.fillMaxSize()) {
             val t = tick / 1_000_000_000.0
-            viewProj()?.let { drawSight(sight(), ProjectionSnapshot(it), step >= (spec.model?.steps?.size ?: 0)) }
+            if (!free) viewProj()?.let { drawSight(sight(), ProjectionSnapshot(it), step >= (spec.model?.steps?.size ?: 0)) }
             val snap = snapshot() ?: return@Canvas
             val steps = spec.model?.steps ?: emptyList()
             val playing = step >= steps.size
@@ -738,8 +803,16 @@ private fun SceneOverlay(
             if (playing) spec.shapes.filter { it.visible(confirmed, lastEvent) }.forEach { drawShape(it, snap, t, labelPaint) }
         }
 
+        // «Pegatinas vivas»: la pista arriba hasta la primera reacción y cerrar abajo.
+        if (free) {
+            if (!stickers!!.reacted && stickers.spec.hint.isNotEmpty()) {
+                Box(Modifier.align(Alignment.TopStart).padding(16.dp).widthIn(max = 420.dp)) { Note(stickers.spec.hint) }
+            }
+            Box(Modifier.align(Alignment.BottomStart).padding(16.dp)) { Chip(spec.closeLabel, onClose) }
+        }
+
         // Arriba: terminar y recolocar.
-        Row(Modifier.align(Alignment.TopStart).padding(16.dp)) {
+        if (!free) Row(Modifier.align(Alignment.TopStart).padding(16.dp)) {
             Chip(spec.closeLabel, onClose)
             if (anchored && spec.replaceLabel.isNotEmpty()) { Spacer(Modifier.width(10.dp)); Chip(spec.replaceLabel, onReplace) }
             if (anchored && spec.model != null && spec.hideLabel.isNotEmpty()) {
@@ -750,22 +823,23 @@ private fun SceneOverlay(
             BasicText(
                 spec.title,
                 style = TextStyle(color = Color.White, fontSize = 18.sp),
-                modifier = Modifier.align(Alignment.TopEnd).padding(18.dp)
+                // Con la pantallita en la esquina, el título se aparta a su izquierda.
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = if (stickers?.playing == true) 128.dp else 0.dp).padding(18.dp)
                     .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             )
         }
 
         // Lo que reconoce la cámara: piezas del set, Lúa y, si hay otro set delante, cuál es.
-        if (!spec.find) Column(Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 74.dp)) {
+        if (!spec.find && !free) Column(Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 74.dp)) {
             if (spec.marks.isNotEmpty() && seenCount > 0) Note("${spec.seenLabel} $seenCount/${spec.marks.size}")
             if (luaSeen) { Spacer(Modifier.height(8.dp)); Note(spec.luaSeenLabel) }
             if (other != null) { Spacer(Modifier.height(8.dp)); Chip("$other · ${spec.names[other] ?: ""}  ›  ${spec.openLabel}", onOther, selected = true) }
         }
 
         // Abajo: indicación y un botón por evento. El adulto puede confirmar siempre.
-        Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+        if (!free) Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { barHeight = it.height }
                 .background(INK.copy(alpha = 0.82f)).padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             val current = spec.events.firstOrNull { it.id == lastEvent }
@@ -800,6 +874,9 @@ private fun SceneOverlay(
                 }
             }
         }
+
+        // Lo último, para que nada la tape.
+        if (stickers != null && stickers.playing) StickerLayer(stickers, { tick }, if (free) 0 else barHeight)
     }
 }
 
@@ -822,6 +899,135 @@ private fun Note(label: String) {
         style = TextStyle(color = Color.White, fontSize = 15.sp),
         modifier = Modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 7.dp),
     )
+}
+
+/**
+ * Pegatinas vivas por encima de la cámara: la palabra grande abajo y, en la esquina, la
+ * pantallita de Lúa con el contador y el silencio.
+ */
+@Composable
+private fun BoxScope.StickerLayer(stage: StickerStage, tick: () -> Long, bottomInset: Int) {
+    val context = LocalContext.current
+    val card = stage.card
+    val font = remember {
+        try { Typeface.createFromAsset(context.assets, "fonts/Fredoka_700Bold.ttf") } catch (e: Throwable) { Typeface.DEFAULT_BOLD }
+    }
+    val word = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = font; textAlign = Paint.Align.CENTER; strokeJoin = Paint.Join.ROUND } }
+
+    if (card != null && card.word.isNotEmpty()) Canvas(Modifier.fillMaxSize()) {
+        tick()
+        val r = card.running
+        val ms = SystemClock.uptimeMillis() - r.start
+        var scale = 1f
+        if (!stage.still) {
+            // Entra con un rebote (se pasa un poco y vuelve) y se va encogiendo con la figura.
+            val k = (ms / 450f).coerceIn(0f, 1f) - 1f
+            scale = 1f + k * k * (2.9f * k + 1.9f)
+            r.releasedAt?.let { scale *= 1f - ((ms - it) / StickerStage.EXIT_MS.toFloat()).coerceIn(0f, 1f) }
+        }
+        if (scale <= 0.01f) return@Canvas
+        word.textSize = 60.sp.toPx()
+        val wide = word.measureText(card.word)
+        if (wide > size.width * 0.86f) word.textSize *= size.width * 0.86f / wide
+        word.textSize *= scale
+        val x = size.width / 2
+        val y = size.height - bottomInset - 24.dp.toPx()
+        word.style = Paint.Style.STROKE
+        word.strokeWidth = word.textSize * 0.2f
+        word.color = android.graphics.Color.rgb(11, 18, 32)
+        drawContext.canvas.nativeCanvas.drawText(card.word, x, y, word)
+        word.style = Paint.Style.FILL
+        word.color = android.graphics.Color.WHITE
+        drawContext.canvas.nativeCanvas.drawText(card.word, x, y, word)
+    }
+
+    Column(Modifier.align(Alignment.TopEnd).padding(16.dp), horizontalAlignment = Alignment.End) {
+        LuaScreen(stage, tick)
+        Spacer(Modifier.height(8.dp))
+        // Contador y silencio en la misma fila: en un teléfono tumbado no sobra alto.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            stage.found?.let { (n, m) ->
+                if (stage.spec.found.isNotEmpty()) {
+                    Note(stage.spec.found.replace("{n}", "$n").replace("{m}", "$m"))
+                    Spacer(Modifier.width(8.dp))
+                }
+            }
+            MuteButton(stage.muted, if (stage.muted) stage.spec.unmute else stage.spec.mute, stage::toggleMute)
+        }
+    }
+}
+
+/** La pantalla redonda del aparato: primero el dibujo de la pegatina y luego la cara de Lúa. */
+@Composable
+private fun LuaScreen(stage: StickerStage, tick: () -> Long) {
+    val card = stage.card
+    val faceOn = stage.faceOn
+    Canvas(Modifier.size(112.dp)) {
+        val now = tick()
+        val radius = size.minDimension / 2
+        val glass = radius - 7.dp.toPx()
+        drawCircle(DEVICE_FRAME, radius)
+        drawCircle(Color.Black, glass)
+        val picto = card?.picto
+        if (picto != null && !faceOn) {
+            val cell = glass * 2 * 0.72f / 24
+            val origin = radius - cell * 12
+            picto.forEachIndexed { y, row ->
+                row.forEachIndexed { x, c ->
+                    val rgb = stage.spec.palette[c]
+                    if (rgb != null && c != '.') {
+                        drawRect(Color(0xFF000000 or rgb.toLong()), Offset(origin + x * cell, origin + y * cell), Size(cell + 0.5f, cell + 0.5f))
+                    }
+                }
+            }
+        } else {
+            val strip = stage.strip(card?.face ?: "neutra") ?: return@Canvas
+            val frames = (strip.width / strip.height).coerceAtLeast(1)
+            val frame = if (stage.still) 0 else ((now / 100_000_000L) % frames).toInt()
+            val side = (glass * 2).toInt()
+            val start = (radius - glass).toInt()
+            clipPath(Path().apply { addOval(Rect(Offset(radius, radius), glass)) }) {
+                drawImage(
+                    strip,
+                    srcOffset = IntOffset(frame * strip.height, 0),
+                    srcSize = IntSize(strip.height, strip.height),
+                    dstOffset = IntOffset(start, start),
+                    dstSize = IntSize(side, side),
+                )
+            }
+        }
+    }
+}
+
+/** Altavoz con el trazo de los iconos de la app: rejilla de 24, grosor 1,9 y puntas redondas. */
+@Composable
+private fun MuteButton(muted: Boolean, label: String, onClick: () -> Unit) {
+    Canvas(
+        Modifier.size(56.dp)
+            .background(if (muted) AMBER else Color.White, CircleShape)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = label },
+    ) {
+        val u = size.minDimension * 0.62f / 24
+        val o = size.minDimension * 0.19f
+        fun p(x: Float, y: Float) = Offset(o + x * u, o + y * u)
+        val pen = Stroke(width = 1.9f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val body = Path().apply {
+            val pts = listOf(p(4f, 9f), p(7.5f, 9f), p(12.5f, 5f), p(12.5f, 19f), p(7.5f, 15f), p(4f, 15f))
+            moveTo(pts[0].x, pts[0].y)
+            pts.drop(1).forEach { lineTo(it.x, it.y) }
+            close()
+        }
+        drawPath(body, INK, style = pen)
+        if (muted) {
+            drawLine(INK, p(16f, 9.5f), p(21f, 14.5f), pen.width, StrokeCap.Round)
+            drawLine(INK, p(21f, 9.5f), p(16f, 14.5f), pen.width, StrokeCap.Round)
+        } else {
+            for (r in listOf(3.5f, 7f)) {
+                drawArc(INK, -45f, 90f, false, p(13.5f - r, 12f - r), Size(2 * r * u, 2 * r * u), style = pen)
+            }
+        }
+    }
 }
 
 /**

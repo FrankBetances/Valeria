@@ -12,14 +12,17 @@ import { getUiLang } from './valeriaUiLang';
 import { WORLD_ICON } from './steam/worldIcons';
 import { FONT } from './ui/fonts';
 import { canOpenArScene, openArScene } from './valeriaArBridge';
-import { buildArFindSpec } from './steam/arScenes';
+import { buildArFindSpec, buildArStickersSpec } from './steam/arScenes';
+import './steam/arStickerVoice';
+import { startArStickerLua } from './steam/arStickerLua';
 import { AR_TAP_ACTIVITIES } from './steam/arActivities';
+import { arStickerLabels } from './steam/arStickerLabels';
 import type { SteamArMode, SteamWorldId } from './steam/types';
 
 const SETS = AR_TAP_ACTIVITIES.filter((x) => x.group === 'SET');
 
-/** Total de actividades del catálogo: lo usa la tarjeta del hub. */
-export const AR_CATALOG_COUNT = AR_TAP_ACTIVITIES.filter((x) => x.group === 'LUA').length
+/** Total de actividades del catálogo (con «Pegatinas vivas»): lo usa la tarjeta del hub. */
+export const AR_CATALOG_COUNT = 1 + AR_TAP_ACTIVITIES.filter((x) => x.group === 'LUA').length
   + SETS.length * 2;
 
 export const ValeriaArCatalogScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
@@ -42,6 +45,21 @@ export const ValeriaArCatalogScreen: React.FC<{ navigation: any }> = ({ navigati
     else setNote(res.outcome === 'aborted' || res.outcome === 'completed' ? t.ar.catFindNone : t.ar.sceneUnavailable);
   };
 
+  const playStickers = async () => {
+    if (finding) return;
+    if (!canOpenArScene()) { setNote(t.ar.sceneUnavailable); return; }
+    setFinding(true);
+    setNote(null);
+    const lua = startArStickerLua();
+    const res = await openArScene(buildArStickersSpec(lang, {
+      title: t.ar.catStickers, closeLabel: t.ar.sceneClose, markHint: t.ar.stkHint, stickers: arStickerLabels(t),
+    }), lua.onEvent);
+    lua.close();
+    setFinding(false);
+    if (res.outcome === 'denied') setNote(t.ar.sceneDenied);
+    else if (res.outcome === 'unavailable') setNote(t.ar.sceneUnavailable);
+  };
+
   // Solo se dice «cámara» donde la cámara confirma algún paso.
   const confirms = (act: (typeof AR_TAP_ACTIVITIES)[number]) => (act.events.some((e) => e.auto) ? t.ar.catAuto : t.ar.catTap);
 
@@ -58,6 +76,8 @@ export const ValeriaArCatalogScreen: React.FC<{ navigation: any }> = ({ navigati
       <ScreenHeader onBack={() => navigation.goBack()} backLabel={t.steam.back}
         icon="ar" title={t.hub.arTitle} subtitle={t.ar.catSub} />
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+        <ListRow index={row++} icon="play" title={t.ar.catStickers} subtitle={t.ar.catStickersSub}
+          accessibilityLabel={t.ar.catStickers} onPress={() => { void playStickers(); }} />
         <ListRow index={row++} icon="ar" title={t.ar.catFind} subtitle={t.ar.catFindSub}
           accessibilityLabel={t.ar.catFind} onPress={() => { void find(); }} />
         {note && <Text style={s.note}>{note}</Text>}

@@ -95,6 +95,7 @@ import {
   CONTRAST_CAPSULES_CA, SEM_RETRY_CA, SEM_SESSION_DONE_CA, SEM_ORDER_CA,
 } from './valeriaSemanticExpansionCa';
 import { EXERCISE_FIXED_LINES_CA } from './valeriaExerciseCa';
+import { AR_STICKERS, arStickerWord } from './steam/arStickers';
 
 // Estilos de locución de valeriaVoice. El audio pre-generado "hornea" el
 // estilo (prosodia, velocidad) en el propio WAV, así que un mismo texto en dos
@@ -556,6 +557,13 @@ export function buildVoiceCorpus(): VoiceCorpusEntry[] {
     addL('child', ui.aula.sayTurn, 'aula/lua');
     addL('child', ui.aula.sayChange, 'aula/lua');
     addL('child', ui.aula.sayAula, 'aula/lua');
+  }
+
+  // ============== RA · pegatinas vivas: la palabra de cada dibujo ==============
+  // Si la locución ya existe (mismo texto, estilo e idioma) se reutiliza su id.
+  for (const lang of ['es', 'en', 'ca', 'gl'] as const) {
+    const addS = mkAdd(lang);
+    for (const s of AR_STICKERS) addS('child', arStickerWord(s.picto, lang), 'ar/pegatina');
   }
 
   return Array.from(entries.values());

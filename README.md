@@ -67,7 +67,7 @@ Las tres formas conviven en el mismo aparato.
 | | Atención y control | Parar, mirar y actuar; seguir consignas |
 | | Grafomotricidad | Trazar letras sin invertir la b y la d |
 | **Construir y explorar** | Construye con Lúa | Quince mundos con cinco retos cada uno, para jugar en la mesa |
-| | Realidad Aumentada | Las piezas de cada set, vistas en la mesa a través de la cámara ([marcas para imprimir](docs/marcas-ra/marcas-lua-v6-y-sets.pdf)) |
+| | Realidad Aumentada | Las piezas de cada set, vistas en la mesa a través de la cámara, y las pegatinas vivas: al tapar una marca salta su dibujo con sonido y palabra ([marcas para imprimir](docs/marcas-ra/marcas-lua-v6-y-sets.pdf)) |
 
 <table>
   <tr>
