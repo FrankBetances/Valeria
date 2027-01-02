@@ -33,6 +33,14 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/errores-prompt.js\""
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardia-pedido.py\" mensaje"
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -45,6 +53,15 @@
             "timeout": 900
           }
         ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|NotebookEdit|Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardia-pedido.py\" trabajo"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -53,6 +70,14 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-stop.js\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardia-pedido.py\" respuesta"
           }
         ]
       }
